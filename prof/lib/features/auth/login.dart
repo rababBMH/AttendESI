@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:prof/core/styling/app_colors.dart';
+import 'package:prof/core/assets/images.dart';
 import 'package:prof/core/styling/app_styles.dart';
+import 'package:prof/core/widgets/Bottons.dart';
+import 'package:prof/core/widgets/fields.dart';
+import 'package:prof/core/widgets/spacing.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -28,7 +31,6 @@ class _LoginState extends State<Login> {
             children: [
               Positioned(
                 top: 58.h,
-                bottom: 62.h,
                 left: 0,
                 right: 0,
                 child: Text(
@@ -50,12 +52,52 @@ class _LoginState extends State<Login> {
                       top: Radius.circular(40),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 50),
-                        // ... (Rest of your UI components: Logo, Fields, Button)
-                      ],
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 30.w),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          Image.asset(Images.logo, height: 239.h, width: 329.w),
+                          HeightSpace(27),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text("Email", style: AppStyles.black13w500),
+                          ),
+                          HeightSpace(9),
+                          Fields(isPassword: false, title: "email@esi-sba.dz"),
+                          HeightSpace(30),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "Mot de passe",
+                              style: AppStyles.black13w500,
+                            ),
+                          ),
+                          HeightSpace(9),
+                          Fields(
+                            isPassword: true,
+                            title: "entrer votre mot de passe",
+                          ),
+                          HeightSpace(39),
+                          InkWell(
+                            child: Text(
+                              "Mot de passe oublié ?",
+                              style: AppStyles.black15w600.copyWith(
+                                fontSize: 14.sp,
+                                color: Color(0xFF357AE9),
+                              ),
+                            ),
+                          ),
+                          HeightSpace(80),
+                          Bottons(
+                            title: "Se connecter",
+                            textstyle: AppStyles.white24w700.copyWith(
+                              fontSize: 15.sp,
+                            ),
+                            onPress: () {},
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
