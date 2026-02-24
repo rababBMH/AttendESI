@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:prof/core/assets/images.dart';
 import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/widgets/Bottons.dart';
@@ -57,7 +58,11 @@ class _LoginState extends State<Login> {
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          Image.asset(Images.logo, height: 239.h, width: 329.w),
+                          SvgPicture.asset(
+                            Images.logo,
+                            height: 239.h,
+                            width: 329.w,
+                          ),
                           HeightSpace(27),
                           Align(
                             alignment: Alignment.centerLeft,
