@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:prof/core/assets/images.dart';
+import 'package:prof/core/navigation/app_routes.dart';
 import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/widgets/Bottons.dart';
 import 'package:prof/core/widgets/fields.dart';
@@ -99,7 +101,9 @@ class _LoginState extends State<Login> {
                             textstyle: AppStyles.white24w700.copyWith(
                               fontSize: 15.sp,
                             ),
-                            onPress: () {},
+                            onPress: () {
+                              context.push(AppRoutes.forgetpassword);
+                            },
                           ),
                         ],
                       ),

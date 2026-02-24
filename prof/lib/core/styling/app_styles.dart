@@ -11,6 +11,15 @@ class AppStyles {
       fontWeight: FontWeight.w600,
     ),
   );
+  static TextStyle gridtext = GoogleFonts.inter(
+    fontSize: 25.sp,
+    fontWeight: FontWeight.w700,
+    foreground: Paint()
+      ..shader = LinearGradient(
+        colors: [AppColors.blueColorE, Color(0xFF03B1EE)],
+      ).createShader(Rect.fromLTWH(0.0, 0.0, 200.0, 70.0)),
+  );
+
   static TextStyle black13w500 = GoogleFonts.inter(
     textStyle: TextStyle(
       fontSize: 13.sp,

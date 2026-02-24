@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+import 'package:prof/core/assets/images.dart';
+import 'package:prof/core/navigation/app_routes.dart';
+import 'package:prof/core/styling/app_styles.dart';
+import 'package:prof/core/widgets/Bottons.dart';
+import 'package:prof/core/widgets/fields.dart';
+import 'package:prof/core/widgets/outlined_bottom.dart';
+import 'package:prof/core/widgets/spacing.dart';
+
+class ForgetPassword extends StatefulWidget {
+  const ForgetPassword({super.key});
+
+  @override
+  State<ForgetPassword> createState() => _ForgetPasswordState();
+}
+
+class _ForgetPasswordState extends State<ForgetPassword> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 30.w),
+            child: Center(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  HeightSpace(22),
+                  SvgPicture.asset(Images.logo, height: 200.h, width: 311.w),
+                  Text("Mot de passe oublié ?", style: AppStyles.gridtext),
+                  HeightSpace(32),
+                  Text(
+                    "Entrer votre adresse e-mail et matricule pour rénitialiser votre mot de passe",
+                    style: AppStyles.black15w600,
+                    textAlign: TextAlign.center,
+                  ),
+                  HeightSpace(60),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text("Email", style: AppStyles.black13w500),
+                  ),
+                  HeightSpace(9),
+                  Fields(isPassword: false, title: "email@esi-sba.dz"),
+                  HeightSpace(214),
+                  Bottons(
+                    title: "continuer",
+                    textstyle: AppStyles.white24w700.copyWith(fontSize: 15.sp),
+                    onPress: () {
+                      context.push(AppRoutes.otpcode);
+                    },
+                  ),
+                  HeightSpace(21),
+                  myOutlinedBottom(
+                    onPress: () {
+                      context.push(AppRoutes.login);
+                    },
+                    title: "annuler",
+                    textstyle: AppStyles.white24w700.copyWith(
+                      fontSize: 15.sp,
+                      color: Color(0xFF12A6F1),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
