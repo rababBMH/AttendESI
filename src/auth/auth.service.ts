@@ -1,14 +1,15 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, BadRequestException,OnModuleInit } from '@nestjs/common';
 import { SupabaseService } from './auth/supabase/supabase.service';
 import { AuthCredentialsDto } from './dto/create-auth.dto';
 import {forgotPasswordDto} from './dto/create-auth.dto';
 import { PrismaClient } from '@prisma/client';
 
+
 @Injectable()
-export class AuthService {
-  prisma: PrismaClient;
+export class AuthService implements OnModuleInit{
+  private prisma: PrismaClient;
   constructor(private readonly supabaseService: SupabaseService) {
-    this.prisma = new PrismaClient();
+   
   }
 
 // Login student
@@ -93,33 +94,43 @@ async logoutStudent() {
 
 ///student to auth
 async syncStudentsToAuth() {
+    const students = await this.prisma.etudiant.findMany();
+    const results = [];
 
-  const students = await this.prisma.etudiant.findMany();
-  const results = [];
+    for (const student of students) {
+      // بناء الإيميل بناءً على رقم التسجيل العشوائي
+      const email = `${student.n_inscription_rand}@esi-sba.dz`;
+      const password = student.n_inscription_rand; // كلمة المرور هي نفسها رقم التسجيل
 
-  for (const student of students) {
-    const email = `${student.n_inscription_rand}@esi-sba.dz`;
-    const password = student.n_inscription_rand ;
+      const { data, error } = await this.supabaseService.client.auth.admin.createUser({
+        email: email,
+        password: password,
+        email_confirm: true,
+        user_metadata: {
+          nom: student.nom,
+          prenom: student.prenom,
+          n_inscription: student.n_inscription_rand
+        }
+      });
 
-    const { data, error } = await this.supabaseService.client.auth.admin.createUser({
-      email: email,
-      password: password,
-      email_confirm: true, 
-      user_metadata: { 
-        nom: student.nom, 
-        prenom: student.prenom,
-        n_inscription: student.n_inscription_rand 
+      if (error) {
+        results.push({ email, status: 'Error', message: error.message });
+      } else {
+        results.push({ email, status: 'Success', userId: data.user.id });
       }
-    });
-
-    if (error) {
-      results.push({ student: email, status: 'Error', message: error.message });
-    } else {
-      results.push({ student: email, status: 'Success' });
     }
+    return results;
   }
-
-  return results;
+async onModuleInit() {
+  console.log('🔄 Application started: Syncing students to Supabase...');
+  try {
+    await this.syncStudentsToAuth();
+    console.log('✅ Auto-sync completed successfully.');
+  } catch (error) {
+    console.error('❌ Auto-sync failed on startup:', error.message);
+  }
 }
+
+
 }
 

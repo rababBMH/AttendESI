@@ -52,7 +52,8 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   etudiant: 'etudiant',
-  professeur: 'professeur'
+  Professeur: 'Professeur',
+  Matiere: 'Matiere'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -102,11 +103,21 @@ export const ProfesseurScalarFieldEnum = {
   nom: 'nom',
   prenom: 'prenom',
   email: 'email',
-  mot_de_passe: 'mot_de_passe',
-  matieres: 'matieres'
+  mot_de_passe: 'mot_de_passe'
 } as const
 
 export type ProfesseurScalarFieldEnum = (typeof ProfesseurScalarFieldEnum)[keyof typeof ProfesseurScalarFieldEnum]
+
+
+export const MatiereScalarFieldEnum = {
+  id: 'id',
+  nom_matiere: 'nom_matiere',
+  coefficient: 'coefficient',
+  situation: 'situation',
+  specialite: 'specialite'
+} as const
+
+export type MatiereScalarFieldEnum = (typeof MatiereScalarFieldEnum)[keyof typeof MatiereScalarFieldEnum]
 
 
 export const SortOrder = {

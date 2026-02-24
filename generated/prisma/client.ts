@@ -45,7 +45,12 @@ export { Prisma }
  */
 export type etudiant = Prisma.etudiantModel
 /**
- * Model professeur
+ * Model Professeur
  * 
  */
-export type professeur = Prisma.professeurModel
+export type Professeur = Prisma.ProfesseurModel
+/**
+ * Model Matiere
+ * 
+ */
+export type Matiere = Prisma.MatiereModel

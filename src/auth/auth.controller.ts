@@ -1,7 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthCredentialsDto } from './dto/create-auth.dto';
-import { UpdateAuthDto } from './dto/update-auth.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from './auth/supabase/supabase.guard';
 
@@ -18,8 +17,12 @@ export class AuthController {
     return this.authService.loginStudent(AuthCredentialsDto);
   }
 
-
-
+////REFRESH TOKEN
+@Post('refresh')
+  @ApiOperation({ summary: 'Refresh the JWT token' })
+  async refresh(@Body('refreshToken') refreshToken: string) {
+    return await this.authService.refresh(refreshToken);
+  }
 ///LOGOUT STUDENT
   @UseGuards(SupabaseAuthGuard) 
   @Post('logOut')
@@ -28,6 +31,12 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Unauthorized - invalid token' })
   async logOut() {
     return this.authService.logoutStudent();
+  }
+
+  @Post('sync-students')
+  @ApiOperation({ summary: 'Sync all students from DB to Supabase Auth' })
+  async sync() {
+    return await this.authService.syncStudentsToAuth();
   }
 }
 

@@ -385,7 +385,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   etudiant: 'etudiant',
-  professeur: 'professeur'
+  Professeur: 'Professeur',
+  Matiere: 'Matiere'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -401,7 +402,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "etudiant" | "professeur"
+    modelProps: "etudiant" | "professeur" | "matiere"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -479,77 +480,151 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    professeur: {
-      payload: Prisma.$professeurPayload<ExtArgs>
-      fields: Prisma.professeurFieldRefs
+    Professeur: {
+      payload: Prisma.$ProfesseurPayload<ExtArgs>
+      fields: Prisma.ProfesseurFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.professeurFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload> | null
+          args: Prisma.ProfesseurFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.professeurFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>
+          args: Prisma.ProfesseurFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>
         }
         findFirst: {
-          args: Prisma.professeurFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload> | null
+          args: Prisma.ProfesseurFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.professeurFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>
+          args: Prisma.ProfesseurFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>
         }
         findMany: {
-          args: Prisma.professeurFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>[]
+          args: Prisma.ProfesseurFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>[]
         }
         create: {
-          args: Prisma.professeurCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>
+          args: Prisma.ProfesseurCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>
         }
         createMany: {
-          args: Prisma.professeurCreateManyArgs<ExtArgs>
+          args: Prisma.ProfesseurCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.professeurCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>[]
+          args: Prisma.ProfesseurCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>[]
         }
         delete: {
-          args: Prisma.professeurDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>
+          args: Prisma.ProfesseurDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>
         }
         update: {
-          args: Prisma.professeurUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>
+          args: Prisma.ProfesseurUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>
         }
         deleteMany: {
-          args: Prisma.professeurDeleteManyArgs<ExtArgs>
+          args: Prisma.ProfesseurDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.professeurUpdateManyArgs<ExtArgs>
+          args: Prisma.ProfesseurUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.professeurUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>[]
+          args: Prisma.ProfesseurUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>[]
         }
         upsert: {
-          args: Prisma.professeurUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$professeurPayload>
+          args: Prisma.ProfesseurUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfesseurPayload>
         }
         aggregate: {
           args: Prisma.ProfesseurAggregateArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AggregateProfesseur>
         }
         groupBy: {
-          args: Prisma.professeurGroupByArgs<ExtArgs>
+          args: Prisma.ProfesseurGroupByArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProfesseurGroupByOutputType>[]
         }
         count: {
-          args: Prisma.professeurCountArgs<ExtArgs>
+          args: Prisma.ProfesseurCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProfesseurCountAggregateOutputType> | number
+        }
+      }
+    }
+    Matiere: {
+      payload: Prisma.$MatierePayload<ExtArgs>
+      fields: Prisma.MatiereFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MatiereFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MatiereFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>
+        }
+        findFirst: {
+          args: Prisma.MatiereFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MatiereFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>
+        }
+        findMany: {
+          args: Prisma.MatiereFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>[]
+        }
+        create: {
+          args: Prisma.MatiereCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>
+        }
+        createMany: {
+          args: Prisma.MatiereCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MatiereCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>[]
+        }
+        delete: {
+          args: Prisma.MatiereDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>
+        }
+        update: {
+          args: Prisma.MatiereUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>
+        }
+        deleteMany: {
+          args: Prisma.MatiereDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MatiereUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MatiereUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>[]
+        }
+        upsert: {
+          args: Prisma.MatiereUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MatierePayload>
+        }
+        aggregate: {
+          args: Prisma.MatiereAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMatiere>
+        }
+        groupBy: {
+          args: Prisma.MatiereGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MatiereGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MatiereCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MatiereCountAggregateOutputType> | number
         }
       }
     }
@@ -623,11 +698,21 @@ export const ProfesseurScalarFieldEnum = {
   nom: 'nom',
   prenom: 'prenom',
   email: 'email',
-  mot_de_passe: 'mot_de_passe',
-  matieres: 'matieres'
+  mot_de_passe: 'mot_de_passe'
 } as const
 
 export type ProfesseurScalarFieldEnum = (typeof ProfesseurScalarFieldEnum)[keyof typeof ProfesseurScalarFieldEnum]
+
+
+export const MatiereScalarFieldEnum = {
+  id: 'id',
+  nom_matiere: 'nom_matiere',
+  coefficient: 'coefficient',
+  situation: 'situation',
+  specialite: 'specialite'
+} as const
+
+export type MatiereScalarFieldEnum = (typeof MatiereScalarFieldEnum)[keyof typeof MatiereScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -811,7 +896,8 @@ export type PrismaClientOptions = ({
 }
 export type GlobalOmitConfig = {
   etudiant?: Prisma.etudiantOmit
-  professeur?: Prisma.professeurOmit
+  professeur?: Prisma.ProfesseurOmit
+  matiere?: Prisma.MatiereOmit
 }
 
 /* Types for Logging */

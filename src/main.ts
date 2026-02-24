@@ -16,5 +16,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document); // Swagger UI available at /api
   await app.listen(process.env.PORT ?? 3000);
+   console.log(`✅ Swagger docs available at: http://localhost:${process.env.PORT || 3000}/api`);
 }
 bootstrap();
