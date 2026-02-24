@@ -12,3 +12,46 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model etudiant {
+  n_inscription_rand String  @id @unique
+  password      String
+  nom          String
+  prenom      String
+  etablissement String @default("ESI-SBA")
+  situation    String
+  groupe       Int
+  ca_abond     String? 
+  date_retraite DateTime?
+  specialite   String? 
+  obs          String? @default("")
+  willaya_naiss String
+  commune      String
+  wilaya_bac   String
+  postal Int?
+  groupe_sanguin String?
+  sexe String
+  moy_bac Float
+  serie_bac String
+  date_naissance DateTime
+
+}
+
+
+model Professeur {
+  id_prof      Int       @id @default(autoincrement())
+  nom          String
+  prenom       String
+  email        String    @unique
+  mot_de_passe String
+  matieres     Matiere[] 
+}
+
+model Matiere {
+  id          Int      @id @default(autoincrement())
+  nom_matiere String
+  coefficient Int      @default(1)
+  situation   String
+  specialite  String 
+  professeurs Professeur[] 
+}
