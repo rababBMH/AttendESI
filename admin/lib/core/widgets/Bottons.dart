@@ -25,10 +25,10 @@ class Bottons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Colors matching your design
+   
     final List<Color> defaultGradient = [
-      const Color(0xFF1351FE), // blueColorE
-      const Color(0xFF04AAEF), // bleuColor1
+      const Color(0xFF1351FE), 
+      const Color(0xFF04AAEF),
     ];
 
     return Container(

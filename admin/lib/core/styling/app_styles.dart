@@ -3,17 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-
 class AppStyles {
-  static TextStyle white24w600 = GoogleFonts.inter(
+  static TextStyle white20w700 = GoogleFonts.inter(
     textStyle: TextStyle(
-      fontSize: 24.sp,
+      fontSize: 20.sp,
       color: AppColors.whiteColor,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
     ),
   );
   static TextStyle gridtext = GoogleFonts.inter(
-    fontSize: 25.sp,
+    fontSize: 30.sp,
     fontWeight: FontWeight.w700,
     foreground: Paint()
       ..shader = LinearGradient(
@@ -21,9 +20,9 @@ class AppStyles {
       ).createShader(Rect.fromLTWH(0.0, 0.0, 200.0, 70.0)),
   );
 
-  static TextStyle black13w500 = GoogleFonts.inter(
+  static TextStyle black18w500 = GoogleFonts.inter(
     textStyle: TextStyle(
-      fontSize: 13.sp,
+      fontSize: 18.sp,
       color: AppColors.blackColor,
       fontWeight: FontWeight.w500,
     ),
@@ -35,11 +34,11 @@ class AppStyles {
       fontWeight: FontWeight.w700,
     ),
   );
-  static TextStyle black15w600 = GoogleFonts.inter(
+  static TextStyle black25w500 = GoogleFonts.inter(
     textStyle: TextStyle(
-      fontSize: 15.sp,
+      fontSize: 18.sp,
       color: AppColors.blackColor,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w500,
     ),
   );
   static TextStyle grey20w500 = GoogleFonts.inter(

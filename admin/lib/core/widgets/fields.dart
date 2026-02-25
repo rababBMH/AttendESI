@@ -43,7 +43,7 @@ class _FieldsState extends State<Fields> {
         ),
       ),
       child: SizedBox(
-        width: widget.width ?? 380.w,
+        width: widget.width ?? 502.w,
         child: TextFormField(
           controller: widget.controller,
           validator: widget.validator,

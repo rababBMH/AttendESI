@@ -5,7 +5,6 @@ import 'package:admin/features/auth/otp_code.dart';
 import 'package:admin/features/auth/reset_password.dart';
 import 'package:go_router/go_router.dart';
 
-
 class RouterGenerator {
   static GoRouter routes = GoRouter(
     routes: [
@@ -34,12 +33,12 @@ class RouterGenerator {
         name: AppRoutes.login,
         builder: (context, state) => Login(),
       ),
-      GoRoute(
-        path: AppRoutes.forgetpassword,
-        name: AppRoutes.forgetpassword,
-        builder: (context, state) => ForgetPassword(),
-      ),
-      GoRoute(
+      // GoRoute(
+      // path: AppRoutes.forgetpassword,
+      //name: AppRoutes.forgetpassword,
+      // builder: (context, state) => ForgetPassword(),
+      //),
+      /*  GoRoute(
         path: AppRoutes.otpcode,
         name: AppRoutes.otpcode,
         builder: (context, state) => const OtpCode(),
@@ -48,7 +47,7 @@ class RouterGenerator {
         path: AppRoutes.resetpassword,
         name: AppRoutes.resetpassword,
         builder: (context, state) => const ResetPassword(),
-      ),
+      ),*/
     ],
     initialLocation: AppRoutes.login,
   );

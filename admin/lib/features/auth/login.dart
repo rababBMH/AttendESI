@@ -9,7 +9,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 
-
 class Login extends StatefulWidget {
   const Login({super.key});
 
@@ -19,10 +18,8 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> {
   final _formKey = GlobalKey<FormState>();
-
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -33,135 +30,28 @@ class _LoginState extends State<Login> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [Color(0xFF0276FE), Color(0xFF00B4EE)],
+      body: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Image.asset(
+              Images.logo,
+              fit: BoxFit.fill,
+              height: double.infinity,
             ),
           ),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 58.h,
-                left: 0,
-                right: 0,
-                child: Text(
-                  'Bienvenu!',
-                  textAlign: TextAlign.center,
-                  style: AppStyles.white24w600,
-                ),
+          Expanded(
+            flex: 1,
+            child: Center(
+              child: Column(
+                children: [
+                  const HeightSpace(135),
+                  Text("Bienvenue", style: AppStyles.gridtext),
+                ],
               ),
-              Positioned(
-                top: 150.h,
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(40),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 30.w),
-
-                    child: Form(
-                      key: _formKey,
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            SvgPicture.asset(
-                              Images.logo,
-                              height: 239.h,
-                              width: 329.w,
-                            ),
-                            HeightSpace(27),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                "Email",
-                                style: AppStyles.black13w500,
-                              ),
-                            ),
-                            HeightSpace(9),
-                            Fields(
-                              isPassword: false,
-                              title: "email@esi-sba.dz",
-                              controller: _emailController,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return "Veuillez entrer votre email";
-                                }
-
-                                if (!RegExp(
-                                  r'^[\w-\.]+@esi-sba\.dz$',
-                                ).hasMatch(value)) {
-                                  return "L'email doit se terminer par @esi-sba.dz";
-                                }
-                                return null;
-                              },
-                            ),
-                            HeightSpace(30),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                "Mot de passe",
-                                style: AppStyles.black13w500,
-                              ),
-                            ),
-                            HeightSpace(9),
-
-                            Fields(
-                              isPassword: true,
-                              title: "entrer votre mot de passe",
-                              controller: _passwordController,
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return "Mot de passe requis";
-                                }
-                                if (value.length < 8) {
-                                  return "Trop court (min 8)";
-                                }
-                                return null;
-                              },
-                            ),
-                            HeightSpace(39),
-                            InkWell(
-                              child: Text(
-                                "Mot de passe oublié ?",
-                                style: AppStyles.black15w600.copyWith(
-                                  fontSize: 14.sp,
-                                  color: const Color(0xFF357AE9),
-                                ),
-                              ),
-                            ),
-                            HeightSpace(80),
-                            Bottons(
-                              title: "Se connecter",
-                              textstyle: AppStyles.white24w700.copyWith(
-                                fontSize: 15.sp,
-                              ),
-                              onPress: () {
-                                if (_formKey.currentState!.validate()) {
-                                  context.push(AppRoutes.forgetpassword);
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
