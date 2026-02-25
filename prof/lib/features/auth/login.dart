@@ -17,13 +17,24 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Container(
-          // This creates the gradient background across the whole screen
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
@@ -57,55 +68,89 @@ class _LoginState extends State<Login> {
                   ),
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 30.w),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          SvgPicture.asset(
-                            Images.logo,
-                            height: 239.h,
-                            width: 329.w,
-                          ),
-                          HeightSpace(27),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text("Email", style: AppStyles.black13w500),
-                          ),
-                          HeightSpace(9),
-                          Fields(isPassword: false, title: "email@esi-sba.dz"),
-                          HeightSpace(30),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              "Mot de passe",
-                              style: AppStyles.black13w500,
+
+                    child: Form(
+                      key: _formKey,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            SvgPicture.asset(
+                              Images.logo,
+                              height: 239.h,
+                              width: 329.w,
                             ),
-                          ),
-                          HeightSpace(9),
-                          Fields(
-                            isPassword: true,
-                            title: "entrer votre mot de passe",
-                          ),
-                          HeightSpace(39),
-                          InkWell(
-                            child: Text(
-                              "Mot de passe oublié ?",
-                              style: AppStyles.black15w600.copyWith(
-                                fontSize: 14.sp,
-                                color: Color(0xFF357AE9),
+                            HeightSpace(27),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "Email",
+                                style: AppStyles.black13w500,
                               ),
                             ),
-                          ),
-                          HeightSpace(80),
-                          Bottons(
-                            title: "Se connecter",
-                            textstyle: AppStyles.white24w700.copyWith(
-                              fontSize: 15.sp,
+                            HeightSpace(9),
+                            Fields(
+                              isPassword: false,
+                              title: "email@esi-sba.dz",
+                              controller: _emailController,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return "Veuillez entrer votre email";
+                                }
+
+                                if (!RegExp(
+                                  r'^[\w-\.]+@esi-sba\.dz$',
+                                ).hasMatch(value)) {
+                                  return "L'email doit se terminer par @esi-sba.dz";
+                                }
+                                return null;
+                              },
                             ),
-                            onPress: () {
-                              context.push(AppRoutes.forgetpassword);
-                            },
-                          ),
-                        ],
+                            HeightSpace(30),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "Mot de passe",
+                                style: AppStyles.black13w500,
+                              ),
+                            ),
+                            HeightSpace(9),
+
+                            Fields(
+                              isPassword: true,
+                              title: "entrer votre mot de passe",
+                              controller: _passwordController,
+                              validator: (value) {
+                                if (value == null || value.isEmpty)
+                                  return "Mot de passe requis";
+                                if (value.length < 8)
+                                  return "Trop court (min 8)";
+                                return null;
+                              },
+                            ),
+                            HeightSpace(39),
+                            InkWell(
+                              child: Text(
+                                "Mot de passe oublié ?",
+                                style: AppStyles.black15w600.copyWith(
+                                  fontSize: 14.sp,
+                                  color: const Color(0xFF357AE9),
+                                ),
+                              ),
+                            ),
+                            HeightSpace(80),
+                            Bottons(
+                              title: "Se connecter",
+                              textstyle: AppStyles.white24w700.copyWith(
+                                fontSize: 15.sp,
+                              ),
+                              onPress: () {
+                                if (_formKey.currentState!.validate()) {
+                                  context.push(AppRoutes.forgetpassword);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

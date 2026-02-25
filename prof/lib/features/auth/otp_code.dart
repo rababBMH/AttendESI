@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
@@ -84,6 +85,8 @@ class _OtpCodeState extends State<OtpCode> {
                   HeightSpace(62),
                   // pinput widget
                   Pinput(
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     length: 6,
                     controller: pinController,
                     focusNode: focusNode,

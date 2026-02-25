@@ -24,17 +24,21 @@ class Fields extends StatefulWidget {
 
 class _FieldsState extends State<Fields> {
   bool change = true;
+  @override
+  void initState() {
+    super.initState();
+
+    change = widget.isPassword;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
         textSelectionTheme: TextSelectionThemeData(
-          cursorColor: AppColors.blueColorE, 
-          selectionHandleColor: AppColors.blueColorE, 
-          selectionColor: 
-           AppColors.blueColorE
-          .withOpacity(0.2), 
+          cursorColor: AppColors.blueColorE,
+          selectionHandleColor: AppColors.blueColorE,
+          selectionColor: AppColors.blueColorE.withOpacity(0.2),
         ),
       ),
       child: SizedBox(
@@ -43,8 +47,9 @@ class _FieldsState extends State<Fields> {
           controller: widget.controller,
           validator: widget.validator,
           obscureText: change,
-          cursorColor: AppColors.blueColorE, 
+          cursorColor: AppColors.blueColorE,
           decoration: InputDecoration(
+            errorStyle: TextStyle(fontSize: 12.sp),
             hintText: widget.title ?? "",
             hintStyle: AppStyles.grey20w500,
             contentPadding: EdgeInsets.symmetric(horizontal: 15.w),
