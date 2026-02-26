@@ -1,5 +1,5 @@
 import { AuthService } from './auth.service';
-import { AuthCredentialsDto } from './dto/create-auth.dto';
+import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, VerifyOtpDto } from './dto/create-auth.dto';
 export declare class AuthController {
     private readonly authService;
     constructor(authService: AuthService);
@@ -10,9 +10,26 @@ export declare class AuthController {
         expires_in: number;
         user: import("@supabase/auth-js").User;
     }>;
-    refresh(refreshToken: string): Promise<import("@supabase/auth-js").Session>;
+    refresh(refreshTokenDto: RefreshTokenDto): Promise<{
+        access_token: string;
+        refresh_token: string;
+        user: import("@supabase/auth-js").User;
+    }>;
     logOut(): Promise<{
         message: string;
     }>;
     sync(): Promise<any[]>;
+    sendOtp(sendOtpDto: SendOtpDto): Promise<{
+        message: string;
+    }>;
+    verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<{
+        user: import("@supabase/auth-js").User | null;
+        session: import("@supabase/auth-js").Session | null;
+    } | {
+        user: null;
+        session: null;
+    }>;
+    resetPassword(resetDto: ResetPasswordDto): Promise<{
+        message: string;
+    }>;
 }

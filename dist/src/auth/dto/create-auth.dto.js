@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.authCredentialsDtoemail = exports.forgotPasswordDto = exports.AuthCredentialsDto = void 0;
+exports.ResetPasswordDto = exports.VerifyOtpDto = exports.SendOtpDto = exports.RefreshTokenDto = exports.authCredentialsDtoemail = exports.forgotPasswordDto = exports.AuthCredentialsDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class AuthCredentialsDto {
@@ -66,7 +66,60 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.MinLength)(8),
     (0, swagger_1.ApiProperty)({ description: 'mot_de_passe de l\'étudiant' }),
     __metadata("design:type", String)
 ], authCredentialsDtoemail.prototype, "password", void 0);
+class RefreshTokenDto {
+    refresh_token;
+}
+exports.RefreshTokenDto = RefreshTokenDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+        description: 'The refresh token returned from login'
+    }),
+    __metadata("design:type", String)
+], RefreshTokenDto.prototype, "refresh_token", void 0);
+class SendOtpDto {
+    email;
+}
+exports.SendOtpDto = SendOtpDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '[email protected]' }),
+    (0, class_validator_1.IsEmail)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], SendOtpDto.prototype, "email", void 0);
+class VerifyOtpDto {
+    email;
+    token;
+}
+exports.VerifyOtpDto = VerifyOtpDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '[email protected]' }),
+    __metadata("design:type", String)
+], VerifyOtpDto.prototype, "email", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '123456' }),
+    __metadata("design:type", String)
+], VerifyOtpDto.prototype, "token", void 0);
+class ResetPasswordDto {
+    email;
+    token;
+    newPassword;
+}
+exports.ResetPasswordDto = ResetPasswordDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '[email protected]' }),
+    __metadata("design:type", String)
+], ResetPasswordDto.prototype, "email", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '123456', description: 'OTP recu par email' }),
+    __metadata("design:type", String)
+], ResetPasswordDto.prototype, "token", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: "Nouvelle mot de passe" }),
+    __metadata("design:type", String)
+], ResetPasswordDto.prototype, "newPassword", void 0);
 //# sourceMappingURL=create-auth.dto.js.map

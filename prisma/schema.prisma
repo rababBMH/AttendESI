@@ -6,15 +6,16 @@
 
 generator client {
   provider = "prisma-client-js"
+  
 }
-
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model etudiant {
   n_inscription_rand String  @id @unique
-  password      String
+  email         String  @unique
   nom          String
   prenom      String
   etablissement String @default("ESI-SBA")
@@ -42,7 +43,6 @@ model Professeur {
   nom          String
   prenom       String
   email        String    @unique
-  mot_de_passe String
   matieres     Matiere[] 
 }
 

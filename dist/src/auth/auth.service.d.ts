@@ -1,11 +1,12 @@
 import { OnModuleInit } from '@nestjs/common';
 import { SupabaseService } from './auth/supabase/supabase.service';
-import { AuthCredentialsDto } from './dto/create-auth.dto';
-import { forgotPasswordDto } from './dto/create-auth.dto';
+import { AuthCredentialsDto, ResetPasswordDto } from './dto/create-auth.dto';
+import { PrismaService } from '../prisma.service';
 export declare class AuthService implements OnModuleInit {
     private readonly supabaseService;
-    private prisma;
-    constructor(supabaseService: SupabaseService);
+    private readonly prisma;
+    constructor(supabaseService: SupabaseService, prisma: PrismaService);
+    onModuleInit(): Promise<void>;
     loginStudent(authCredentialsDto: AuthCredentialsDto): Promise<{
         message: string;
         access_token: string;
@@ -13,16 +14,26 @@ export declare class AuthService implements OnModuleInit {
         expires_in: number;
         user: import("@supabase/auth-js").User;
     }>;
-    refresh(refreshToken: string): Promise<import("@supabase/auth-js").Session>;
-    sendOTP(forgotPasswordDto: forgotPasswordDto): Promise<{
+    refreshToken(refreshToken: string): Promise<{
+        access_token: string;
+        refresh_token: string;
+        user: import("@supabase/auth-js").User;
+    }>;
+    sendOtp(email: string): Promise<{
         message: string;
     }>;
-    verifyOtpAndResetPassword(email: string, token: string, newPassword: string): Promise<{
-        message: string;
+    verifyResetOtp(email: string, token: string): Promise<{
+        user: import("@supabase/auth-js").User | null;
+        session: import("@supabase/auth-js").Session | null;
+    } | {
+        user: null;
+        session: null;
     }>;
     logoutStudent(): Promise<{
         message: string;
     }>;
     syncStudentsToAuth(): Promise<any[]>;
-    onModuleInit(): Promise<void>;
+    resetPassword(resetDto: ResetPasswordDto): Promise<{
+        message: string;
+    }>;
 }

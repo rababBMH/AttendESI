@@ -12,14 +12,26 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
 const supabase_service_1 = require("./auth/supabase/supabase.service");
+const prisma_service_1 = require("../prisma.service");
 let AuthService = class AuthService {
     supabaseService;
     prisma;
-    constructor(supabaseService) {
+    constructor(supabaseService, prisma) {
         this.supabaseService = supabaseService;
+        this.prisma = prisma;
+    }
+    async onModuleInit() {
+        console.log('🔄 Application started: Syncing students...');
+        try {
+            await this.syncStudentsToAuth();
+        }
+        catch (e) {
+            console.error('❌ Auto-sync failed:', e);
+        }
     }
     async loginStudent(authCredentialsDto) {
         const fackemail = `${authCredentialsDto.n_inscription}@esi-sba.dz`;
+        console.log(`Trying to login with Email: ${fackemail} and Password: ${authCredentialsDto.password}`);
         const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
             email: fackemail,
             password: authCredentialsDto.password,
@@ -35,43 +47,34 @@ let AuthService = class AuthService {
             user: data.user,
         };
     }
-    async refresh(refreshToken) {
+    async refreshToken(refreshToken) {
         const { data, error } = await this.supabaseService.client.auth.refreshSession({
             refresh_token: refreshToken,
         });
-        if (error)
-            throw new common_1.UnauthorizedException('session terminee, veuillez vous reconnecter');
-        return data.session;
-    }
-    async sendOTP(forgotPasswordDto) {
-        const { email } = forgotPasswordDto;
-        const { error } = await this.supabaseService.client.auth.signInWithOtp({
-            email: email,
-            options: {
-                shouldCreateUser: false,
-            },
-        });
         if (error) {
-            throw new common_1.BadRequestException('Erreur lors de l\'envoi du code: ' + error.message);
+            throw new common_1.UnauthorizedException('Invalid or expired refresh token');
         }
-        return { message: 'Le code OTP a été envoyé à votre email' };
+        return {
+            access_token: data.session?.access_token,
+            refresh_token: data.session?.refresh_token,
+            user: data.user,
+        };
     }
-    async verifyOtpAndResetPassword(email, token, newPassword) {
-        const { data, error: verifyError } = await this.supabaseService.client.auth.verifyOtp({
+    async sendOtp(email) {
+        const { data, error } = await this.supabaseService.client.auth.resetPasswordForEmail(email);
+        if (error)
+            throw new common_1.BadRequestException(error.message);
+        return { message: 'Reset code sent to your email' };
+    }
+    async verifyResetOtp(email, token) {
+        const { data, error } = await this.supabaseService.client.auth.verifyOtp({
             email,
             token,
             type: 'recovery',
         });
-        if (verifyError || !data.user) {
-            throw new common_1.UnauthorizedException('Code OTP invalide ou expiré');
-        }
-        const { error: updateError } = await this.supabaseService.client.auth.updateUser({
-            password: newPassword
-        });
-        if (updateError) {
-            throw new common_1.BadRequestException('Erreur lors de la mise à jour: ' + updateError.message);
-        }
-        return { message: 'Mot de passe réinitialisé avec succès' };
+        if (error)
+            throw new common_1.UnauthorizedException('Code invalid or expired');
+        return data;
     }
     async logoutStudent() {
         const { error } = await this.supabaseService.client.auth.signOut();
@@ -81,10 +84,16 @@ let AuthService = class AuthService {
     }
     async syncStudentsToAuth() {
         const students = await this.prisma.etudiant.findMany();
+        console.log(`📊 Found ${students.length} students in local database.`);
+        if (students.length === 0) {
+            console.warn('⚠️ No students found to sync. Please check your "etudiant" table content.');
+            return [];
+        }
         const results = [];
         for (const student of students) {
             const email = `${student.n_inscription_rand}@esi-sba.dz`;
             const password = student.n_inscription_rand;
+            console.log(`🔄 Syncing: ${student.nom} ${student.prenom}...`);
             const { data, error } = await this.supabaseService.client.auth.admin.createUser({
                 email: email,
                 password: password,
@@ -96,28 +105,38 @@ let AuthService = class AuthService {
                 }
             });
             if (error) {
+                console.error(`❌ Failed for ${email}:`, error.message);
                 results.push({ email, status: 'Error', message: error.message });
             }
             else {
                 results.push({ email, status: 'Success', userId: data.user.id });
             }
         }
+        console.log('✅ Sync process finished.');
         return results;
     }
-    async onModuleInit() {
-        console.log('🔄 Application started: Syncing students to Supabase...');
-        try {
-            await this.syncStudentsToAuth();
-            console.log('✅ Auto-sync completed successfully.');
+    async resetPassword(resetDto) {
+        const { data, error: verifyError } = await this.supabaseService.client.auth.verifyOtp({
+            email: resetDto.email,
+            token: resetDto.token,
+            type: 'recovery',
+        });
+        if (verifyError) {
+            console.log('Supabase Error Detailed:', verifyError);
+            throw new common_1.UnauthorizedException('Le code est invalide ou a expiré');
         }
-        catch (error) {
-            console.error('❌ Auto-sync failed on startup:', error.message);
+        const { error: updateError } = await this.supabaseService.client.auth.updateUser({
+            password: resetDto.newPassword,
+        });
+        if (updateError) {
+            throw new common_1.BadRequestException(`Erreur lors de la mise à jour du mot de passe: ${updateError.message}`);
         }
+        return { message: 'Réinitialisation du mot de passe réussie' };
     }
 };
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [supabase_service_1.SupabaseService])
+    __metadata("design:paramtypes", [supabase_service_1.SupabaseService, prisma_service_1.PrismaService])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

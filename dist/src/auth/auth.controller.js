@@ -26,14 +26,23 @@ let AuthController = class AuthController {
     findAll(AuthCredentialsDto) {
         return this.authService.loginStudent(AuthCredentialsDto);
     }
-    async refresh(refreshToken) {
-        return await this.authService.refresh(refreshToken);
+    async refresh(refreshTokenDto) {
+        return await this.authService.refreshToken(refreshTokenDto.refresh_token);
     }
     async logOut() {
         return this.authService.logoutStudent();
     }
     async sync() {
         return await this.authService.syncStudentsToAuth();
+    }
+    async sendOtp(sendOtpDto) {
+        return this.authService.sendOtp(sendOtpDto.email);
+    }
+    async verifyOtp(verifyOtpDto) {
+        return this.authService.verifyResetOtp(verifyOtpDto.email, verifyOtpDto.token);
+    }
+    async resetPassword(resetDto) {
+        return await this.authService.resetPassword(resetDto);
     }
 };
 exports.AuthController = AuthController;
@@ -50,10 +59,10 @@ __decorate([
 ], AuthController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)('refresh'),
-    (0, swagger_1.ApiOperation)({ summary: 'Refresh the JWT token' }),
-    __param(0, (0, common_1.Body)('refreshToken')),
+    (0, swagger_1.ApiOperation)({ summary: 'Refresh access token' }),
+    __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [create_auth_dto_1.RefreshTokenDto]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "refresh", null);
 __decorate([
@@ -73,6 +82,28 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "sync", null);
+__decorate([
+    (0, common_1.Post)('send-otp'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_auth_dto_1.SendOtpDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "sendOtp", null);
+__decorate([
+    (0, common_1.Post)('verify-otp'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_auth_dto_1.VerifyOtpDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "verifyOtp", null);
+__decorate([
+    (0, common_1.Post)('reset-password'),
+    (0, swagger_1.ApiOperation)({ summary: 'Réinitialiser le mot de passe' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_auth_dto_1.ResetPasswordDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "resetPassword", null);
 exports.AuthController = AuthController = __decorate([
     (0, common_1.Controller)('authStudent'),
     __metadata("design:paramtypes", [auth_service_1.AuthService])

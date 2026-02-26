@@ -1,0 +1,98 @@
+import { ApiProperty } from "@nestjs/swagger";
+import { IsString, MinLength,MaxLength,IsNotEmpty, IsEmail, Min} from "class-validator";
+
+
+
+export class AuthCredentialsDto {
+    @ApiProperty({
+         example: '123456346518',
+         description: 'numéro d\'inscription de l\'étudiant avec 12 chiffres'
+    })
+   @IsString()
+   @IsNotEmpty()
+   @MinLength(12)
+   @MaxLength(12)
+   n_inscription: string;
+
+    @IsString()
+    @IsNotEmpty()
+    @ApiProperty({ description: 'mot_de_passe de l\'étudiant' })
+    password: string;
+}
+export class forgotPasswordDto {
+    @ApiProperty({
+        example: 'user@esi-sba.dz',
+        description: 'email de l\'étudiant dont on veut réinitialiser le mot de passe'
+    })
+    @IsString()
+    @IsNotEmpty()
+    email: string;
+}
+export class authCredentialsDtoemail{
+    @ApiProperty({
+         example: 'user@esi-sba.dz',
+         description: 'email de l\'enseignant/admin/scolarite '
+    })
+   @IsString()
+   @IsNotEmpty()
+   @MinLength(12)
+   @MaxLength(12)
+   email: string;
+
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(8)
+  @ApiProperty({ description: 'mot_de_passe de l\'étudiant' })
+  password: string;
+}
+
+export class RefreshTokenDto {
+  @ApiProperty({ 
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...', 
+    description: 'The refresh token returned from login' 
+  })
+  refresh_token: string;
+}
+
+export class SendOtpDto { 
+  @ApiProperty({ example: '[email protected]' })
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+}
+
+export class VerifyOtpDto {
+  @ApiProperty({ example: 'aaa@gmail.com' , description: 'Email de l\'étudiant' })
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+  @MaxLength(6)
+  @MinLength(6)
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: '123456' , description: 'OTP recu par email' })
+  otp: string;
+}
+
+export class ResetPasswordDto {
+
+  @ApiProperty({ example: 'aaa@gmail.com' , description: 'Email de l\'étudiant' })
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+  
+
+  @MaxLength(6)
+  @MinLength(6)
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: '123456' , description: 'OTP recu par email' })
+  otp: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(8)
+  @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe" })
+  newPassword: string;
+}

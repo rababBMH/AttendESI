@@ -12,6 +12,7 @@ const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
 const auth_module_1 = require("./auth/auth.module");
 const config_1 = require("@nestjs/config");
+const supabase_service_1 = require("./auth/auth/supabase/supabase.service");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -21,7 +22,7 @@ exports.AppModule = AppModule = __decorate([
                 isGlobal: true,
             })],
         controllers: [app_controller_1.AppController],
-        providers: [app_service_1.AppService],
+        providers: [app_service_1.AppService, supabase_service_1.SupabaseService],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map
