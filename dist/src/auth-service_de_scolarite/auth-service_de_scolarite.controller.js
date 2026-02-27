@@ -1,0 +1,99 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AuthServiceDeScolariteController = void 0;
+const common_1 = require("@nestjs/common");
+const auth_service_de_scolarite_service_1 = require("./auth-service_de_scolarite.service");
+const create_auth_service_de_scolarite_dto_1 = require("./dto/create-auth-service_de_scolarite.dto");
+const swagger_1 = require("@nestjs/swagger");
+const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
+let AuthServiceDeScolariteController = class AuthServiceDeScolariteController {
+    authServiceDeScolariteService;
+    constructor(authServiceDeScolariteService) {
+        this.authServiceDeScolariteService = authServiceDeScolariteService;
+    }
+    findAll(AuthCredentialsDto) {
+        return this.authServiceDeScolariteService.loginScolarite(AuthCredentialsDto);
+    }
+    async logOut() {
+        return this.authServiceDeScolariteService.logOut();
+    }
+    async sync() {
+        return await this.authServiceDeScolariteService.sync();
+    }
+    sendOtp(email) {
+        return this.authServiceDeScolariteService.sendOTP(email);
+    }
+    verifyOtp(verifyOtpDto) {
+        return this.authServiceDeScolariteService.verifyOTP(verifyOtpDto.email, verifyOtpDto.otp);
+    }
+    resetPassword(resetPasswordDto) {
+        return this.authServiceDeScolariteService.resetPassword(resetPasswordDto);
+    }
+};
+exports.AuthServiceDeScolariteController = AuthServiceDeScolariteController;
+__decorate([
+    (0, common_1.Post)('logIn'),
+    (0, swagger_1.ApiOperation)({ summary: 'Login and receive a JWT token' }),
+    (0, swagger_1.ApiBody)({ type: create_auth_service_de_scolarite_dto_1.CreateAuthServiceDeScolariteDto }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Login successful, returns JWT' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Invalid credentials' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_auth_service_de_scolarite_dto_1.CreateAuthServiceDeScolariteDto]),
+    __metadata("design:returntype", void 0)
+], AuthServiceDeScolariteController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.Post)('logOut'),
+    (0, swagger_1.ApiOperation)({ summary: 'Logout the current user' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Logout successful' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Unauthorized - invalid token' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AuthServiceDeScolariteController.prototype, "logOut", null);
+__decorate([
+    (0, common_1.Post)('sync-professors'),
+    (0, swagger_1.ApiOperation)({ summary: 'Sync all professors from DB to Supabase Auth' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AuthServiceDeScolariteController.prototype, "sync", null);
+__decorate([
+    (0, common_1.Post)('send-otp'),
+    __param(0, (0, common_1.Body)('email')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], AuthServiceDeScolariteController.prototype, "sendOtp", null);
+__decorate([
+    (0, common_1.Post)('verify-otp'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AuthServiceDeScolariteController.prototype, "verifyOtp", null);
+__decorate([
+    (0, common_1.Post)('reset-password'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_auth_service_de_scolarite_dto_1.ResetPasswordDto]),
+    __metadata("design:returntype", void 0)
+], AuthServiceDeScolariteController.prototype, "resetPassword", null);
+exports.AuthServiceDeScolariteController = AuthServiceDeScolariteController = __decorate([
+    (0, common_1.Controller)('auth-service-de-scolarite'),
+    __metadata("design:paramtypes", [auth_service_de_scolarite_service_1.AuthServiceDeScolariteService])
+], AuthServiceDeScolariteController);
+//# sourceMappingURL=auth-service_de_scolarite.controller.js.map

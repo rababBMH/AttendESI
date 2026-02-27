@@ -10,9 +10,12 @@ exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
-const auth_module_1 = require("./auth/auth.module");
+const auth_module_1 = require("./auth-student/auth.module");
 const config_1 = require("@nestjs/config");
-const supabase_service_1 = require("./auth/auth/supabase/supabase.service");
+const supabase_service_1 = require("./auth-student/auth/supabase/supabase.service");
+const auth_prof_module_1 = require("./auth-prof/auth-prof.module");
+const auth_service_de_scolarite_module_1 = require("./auth-service_de_scolarite/auth-service_de_scolarite.module");
+const auth_admin_module_1 = require("./auth-admin/auth-admin.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -20,7 +23,7 @@ exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [auth_module_1.AuthModule, config_1.ConfigModule.forRoot({
                 isGlobal: true,
-            })],
+            }), auth_prof_module_1.AuthProfModule, auth_service_de_scolarite_module_1.AuthServiceDeScolariteModule, auth_admin_module_1.AuthAdminModule],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService, supabase_service_1.SupabaseService],
     })

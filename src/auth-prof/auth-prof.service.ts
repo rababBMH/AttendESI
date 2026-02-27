@@ -3,14 +3,26 @@ import { CreateAuthProfDto } from './dto/create-auth-prof.dto';
 import { UpdateAuthProfDto } from './dto/update-auth-prof.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
+import { AuthService } from '../auth-student/auth.service';
+import { ResetPasswordDto} from './dto/create-auth-prof.dto';
 @Injectable()
 export class EnseignantService {
-  supabaseService: any;
+  supabaseService: SupabaseService;
   constructor(
     private prisma: PrismaService,
-    private supabase: SupabaseService, 
+    private supabase: SupabaseService,
+    private authService: AuthService
   ) {}
 
+  async onModuleInit() {
+    console.log('🔄 Application started: Syncing Professeurs...');
+    try {
+      
+      await this.syncProfToAuth();
+    } catch (e) {
+      console.error('❌ Auto-sync failed:', e);
+    }
+  }
  // auth.service.ts
 
 async loginProf(loginDto: CreateAuthProfDto) {
@@ -27,9 +39,21 @@ async loginProf(loginDto: CreateAuthProfDto) {
   return {
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
+    role: 'professor',
     user: data.user,
   };
 }
+  
+// SEND OTP CODE 
+ async sendOtp(email: string) {
+  return this.authService.sendOtp(email);
+}
+
+///VERIFIER OTP
+async verifyOtp(email: string, otp: string) {
+  return this.authService.verifyResetOtp(email, otp);
+}
+
 ///LOGOUT professeur
 async logoutProf() {
   const { error } = await this.supabaseService.client.auth.signOut();
@@ -38,6 +62,26 @@ async logoutProf() {
 
   return { message: 'Déconnexion réussie' };
 }
+
+////refresh token
+  async refreshToken(refreshToken: string) {
+  const { data, error } = await this.supabaseService.client.auth.refreshSession({
+    refresh_token: refreshToken,
+  });
+
+  if (error || !data.session) {
+    throw new UnauthorizedException('Invalid or expired refresh token');
+  }
+
+  return {
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+    expires_in: data.session.expires_in,
+    role: 'professor', 
+    user: data.user,
+  };
+}
+
 
 ///student to auth
 async syncProfToAuth() {
@@ -56,12 +100,9 @@ async syncProfToAuth() {
     for (const professor of professors) {
 
       const email = professor.email;
-      const password = professor.mot_de_passe;
-
       console.log(`🔄 Syncing: ${professor.nom} ${professor.prenom}...`);
       const { data, error } = await this.supabaseService.client.auth.admin.createUser({
         email: email,
-        password: password,
         email_confirm: true,
         user_metadata: {
           nom: professor.nom,
@@ -79,5 +120,10 @@ async syncProfToAuth() {
 
     console.log('✅ Sync process finished.');
     return results;
+}
+
+///RESET PASSWORD
+async resetPassword(resetPasswordDto: ResetPasswordDto) {
+  return this.authService.resetPassword(resetPasswordDto);
 }
 }

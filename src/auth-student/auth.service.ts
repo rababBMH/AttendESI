@@ -19,12 +19,19 @@ export class AuthService implements OnModuleInit{
   }
 // Login student
   async loginStudent(authCredentialsDto: AuthCredentialsDto) {
-    const fackemail=`${authCredentialsDto.n_inscription}@esi-sba.dz`
-    console.log(`Trying to login with Email: ${fackemail} and Password: ${authCredentialsDto.password}`);
-    const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
-      email: fackemail,
-      password: authCredentialsDto.password,
+    const student = await this.prisma.etudiant.findUnique({
+      where: { n_inscription_rand: authCredentialsDto.n_inscription }
     });
+
+  if (!student) {
+    throw new UnauthorizedException('n_inscription est introuvable');
+  }
+
+  
+  const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
+    email: student.email, 
+    password: authCredentialsDto.password,
+  });
 
     if (error) {
       throw new UnauthorizedException('L\'email ou le mot de passe est incorrect');
@@ -32,6 +39,7 @@ export class AuthService implements OnModuleInit{
 
     return {
       message: "connexion réussie",
+      role: 'student',
       access_token: data.session.access_token,
       refresh_token: data.session.refresh_token,
       expires_in: data.session.expires_in,
@@ -44,13 +52,15 @@ export class AuthService implements OnModuleInit{
     refresh_token: refreshToken,
   });
 
-  if (error) {
+  if (error || !data.session) {
     throw new UnauthorizedException('Invalid or expired refresh token');
   }
 
   return {
-    access_token: data.session?.access_token,
-    refresh_token: data.session?.refresh_token,
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+    expires_in: data.session.expires_in,
+    role: 'student', 
     user: data.user,
   };
 }
@@ -101,12 +111,10 @@ async syncStudentsToAuth() {
     for (const student of students) {
       
       const email = `${student.n_inscription_rand}@esi-sba.dz`;
-      const password = student.n_inscription_rand;
 
       console.log(`🔄 Syncing: ${student.nom} ${student.prenom}...`);
       const { data, error } = await this.supabaseService.client.auth.admin.createUser({
         email: email,
-        password: password,
         email_confirm: true,
         user_metadata: {
           nom: student.nom,

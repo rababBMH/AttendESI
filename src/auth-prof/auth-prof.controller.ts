@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { EnseignantService } from './auth-prof.service';
-import { CreateAuthProfDto } from './dto/create-auth-prof.dto';
+import { CreateAuthProfDto, ResetPasswordDto } from './dto/create-auth-prof.dto';
 import { UpdateAuthProfDto } from './dto/update-auth-prof.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
@@ -34,5 +34,20 @@ export class AuthProfController {
   @ApiOperation({ summary: 'Sync all professors from DB to Supabase Auth' })
   async sync() {
     return await this.authProfService.syncProfToAuth();
+  }
+
+  @Post('send-otp')
+  sendOtp(@Body('email') email: string) {
+    return this.authProfService.sendOtp(email);
+  }
+
+  @Post('verify-otp')
+  verifyOtp(@Body() verifyOtpDto: { email: string; otp: string }) {
+    return this.authProfService.verifyOtp(verifyOtpDto.email, verifyOtpDto.otp);
+  }
+
+  @Post('reset-password')
+  resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+    return this.authProfService.resetPassword(resetPasswordDto);
   }
 }
