@@ -35,7 +35,7 @@ class ResetPasswordDto {
 }
 exports.ResetPasswordDto = ResetPasswordDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'aaa@gmail.com', description: 'Email de l\'étudiant' }),
+    (0, swagger_1.ApiProperty)({ example: 'aaa@esi-sba.dz', description: 'Email de professeur' }),
     (0, class_validator_1.IsEmail)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)

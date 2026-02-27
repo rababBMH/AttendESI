@@ -14,7 +14,7 @@ export class CreateAuthProfDto {
 }
 export class ResetPasswordDto {
 
-  @ApiProperty({ example: 'aaa@gmail.com' , description: 'Email de l\'étudiant' })
+  @ApiProperty({ example: 'aaa@esi-sba.dz' , description: 'Email de professeur' })
   @IsEmail()
   @IsNotEmpty()
   email: string;
