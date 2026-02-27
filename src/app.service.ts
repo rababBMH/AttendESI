@@ -19,13 +19,13 @@ export class AppService implements OnModuleInit {
     return regex.test(uuid);
   }
 
- // app.service.ts
+
 
 async syncAll() {
   try {
-    // تأكدي أن الأسماء هنا تطابق أسماء الـ Models في schema.prisma بدقة
+   
     await this.syncTable('etudiant', 'student');
-    await this.syncTable('professeur', 'teacher'); // أو 'Professeur' حسب تسميتك
+    await this.syncTable('professeur', 'teacher'); 
     await this.syncTable('admin', 'admin');
     await this.syncTable('serviceScolarite', 'admin_scolarite');
 
@@ -36,7 +36,7 @@ async syncAll() {
 }
 
 private async syncTable(modelName: string, role: string) {
-  // تحويل اسم الموديل ليتوافق مع Prisma (مثلاً Etudiant -> etudiant)
+ 
   const prismaModel = modelName.charAt(0).toLowerCase() + modelName.slice(1);
   const model = this.prisma[prismaModel];
   
@@ -45,11 +45,11 @@ private async syncTable(modelName: string, role: string) {
   const records = await model.findMany();
 
   for (const record of records) {
-    // إذا كان الـ ID الحالي ليس UUID (يعني لم يتم مزامنته بعد)
+   
     if (!this.isValidUUID(record.id)) {
       console.log(`🔄 Syncing ${role}: ${record.email}...`);
 
-      // 1. التأكد من وجود المستخدم في Supabase أو إنشاؤه
+   
       const { data, error } = await this.supabase.client.auth.admin.createUser({
         email: record.email,
         password: record.password || 'Temp123456!',
@@ -65,11 +65,9 @@ private async syncTable(modelName: string, role: string) {
         userId = existingUser?.id;
       }
 
-      // 2. تحديث الـ ID في قاعدة البيانات باستخدام Raw SQL
+      
       if (userId) {
         try {
-          // نستخدم الـ email كمرجع ثابت للتحديث
-          // ملاحظة: تأكدي أن اسم الجدول في قاعدة البيانات هو "Etudiant" (حساس لحالة الأحرف)
           await this.prisma.$executeRawUnsafe(
             `UPDATE "${modelName}" SET id = $1 WHERE email = $2`,
             userId,

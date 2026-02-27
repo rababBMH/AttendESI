@@ -78,7 +78,7 @@ export class AuthAdminService  {
     console.log(`📊 Found ${Admins.length} admins in local database.`);
 
     if (Admins.length === 0) {
-      console.warn('⚠️ No admins found to sync. Please check your "Admin" table content.');
+      console.warn(' No admins found to sync. Please check your "Admin" table content.');
       return [];
     }
 
@@ -100,7 +100,7 @@ export class AuthAdminService  {
       });
 
       if (error) {
-        console.error(`❌ Failed for ${email}:`, error.message);
+        console.error(` Failed for ${email}:`, error.message);
         results.push({ email, status: 'Error', message: error.message });
       } else {
         results.push({ email, status: 'Success', userId: data.user.id });

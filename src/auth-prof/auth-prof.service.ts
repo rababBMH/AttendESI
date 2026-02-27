@@ -103,7 +103,7 @@ async syncProfToAuth() {
       });
 
       if (error) {
-        console.error(`❌ Failed for ${email}:`, error.message);
+        console.error(` Failed for ${email}:`, error.message);
         results.push({ email, status: 'Error', message: error.message });
       } else {
         results.push({ email, status: 'Success', userId: data.user.id });
