@@ -5,10 +5,11 @@ import { AuthModule } from './auth-student/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { SupabaseService } from './auth-student/auth/supabase/supabase.service';
 import { AuthProfModule } from './auth-prof/auth-prof.module';
+import { AuthServiceDeScolariteModule } from './auth-service_de_scolarite/auth-service_de_scolarite.module';
 @Module({
   imports: [AuthModule, ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule],
+  }), AuthProfModule, AuthServiceDeScolariteModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService],
 })
