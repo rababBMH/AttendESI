@@ -1,5 +1,6 @@
 import { AuthAdminService } from './auth-admin.service';
 import { CreateAuthAdminDto, ResetPasswordDto } from './dto/create-auth-admin.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 export declare class AuthAdminController {
     private readonly authAdminService;
     constructor(authAdminService: AuthAdminService);
@@ -13,13 +14,10 @@ export declare class AuthAdminController {
         message: string;
     }>;
     sync(): Promise<any[]>;
-    sendOtp(email: string): Promise<{
+    sendOtp(sendOtpDto: SendOtpDto): Promise<{
         message: string;
     }>;
-    verifyOtp(verifyOtpDto: {
-        email: string;
-        otp: string;
-    }): Promise<{
+    verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<{
         user: import("@supabase/auth-js").User | null;
         session: import("@supabase/auth-js").Session | null;
     } | {

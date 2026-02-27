@@ -20,15 +20,6 @@ let AuthService = class AuthService {
         this.supabaseService = supabaseService;
         this.prisma = prisma;
     }
-    async onModuleInit() {
-        console.log('🔄 Application started: Syncing students...');
-        try {
-            await this.syncStudentsToAuth();
-        }
-        catch (e) {
-            console.error('❌ Auto-sync failed:', e);
-        }
-    }
     async loginStudent(authCredentialsDto) {
         const student = await this.prisma.etudiant.findUnique({
             where: { n_inscription_rand: authCredentialsDto.n_inscription }

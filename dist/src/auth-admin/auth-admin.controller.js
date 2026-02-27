@@ -18,6 +18,7 @@ const auth_admin_service_1 = require("./auth-admin.service");
 const create_auth_admin_dto_1 = require("./dto/create-auth-admin.dto");
 const swagger_1 = require("@nestjs/swagger");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
+const create_auth_dto_1 = require("../auth-student/dto/create-auth.dto");
 let AuthAdminController = class AuthAdminController {
     authAdminService;
     constructor(authAdminService) {
@@ -32,11 +33,11 @@ let AuthAdminController = class AuthAdminController {
     sync() {
         return this.authAdminService.sync();
     }
-    sendOtp(email) {
-        return this.authAdminService.sendOtp(email);
+    sendOtp(sendOtpDto) {
+        return this.authAdminService.sendOtp(sendOtpDto);
     }
     verifyOtp(verifyOtpDto) {
-        return this.authAdminService.verifyOtp(verifyOtpDto.email, verifyOtpDto.otp);
+        return this.authAdminService.verifyOtp(verifyOtpDto);
     }
     resetPassword(resetPasswordDto) {
         return this.authAdminService.resetPassword(resetPasswordDto);
@@ -72,16 +73,16 @@ __decorate([
 ], AuthAdminController.prototype, "sync", null);
 __decorate([
     (0, common_1.Post)('send-otp'),
-    __param(0, (0, common_1.Body)('email')),
+    __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [create_auth_dto_1.SendOtpDto]),
     __metadata("design:returntype", void 0)
 ], AuthAdminController.prototype, "sendOtp", null);
 __decorate([
     (0, common_1.Post)('verify-otp'),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [create_auth_dto_1.VerifyOtpDto]),
     __metadata("design:returntype", void 0)
 ], AuthAdminController.prototype, "verifyOtp", null);
 __decorate([

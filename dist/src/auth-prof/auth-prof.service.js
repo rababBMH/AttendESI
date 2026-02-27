@@ -24,15 +24,6 @@ let EnseignantService = class EnseignantService {
         this.supabase = supabase;
         this.authService = authService;
     }
-    async onModuleInit() {
-        console.log('🔄 Application started: Syncing Professeurs...');
-        try {
-            await this.syncProfToAuth();
-        }
-        catch (e) {
-            console.error('❌ Auto-sync failed:', e);
-        }
-    }
     async loginProf(loginDto) {
         const { data, error } = await this.supabase.client.auth.signInWithPassword({
             email: loginDto.email,
@@ -48,11 +39,11 @@ let EnseignantService = class EnseignantService {
             user: data.user,
         };
     }
-    async sendOtp(email) {
-        return this.authService.sendOtp(email);
+    async sendOtp(SendOtpDto) {
+        return this.authService.sendOtp(SendOtpDto.email);
     }
-    async verifyOtp(email, otp) {
-        return this.authService.verifyResetOtp(email, otp);
+    async verifyOtp(VerifyOtpDto) {
+        return this.authService.verifyResetOtp(VerifyOtpDto.email, VerifyOtpDto.otp);
     }
     async logoutProf() {
         const { error } = await this.supabaseService.client.auth.signOut();

@@ -4,6 +4,7 @@ import { CreateAuthAdminDto, ResetPasswordDto } from './dto/create-auth-admin.dt
 import { UpdateAuthAdminDto } from './dto/update-auth-admin.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 
 
 @Controller('auth-admin')
@@ -34,13 +35,13 @@ export class AuthAdminController {
   }
 
   @Post('send-otp')
-  sendOtp(@Body('email') email: string) {
-    return this.authAdminService.sendOtp(email);
+  sendOtp(@Body() sendOtpDto: SendOtpDto) {
+    return this.authAdminService.sendOtp(sendOtpDto);
   }
 
   @Post('verify-otp')
-  verifyOtp(@Body() verifyOtpDto: { email: string; otp: string }) {
-    return this.authAdminService.verifyOtp(verifyOtpDto.email, verifyOtpDto.otp);
+  verifyOtp(@Body() verifyOtpDto: VerifyOtpDto) {
+    return this.authAdminService.verifyOtp(verifyOtpDto);
   }
 
   @Post('reset-password')

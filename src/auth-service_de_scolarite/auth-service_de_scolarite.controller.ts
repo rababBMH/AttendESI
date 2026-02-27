@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { AuthServiceDeScolariteService } from './auth-service_de_scolarite.service';
 import { CreateAuthServiceDeScolariteDto, ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
-import { UpdateAuthServiceDeScolariteDto } from './dto/update-auth-service_de_scolarite.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 
@@ -37,13 +37,13 @@ export class AuthServiceDeScolariteController {
   }
 
   @Post('send-otp')
-  sendOtp(@Body('email') email: string) {
-    return this.authServiceDeScolariteService.sendOTP(email);
+  sendOtp(@Body() sendOtpDto: SendOtpDto) {
+    return this.authServiceDeScolariteService.sendOTP(sendOtpDto);
   }
 
   @Post('verify-otp')
-  verifyOtp(@Body() verifyOtpDto: { email: string; otp: string }) {
-    return this.authServiceDeScolariteService.verifyOTP(verifyOtpDto.email, verifyOtpDto.otp);
+  verifyOtp(@Body() verifyOtpDto: VerifyOtpDto) {
+    return this.authServiceDeScolariteService.verifyOTP(verifyOtpDto);
   }
 
   @Post('reset-password')

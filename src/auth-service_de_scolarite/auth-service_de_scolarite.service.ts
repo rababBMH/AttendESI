@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { AuthService } from '../auth-student/auth.service';
 import { ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 @Injectable()
 export class AuthServiceDeScolariteService {
   supabaseService: any;
@@ -52,12 +53,12 @@ export class AuthServiceDeScolariteService {
 }
 
 ///SEND OTP
-    async sendOTP(email: string) {
-      return this.authService.sendOtp(email);
+    async sendOTP(sendOtpDto: SendOtpDto) {
+      return this.authService.sendOtp(sendOtpDto.email);
     }
 ////VERIFIER OTP
-  async verifyOTP(email: string, otp: string) {
-    return this.authService.verifyResetOtp(email, otp);
+  async verifyOTP(verifyOtpDto: VerifyOtpDto) {
+    return this.authService.verifyResetOtp(verifyOtpDto.email, verifyOtpDto.otp);
   }
 
   ////LogOut SERVICE DE SCOLARITE

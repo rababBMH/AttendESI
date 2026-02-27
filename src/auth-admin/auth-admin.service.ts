@@ -5,21 +5,14 @@ import { EnseignantService } from '../auth-prof/auth-prof.service';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { ResetPasswordDto } from './dto/create-auth-admin.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 @Injectable()
-export class AuthAdminService  implements OnModuleInit {
+export class AuthAdminService  {
   supabaseService: any;
   
   constructor(private readonly enseignantService: EnseignantService,private prisma: PrismaService,
     private supabase: SupabaseService, ) {}
-     async onModuleInit() {
-    console.log('🔄 Application started: Syncing admins...');
-    try {
-
-      await this.sync();
-    } catch (e) {
-      console.error('❌ Auto-sync failed:', e);
-    }
-  }
+     
   async loginAdmin(loginDto: CreateAuthAdminDto) {
   const admin = await this.prisma.admin.findUnique({
     where: { email: loginDto.email }
@@ -65,13 +58,13 @@ export class AuthAdminService  implements OnModuleInit {
   }
 
   ////SEND OTP CODE
-  async sendOtp(email: string) {
-    return this.enseignantService.sendOtp(email);
+  async sendOtp(SendOtpDto: SendOtpDto) {
+    return this.enseignantService.sendOtp(SendOtpDto);
   }
 
   ///VERIFIER OTP
-  async verifyOtp(email: string, otp: string) {
-    return this.enseignantService.verifyOtp(email, otp);
+  async verifyOtp(VerifyOtpDto: VerifyOtpDto) {
+    return this.enseignantService.verifyOtp(VerifyOtpDto);
   }
 
   ////RESET PASSWORD

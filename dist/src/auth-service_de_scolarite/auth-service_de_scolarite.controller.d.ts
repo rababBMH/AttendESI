@@ -1,5 +1,6 @@
 import { AuthServiceDeScolariteService } from './auth-service_de_scolarite.service';
 import { CreateAuthServiceDeScolariteDto, ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 export declare class AuthServiceDeScolariteController {
     private readonly authServiceDeScolariteService;
     constructor(authServiceDeScolariteService: AuthServiceDeScolariteService);
@@ -13,13 +14,10 @@ export declare class AuthServiceDeScolariteController {
         message: string;
     }>;
     sync(): Promise<any[]>;
-    sendOtp(email: string): Promise<{
+    sendOtp(sendOtpDto: SendOtpDto): Promise<{
         message: string;
     }>;
-    verifyOtp(verifyOtpDto: {
-        email: string;
-        otp: string;
-    }): Promise<{
+    verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<{
         user: import("@supabase/auth-js").User | null;
         session: import("@supabase/auth-js").Session | null;
     } | {

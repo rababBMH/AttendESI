@@ -9,8 +9,6 @@ async function bootstrap() {
     .setTitle('AttendESI API')
     .setDescription('API documentation for AttendESI project')
     .setVersion('1.0')
-    // Optional: add Bearer auth if you use JWT
-    // .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

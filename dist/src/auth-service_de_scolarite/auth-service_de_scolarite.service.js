@@ -61,11 +61,11 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
             user: data.user,
         };
     }
-    async sendOTP(email) {
-        return this.authService.sendOtp(email);
+    async sendOTP(sendOtpDto) {
+        return this.authService.sendOtp(sendOtpDto.email);
     }
-    async verifyOTP(email, otp) {
-        return this.authService.verifyResetOtp(email, otp);
+    async verifyOTP(verifyOtpDto) {
+        return this.authService.verifyResetOtp(verifyOtpDto.email, verifyOtpDto.otp);
     }
     async logOut() {
         return this.enseignantService.logoutProf();

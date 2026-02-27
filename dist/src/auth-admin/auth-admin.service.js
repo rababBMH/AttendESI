@@ -24,15 +24,6 @@ let AuthAdminService = class AuthAdminService {
         this.prisma = prisma;
         this.supabase = supabase;
     }
-    async onModuleInit() {
-        console.log('🔄 Application started: Syncing admins...');
-        try {
-            await this.sync();
-        }
-        catch (e) {
-            console.error('❌ Auto-sync failed:', e);
-        }
-    }
     async loginAdmin(loginDto) {
         const admin = await this.prisma.admin.findUnique({
             where: { email: loginDto.email }
@@ -70,11 +61,11 @@ let AuthAdminService = class AuthAdminService {
     async logOut() {
         return this.enseignantService.logoutProf();
     }
-    async sendOtp(email) {
-        return this.enseignantService.sendOtp(email);
+    async sendOtp(SendOtpDto) {
+        return this.enseignantService.sendOtp(SendOtpDto);
     }
-    async verifyOtp(email, otp) {
-        return this.enseignantService.verifyOtp(email, otp);
+    async verifyOtp(VerifyOtpDto) {
+        return this.enseignantService.verifyOtp(VerifyOtpDto);
     }
     async resetPassword(resetPasswordDto) {
         return this.enseignantService.resetPassword(resetPasswordDto);

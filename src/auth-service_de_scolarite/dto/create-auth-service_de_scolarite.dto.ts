@@ -16,12 +16,12 @@ export class ResetPasswordDto {
   @MinLength(6)
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: '123456' , description: 'OTP recu par email' })
+  @ApiProperty({ example: '123456' , description: 'OTP recu par email avec 6 chiffres' })
   otp: string;
 
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
-  @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe" })
+  @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe au moins 8 caractères" })
   newPassword: string;
 }

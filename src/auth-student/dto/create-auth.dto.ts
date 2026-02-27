@@ -16,7 +16,7 @@ export class AuthCredentialsDto {
 
     @IsString()
     @IsNotEmpty()
-    @ApiProperty({ description: 'mot_de_passe de l\'étudiant' })
+    @ApiProperty({ description: 'mot_de_passe de l\'étudiant au moins 8 caractères' })
     password: string;
 }
 export class forgotPasswordDto {
@@ -43,7 +43,7 @@ export class authCredentialsDtoemail{
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
-  @ApiProperty({ description: 'mot_de_passe de l\'étudiant' })
+  @ApiProperty({ description: 'mot_de_passe de l\'étudiant au moins 8 caractères ' })
   password: string;
 }
 
@@ -71,7 +71,7 @@ export class VerifyOtpDto {
   @MinLength(6)
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: '123456' , description: 'OTP recu par email' })
+  @ApiProperty({ example: '123456' , description: 'OTP recu par email avec 6 chiffres' })
   otp: string;
 }
 
@@ -93,6 +93,6 @@ export class ResetPasswordDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
-  @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe" })
+  @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe au moins 8 caractères" })
   newPassword: string;
 }

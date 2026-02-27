@@ -1,10 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { CreateAuthProfDto } from './dto/create-auth-prof.dto';
-import { UpdateAuthProfDto } from './dto/update-auth-prof.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { AuthService } from '../auth-student/auth.service';
 import { ResetPasswordDto} from './dto/create-auth-prof.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 @Injectable()
 export class EnseignantService {
   supabaseService: SupabaseService;
@@ -14,15 +14,7 @@ export class EnseignantService {
     private authService: AuthService
   ) {}
 
-  async onModuleInit() {
-    console.log('🔄 Application started: Syncing Professeurs...');
-    try {
-      
-      await this.syncProfToAuth();
-    } catch (e) {
-      console.error('❌ Auto-sync failed:', e);
-    }
-  }
+ 
  // auth.service.ts
 
 async loginProf(loginDto: CreateAuthProfDto) {
@@ -45,13 +37,13 @@ async loginProf(loginDto: CreateAuthProfDto) {
 }
   
 // SEND OTP CODE 
- async sendOtp(email: string) {
-  return this.authService.sendOtp(email);
+ async sendOtp(SendOtpDto: SendOtpDto) {
+  return this.authService.sendOtp(SendOtpDto.email);
 }
 
 ///VERIFIER OTP
-async verifyOtp(email: string, otp: string) {
-  return this.authService.verifyResetOtp(email, otp);
+async verifyOtp(VerifyOtpDto: VerifyOtpDto) {
+  return this.authService.verifyResetOtp(VerifyOtpDto.email, VerifyOtpDto.otp);
 }
 
 ///LOGOUT professeur

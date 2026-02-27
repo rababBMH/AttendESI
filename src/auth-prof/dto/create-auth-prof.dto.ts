@@ -6,9 +6,9 @@ export class CreateAuthProfDto {
   @IsEmail()
   email: string;
 
-  @ApiProperty({ example: 'password123', description: ' mot de passe' })
+  @ApiProperty({ example: 'password123', description: ' mot de passe avec au moins 8 caractères' })
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
   password: string;
 
 }
@@ -24,12 +24,12 @@ export class ResetPasswordDto {
   @MinLength(6)
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: '123456' , description: 'OTP recu par email' })
+  @ApiProperty({ example: '123456' , description: 'OTP recu par email avec 6 chiffres' })
   otp: string;
 
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
-  @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe" })
+  @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe avec au moins 8 caractères" })
   newPassword: string;
 }

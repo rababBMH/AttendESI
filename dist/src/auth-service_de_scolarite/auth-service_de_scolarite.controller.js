@@ -16,6 +16,7 @@ exports.AuthServiceDeScolariteController = void 0;
 const common_1 = require("@nestjs/common");
 const auth_service_de_scolarite_service_1 = require("./auth-service_de_scolarite.service");
 const create_auth_service_de_scolarite_dto_1 = require("./dto/create-auth-service_de_scolarite.dto");
+const create_auth_dto_1 = require("../auth-student/dto/create-auth.dto");
 const swagger_1 = require("@nestjs/swagger");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 let AuthServiceDeScolariteController = class AuthServiceDeScolariteController {
@@ -32,11 +33,11 @@ let AuthServiceDeScolariteController = class AuthServiceDeScolariteController {
     async sync() {
         return await this.authServiceDeScolariteService.sync();
     }
-    sendOtp(email) {
-        return this.authServiceDeScolariteService.sendOTP(email);
+    sendOtp(sendOtpDto) {
+        return this.authServiceDeScolariteService.sendOTP(sendOtpDto);
     }
     verifyOtp(verifyOtpDto) {
-        return this.authServiceDeScolariteService.verifyOTP(verifyOtpDto.email, verifyOtpDto.otp);
+        return this.authServiceDeScolariteService.verifyOTP(verifyOtpDto);
     }
     resetPassword(resetPasswordDto) {
         return this.authServiceDeScolariteService.resetPassword(resetPasswordDto);
@@ -73,16 +74,16 @@ __decorate([
 ], AuthServiceDeScolariteController.prototype, "sync", null);
 __decorate([
     (0, common_1.Post)('send-otp'),
-    __param(0, (0, common_1.Body)('email')),
+    __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [create_auth_dto_1.SendOtpDto]),
     __metadata("design:returntype", void 0)
 ], AuthServiceDeScolariteController.prototype, "sendOtp", null);
 __decorate([
     (0, common_1.Post)('verify-otp'),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [create_auth_dto_1.VerifyOtpDto]),
     __metadata("design:returntype", void 0)
 ], AuthServiceDeScolariteController.prototype, "verifyOtp", null);
 __decorate([

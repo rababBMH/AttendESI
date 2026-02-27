@@ -1,16 +1,15 @@
-import { OnModuleInit } from '@nestjs/common';
 import { CreateAuthAdminDto } from './dto/create-auth-admin.dto';
 import { EnseignantService } from '../auth-prof/auth-prof.service';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { ResetPasswordDto } from './dto/create-auth-admin.dto';
-export declare class AuthAdminService implements OnModuleInit {
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+export declare class AuthAdminService {
     private readonly enseignantService;
     private prisma;
     private supabase;
     supabaseService: any;
     constructor(enseignantService: EnseignantService, prisma: PrismaService, supabase: SupabaseService);
-    onModuleInit(): Promise<void>;
     loginAdmin(loginDto: CreateAuthAdminDto): Promise<{
         role: string;
         user: any;
@@ -27,10 +26,10 @@ export declare class AuthAdminService implements OnModuleInit {
     logOut(): Promise<{
         message: string;
     }>;
-    sendOtp(email: string): Promise<{
+    sendOtp(SendOtpDto: SendOtpDto): Promise<{
         message: string;
     }>;
-    verifyOtp(email: string, otp: string): Promise<{
+    verifyOtp(VerifyOtpDto: VerifyOtpDto): Promise<{
         user: import("@supabase/auth-js").User | null;
         session: import("@supabase/auth-js").Session | null;
     } | {

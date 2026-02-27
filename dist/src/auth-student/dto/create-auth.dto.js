@@ -31,7 +31,7 @@ __decorate([
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
-    (0, swagger_1.ApiProperty)({ description: 'mot_de_passe de l\'étudiant' }),
+    (0, swagger_1.ApiProperty)({ description: 'mot_de_passe de l\'étudiant au moins 8 caractères' }),
     __metadata("design:type", String)
 ], AuthCredentialsDto.prototype, "password", void 0);
 class forgotPasswordDto {
@@ -67,7 +67,7 @@ __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MinLength)(8),
-    (0, swagger_1.ApiProperty)({ description: 'mot_de_passe de l\'étudiant' }),
+    (0, swagger_1.ApiProperty)({ description: 'mot_de_passe de l\'étudiant au moins 8 caractères ' }),
     __metadata("design:type", String)
 ], authCredentialsDtoemail.prototype, "password", void 0);
 class RefreshTokenDto {
@@ -107,7 +107,7 @@ __decorate([
     (0, class_validator_1.MinLength)(6),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
-    (0, swagger_1.ApiProperty)({ example: '123456', description: 'OTP recu par email' }),
+    (0, swagger_1.ApiProperty)({ example: '123456', description: 'OTP recu par email avec 6 chiffres' }),
     __metadata("design:type", String)
 ], VerifyOtpDto.prototype, "otp", void 0);
 class ResetPasswordDto {
@@ -134,7 +134,7 @@ __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MinLength)(8),
-    (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: "Nouvelle mot de passe" }),
+    (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: "Nouvelle mot de passe au moins 8 caractères" }),
     __metadata("design:type", String)
 ], ResetPasswordDto.prototype, "newPassword", void 0);
 //# sourceMappingURL=create-auth.dto.js.map

@@ -16,6 +16,7 @@ const supabase_service_1 = require("./auth-student/auth/supabase/supabase.servic
 const auth_prof_module_1 = require("./auth-prof/auth-prof.module");
 const auth_service_de_scolarite_module_1 = require("./auth-service_de_scolarite/auth-service_de_scolarite.module");
 const auth_admin_module_1 = require("./auth-admin/auth-admin.module");
+const prisma_service_1 = require("./prisma.service");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -25,7 +26,7 @@ exports.AppModule = AppModule = __decorate([
                 isGlobal: true,
             }), auth_prof_module_1.AuthProfModule, auth_service_de_scolarite_module_1.AuthServiceDeScolariteModule, auth_admin_module_1.AuthAdminModule],
         controllers: [app_controller_1.AppController],
-        providers: [app_service_1.AppService, supabase_service_1.SupabaseService],
+        providers: [app_service_1.AppService, supabase_service_1.SupabaseService, prisma_service_1.PrismaService],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

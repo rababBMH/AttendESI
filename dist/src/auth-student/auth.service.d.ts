@@ -1,12 +1,10 @@
-import { OnModuleInit } from '@nestjs/common';
 import { SupabaseService } from './auth/supabase/supabase.service';
 import { AuthCredentialsDto, ResetPasswordDto } from './dto/create-auth.dto';
 import { PrismaService } from '../prisma.service';
-export declare class AuthService implements OnModuleInit {
+export declare class AuthService {
     private readonly supabaseService;
     private readonly prisma;
     constructor(supabaseService: SupabaseService, prisma: PrismaService);
-    onModuleInit(): Promise<void>;
     loginStudent(authCredentialsDto: AuthCredentialsDto): Promise<{
         message: string;
         role: string;

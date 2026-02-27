@@ -5,18 +5,10 @@ import { PrismaService } from '../prisma.service'
 
 @Injectable()
 
-export class AuthService implements OnModuleInit{
+export class AuthService {
   constructor(private readonly supabaseService: SupabaseService, private readonly prisma: PrismaService) {}
   
- async onModuleInit() {
-    console.log('🔄 Application started: Syncing students...');
-    try {
-      
-      await this.syncStudentsToAuth();
-    } catch (e) {
-      console.error('❌ Auto-sync failed:', e);
-    }
-  }
+
 // Login student
   async loginStudent(authCredentialsDto: AuthCredentialsDto) {
     const student = await this.prisma.etudiant.findUnique({

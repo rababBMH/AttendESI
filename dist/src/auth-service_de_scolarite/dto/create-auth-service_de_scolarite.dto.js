@@ -33,14 +33,14 @@ __decorate([
     (0, class_validator_1.MinLength)(6),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
-    (0, swagger_1.ApiProperty)({ example: '123456', description: 'OTP recu par email' }),
+    (0, swagger_1.ApiProperty)({ example: '123456', description: 'OTP recu par email avec 6 chiffres' }),
     __metadata("design:type", String)
 ], ResetPasswordDto.prototype, "otp", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MinLength)(8),
-    (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: "Nouvelle mot de passe" }),
+    (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: "Nouvelle mot de passe au moins 8 caractères" }),
     __metadata("design:type", String)
 ], ResetPasswordDto.prototype, "newPassword", void 0);
 //# sourceMappingURL=create-auth-service_de_scolarite.dto.js.map

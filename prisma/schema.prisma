@@ -38,7 +38,7 @@ model etudiant {
 }
 
 
-model Professeur {
+model professeur {
   id_prof      Int       @id @default(autoincrement())
   nom          String
   prenom       String
@@ -66,5 +66,5 @@ model Matiere {
   coefficient Int      @default(1)
   situation   String
   specialite  String 
-  professeurs Professeur[] 
+  professeurs professeur[] 
 }

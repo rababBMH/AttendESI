@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { AuthService } from '../auth-student/auth.service';
 import { ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 export declare class AuthServiceDeScolariteService {
     private readonly enseignantService;
     private prisma;
@@ -24,10 +25,10 @@ export declare class AuthServiceDeScolariteService {
         role: string;
         user: any;
     }>;
-    sendOTP(email: string): Promise<{
+    sendOTP(sendOtpDto: SendOtpDto): Promise<{
         message: string;
     }>;
-    verifyOTP(email: string, otp: string): Promise<{
+    verifyOTP(verifyOtpDto: VerifyOtpDto): Promise<{
         user: import("@supabase/auth-js").User | null;
         session: import("@supabase/auth-js").Session | null;
     } | {
