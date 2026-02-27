@@ -32,7 +32,7 @@ async refresh(@Body() refreshTokenDto: RefreshTokenDto) { // لاحظي استخ
   async logOut() {
     return this.authService.logoutStudent();
   }
-
+////SYNC STUDENTS
   @Post('sync-students')
   @ApiOperation({ summary: 'Sync all students from DB to Supabase Auth' })
   async sync() {

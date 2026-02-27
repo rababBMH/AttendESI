@@ -1,7 +1,6 @@
 import { Injectable, UnauthorizedException, BadRequestException,OnModuleInit } from '@nestjs/common';
 import { SupabaseService } from './auth/supabase/supabase.service';
 import { AuthCredentialsDto, ResetPasswordDto } from './dto/create-auth.dto';
-import {forgotPasswordDto} from './dto/create-auth.dto';
 import { PrismaService } from '../prisma.service'
 
 @Injectable()

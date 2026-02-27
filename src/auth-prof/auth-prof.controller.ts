@@ -1,34 +1,38 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { AuthProfService } from './auth-prof.service';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { EnseignantService } from './auth-prof.service';
 import { CreateAuthProfDto } from './dto/create-auth-prof.dto';
 import { UpdateAuthProfDto } from './dto/update-auth-prof.dto';
+import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 
 @Controller('auth-prof')
 export class AuthProfController {
-  constructor(private readonly authProfService: AuthProfService) {}
+  constructor(private readonly authProfService: EnseignantService) {}
 
-  @Post()
-  create(@Body() createAuthProfDto: CreateAuthProfDto) {
-    return this.authProfService.create(createAuthProfDto);
-  }
+  ////LOGIN PROFESSEUR
+    @Post('logIn')
+    @ApiOperation({ summary: 'Login and receive a JWT token' })
+    @ApiBody({ type: CreateAuthProfDto })
+    @ApiResponse({ status: 200, description: 'Login successful, returns JWT' })
+    @ApiResponse({ status: 401, description: 'Invalid credentials' })
+    findAll(@Body() AuthCredentialsDto: CreateAuthProfDto) {
+      return this.authProfService.loginProf(AuthCredentialsDto);
+    }
 
-  @Get()
-  findAll() {
-    return this.authProfService.findAll();
-  }
+    ////LOGOUT PROFESSEUR
+      @UseGuards(SupabaseAuthGuard) 
+      @Post('logOut')
+      @ApiOperation({ summary: 'Logout the current user' })
+      @ApiResponse({ status: 200, description: 'Logout successful' })
+      @ApiResponse({ status: 401, description: 'Unauthorized - invalid token' })
+      async logOut() {
+        return this.authProfService.logoutProf();
+      }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.authProfService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAuthProfDto: UpdateAuthProfDto) {
-    return this.authProfService.update(+id, updateAuthProfDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.authProfService.remove(+id);
+      ////SYNC PROFESSORS
+  @Post('sync-professors')
+  @ApiOperation({ summary: 'Sync all professors from DB to Supabase Auth' })
+  async sync() {
+    return await this.authProfService.syncProfToAuth();
   }
 }
