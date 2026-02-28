@@ -8,8 +8,6 @@ import 'package:admin/core/widgets/outlined_bottom.dart';
 import 'package:admin/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
 class ForgetPassword extends StatefulWidget {
   const ForgetPassword({super.key});
@@ -84,8 +82,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                       },
                       isPassword: false,
                     ),
-                    const HeightSpace(30),
-                    Text('Mot de passe', style: AppStyles.black18w500),
+
                     const HeightSpace(151),
                     Center(
                       child: Bottons(
@@ -100,6 +97,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                         style: AppStyles.white20w700,
                       ),
                     ),
+                    const HeightSpace(27),
                     Center(
                       child: myOutlinedBottom(
                         onPress: () {

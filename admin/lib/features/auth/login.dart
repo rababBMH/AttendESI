@@ -20,7 +20,6 @@ class _LoginState extends State<Login> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -87,8 +86,9 @@ class _LoginState extends State<Login> {
                       title: "entrer votre mot de passe",
                       controller: _passwordController,
                       validator: (value) {
-                        if (value == null || value.isEmpty)
+                        if (value == null || value.isEmpty) {
                           return "Mot de passe requis";
+                        }
                         if (value.length < 8) return "Trop court (min 8)";
                         return null;
                       },
