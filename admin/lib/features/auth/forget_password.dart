@@ -1,7 +1,7 @@
- /*  
- import 'package:admin/core/assets/images.dart';
+import 'package:admin/core/assets/images.dart';
 import 'package:admin/core/navigation/app_routes.dart';
 import 'package:admin/core/styling/app_styles.dart';
+import 'package:admin/core/styling/gradient_text.dart';
 import 'package:admin/core/widgets/Bottons.dart';
 import 'package:admin/core/widgets/fields.dart';
 import 'package:admin/core/widgets/outlined_bottom.dart';
@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-
 
 class ForgetPassword extends StatefulWidget {
   const ForgetPassword({super.key});
@@ -33,34 +32,42 @@ class _ForgetPasswordState extends State<ForgetPassword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 30.w),
-            child: Center(
+      body: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Image.asset(
+              Images.splash1,
+              fit: BoxFit.fill,
+              height: double.infinity,
+            ),
+          ),
+
+          Expanded(
+            flex: 1,
+
+            child: Padding(
+              padding: EdgeInsets.only(left: 102.w, right: 102.w),
               child: Form(
                 key: _formKey,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HeightSpace(22),
-                    SvgPicture.asset(Images.logo, height: 200.h, width: 311.w),
-                    Text("Mot de passe oublié ?", style: AppStyles.gridtext),
-                    HeightSpace(32),
+                    HeightSpace(135),
+                    Center(child: GradientText("Mot de passe oublié ?")),
+                    const HeightSpace(35),
                     Text(
                       "Entrer votre adresse e-mail et matricule pour rénitialiser votre mot de passe",
-                      style: AppStyles.black15w600,
+                      style: AppStyles.black25w500.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                       textAlign: TextAlign.center,
                     ),
-                    HeightSpace(60),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text("Email", style: AppStyles.black13w500),
-                    ),
-                    HeightSpace(9),
+                    const HeightSpace(142),
+                    Text('Email', style: AppStyles.black18w500),
+                    const HeightSpace(10),
 
                     Fields(
-                      isPassword: false,
                       title: "email@esi-sba.dz",
                       controller: _emailController,
                       validator: (value) {
@@ -75,28 +82,34 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                         }
                         return null;
                       },
+                      isPassword: false,
                     ),
-                    HeightSpace(214),
-                    Bottons(
-                      title: "continuer",
-                      textstyle: AppStyles.white24w700.copyWith(
-                        fontSize: 15.sp,
+                    const HeightSpace(30),
+                    Text('Mot de passe', style: AppStyles.black18w500),
+                    const HeightSpace(151),
+                    Center(
+                      child: Bottons(
+                        onPress: () {
+                          if (_formKey.currentState!.validate()) {
+                            Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.forgetpassword);
+                          }
+                        },
+                        title: "Se connecter",
+                        style: AppStyles.white20w700,
                       ),
-                      onPress: () {
-                        if (_formKey.currentState!.validate()) {
-                          context.push(AppRoutes.otpcode);
-                        }
-                      },
                     ),
-                    HeightSpace(21),
-                    myOutlinedBottom(
-                      onPress: () {
-                        context.push(AppRoutes.login);
-                      },
-                      title: "annuler",
-                      textstyle: AppStyles.white24w700.copyWith(
-                        fontSize: 15.sp,
-                        color: const Color(0xFF12A6F1),
+                    Center(
+                      child: myOutlinedBottom(
+                        onPress: () {
+                          if (_formKey.currentState!.validate()) {
+                            Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.forgetpassword);
+                          }
+                        },
+                        title: "Se connecter",
                       ),
                     ),
                   ],
@@ -104,8 +117,8 @@ class _ForgetPasswordState extends State<ForgetPassword> {
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
-} */
+}

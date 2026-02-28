@@ -3,7 +3,6 @@ import 'package:admin/core/styling/app_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-
 class Fields extends StatefulWidget {
   final TextEditingController? controller;
   final String? Function(String?)? validator;

@@ -1,12 +1,12 @@
 import 'package:admin/core/assets/images.dart';
 import 'package:admin/core/navigation/app_routes.dart';
 import 'package:admin/core/styling/app_styles.dart';
+import 'package:admin/core/styling/gradient_text.dart';
 import 'package:admin/core/widgets/Bottons.dart';
 import 'package:admin/core/widgets/fields.dart';
 import 'package:admin/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 
 class Login extends StatefulWidget {
@@ -20,6 +20,8 @@ class _LoginState extends State<Login> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -40,14 +42,88 @@ class _LoginState extends State<Login> {
               height: double.infinity,
             ),
           ),
+
           Expanded(
             flex: 1,
-            child: Center(
-              child: Column(
-                children: [
-                  const HeightSpace(135),
-                  Text("Bienvenue", style: AppStyles.gridtext),
-                ],
+
+            child: Padding(
+              padding: EdgeInsets.only(left: 102.w, right: 102.w),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HeightSpace(135),
+                    Center(child: GradientText("Bienvenue !")),
+                    const HeightSpace(146),
+
+                    Text('Email', style: AppStyles.black18w500),
+                    const HeightSpace(10),
+
+                    Fields(
+                      title: "email@esi-sba.dz",
+                      controller: _emailController,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Veuillez entrer votre email";
+                        }
+
+                        if (!RegExp(
+                          r'^[\w-\.]+@esi-sba\.dz$',
+                        ).hasMatch(value)) {
+                          return "L'email doit se terminer par @esi-sba.dz";
+                        }
+                        return null;
+                      },
+                      isPassword: false,
+                    ),
+                    const HeightSpace(30),
+
+                    Text('Mot de passe', style: AppStyles.black18w500),
+                    const HeightSpace(10),
+
+                    Fields(
+                      isPassword: true,
+                      title: "entrer votre mot de passe",
+                      controller: _passwordController,
+                      validator: (value) {
+                        if (value == null || value.isEmpty)
+                          return "Mot de passe requis";
+                        if (value.length < 8) return "Trop court (min 8)";
+                        return null;
+                      },
+                    ),
+
+                    const HeightSpace(22),
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {},
+                        child: Text(
+                          'Mot de passe oublié ?',
+                          style: AppStyles.black18w500.copyWith(
+                            color: Color(0xFF357AE9),
+                            fontSize: 20.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const HeightSpace(139),
+                    Center(
+                      child: Bottons(
+                        onPress: () {
+                          if (_formKey.currentState!.validate()) {
+                            context.push(AppRoutes.forgetpassword);
+                          }
+                        },
+                        title: "Se connecter",
+                        style: AppStyles.white20w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -5,7 +5,7 @@ class Bottons extends StatelessWidget {
   final double? width;
   final double? height;
   final double? radius;
-  final TextStyle? textstyle;
+  final TextStyle? style;
   final String? title;
   final List<Color>? gradientColors;
   final bool isloading;
@@ -19,15 +19,14 @@ class Bottons extends StatelessWidget {
     this.height,
     this.width,
     this.radius,
-    this.textstyle,
+    this.style,
     required this.onPress,
   });
 
   @override
   Widget build(BuildContext context) {
-   
     final List<Color> defaultGradient = [
-      const Color(0xFF1351FE), 
+      const Color(0xFF1351FE),
       const Color(0xFF04AAEF),
     ];
 
@@ -60,7 +59,7 @@ class Bottons extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : Text(title ?? "", style: textstyle),
+            : Text(title ?? "", style: style),
       ),
     );
   }
