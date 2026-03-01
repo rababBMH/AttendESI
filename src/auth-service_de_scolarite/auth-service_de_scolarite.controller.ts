@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { AuthServiceDeScolariteService } from './auth-service_de_scolarite.service';
 import { CreateAuthServiceDeScolariteDto, ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
-import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 
@@ -18,7 +18,12 @@ export class AuthServiceDeScolariteController {
     findAll(@Body() AuthCredentialsDto: CreateAuthServiceDeScolariteDto) {
       return this.authServiceDeScolariteService.loginScolarite(AuthCredentialsDto);
     }
-
+////REFRESH TOKEN
+@Post('refresh')
+@ApiOperation({ summary: 'Refresh access token' })
+async refresh(@Body() refreshTokenDto: RefreshTokenDto) { 
+  return await this.authServiceDeScolariteService.refreshToken(refreshTokenDto.refresh_token);
+} 
     ////LOGOUT PROFESSEUR
       @UseGuards(SupabaseAuthGuard) 
       @Post('logOut')

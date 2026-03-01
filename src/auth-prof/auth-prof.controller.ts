@@ -4,7 +4,7 @@ import { CreateAuthProfDto, ResetPasswordDto } from './dto/create-auth-prof.dto'
 import { UpdateAuthProfDto } from './dto/update-auth-prof.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
-import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 
 @Controller('auth-prof')
 export class AuthProfController {
@@ -20,6 +20,13 @@ export class AuthProfController {
       return this.authProfService.loginProf(AuthCredentialsDto);
     }
 
+    ////REFRESH TOKEN
+    @Post('refresh')
+    @ApiOperation({ summary: 'Refresh access token' })
+    async refresh(@Body() refreshTokenDto: RefreshTokenDto) { 
+      return await this.authProfService.refreshToken(refreshTokenDto.refresh_token);
+    }
+    
     ////LOGOUT PROFESSEUR
       @UseGuards(SupabaseAuthGuard) 
       @Post('logOut')

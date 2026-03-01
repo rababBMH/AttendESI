@@ -4,7 +4,7 @@ import { CreateAuthAdminDto, ResetPasswordDto } from './dto/create-auth-admin.dt
 import { UpdateAuthAdminDto } from './dto/update-auth-admin.dto';
 import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
-import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 
 
 @Controller('auth-admin')
@@ -20,6 +20,13 @@ export class AuthAdminController {
     return this.authAdminService.loginAdmin(authCredentialsDto);
   }
 
+  ////REFRESH TOKEN
+  @Post('refresh')
+  @ApiOperation({ summary: 'Refresh access token' })
+  async refresh(@Body() refreshTokenDto: RefreshTokenDto) { 
+    return await this.authAdminService.refreshToken(refreshTokenDto.refresh_token);
+  }
+  
   @Post('logOut')
   @UseGuards(SupabaseAuthGuard)
   @ApiOperation({ summary: 'Logout the current user' })
