@@ -18,7 +18,6 @@ let EnseignantService = class EnseignantService {
     prisma;
     supabase;
     authService;
-    supabaseService;
     constructor(prisma, supabase, authService) {
         this.prisma = prisma;
         this.supabase = supabase;
@@ -46,13 +45,13 @@ let EnseignantService = class EnseignantService {
         return this.authService.verifyResetOtp(VerifyOtpDto.email, VerifyOtpDto.otp);
     }
     async logoutProf() {
-        const { error } = await this.supabaseService.client.auth.signOut();
+        const { error } = await this.supabase.client.auth.signOut();
         if (error)
             throw new common_1.UnauthorizedException('Erreur lors de la déconnexion');
         return { message: 'Déconnexion réussie' };
     }
     async refreshToken(refreshToken) {
-        const { data, error } = await this.supabaseService.client.auth.refreshSession({
+        const { data, error } = await this.supabase.client.auth.refreshSession({
             refresh_token: refreshToken,
         });
         if (error || !data.session) {
@@ -77,7 +76,7 @@ let EnseignantService = class EnseignantService {
         for (const professor of professors) {
             const email = professor.email;
             console.log(`🔄 Syncing: ${professor.nom} ${professor.prenom}...`);
-            const { data, error } = await this.supabaseService.client.auth.admin.createUser({
+            const { data, error } = await this.supabase.client.auth.admin.createUser({
                 email: email,
                 email_confirm: true,
                 user_metadata: {
@@ -86,7 +85,7 @@ let EnseignantService = class EnseignantService {
                 }
             });
             if (error) {
-                console.error(`❌ Failed for ${email}:`, error.message);
+                console.error(` Failed for ${email}:`, error.message);
                 results.push({ email, status: 'Error', message: error.message });
             }
             else {

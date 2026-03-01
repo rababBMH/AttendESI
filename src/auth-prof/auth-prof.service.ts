@@ -7,7 +7,7 @@ import { ResetPasswordDto} from './dto/create-auth-prof.dto';
 import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 @Injectable()
 export class EnseignantService {
-  supabaseService: SupabaseService;
+  
   constructor(
     private prisma: PrismaService,
     private supabase: SupabaseService,
@@ -48,7 +48,7 @@ async verifyOtp(VerifyOtpDto: VerifyOtpDto) {
 
 ///LOGOUT professeur
 async logoutProf() {
-  const { error } = await this.supabaseService.client.auth.signOut();
+  const { error } = await this.supabase.client.auth.signOut();
 
   if (error) throw new UnauthorizedException('Erreur lors de la déconnexion');
 
@@ -57,7 +57,7 @@ async logoutProf() {
 
 ////refresh token
   async refreshToken(refreshToken: string) {
-  const { data, error } = await this.supabaseService.client.auth.refreshSession({
+  const { data, error } = await this.supabase.client.auth.refreshSession({
     refresh_token: refreshToken,
   });
 
@@ -93,7 +93,7 @@ async syncProfToAuth() {
 
       const email = professor.email;
       console.log(`🔄 Syncing: ${professor.nom} ${professor.prenom}...`);
-      const { data, error } = await this.supabaseService.client.auth.admin.createUser({
+      const { data, error } = await this.supabase.client.auth.admin.createUser({
         email: email,
         email_confirm: true,
         user_metadata: {

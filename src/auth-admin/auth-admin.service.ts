@@ -8,7 +8,7 @@ import { ResetPasswordDto } from './dto/create-auth-admin.dto';
 import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 @Injectable()
 export class AuthAdminService  {
-  supabaseService: any;
+  
   
   constructor(private readonly enseignantService: EnseignantService,private prisma: PrismaService,
     private supabase: SupabaseService, ) {}
@@ -20,7 +20,7 @@ export class AuthAdminService  {
 
   if (!admin) throw new ForbiddenException('Access denied: Unauthorized Admin');
 
-  const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
+  const { data, error } = await this.supabase.client.auth.signInWithPassword({
     email: loginDto.email,
     password: loginDto.password,
   });
@@ -37,7 +37,7 @@ export class AuthAdminService  {
 
 ////refresh token
   async refreshToken(refreshToken: string) {
-  const { data, error } = await this.supabaseService.client.auth.refreshSession({
+  const { data, error } = await this.supabase.client.auth.refreshSession({
     refresh_token: refreshToken,
   });
 

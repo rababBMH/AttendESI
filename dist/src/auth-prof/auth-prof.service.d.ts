@@ -8,7 +8,6 @@ export declare class EnseignantService {
     private prisma;
     private supabase;
     private authService;
-    supabaseService: SupabaseService;
     constructor(prisma: PrismaService, supabase: SupabaseService, authService: AuthService);
     loginProf(loginDto: CreateAuthProfDto): Promise<{
         access_token: string;

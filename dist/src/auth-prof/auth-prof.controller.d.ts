@@ -1,12 +1,19 @@
 import { EnseignantService } from './auth-prof.service';
 import { CreateAuthProfDto, ResetPasswordDto } from './dto/create-auth-prof.dto';
-import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 export declare class AuthProfController {
     private readonly authProfService;
     constructor(authProfService: EnseignantService);
     findAll(AuthCredentialsDto: CreateAuthProfDto): Promise<{
         access_token: string;
         refresh_token: string;
+        role: string;
+        user: import("@supabase/auth-js").User;
+    }>;
+    refresh(refreshTokenDto: RefreshTokenDto): Promise<{
+        access_token: string;
+        refresh_token: string;
+        expires_in: number;
         role: string;
         user: import("@supabase/auth-js").User;
     }>;

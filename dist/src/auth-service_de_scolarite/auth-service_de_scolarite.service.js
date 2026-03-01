@@ -20,7 +20,6 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
     prisma;
     supabase;
     authService;
-    supabaseService;
     constructor(enseignantService, prisma, supabase, authService) {
         this.enseignantService = enseignantService;
         this.prisma = prisma;
@@ -33,7 +32,7 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
         });
         if (!staff)
             throw new common_1.UnauthorizedException('Access denied: Not a staff member');
-        const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
+        const { data, error } = await this.supabase.client.auth.signInWithPassword({
             email: loginDto.email,
             password: loginDto.password,
         });
@@ -47,7 +46,7 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
         };
     }
     async refreshToken(refreshToken) {
-        const { data, error } = await this.supabaseService.client.auth.refreshSession({
+        const { data, error } = await this.supabase.client.auth.refreshSession({
             refresh_token: refreshToken,
         });
         if (error || !data.session) {

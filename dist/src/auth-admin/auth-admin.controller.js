@@ -27,6 +27,9 @@ let AuthAdminController = class AuthAdminController {
     logIn(authCredentialsDto) {
         return this.authAdminService.loginAdmin(authCredentialsDto);
     }
+    async refresh(refreshTokenDto) {
+        return await this.authAdminService.refreshToken(refreshTokenDto.refresh_token);
+    }
     logOut() {
         return this.authAdminService.logOut();
     }
@@ -55,6 +58,14 @@ __decorate([
     __metadata("design:paramtypes", [create_auth_admin_dto_1.CreateAuthAdminDto]),
     __metadata("design:returntype", void 0)
 ], AuthAdminController.prototype, "logIn", null);
+__decorate([
+    (0, common_1.Post)('refresh'),
+    (0, swagger_1.ApiOperation)({ summary: 'Refresh access token' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_auth_dto_1.RefreshTokenDto]),
+    __metadata("design:returntype", Promise)
+], AuthAdminController.prototype, "refresh", null);
 __decorate([
     (0, common_1.Post)('logOut'),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),

@@ -8,7 +8,7 @@ import { ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
 import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 @Injectable()
 export class AuthServiceDeScolariteService {
-  supabaseService: any;
+ 
   constructor(private readonly enseignantService: EnseignantService, private prisma: PrismaService, private supabase: SupabaseService, private authService: AuthService) {}
   ////LogIn SERVICE DE SCOLARITE
   async loginScolarite(loginDto: CreateAuthServiceDeScolariteDto) {
@@ -18,7 +18,7 @@ export class AuthServiceDeScolariteService {
 
   if (!staff) throw new UnauthorizedException('Access denied: Not a staff member');
 
-  const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
+  const { data, error } = await this.supabase.client.auth.signInWithPassword({
     email: loginDto.email,
     password: loginDto.password,
   });
@@ -35,7 +35,7 @@ export class AuthServiceDeScolariteService {
 
 ////refresh token
   async refreshToken(refreshToken: string) {
-  const { data, error } = await this.supabaseService.client.auth.refreshSession({
+  const { data, error } = await this.supabase.client.auth.refreshSession({
     refresh_token: refreshToken,
   });
 

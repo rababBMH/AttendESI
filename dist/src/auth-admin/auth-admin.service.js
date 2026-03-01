@@ -18,7 +18,6 @@ let AuthAdminService = class AuthAdminService {
     enseignantService;
     prisma;
     supabase;
-    supabaseService;
     constructor(enseignantService, prisma, supabase) {
         this.enseignantService = enseignantService;
         this.prisma = prisma;
@@ -30,7 +29,7 @@ let AuthAdminService = class AuthAdminService {
         });
         if (!admin)
             throw new common_1.ForbiddenException('Access denied: Unauthorized Admin');
-        const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
+        const { data, error } = await this.supabase.client.auth.signInWithPassword({
             email: loginDto.email,
             password: loginDto.password,
         });
@@ -44,7 +43,7 @@ let AuthAdminService = class AuthAdminService {
         };
     }
     async refreshToken(refreshToken) {
-        const { data, error } = await this.supabaseService.client.auth.refreshSession({
+        const { data, error } = await this.supabase.client.auth.refreshSession({
             refresh_token: refreshToken,
         });
         if (error || !data.session) {
@@ -74,7 +73,7 @@ let AuthAdminService = class AuthAdminService {
         const Admins = await this.prisma.admin.findMany();
         console.log(`📊 Found ${Admins.length} admins in local database.`);
         if (Admins.length === 0) {
-            console.warn('⚠️ No admins found to sync. Please check your "Admin" table content.');
+            console.warn(' No admins found to sync. Please check your "Admin" table content.');
             return [];
         }
         const results = [];
@@ -90,7 +89,7 @@ let AuthAdminService = class AuthAdminService {
                 }
             });
             if (error) {
-                console.error(`❌ Failed for ${email}:`, error.message);
+                console.error(` Failed for ${email}:`, error.message);
                 results.push({ email, status: 'Error', message: error.message });
             }
             else {

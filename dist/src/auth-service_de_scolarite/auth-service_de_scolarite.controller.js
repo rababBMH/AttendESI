@@ -27,6 +27,9 @@ let AuthServiceDeScolariteController = class AuthServiceDeScolariteController {
     findAll(AuthCredentialsDto) {
         return this.authServiceDeScolariteService.loginScolarite(AuthCredentialsDto);
     }
+    async refresh(refreshTokenDto) {
+        return await this.authServiceDeScolariteService.refreshToken(refreshTokenDto.refresh_token);
+    }
     async logOut() {
         return this.authServiceDeScolariteService.logOut();
     }
@@ -55,6 +58,14 @@ __decorate([
     __metadata("design:paramtypes", [create_auth_service_de_scolarite_dto_1.CreateAuthServiceDeScolariteDto]),
     __metadata("design:returntype", void 0)
 ], AuthServiceDeScolariteController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Post)('refresh'),
+    (0, swagger_1.ApiOperation)({ summary: 'Refresh access token' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_auth_dto_1.RefreshTokenDto]),
+    __metadata("design:returntype", Promise)
+], AuthServiceDeScolariteController.prototype, "refresh", null);
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, common_1.Post)('logOut'),
