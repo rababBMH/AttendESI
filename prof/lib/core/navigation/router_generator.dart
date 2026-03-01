@@ -1,9 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:prof/core/navigation/app_routes.dart';
+import 'package:prof/core/utils/service_locator.dart';
+import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
 import 'package:prof/features/auth/forget_password.dart';
 import 'package:prof/features/auth/login.dart';
 import 'package:prof/features/auth/otp_code.dart';
 import 'package:prof/features/auth/reset_password.dart';
+import 'package:prof/features/home/home.dart';
 
 class RouterGenerator {
   static GoRouter routes = GoRouter(
@@ -31,7 +35,17 @@ class RouterGenerator {
       GoRoute(
         path: AppRoutes.login,
         name: AppRoutes.login,
-        builder: (context, state) => Login(),
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<AuthCubit>(),
+            child: const Login(),
+          );
+        },
+      ),
+       GoRoute(
+        path: AppRoutes.home,
+        name: AppRoutes.home,
+        builder: (context, state) => Home(),
       ),
       GoRoute(
         path: AppRoutes.forgetpassword,

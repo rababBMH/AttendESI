@@ -1,0 +1,19 @@
+import 'package:get_it/get_it.dart';
+import 'package:prof/core/networking/dio_helper.dart';
+import 'package:prof/core/utils/secire_storage.dart';
+import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
+import 'package:prof/features/auth/repo/auth_api.dart';
+
+GetIt sl = GetIt.instance;
+
+void setupServiceLocator() {
+  sl.registerSingleton<DioHelper>(DioHelper());
+  sl.registerSingleton<SecureStorage>(SecureStorage());
+  sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
+   /*
+  sl.registerLazySingleton<HomeRepo>(() => HomeRepo(sl<DioHelper>()));
+  sl.registerLazySingleton<CartRepo>(() => CartRepo(sl<DioHelper>()));
+  */
+  sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
+  
+}

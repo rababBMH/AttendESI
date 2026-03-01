@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:prof/core/navigation/router_generator.dart';
 import 'package:prof/core/styling/app_colors.dart';
+import 'package:prof/core/utils/service_locator.dart';
 
 void main() {
+    WidgetsFlutterBinding.ensureInitialized();
+  setupServiceLocator();
   runApp(const MyApp());
+
 }
 
 class MyApp extends StatelessWidget {

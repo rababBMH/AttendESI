@@ -45,6 +45,9 @@ dependencies:
   dio: ^5.9.1
   pretty_dio_logger: ^1.4.0
   get_it: ^9.2.1
+  flutter_bloc: ^9.1.1
+  animated_snack_bar: ^0.4.0
+  lottie: ^3.3.2
 
 dev_dependencies:
   flutter_test:
