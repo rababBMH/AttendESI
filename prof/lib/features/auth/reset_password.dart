@@ -64,8 +64,9 @@ class _ResetPasswordState extends State<ResetPassword> {
                       title: "Nouveau mot de passe",
                       controller: _passwordController,
                       validator: (value) {
-                        if (value == null || value.isEmpty)
+                        if (value == null || value.isEmpty) {
                           return "Champs requis";
+                        }
                         if (value.length < 8) return "Minimum 8 caractères";
                         return null;
                       },
@@ -77,8 +78,9 @@ class _ResetPasswordState extends State<ResetPassword> {
                       title: "Confirmer le mot de passe",
                       controller: _confirmPasswordController,
                       validator: (value) {
-                        if (value == null || value.isEmpty)
+                        if (value == null || value.isEmpty) {
                           return "Champs requis";
+                        }
                         // This checks if the two passwords match
                         if (value != _passwordController.text) {
                           return "Les mots de passe ne correspondent pas";

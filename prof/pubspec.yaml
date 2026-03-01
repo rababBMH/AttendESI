@@ -40,6 +40,11 @@ dependencies:
   flutter_svg: ^2.2.3
   pin_code_fields: ^9.1.0
   pinput: ^6.0.2
+  flutter_secure_storage: ^10.0.0
+  dartz: ^0.10.1
+  dio: ^5.9.1
+  pretty_dio_logger: ^1.4.0
+  get_it: ^9.2.1
 
 dev_dependencies:
   flutter_test:

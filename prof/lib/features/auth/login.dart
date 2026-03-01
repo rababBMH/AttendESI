@@ -11,7 +11,6 @@ import 'package:prof/core/widgets/spacing.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
-
   @override
   State<Login> createState() => _LoginState();
 }
@@ -120,10 +119,12 @@ class _LoginState extends State<Login> {
                               title: "entrer votre mot de passe",
                               controller: _passwordController,
                               validator: (value) {
-                                if (value == null || value.isEmpty)
+                                if (value == null || value.isEmpty) {
                                   return "Mot de passe requis";
-                                if (value.length < 8)
+                                }
+                                if (value.length < 8) {
                                   return "Trop court (min 8)";
+                                }
                                 return null;
                               },
                             ),
