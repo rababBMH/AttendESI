@@ -7,7 +7,7 @@ class AuthTokens {
     required this.refreshToken,
   });
 
-  // Create from JSON
+
   factory AuthTokens.fromJson(Map<String, dynamic> json) {
     return AuthTokens(
       accessToken: json["access_token"],
@@ -15,7 +15,7 @@ class AuthTokens {
     );
   }
 
-  // Convert back to JSON
+  
   Map<String, dynamic> toJson() {
     return {
       "access_token": accessToken,

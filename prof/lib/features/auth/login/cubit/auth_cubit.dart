@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:prof/features/auth/login/cubit/auth_state.dart';
 
-import 'package:prof/features/auth/repo/auth_api.dart';
+import 'package:prof/features/auth/login/repo/auth_api.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit(this.authApi) : super(InitialState());

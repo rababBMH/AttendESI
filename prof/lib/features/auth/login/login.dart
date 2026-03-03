@@ -58,9 +58,9 @@ class _LoginState extends State<Login> {
           }
         },
         builder: (context, state) {
-          //if (state is LoadingState) {
-          //return const Loading();
-          //}
+          if (state is LoadingState) {
+            // return const Loading();
+          }
 
           return SafeArea(
             child: Container(
@@ -159,6 +159,9 @@ class _LoginState extends State<Login> {
                                 ),
                                 HeightSpace(39),
                                 InkWell(
+                                  onTap: () {
+                                    context.pushNamed(AppRoutes.forgetpassword);
+                                  },
                                   child: Text(
                                     "Mot de passe oublié ?",
                                     style: AppStyles.black15w600.copyWith(
