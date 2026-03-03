@@ -13,11 +13,11 @@ export declare class AuthAdminService {
         role: string;
         user: {
             info: {
-                id: string;
                 email: string;
+                role: string;
                 nom: string;
                 prenom: string;
-                role: string;
+                id: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;

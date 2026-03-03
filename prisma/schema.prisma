@@ -4,13 +4,17 @@
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
+//"start:dev": "PRISMA_CLIENT_ENGINE_TYPE='library' nest start --watch",
+
 generator client {
   provider = "prisma-client-js"
+   binaryTargets = ["native", "windows"]
   
 }
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+ 
 }
 
 model etudiant {

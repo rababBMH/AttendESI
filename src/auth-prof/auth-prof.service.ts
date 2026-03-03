@@ -5,6 +5,7 @@ import { SupabaseService } from '../auth-student/auth/supabase/supabase.service'
 import { AuthService } from '../auth-student/auth.service';
 import { ResetPasswordDto} from './dto/create-auth-prof.dto';
 import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+
 @Injectable()
 export class EnseignantService {
   
@@ -115,7 +116,33 @@ async syncProfToAuth() {
 }
 
 ///RESET PASSWORD
-async resetPassword(resetPasswordDto: ResetPasswordDto) {
-  return this.authService.resetPassword(resetPasswordDto);
+async resetPassword(ResetPasswordDto:ResetPasswordDto) {
+  // 1. Vérification de l'OTP pour la deuxième fois
+  // On utilise la méthode existante pour valider que l'utilisateur possède toujours le code valide
+  const {email,otp,newPassword}=ResetPasswordDto
+  const isOtpValid = await this.authService.verifyResetOtp(email, otp);
+
+  if (!isOtpValid) {
+    throw new UnauthorizedException("Code OTP invalide ou expiré pour la réinitialisation");
+  }
+
+  // 2. Récupération de l'identifiant (UID) de l'utilisateur via son email
+  const { data: userData, error: userError } = await this.supabase.client.auth.admin.listUsers();
+  const user = userData.users.find(u => u.email === email);
+
+  if (userError || !user) {
+    throw new BadRequestException("Utilisateur non trouvé");
+  }
+
+  // 3. Mise à jour effective du mot de passe
+  // Utilisation de l'API Admin pour forcer le changement sans nécessiter l'ancien mot de passe
+  const { error } = await this.supabase.client.auth.admin.updateUserById(
+    user.id, 
+    { password: newPassword }
+  );
+
+  if (error) throw new BadRequestException(error.message);
+
+  return { message: "Mot de passe réinitialisé avec succès" };
 }
 }

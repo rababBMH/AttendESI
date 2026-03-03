@@ -36,7 +36,7 @@ export declare class EnseignantService {
         user: import("@supabase/auth-js").User;
     }>;
     syncProfToAuth(): Promise<any[]>;
-    resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
+    resetPassword(ResetPasswordDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
 }

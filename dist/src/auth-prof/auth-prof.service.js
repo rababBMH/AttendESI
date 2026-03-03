@@ -95,8 +95,21 @@ let EnseignantService = class EnseignantService {
         console.log('✅ Sync process finished.');
         return results;
     }
-    async resetPassword(resetPasswordDto) {
-        return this.authService.resetPassword(resetPasswordDto);
+    async resetPassword(ResetPasswordDto) {
+        const { email, otp, newPassword } = ResetPasswordDto;
+        const isOtpValid = await this.authService.verifyResetOtp(email, otp);
+        if (!isOtpValid) {
+            throw new common_1.UnauthorizedException("Code OTP invalide ou expiré pour la réinitialisation");
+        }
+        const { data: userData, error: userError } = await this.supabase.client.auth.admin.listUsers();
+        const user = userData.users.find(u => u.email === email);
+        if (userError || !user) {
+            throw new common_1.BadRequestException("Utilisateur non trouvé");
+        }
+        const { error } = await this.supabase.client.auth.admin.updateUserById(user.id, { password: newPassword });
+        if (error)
+            throw new common_1.BadRequestException(error.message);
+        return { message: "Mot de passe réinitialisé avec succès" };
     }
 };
 exports.EnseignantService = EnseignantService;
