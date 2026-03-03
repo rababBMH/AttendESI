@@ -72,13 +72,17 @@ class OtpApi {
         endpoints: EndPoints.changepassword,
         data: {"email": email, "otp": otp, "newPassword": newPassword},
       );
-      if (response.statusCode! == 200 || response.statusCode! == 201) {
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
         return Right("Mot de passe modifié avec succès !");
       } else {
-        return Left("Le nouveau mot de passe doit être différent de l'ancien.");
+        // Use the message coming from the server (Swagger)
+        final errorMessage = response.data['message'] ?? "Erreur inconnue";
+        return Left(errorMessage);
       }
     } catch (error) {
-      return Left("Le nouveau mot de passe doit être différent de l'ancien.");
+      // If it's a 401 error caught by Dio
+      return Left("Le code est invalide ou a expiré.");
     }
   }
 }
