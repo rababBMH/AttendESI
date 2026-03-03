@@ -39,7 +39,7 @@ let AuthController = class AuthController {
         return this.authService.sendOtp(sendOtpDto.email);
     }
     async verifyOtp(verifyOtpDto) {
-        return this.authService.verifyResetOtp(verifyOtpDto.email, verifyOtpDto.otp);
+        return this.authService.verifyResetOtp(verifyOtpDto);
     }
     async resetPassword(resetDto) {
         return await this.authService.resetPassword(resetDto);
@@ -48,10 +48,10 @@ let AuthController = class AuthController {
 exports.AuthController = AuthController;
 __decorate([
     (0, common_1.Post)('logIn'),
-    (0, swagger_1.ApiOperation)({ summary: 'Login and receive a JWT token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Connexion réussie et réception du jeton JWT' }),
     (0, swagger_1.ApiBody)({ type: create_auth_dto_1.AuthCredentialsDto }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Login successful, returns JWT' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Invalid credentials' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Connexion réussie, retourne le JWT' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Identifiants invalides' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_dto_1.AuthCredentialsDto]),
@@ -59,7 +59,7 @@ __decorate([
 ], AuthController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)('refresh'),
-    (0, swagger_1.ApiOperation)({ summary: 'Refresh access token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Rafraîchir le jeton d\'accès' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_dto_1.RefreshTokenDto]),
@@ -68,16 +68,16 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, common_1.Post)('logOut'),
-    (0, swagger_1.ApiOperation)({ summary: 'Logout the current user' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Logout successful' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Unauthorized - invalid token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Déconnexion réussie' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "logOut", null);
 __decorate([
     (0, common_1.Post)('sync-students'),
-    (0, swagger_1.ApiOperation)({ summary: 'Sync all students from DB to Supabase Auth' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Synchroniser tous les étudiants de la base de données vers Supabase Auth' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)

@@ -31,13 +31,13 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
             where: { email: loginDto.email }
         });
         if (!staff)
-            throw new common_1.UnauthorizedException('Access denied: Not a staff member');
+            throw new common_1.UnauthorizedException('Accès refusé : Vous n\'avez pas les droits d\'administration nécessaires');
         const { data, error } = await this.supabase.client.auth.signInWithPassword({
             email: loginDto.email,
             password: loginDto.password,
         });
         if (error)
-            throw new common_1.UnauthorizedException('Invalid credentials');
+            throw new common_1.UnauthorizedException('Identifiants invalides');
         return {
             role: 'scolarite',
             user: { ...data.user, info: staff },
@@ -50,7 +50,7 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
             refresh_token: refreshToken,
         });
         if (error || !data.session) {
-            throw new common_1.UnauthorizedException('Invalid or expired refresh token');
+            throw new common_1.UnauthorizedException('Jeton de rafraîchissement invalide ou expiré');
         }
         return {
             access_token: data.session.access_token,
@@ -62,9 +62,6 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
     }
     async sendOTP(sendOtpDto) {
         return this.authService.sendOtp(sendOtpDto.email);
-    }
-    async verifyOTP(verifyOtpDto) {
-        return this.authService.verifyResetOtp(verifyOtpDto.email, verifyOtpDto.otp);
     }
     async logOut() {
         return this.enseignantService.logoutProf();
@@ -99,8 +96,29 @@ let AuthServiceDeScolariteService = class AuthServiceDeScolariteService {
         console.log('✅ Sync process finished.');
         return results;
     }
-    async resetPassword(ResetPasswordDto) {
-        return this.authService.resetPassword(ResetPasswordDto);
+    async verifyResetOtp(verifyOtpDto) {
+        const { email, otp } = verifyOtpDto;
+        const { data, error } = await this.supabase.client.auth.verifyOtp({
+            email,
+            token: otp,
+            type: 'recovery',
+        });
+        if (error) {
+            throw new common_1.UnauthorizedException('Code invalide ou expiré');
+        }
+        return {
+            message: 'OTP validé avec succès',
+            access_token: data.session?.access_token
+        };
+    }
+    async resetPassword(resetDto) {
+        const { error: updateError } = await this.supabase.client.auth.updateUser({
+            password: resetDto.newPassword,
+        });
+        if (updateError) {
+            throw new common_1.BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
+        }
+        return { message: 'Réinitialisation du mot de passe réussie' };
     }
 };
 exports.AuthServiceDeScolariteService = AuthServiceDeScolariteService;

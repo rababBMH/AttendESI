@@ -25,11 +25,8 @@ export declare class AuthProfController {
         message: string;
     }>;
     verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<{
-        user: import("@supabase/auth-js").User | null;
-        session: import("@supabase/auth-js").Session | null;
-    } | {
-        user: null;
-        session: null;
+        message: string;
+        access_token: string;
     }>;
     resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
         message: string;

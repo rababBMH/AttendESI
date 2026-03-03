@@ -26,11 +26,8 @@ export declare class AuthController {
         message: string;
     }>;
     verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<{
-        user: import("@supabase/auth-js").User | null;
-        session: import("@supabase/auth-js").Session | null;
-    } | {
-        user: null;
-        session: null;
+        message: string;
+        access_token: string;
     }>;
     resetPassword(resetDto: ResetPasswordDto): Promise<{
         message: string;

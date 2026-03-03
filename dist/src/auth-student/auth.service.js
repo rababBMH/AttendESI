@@ -22,10 +22,10 @@ let AuthService = class AuthService {
     }
     async loginStudent(authCredentialsDto) {
         const student = await this.prisma.etudiant.findUnique({
-            where: { n_inscription_rand: authCredentialsDto.n_inscription }
+            where: { email: authCredentialsDto.email }
         });
         if (!student) {
-            throw new common_1.UnauthorizedException('n_inscription est introuvable');
+            throw new common_1.UnauthorizedException('email est introuvable');
         }
         const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
             email: student.email,
@@ -48,7 +48,7 @@ let AuthService = class AuthService {
             refresh_token: refreshToken,
         });
         if (error || !data.session) {
-            throw new common_1.UnauthorizedException('Invalid or expired refresh token');
+            throw new common_1.UnauthorizedException('Le jeton de rafraîchissement est invalide ou expiré');
         }
         return {
             access_token: data.session.access_token,
@@ -62,17 +62,7 @@ let AuthService = class AuthService {
         const { data, error } = await this.supabaseService.client.auth.resetPasswordForEmail(email);
         if (error)
             throw new common_1.BadRequestException(error.message);
-        return { message: 'Reset code sent to your email' };
-    }
-    async verifyResetOtp(email, token) {
-        const { data, error } = await this.supabaseService.client.auth.verifyOtp({
-            email,
-            token,
-            type: 'recovery',
-        });
-        if (error)
-            throw new common_1.UnauthorizedException('Code invalid or expired');
-        return data;
+        return { message: 'Un code de réinitialisation a été envoyé à votre adresse e-mail' };
     }
     async logoutStudent() {
         const { error } = await this.supabaseService.client.auth.signOut();
@@ -111,21 +101,27 @@ let AuthService = class AuthService {
         console.log('✅ Sync process finished.');
         return results;
     }
-    async resetPassword(resetDto) {
-        const { data, error: verifyError } = await this.supabaseService.client.auth.verifyOtp({
-            email: resetDto.email,
-            token: resetDto.otp,
+    async verifyResetOtp(verifyOtpDto) {
+        const { email, otp } = verifyOtpDto;
+        const { data, error } = await this.supabaseService.client.auth.verifyOtp({
+            email,
+            token: otp,
             type: 'recovery',
         });
-        if (verifyError) {
-            console.log('Supabase Error Detailed:', verifyError);
-            throw new common_1.UnauthorizedException('Le code est invalide ou a expiré');
+        if (error) {
+            throw new common_1.UnauthorizedException('Code invalide ou expiré');
         }
+        return {
+            message: 'OTP validé avec succès',
+            access_token: data.session?.access_token
+        };
+    }
+    async resetPassword(resetDto) {
         const { error: updateError } = await this.supabaseService.client.auth.updateUser({
             password: resetDto.newPassword,
         });
         if (updateError) {
-            throw new common_1.BadRequestException(`Erreur lors de la mise à jour du mot de passe: ${updateError.message}`);
+            throw new common_1.BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
         }
         return { message: 'Réinitialisation du mot de passe réussie' };
     }

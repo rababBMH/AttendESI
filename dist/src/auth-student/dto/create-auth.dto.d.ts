@@ -1,5 +1,5 @@
 export declare class AuthCredentialsDto {
-    n_inscription: string;
+    email: string;
     password: string;
 }
 export declare class forgotPasswordDto {

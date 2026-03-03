@@ -28,13 +28,13 @@ let AuthAdminService = class AuthAdminService {
             where: { email: loginDto.email }
         });
         if (!admin)
-            throw new common_1.ForbiddenException('Access denied: Unauthorized Admin');
+            throw new common_1.ForbiddenException('Accès refusé : Administrateur non autorisé');
         const { data, error } = await this.supabase.client.auth.signInWithPassword({
             email: loginDto.email,
             password: loginDto.password,
         });
         if (error)
-            throw new common_1.UnauthorizedException('Invalid credentials');
+            throw new common_1.UnauthorizedException('Identifiants invalides');
         return {
             role: 'admin',
             user: { ...data.user, info: admin },
@@ -47,7 +47,7 @@ let AuthAdminService = class AuthAdminService {
             refresh_token: refreshToken,
         });
         if (error || !data.session) {
-            throw new common_1.UnauthorizedException('Invalid or expired refresh token');
+            throw new common_1.UnauthorizedException('Le jeton de rafraîchissement est invalide ou expiré');
         }
         return {
             access_token: data.session.access_token,
@@ -63,33 +63,27 @@ let AuthAdminService = class AuthAdminService {
     async sendOtp(SendOtpDto) {
         return this.enseignantService.sendOtp(SendOtpDto);
     }
-    async verifyOtp(VerifyOtpDto) {
-        return this.enseignantService.verifyOtp(VerifyOtpDto);
-    }
-    async resetPassword(resetPasswordDto) {
-        return this.enseignantService.resetPassword(resetPasswordDto);
-    }
     async sync() {
-        const Admins = await this.prisma.admin.findMany();
-        console.log(`📊 Found ${Admins.length} admins in local database.`);
-        if (Admins.length === 0) {
-            console.warn(' No admins found to sync. Please check your "Admin" table content.');
+        const ServicesScolarite = await this.prisma.serviceScolarite.findMany();
+        console.log(`📊 Found ${ServicesScolarite.length} services de scolarité in local database.`);
+        if (ServicesScolarite.length === 0) {
+            console.warn(' No services de scolarité found to sync. Please check your "ServiceScolarite" table content.');
             return [];
         }
         const results = [];
-        for (const Admin of Admins) {
-            const email = Admin.email;
-            console.log(`🔄 Syncing: ${Admin.nom} ${Admin.prenom}...`);
+        for (const Service of ServicesScolarite) {
+            const email = Service.email;
+            console.log(`🔄 Syncing: ${Service.nom} ${Service.prenom}...`);
             const { data, error } = await this.supabase.client.auth.admin.createUser({
                 email: email,
                 email_confirm: true,
                 user_metadata: {
-                    nom: Admin.nom,
-                    prenom: Admin.prenom,
+                    nom: Service.nom,
+                    prenom: Service.prenom,
                 }
             });
             if (error) {
-                console.error(` Failed for ${email}:`, error.message);
+                console.error(`❌ Failed for ${email}:`, error.message);
                 results.push({ email, status: 'Error', message: error.message });
             }
             else {
@@ -98,6 +92,30 @@ let AuthAdminService = class AuthAdminService {
         }
         console.log('✅ Sync process finished.');
         return results;
+    }
+    async verifyResetOtp(verifyOtpDto) {
+        const { email, otp } = verifyOtpDto;
+        const { data, error } = await this.supabase.client.auth.verifyOtp({
+            email,
+            token: otp,
+            type: 'recovery',
+        });
+        if (error) {
+            throw new common_1.UnauthorizedException('Code invalide ou expiré');
+        }
+        return {
+            message: 'OTP validé avec succès',
+            access_token: data.session?.access_token
+        };
+    }
+    async resetPassword(resetDto) {
+        const { error: updateError } = await this.supabase.client.auth.updateUser({
+            password: resetDto.newPassword,
+        });
+        if (updateError) {
+            throw new common_1.BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
+        }
+        return { message: 'Réinitialisation du mot de passe réussie' };
     }
 };
 exports.AuthAdminService = AuthAdminService;

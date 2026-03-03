@@ -14,7 +14,7 @@ datasource db {
 }
 
 model etudiant {
-  n_inscription_rand String  @id @unique
+  id            Int     @id @default(autoincrement())
   email         String  @unique
   role         String
   nom          String

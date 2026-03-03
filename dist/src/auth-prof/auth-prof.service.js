@@ -41,9 +41,6 @@ let EnseignantService = class EnseignantService {
     async sendOtp(SendOtpDto) {
         return this.authService.sendOtp(SendOtpDto.email);
     }
-    async verifyOtp(VerifyOtpDto) {
-        return this.authService.verifyResetOtp(VerifyOtpDto.email, VerifyOtpDto.otp);
-    }
     async logoutProf() {
         const { error } = await this.supabase.client.auth.signOut();
         if (error)
@@ -55,7 +52,7 @@ let EnseignantService = class EnseignantService {
             refresh_token: refreshToken,
         });
         if (error || !data.session) {
-            throw new common_1.UnauthorizedException('Invalid or expired refresh token');
+            throw new common_1.UnauthorizedException('Le jeton de rafraîchissement est invalide ou expiré');
         }
         return {
             access_token: data.session.access_token,
@@ -95,8 +92,29 @@ let EnseignantService = class EnseignantService {
         console.log('✅ Sync process finished.');
         return results;
     }
-    async resetPassword(resetPasswordDto) {
-        return this.authService.resetPassword(resetPasswordDto);
+    async verifyResetOtp(verifyOtpDto) {
+        const { email, otp } = verifyOtpDto;
+        const { data, error } = await this.supabase.client.auth.verifyOtp({
+            email,
+            token: otp,
+            type: 'recovery',
+        });
+        if (error) {
+            throw new common_1.UnauthorizedException('Code invalide ou expiré');
+        }
+        return {
+            message: 'OTP validé avec succès',
+            access_token: data.session?.access_token
+        };
+    }
+    async resetPassword(resetDto) {
+        const { error: updateError } = await this.supabase.client.auth.updateUser({
+            password: resetDto.newPassword,
+        });
+        if (updateError) {
+            throw new common_1.BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
+        }
+        return { message: 'Réinitialisation du mot de passe réussie' };
     }
 };
 exports.EnseignantService = EnseignantService;

@@ -40,7 +40,7 @@ let AuthAdminController = class AuthAdminController {
         return this.authAdminService.sendOtp(sendOtpDto);
     }
     verifyOtp(verifyOtpDto) {
-        return this.authAdminService.verifyOtp(verifyOtpDto);
+        return this.authAdminService.verifyResetOtp(verifyOtpDto);
     }
     resetPassword(resetPasswordDto) {
         return this.authAdminService.resetPassword(resetPasswordDto);
@@ -49,10 +49,10 @@ let AuthAdminController = class AuthAdminController {
 exports.AuthAdminController = AuthAdminController;
 __decorate([
     (0, common_1.Post)('logIn'),
-    (0, swagger_1.ApiOperation)({ summary: 'Login and receive a JWT token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Connexion réussie et réception du jeton JWT' }),
     (0, swagger_1.ApiBody)({ type: create_auth_admin_dto_1.CreateAuthAdminDto }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Login successful, returns JWT' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Invalid credentials' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Connexion réussie, retourne le JWT' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Identifiants invalides' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_admin_dto_1.CreateAuthAdminDto]),
@@ -60,7 +60,7 @@ __decorate([
 ], AuthAdminController.prototype, "logIn", null);
 __decorate([
     (0, common_1.Post)('refresh'),
-    (0, swagger_1.ApiOperation)({ summary: 'Refresh access token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Rafraîchir le jeton d\'accès' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_dto_1.RefreshTokenDto]),
@@ -69,9 +69,9 @@ __decorate([
 __decorate([
     (0, common_1.Post)('logOut'),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
-    (0, swagger_1.ApiOperation)({ summary: 'Logout the current user' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Logout successful' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Unauthorized - invalid token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Déconnexion réussie' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)

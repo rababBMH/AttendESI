@@ -41,10 +41,7 @@ async loginProf(loginDto: CreateAuthProfDto) {
   return this.authService.sendOtp(SendOtpDto.email);
 }
 
-///VERIFIER OTP
-async verifyOtp(VerifyOtpDto: VerifyOtpDto) {
-  return this.authService.verifyResetOtp(VerifyOtpDto.email, VerifyOtpDto.otp);
-}
+
 
 ///LOGOUT professeur
 async logoutProf() {
@@ -62,7 +59,7 @@ async logoutProf() {
   });
 
   if (error || !data.session) {
-    throw new UnauthorizedException('Invalid or expired refresh token');
+    throw new UnauthorizedException('Le jeton de rafraîchissement est invalide ou expiré');
   }
 
   return {
@@ -114,8 +111,35 @@ async syncProfToAuth() {
     return results;
 }
 
-///RESET PASSWORD
-async resetPassword(resetPasswordDto: ResetPasswordDto) {
-  return this.authService.resetPassword(resetPasswordDto);
+
+async verifyResetOtp(verifyOtpDto: VerifyOtpDto) {
+  const { email, otp } = verifyOtpDto;
+  const { data, error } = await this.supabase.client.auth.verifyOtp({
+    email,
+    token: otp,
+    type: 'recovery', 
+  });
+
+  if (error) {
+    throw new UnauthorizedException('Code invalide ou expiré');
+  }
+
+  return { 
+    message: 'OTP validé avec succès',
+    access_token: data.session?.access_token 
+  }; 
 }
-}
+
+async resetPassword(resetDto: ResetPasswordDto) {
+
+
+  const { error: updateError } = await this.supabase.client.auth.updateUser({
+    password: resetDto.newPassword,
+  });
+
+  if (updateError) {
+    throw new BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
+  }
+
+  return { message: 'Réinitialisation du mot de passe réussie' };
+}}

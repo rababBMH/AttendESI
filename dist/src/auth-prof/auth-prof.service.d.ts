@@ -18,13 +18,6 @@ export declare class EnseignantService {
     sendOtp(SendOtpDto: SendOtpDto): Promise<{
         message: string;
     }>;
-    verifyOtp(VerifyOtpDto: VerifyOtpDto): Promise<{
-        user: import("@supabase/auth-js").User | null;
-        session: import("@supabase/auth-js").Session | null;
-    } | {
-        user: null;
-        session: null;
-    }>;
     logoutProf(): Promise<{
         message: string;
     }>;
@@ -36,7 +29,11 @@ export declare class EnseignantService {
         user: import("@supabase/auth-js").User;
     }>;
     syncProfToAuth(): Promise<any[]>;
-    resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
+    verifyResetOtp(verifyOtpDto: VerifyOtpDto): Promise<{
+        message: string;
+        access_token: string;
+    }>;
+    resetPassword(resetDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
 }
