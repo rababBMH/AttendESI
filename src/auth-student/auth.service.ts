@@ -21,7 +21,7 @@ export class AuthService {
 
   
   const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
-    email: student.email, 
+    email: authCredentialsDto.email, 
     password: authCredentialsDto.password,
   });
 
