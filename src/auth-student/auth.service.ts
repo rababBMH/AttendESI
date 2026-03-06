@@ -91,7 +91,7 @@ async syncStudentsToAuth() {
 
     for (const student of students) {
       
-      const email = `${student.n_inscription_rand}@esi-sba.dz`;
+      const email = student.email;
 
       console.log(`🔄 Syncing: ${student.nom} ${student.prenom}...`);
       const { data, error } = await this.supabaseService.client.auth.admin.createUser({
@@ -100,7 +100,6 @@ async syncStudentsToAuth() {
         user_metadata: {
           nom: student.nom,
           prenom: student.prenom,
-          n_inscription: student.n_inscription_rand
         }
       });
 

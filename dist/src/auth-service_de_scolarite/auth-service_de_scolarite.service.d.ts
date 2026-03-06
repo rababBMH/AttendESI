@@ -17,9 +17,9 @@ export declare class AuthServiceDeScolariteService {
             info: {
                 email: string;
                 role: string;
+                id: string;
                 nom: string;
                 prenom: string;
-                id: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;
