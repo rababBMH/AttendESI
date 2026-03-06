@@ -9,6 +9,7 @@ import 'package:prof/features/auth/login/login.dart';
 import 'package:prof/features/auth/otp/otp_code.dart';
 import 'package:prof/features/auth/otp/reset_password.dart';
 import 'package:prof/features/home/home.dart';
+import 'package:prof/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
   static GoRouter routes = GoRouter(
@@ -58,6 +59,11 @@ class RouterGenerator {
         name: AppRoutes.home,
         builder: (context, state) => Home(),
       ),
+      GoRoute(
+        path: AppRoutes.splashscreen,
+        name: AppRoutes.splashscreen,
+        builder: (context, state) => SplashScreen(),
+      ),
 
       GoRoute(
         path: AppRoutes.otpcode,
@@ -75,10 +81,8 @@ class RouterGenerator {
         path: AppRoutes.resetpassword,
         name: AppRoutes.resetpassword,
         builder: (context, state) {
-          // Cast extra as a Map
           final email = state.uri.queryParameters['email'] ?? '';
           final otp = state.uri.queryParameters['otp'] ?? '';
-
           return BlocProvider(
             create: (context) => sl<OtpCubit>(),
             child: ResetPassword(email: email, otp: otp),

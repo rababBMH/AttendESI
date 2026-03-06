@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:prof/core/networking/endpoints.dart';
@@ -38,12 +40,50 @@ class DioHelper {
     }
   }
 
-  Future postrequest({
+  Future<Response> postrequestwhithtoken({
     required String endpoints,
     required Map<String, dynamic> data,
+    required String token,
   }) async {
     try {
-      Response response = await dio!.post(endpoints, data: data);
+      final headers = {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
+
+      print("HEADERS SENT:");
+      print(headers);
+
+      Response response = await dio!.post(
+        endpoints,
+        data: data,
+        options: Options(headers: headers),
+      );
+
+      return response;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> postrequest({
+    required String endpoints,
+    required Map<String, dynamic> data,
+    String? token,
+  }) async {
+    try {
+      Response response = await dio!.post(
+        endpoints,
+        data: data,
+        options: Options(
+          headers: {
+            if (token != null) 'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
       return response;
     } catch (e) {
       rethrow;

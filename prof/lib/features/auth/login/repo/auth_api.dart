@@ -1,4 +1,3 @@
-
 import 'package:dartz/dartz.dart';
 import 'package:prof/core/networking/dio_helper.dart';
 import 'package:prof/core/networking/endpoints.dart';
@@ -28,10 +27,13 @@ class AuthApi {
         await sl<SecureStorage>().setRefreshToken(loginToken.refreshToken);
         return Right("Connexion réussie !");
       } else {
-        return Left("Une erreur s'est produite. Veuillez réessayer.");
+        final errorMessage =
+            response.data['message'] ??
+            "Une erreur s'est produite. Veuillez patienter et réessayer";
+        return Left(errorMessage);
       }
     } catch (error) {
-      return Left("L'email ou le mot de passe est incorrect");
+      return Left("Une erreur s'est produite. Veuillez patienter et réessayer");
     }
   }
 }

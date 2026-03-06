@@ -10,7 +10,6 @@ import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/utils/snack_bar.dart';
 import 'package:prof/core/widgets/Bottons.dart';
 import 'package:prof/core/widgets/fields.dart';
-import 'package:prof/core/widgets/loading.dart';
 import 'package:prof/core/widgets/spacing.dart';
 import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
 import 'package:prof/features/auth/login/cubit/auth_state.dart';
