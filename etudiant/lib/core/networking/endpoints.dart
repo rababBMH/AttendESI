@@ -1,0 +1,8 @@
+class EndPoints {
+  static const baseUrl = "https://attendesi.onrender.com";
+  static const login = "/authStudent/logIn";
+  static const sendOtp = "/authStudent/send-otp";
+  static const verifyOtp = "/authStudent/verify-otp";
+  static const changepassword = "/authStudent/reset-password";
+  static const refreshtoken = "/authStudent/refresh";
+}
