@@ -1,8 +1,11 @@
 import { AuthService } from './auth.service';
 import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, VerifyOtpDto } from './dto/create-auth.dto';
+import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
+import { EnseignantService } from '../auth-prof/auth-prof.service';
 export declare class AuthController {
     private readonly authService;
-    constructor(authService: AuthService);
+    private readonly enseignantService;
+    constructor(authService: AuthService, enseignantService: EnseignantService);
     findAll(AuthCredentialsDto: AuthCredentialsDto): Promise<{
         message: string;
         role: string;
@@ -30,6 +33,9 @@ export declare class AuthController {
         access_token: string;
     }>;
     resetPassword(resetDto: ResetPasswordDto): Promise<{
+        message: string;
+    }>;
+    updatePassword(req: any, body: UpdatePasswordDto): Promise<{
         message: string;
     }>;
 }

@@ -1,13 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
 import { AuthServiceDeScolariteService } from './auth-service_de_scolarite.service';
 import { CreateAuthServiceDeScolariteDto, ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
 import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
-
+import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
+import { EnseignantService } from '../auth-prof/auth-prof.service';
 @Controller('auth-service-de-scolarite')
 export class AuthServiceDeScolariteController {
-  constructor(private readonly authServiceDeScolariteService: AuthServiceDeScolariteService) {}
+  constructor(private readonly authServiceDeScolariteService: AuthServiceDeScolariteService, private readonly enseignantService: EnseignantService) {}
 
  ////LOGIN SERVICE DE SCOLARITE
     @Post('logIn')
@@ -54,5 +55,21 @@ async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
   @Post('reset-password')
   resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     return this.authServiceDeScolariteService.resetPassword(resetPasswordDto);
+  }
+  
+  @Post('update-password')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' })
+  @ApiResponse({ status: 201, description: 'Mot de passe mis à jour avec succès' })
+  @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
+  async updatePassword(@Req() req, @Body() body: UpdatePasswordDto) {
+    const userEmail = req.user.email;
+    console.log(userEmail);
+    return this.enseignantService.updatePassword(
+      userEmail, 
+      body.currentPassword, 
+      body.newPassword
+    );
   }
 }

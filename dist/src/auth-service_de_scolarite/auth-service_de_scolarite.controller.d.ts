@@ -1,9 +1,12 @@
 import { AuthServiceDeScolariteService } from './auth-service_de_scolarite.service';
 import { CreateAuthServiceDeScolariteDto, ResetPasswordDto } from './dto/create-auth-service_de_scolarite.dto';
 import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
+import { EnseignantService } from '../auth-prof/auth-prof.service';
 export declare class AuthServiceDeScolariteController {
     private readonly authServiceDeScolariteService;
-    constructor(authServiceDeScolariteService: AuthServiceDeScolariteService);
+    private readonly enseignantService;
+    constructor(authServiceDeScolariteService: AuthServiceDeScolariteService, enseignantService: EnseignantService);
     findAll(AuthCredentialsDto: CreateAuthServiceDeScolariteDto): Promise<{
         role: string;
         user: {
@@ -63,6 +66,9 @@ export declare class AuthServiceDeScolariteController {
         access_token: string;
     }>;
     resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
+        message: string;
+    }>;
+    updatePassword(req: any, body: UpdatePasswordDto): Promise<{
         message: string;
     }>;
 }

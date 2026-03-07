@@ -1,13 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, VerifyOtpDto } from './dto/create-auth.dto';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from './auth/supabase/supabase.guard';
 import { verify } from 'crypto';
-
+import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
+import { EnseignantService } from '../auth-prof/auth-prof.service';
 @Controller('authStudent')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService, private readonly enseignantService: EnseignantService) {}
 ////LOGIN STUDENT
   @Post('logIn')
   @ApiOperation({ summary: 'Connexion réussie et réception du jeton JWT' })
@@ -57,6 +58,21 @@ async verifyOtp(@Body() verifyOtpDto: VerifyOtpDto) {
 async resetPassword(@Body() resetDto: ResetPasswordDto) {
   return await this.authService.resetPassword(resetDto);
 }
+  @Post('update-password')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' })
+  @ApiResponse({ status: 201, description: 'Mot de passe mis à jour avec succès' })
+  @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
+  async updatePassword(@Req() req, @Body() body: UpdatePasswordDto) {
+    const userEmail = req.user.email;
+    console.log(userEmail);
+    return this.enseignantService.updatePassword(
+      userEmail, 
+      body.currentPassword, 
+      body.newPassword
+    );
+  }
 }
 
 

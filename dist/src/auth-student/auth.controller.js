@@ -18,10 +18,14 @@ const auth_service_1 = require("./auth.service");
 const create_auth_dto_1 = require("./dto/create-auth.dto");
 const swagger_1 = require("@nestjs/swagger");
 const supabase_guard_1 = require("./auth/supabase/supabase.guard");
+const create_auth_prof_dto_1 = require("../auth-prof/dto/create-auth-prof.dto");
+const auth_prof_service_1 = require("../auth-prof/auth-prof.service");
 let AuthController = class AuthController {
     authService;
-    constructor(authService) {
+    enseignantService;
+    constructor(authService, enseignantService) {
         this.authService = authService;
+        this.enseignantService = enseignantService;
     }
     findAll(AuthCredentialsDto) {
         return this.authService.loginStudent(AuthCredentialsDto);
@@ -43,6 +47,11 @@ let AuthController = class AuthController {
     }
     async resetPassword(resetDto) {
         return await this.authService.resetPassword(resetDto);
+    }
+    async updatePassword(req, body) {
+        const userEmail = req.user.email;
+        console.log(userEmail);
+        return this.enseignantService.updatePassword(userEmail, body.currentPassword, body.newPassword);
     }
 };
 exports.AuthController = AuthController;
@@ -104,8 +113,21 @@ __decorate([
     __metadata("design:paramtypes", [create_auth_dto_1.ResetPasswordDto]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "resetPassword", null);
+__decorate([
+    (0, common_1.Post)('update-password'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Mot de passe mis à jour avec succès' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, create_auth_prof_dto_1.UpdatePasswordDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "updatePassword", null);
 exports.AuthController = AuthController = __decorate([
     (0, common_1.Controller)('authStudent'),
-    __metadata("design:paramtypes", [auth_service_1.AuthService])
+    __metadata("design:paramtypes", [auth_service_1.AuthService, auth_prof_service_1.EnseignantService])
 ], AuthController);
 //# sourceMappingURL=auth.controller.js.map
