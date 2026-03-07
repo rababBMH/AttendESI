@@ -78,6 +78,7 @@ class OtpApi {
         endpoints: EndPoints.changepassword,
         data: {"email": email, "otp": otp, "newPassword": newPassword},
         token: token!,
+        isTemporary: true,
       );
 
       await sl<SecureStorage>().removeauthtoken();

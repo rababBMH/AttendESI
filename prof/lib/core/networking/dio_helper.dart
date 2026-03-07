@@ -1,6 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:prof/core/navigation/app_routes.dart';
 import 'package:prof/core/networking/endpoints.dart';
+import 'package:prof/core/utils/secire_storage.dart';
+import 'package:prof/core/utils/service_locator.dart';
 
 class DioHelper {
   Dio? dio;
@@ -8,105 +12,120 @@ class DioHelper {
     dio ??= Dio(
       BaseOptions(baseUrl: EndPoints.baseUrl, receiveDataWhenStatusError: true),
     );
+
     dio!.interceptors.add(PrettyDioLogger());
-    /*
-    dio?.interceptors.add(
+
+    dio!.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          String? token = await secureStorage.read(key: 'token');
+        onError: (DioException e, ErrorInterceptorHandler handler) async {
+          // 1. Get flags from the request options
+          bool isTemporary = e.requestOptions.extra['isTemporary'] ?? false;
+          bool needsToken = e.requestOptions.extra['needsToken'] ?? true;
 
-          if (token != null) {
-            options.headers["Authorization"] = "Bearer $token";
+          // 2. Only attempt refresh if:
+          // - It's a 401
+          // - It's NOT a public request (needsToken == true)
+          // - It's NOT a temporary token (isTemporary == false)
+          // - It's NOT already a retry
+          if (e.response?.statusCode == 401 &&
+              needsToken &&
+              !isTemporary &&
+              e.requestOptions.extra['isRetry'] != true) {
+            try {
+              String? oldRefreshToken = await sl<SecureStorage>()
+                  .getrefreshToken();
+
+              if (oldRefreshToken != null) {
+                Response? response = await refreshTokenMethod(oldRefreshToken);
+
+                if (response != null && response.statusCode == 201) {
+                  String newAccess = response.data['access_token'];
+                  String newRefresh = response.data['refresh_token'];
+
+                  await sl<SecureStorage>().setAccessToken(newAccess);
+                  await sl<SecureStorage>().setRefreshToken(newRefresh);
+
+                  final options = e.requestOptions;
+                  options.headers["Authorization"] = "Bearer $newAccess";
+                  options.extra['isRetry'] = true;
+
+                  final retryResponse = await dio!.fetch(options);
+                  return handler.resolve(retryResponse);
+                }
+              }
+            } catch (err) {
+              await sl<SecureStorage>().removeaccessToken();
+              await sl<SecureStorage>().removerefreshToken();
+              //navigate to login
+              sl<GoRouter>().pushReplacement(AppRoutes.login);
+              return handler.next(e);
+            }
           }
-
-          return handler.next(options);
+          return handler.next(e);
         },
       ),
     );
-    */
   }
 
-  Future getrequest({
-    required String endpoints,
-    Map<String, dynamic>? data,
-    required String token,
-  }) async {
-    try {
-      Response response = await dio!.get(endpoints, queryParameters: data);
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
+  // ------------------- POST WITH TOKEN (Access or Temporary) -------------------
   Future<Response> postrequestwhithtoken({
     required String endpoints,
     required Map<String, dynamic> data,
     required String token,
+    required bool isTemporary,
   }) async {
     try {
-      final headers = {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
-
-      print("HEADERS SENT:");
-      print(headers);
-
-      Response response = await dio!.post(
-        endpoints,
-        data: data,
-        options: Options(headers: headers),
-      );
-
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<Response> postrequest({
-    required String endpoints,
-    required Map<String, dynamic> data,
-    String? token,
-  }) async {
-    try {
-      Response response = await dio!.post(
+      return await dio!.post(
         endpoints,
         data: data,
         options: Options(
           headers: {
-            if (token != null) 'Authorization': 'Bearer $token',
+            'Authorization': 'Bearer $token',
             'Content-Type': 'application/json',
             'Accept': 'application/json',
           },
+          extra: {'isTemporary': isTemporary, 'needsToken': true},
         ),
       );
-      return response;
     } catch (e) {
       rethrow;
     }
   }
 
-  Future putrequest({
+  // ------------------- PUBLIC POST (No Token) -------------------
+  Future<Response> postrequest({
     required String endpoints,
     required Map<String, dynamic> data,
   }) async {
     try {
-      Response response = await dio!.put(
+      return await dio!.post(
         endpoints,
         data: data,
         options: Options(
           headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          extra: {
+            'needsToken': false, // Tell interceptor this is a public request
           },
         ),
       );
-      return response;
     } catch (e) {
       rethrow;
+    }
+  }
+
+  // ------------------- REFRESH METHOD -------------------
+  Future<Response?> refreshTokenMethod(String oldRefreshToken) async {
+    try {
+      Dio refreshDio = Dio(BaseOptions(baseUrl: EndPoints.baseUrl));
+      return await refreshDio.post(
+        EndPoints.refreshtoken,
+        data: {'refresh_token': oldRefreshToken},
+      );
+    } catch (e) {
+      return null;
     }
   }
 }

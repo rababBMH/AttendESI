@@ -1,4 +1,6 @@
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+import 'package:prof/core/navigation/router_generator.dart';
 import 'package:prof/core/networking/dio_helper.dart';
 import 'package:prof/core/utils/secire_storage.dart';
 import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
@@ -9,6 +11,7 @@ import 'package:prof/features/auth/otp/repo/otp_api.dart';
 GetIt sl = GetIt.instance;
 
 void setupServiceLocator() {
+  sl.registerSingleton<GoRouter>(RouterGenerator.routes);
   sl.registerSingleton<SecureStorage>(SecureStorage());
   sl.registerSingleton<DioHelper>(DioHelper());
 
