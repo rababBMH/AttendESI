@@ -48,11 +48,58 @@ class AppStyles {
       fontWeight: FontWeight.w500,
     ),
   );
-   static TextStyle blueA15w500 = GoogleFonts.poppins(
+  static TextStyle grey10w600 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 10.sp,
+      color: Color(0xFF828282),
+      fontWeight: FontWeight.w600,
+    ),
+  );
+  static TextStyle blueA15w500 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 15.sp,
       color: Color(0xFF123A7A),
       fontWeight: FontWeight.w500,
     ),
+  );
+  static TextStyle black15w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 15.sp,
+      color: Color(0xFF454545),
+      fontWeight: FontWeight.bold,
+    ),
+  );
+  static TextStyle blueF9w900 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 9.sp,
+      color: AppColors.bleuColorF,
+      fontWeight: FontWeight.w900,
+    ),
+  );
+  static TextStyle blue9w900 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 9.sp,
+      color: AppColors.bleuColor2,
+      fontWeight: FontWeight.w900,
+    ),
+  );
+  static TextStyle red9w900 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 9.sp,
+      color: Color(0xFFF56764),
+      fontWeight: FontWeight.w900,
+    ),
+  );
+  TextStyle gradientTextStyle = GoogleFonts.poppins(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 1.5,
+    foreground: Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Color(0xFF828282), Color(0xFF454545)],
+        stops: [0.14, 1.0],
+      ).createShader(Rect.fromLTWH(0, 0, 100, 21)),
   );
 }
