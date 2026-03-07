@@ -14,17 +14,6 @@ import 'package:prof/features/splashscreen/splashscreen.dart';
 class RouterGenerator {
   static GoRouter routes = GoRouter(
     routes: [
-      // GoRoute(
-      // path: AppRoutes.login,
-      // name: AppRoutes.login,
-      //builder: (context, state) {
-      //  return BlocProvider(
-      //  create: (context) => sl<AuthCubit>(),
-      //  child: const Login(),
-      // );
-      //  },
-      // ),
-
       //if u want to add a transition affect to alll the pages u need to add this code in the main.dart
       //theme: ThemeData(
       // pageTransitionsTheme: const PageTransitionsTheme(
@@ -90,6 +79,6 @@ class RouterGenerator {
         },
       ),
     ],
-    initialLocation: AppRoutes.login,
+    initialLocation: AppRoutes.splashscreen,
   );
 }

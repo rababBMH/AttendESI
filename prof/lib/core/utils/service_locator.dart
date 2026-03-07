@@ -9,8 +9,9 @@ import 'package:prof/features/auth/otp/repo/otp_api.dart';
 GetIt sl = GetIt.instance;
 
 void setupServiceLocator() {
-  sl.registerSingleton<DioHelper>(DioHelper());
   sl.registerSingleton<SecureStorage>(SecureStorage());
+  sl.registerSingleton<DioHelper>(DioHelper());
+
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
   /*

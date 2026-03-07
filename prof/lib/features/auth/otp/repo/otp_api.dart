@@ -1,6 +1,6 @@
 import 'dart:developer';
-
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:prof/core/networking/dio_helper.dart';
 import 'package:prof/core/networking/endpoints.dart';
 import 'package:prof/core/utils/secire_storage.dart';
@@ -13,43 +13,33 @@ class OtpApi {
 
   Future<Either<String, String>> sendOtp({required String email}) async {
     try {
-      final response = await dioHelper.postrequest(
+      await dioHelper.postrequest(
         endpoints: EndPoints.sendOtp,
         data: {"email": email},
       );
-      if (response.statusCode! == 200 || response.statusCode! == 201) {
-        return Right("Code envoyé avec succès !");
-      } else {
-        final errorMessage =
-            response.data['message'] ??
-            "Une erreur s'est produite. Veuillez patienter et réessayer";
-        return Left(errorMessage);
-      }
-    } catch (error) {
-      return Left(
-        "Une erreur s'est produite. Veuillez patienter et réessayer.",
-      );
+      return const Right("Code envoyé avec succès !");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+      return Left(serverMessage);
+    } catch (e) {
+      return const Left("Une erreur inattendue est survenue");
     }
   }
 
   Future<Either<String, String>> resendOtp({required String email}) async {
     try {
-      final response = await dioHelper.postrequest(
+      await dioHelper.postrequest(
         endpoints: EndPoints.sendOtp,
         data: {"email": email},
       );
-      if (response.statusCode! == 200 || response.statusCode! == 201) {
-        return Right("Code renvoyé avec succès !");
-      } else {
-        final errorMessage =
-            response.data['message'] ??
-            "Une erreur s'est produite. Veuillez patienter et réessayer";
-        return Left(errorMessage);
-      }
-    } catch (error) {
-      return Left(
-        "Une erreur s'est produite. Veuillez patienter et réessayer.",
-      );
+      return const Right("Code renvoyé avec succès !");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+      return Left(serverMessage);
+    } catch (e) {
+      return const Left("Une erreur inattendue est survenue");
     }
   }
 
@@ -62,17 +52,16 @@ class OtpApi {
         endpoints: EndPoints.verifyOtp,
         data: {"email": email, "otp": otp},
       );
-      if (response.statusCode! == 200 || response.statusCode! == 201) {
-        await sl<SecureStorage>().setauthtoken(response.data['access_token']);
-        return Right("Code vérifié avec succès !");
-      } else {
-        final errorMessage =
-            response.data['message'] ??
-            "Une erreur s'est produite. Veuillez patienter et réessayer";
-        return Left(errorMessage);
-      }
-    } catch (error) {
-      return Left("Une erreur s'est produite. Veuillez patienter et réessayer");
+
+      // Saving token upon successful verification
+      await sl<SecureStorage>().setauthtoken(response.data['access_token']);
+      return const Right("Code vérifié avec succès !");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Code incorrect ou expiré";
+      return Left(serverMessage);
+    } catch (e) {
+      return const Left("Une erreur inattendue est survenue");
     }
   }
 
@@ -84,27 +73,22 @@ class OtpApi {
     try {
       final String? token = await sl<SecureStorage>().getauthtoken();
 
-      // 2. Call the modified postrequest with the token
       log("Sending Token: $token");
-      final response = await dioHelper.postrequestwhithtoken(
+      await dioHelper.postrequestwhithtoken(
         endpoints: EndPoints.changepassword,
         data: {"email": email, "otp": otp, "newPassword": newPassword},
         token: token!,
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        await sl<SecureStorage>().removeauthtoken();
-        return const Right("Mot de passe modifié avec succès !");
-      } else {
-        final errorMessage =
-            response.data['message'] ??
-            "Une erreur s'est produite. Veuillez patienter et réessayer";
-        return Left(errorMessage);
-      }
-    } catch (error) {
-      return const Left(
-        "Une erreur s'est produite. Veuillez patienter et réessayer",
-      );
+      await sl<SecureStorage>().removeauthtoken();
+      return const Right("Mot de passe modifié avec succès !");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ??
+          "Échec de la modification du mot de passe";
+      return Left(serverMessage);
+    } catch (e) {
+      return const Left("Une erreur inattendue est survenue");
     }
   }
 }

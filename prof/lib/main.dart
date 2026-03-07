@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_transitions/go_transitions.dart';
 import 'package:prof/core/navigation/router_generator.dart';
 import 'package:prof/core/styling/app_colors.dart';
 import 'package:prof/core/utils/service_locator.dart';
@@ -9,6 +10,7 @@ void main() {
   setupServiceLocator();
   runApp(const MyApp());
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
@@ -19,7 +21,17 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       builder: (context, child) {
         return MaterialApp.router(
-          theme: ThemeData(scaffoldBackgroundColor: AppColors.whiteColor),
+          theme: ThemeData(
+            scaffoldBackgroundColor: AppColors.whiteColor,
+
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: GoTransitions.fadeUpwards,
+                TargetPlatform.iOS: GoTransitions.cupertino,
+                TargetPlatform.macOS: GoTransitions.cupertino,
+              },
+            ),
+          ),
           routerConfig: RouterGenerator.routes,
           debugShowCheckedModeBanner: false,
         );

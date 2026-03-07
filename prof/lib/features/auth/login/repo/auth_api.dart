@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:prof/core/networking/dio_helper.dart';
 import 'package:prof/core/networking/endpoints.dart';
 import 'package:prof/core/utils/secire_storage.dart';
@@ -14,26 +15,22 @@ class AuthApi {
     required String email,
     required String password,
   }) async {
-    int staticcode = 0;
     try {
       final response = await dioHelper.postrequest(
         endpoints: EndPoints.login,
         data: {"email": email, "password": password},
       );
-      staticcode = response.statusCode!;
-      if (staticcode == 200 || staticcode == 201) {
-        final loginToken = AuthTokens.fromJson(response.data);
-        await sl<SecureStorage>().setAccessToken(loginToken.accessToken);
-        await sl<SecureStorage>().setRefreshToken(loginToken.refreshToken);
-        return Right("Connexion réussie !");
-      } else {
-        final errorMessage =
-            response.data['message'] ??
-            "Une erreur s'est produite. Veuillez patienter et réessayer";
-        return Left(errorMessage);
-      }
-    } catch (error) {
-      return Left("Une erreur s'est produite. Veuillez patienter et réessayer");
+
+      final loginToken = AuthTokens.fromJson(response.data);
+      await sl<SecureStorage>().setAccessToken(loginToken.accessToken);
+      await sl<SecureStorage>().setRefreshToken(loginToken.refreshToken);
+      return Right("Connexion réussie !");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "probleme de connexion de serveur";
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
 }

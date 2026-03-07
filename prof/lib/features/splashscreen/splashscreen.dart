@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'dart:async';
 import 'package:prof/core/assets/images.dart';
+import 'package:prof/core/navigation/app_routes.dart';
 import 'package:prof/core/styling/app_colors.dart';
+import 'package:prof/core/utils/secire_storage.dart';
+import 'package:prof/core/utils/service_locator.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -32,15 +36,14 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> navigation() async {
     await Future.delayed(Duration(seconds: 3));
-    // sl<SecureStorage>().getToken().then((value) {
-    //if (value != null && value.isNotEmpty) {
-    //  context.pushNamed(AppRoutes.mainscreen);
-    // } else {
-    // context.pushNamed(AppRoutes.login);
-    // }
-    // });
+    sl<SecureStorage>().getaccessToken().then((value) {
+      if (value != null && value.isNotEmpty) {
+        context.pushNamed(AppRoutes.home);
+      } else {
+        context.pushNamed(AppRoutes.login);
+      }
+    });
   }
-
   @override
   void dispose() {
     controller.dispose();
