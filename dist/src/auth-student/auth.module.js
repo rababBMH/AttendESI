@@ -12,13 +12,14 @@ const auth_service_1 = require("./auth.service");
 const auth_controller_1 = require("./auth.controller");
 const supabase_service_1 = require("./auth/supabase/supabase.service");
 const prisma_service_1 = require("../prisma.service");
+const auth_prof_service_1 = require("../auth-prof/auth-prof.service");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
 exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
         controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService, supabase_service_1.SupabaseService, prisma_service_1.PrismaService],
+        providers: [auth_service_1.AuthService, supabase_service_1.SupabaseService, prisma_service_1.PrismaService, auth_prof_service_1.EnseignantService],
     })
 ], AuthModule);
 //# sourceMappingURL=auth.module.js.map

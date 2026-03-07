@@ -13,21 +13,19 @@ exports.ResetPasswordDto = exports.VerifyOtpDto = exports.SendOtpDto = exports.R
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class AuthCredentialsDto {
-    n_inscription;
+    email;
     password;
 }
 exports.AuthCredentialsDto = AuthCredentialsDto;
 __decorate([
     (0, swagger_1.ApiProperty)({
-        example: '123456346518',
-        description: 'numéro d\'inscription de l\'étudiant avec 12 chiffres'
+        example: 'aaa@esi-sba.dz',
+        description: 'email de l\'étudiant'
     }),
-    (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.MinLength)(12),
-    (0, class_validator_1.MaxLength)(12),
+    (0, class_validator_1.IsEmail)(),
     __metadata("design:type", String)
-], AuthCredentialsDto.prototype, "n_inscription", void 0);
+], AuthCredentialsDto.prototype, "email", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
@@ -40,7 +38,7 @@ class forgotPasswordDto {
 exports.forgotPasswordDto = forgotPasswordDto;
 __decorate([
     (0, swagger_1.ApiProperty)({
-        example: 'user@esi-sba.dz',
+        example: 'aaa@esi-sba.dz',
         description: 'email de l\'étudiant dont on veut réinitialiser le mot de passe'
     }),
     (0, class_validator_1.IsString)(),
@@ -54,7 +52,7 @@ class authCredentialsDtoemail {
 exports.authCredentialsDtoemail = authCredentialsDtoemail;
 __decorate([
     (0, swagger_1.ApiProperty)({
-        example: 'user@esi-sba.dz',
+        example: 'aaa@esi-sba.dz',
         description: 'email de l\'enseignant/admin/scolarite '
     }),
     (0, class_validator_1.IsString)(),

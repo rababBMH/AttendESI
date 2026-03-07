@@ -17,6 +17,7 @@ const auth_prof_module_1 = require("./auth-prof/auth-prof.module");
 const auth_service_de_scolarite_module_1 = require("./auth-service_de_scolarite/auth-service_de_scolarite.module");
 const auth_admin_module_1 = require("./auth-admin/auth-admin.module");
 const prisma_service_1 = require("./prisma.service");
+const get_profile_module_1 = require("./get-profile/get-profile.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -24,7 +25,7 @@ exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [auth_module_1.AuthModule, config_1.ConfigModule.forRoot({
                 isGlobal: true,
-            }), auth_prof_module_1.AuthProfModule, auth_service_de_scolarite_module_1.AuthServiceDeScolariteModule, auth_admin_module_1.AuthAdminModule],
+            }), auth_prof_module_1.AuthProfModule, auth_service_de_scolarite_module_1.AuthServiceDeScolariteModule, auth_admin_module_1.AuthAdminModule, get_profile_module_1.GetProfileModule],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService, supabase_service_1.SupabaseService, prisma_service_1.PrismaService],
     })

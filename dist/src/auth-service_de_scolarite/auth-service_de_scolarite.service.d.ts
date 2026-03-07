@@ -15,11 +15,11 @@ export declare class AuthServiceDeScolariteService {
         role: string;
         user: {
             info: {
-                email: string;
-                role: string;
                 nom: string;
                 prenom: string;
+                email: string;
                 id: string;
+                role: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;
@@ -61,18 +61,15 @@ export declare class AuthServiceDeScolariteService {
     sendOTP(sendOtpDto: SendOtpDto): Promise<{
         message: string;
     }>;
-    verifyOTP(verifyOtpDto: VerifyOtpDto): Promise<{
-        user: import("@supabase/auth-js").User | null;
-        session: import("@supabase/auth-js").Session | null;
-    } | {
-        user: null;
-        session: null;
-    }>;
     logOut(): Promise<{
         message: string;
     }>;
     sync(): Promise<any[]>;
-    resetPassword(ResetPasswordDto: ResetPasswordDto): Promise<{
+    verifyResetOtp(verifyOtpDto: VerifyOtpDto): Promise<{
+        message: string;
+        access_token: string;
+    }>;
+    resetPassword(resetDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
 }

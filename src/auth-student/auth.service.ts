@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException, BadRequestException,OnModuleInit } from '@nestjs/common';
 import { SupabaseService } from './auth/supabase/supabase.service';
-import { AuthCredentialsDto, ResetPasswordDto } from './dto/create-auth.dto';
+import { AuthCredentialsDto, ResetPasswordDto, VerifyOtpDto } from './dto/create-auth.dto';
 import { PrismaService } from '../prisma.service'
 
 @Injectable()
@@ -12,16 +12,16 @@ export class AuthService {
 // Login student
   async loginStudent(authCredentialsDto: AuthCredentialsDto) {
     const student = await this.prisma.etudiant.findUnique({
-      where: { n_inscription_rand: authCredentialsDto.n_inscription }
+      where: { email: authCredentialsDto.email }
     });
 
   if (!student) {
-    throw new UnauthorizedException('n_inscription est introuvable');
+    throw new UnauthorizedException('email est introuvable');
   }
 
   
   const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
-    email: student.email, 
+    email: authCredentialsDto.email, 
     password: authCredentialsDto.password,
   });
 
@@ -45,7 +45,7 @@ export class AuthService {
   });
 
   if (error || !data.session) {
-    throw new UnauthorizedException('Invalid or expired refresh token');
+    throw new UnauthorizedException('Le jeton de rafraîchissement est invalide ou expiré');
   }
 
   return {
@@ -62,18 +62,7 @@ async sendOtp(email: string) {
   const { data, error } = await this.supabaseService.client.auth.resetPasswordForEmail(email);
 
   if (error) throw new BadRequestException(error.message);
-  return { message: 'Reset code sent to your email' };
-}
-////VERIFIER OTP
-async verifyResetOtp(email: string, token: string) {
-  const { data, error } = await this.supabaseService.client.auth.verifyOtp({
-    email,
-    token,
-    type: 'recovery', 
-  });
-
-  if (error) throw new UnauthorizedException('Code invalid or expired');
-  return data; 
+  return { message: 'Un code de réinitialisation a été envoyé à votre adresse e-mail' };
 }
 
 ///LOGOUT student
@@ -102,7 +91,7 @@ async syncStudentsToAuth() {
 
     for (const student of students) {
       
-      const email = `${student.n_inscription_rand}@esi-sba.dz`;
+      const email = student.email;
 
       console.log(`🔄 Syncing: ${student.nom} ${student.prenom}...`);
       const { data, error } = await this.supabaseService.client.auth.admin.createUser({
@@ -111,7 +100,6 @@ async syncStudentsToAuth() {
         user_metadata: {
           nom: student.nom,
           prenom: student.prenom,
-          n_inscription: student.n_inscription_rand
         }
       });
 
@@ -126,33 +114,37 @@ async syncStudentsToAuth() {
     console.log('✅ Sync process finished.');
     return results;
 }
-////RESET PASSWORD
-async resetPassword(resetDto: ResetPasswordDto) {
-
-  const { data, error: verifyError } = await this.supabaseService.client.auth.verifyOtp({
-    email: resetDto.email,
-    token: resetDto.otp,
-    type: 'recovery', 
-  });
-
-  if (verifyError) {
-    console.log('Supabase Error Detailed:', verifyError);
-    throw new UnauthorizedException('Le code est invalide ou a expiré');
+ async verifyResetOtp(verifyOtpDto: VerifyOtpDto) {
+    const { email, otp } = verifyOtpDto;
+    const { data, error } = await this.supabaseService.client.auth.verifyOtp({
+      email,
+      token: otp,
+      type: 'recovery', 
+    });
+  
+    if (error) {
+      throw new UnauthorizedException('Code invalide ou expiré');
+    }
+  
+    return { 
+      message: 'OTP validé avec succès',
+      access_token: data.session?.access_token 
+    }; 
   }
-
-
-  const { error: updateError } = await this.supabaseService.client.auth.updateUser({
-    password: resetDto.newPassword,
-  });
-
-  if (updateError) {
-    throw new BadRequestException(`Erreur lors de la mise à jour du mot de passe: ${updateError.message}`);
+  
+  async resetPassword(resetDto: ResetPasswordDto) {
+  
+  
+    const { error: updateError } = await this.supabaseService.client.auth.updateUser({
+      password: resetDto.newPassword,
+    });
+  
+    if (updateError) {
+      throw new BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
+    }
+  
+    return { message: 'Réinitialisation du mot de passe réussie' };
   }
-
-  return { message: 'Réinitialisation du mot de passe réussie' };
-}
-
-
 }
 
 

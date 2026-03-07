@@ -8,10 +8,11 @@ import { AuthProfModule } from './auth-prof/auth-prof.module';
 import { AuthServiceDeScolariteModule } from './auth-service_de_scolarite/auth-service_de_scolarite.module';
 import { AuthAdminModule } from './auth-admin/auth-admin.module';
 import { PrismaService } from './prisma.service';
+import { GetProfileModule } from './get-profile/get-profile.module';
 @Module({
   imports: [AuthModule, ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule],
+  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService,PrismaService],
 })

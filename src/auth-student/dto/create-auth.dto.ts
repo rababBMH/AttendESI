@@ -5,14 +5,12 @@ import { IsString, MinLength,MaxLength,IsNotEmpty, IsEmail, Min} from "class-val
 
 export class AuthCredentialsDto {
     @ApiProperty({
-         example: '123456346518',
-         description: 'numéro d\'inscription de l\'étudiant avec 12 chiffres'
+         example: 'aaa@esi-sba.dz',
+         description: 'email de l\'étudiant'
     })
-   @IsString()
    @IsNotEmpty()
-   @MinLength(12)
-   @MaxLength(12)
-   n_inscription: string;
+   @IsEmail()
+   email: string;
 
     @IsString()
     @IsNotEmpty()
@@ -21,7 +19,7 @@ export class AuthCredentialsDto {
 }
 export class forgotPasswordDto {
     @ApiProperty({
-        example: 'user@esi-sba.dz',
+        example: 'aaa@esi-sba.dz',
         description: 'email de l\'étudiant dont on veut réinitialiser le mot de passe'
     })
     @IsString()
@@ -30,7 +28,7 @@ export class forgotPasswordDto {
 }
 export class authCredentialsDtoemail{
     @ApiProperty({
-         example: 'user@esi-sba.dz',
+         example: 'aaa@esi-sba.dz',
          description: 'email de l\'enseignant/admin/scolarite '
     })
    @IsString()

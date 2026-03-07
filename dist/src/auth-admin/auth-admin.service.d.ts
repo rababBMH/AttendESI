@@ -13,11 +13,11 @@ export declare class AuthAdminService {
         role: string;
         user: {
             info: {
-                email: string;
-                role: string;
                 nom: string;
                 prenom: string;
+                email: string;
                 id: string;
+                role: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;
@@ -62,15 +62,12 @@ export declare class AuthAdminService {
     sendOtp(SendOtpDto: SendOtpDto): Promise<{
         message: string;
     }>;
-    verifyOtp(VerifyOtpDto: VerifyOtpDto): Promise<{
-        user: import("@supabase/auth-js").User | null;
-        session: import("@supabase/auth-js").Session | null;
-    } | {
-        user: null;
-        session: null;
+    sync(): Promise<any[]>;
+    verifyResetOtp(verifyOtpDto: VerifyOtpDto): Promise<{
+        message: string;
+        access_token: string;
     }>;
-    resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
+    resetPassword(resetDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
-    sync(): Promise<any[]>;
 }

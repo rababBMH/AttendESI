@@ -42,10 +42,7 @@ async loginProf(loginDto: CreateAuthProfDto) {
   return this.authService.sendOtp(SendOtpDto.email);
 }
 
-///VERIFIER OTP
-async verifyOtp(VerifyOtpDto: VerifyOtpDto) {
-  return this.authService.verifyResetOtp(VerifyOtpDto.email, VerifyOtpDto.otp);
-}
+
 
 ///LOGOUT professeur
 async logoutProf() {
@@ -63,7 +60,7 @@ async logoutProf() {
   });
 
   if (error || !data.session) {
-    throw new UnauthorizedException('Invalid or expired refresh token');
+    throw new UnauthorizedException('Le jeton de rafraîchissement est invalide ou expiré');
   }
 
   return {
@@ -115,34 +112,54 @@ async syncProfToAuth() {
     return results;
 }
 
-///RESET PASSWORD
-async resetPassword(ResetPasswordDto:ResetPasswordDto) {
-  // 1. Vérification de l'OTP pour la deuxième fois
-  // On utilise la méthode existante pour valider que l'utilisateur possède toujours le code valide
-  const {email,otp,newPassword}=ResetPasswordDto
-  const isOtpValid = await this.authService.verifyResetOtp(email, otp);
+async verifyResetOtp(verifyOtpDto: VerifyOtpDto) {
+  const { email, otp } = verifyOtpDto;
+  const { data, error } = await this.supabase.client.auth.verifyOtp({
+    email,
+    token: otp,
+    type: 'recovery', 
+  });
 
-  if (!isOtpValid) {
-    throw new UnauthorizedException("Code OTP invalide ou expiré pour la réinitialisation");
+  if (error) {
+    throw new UnauthorizedException('Code invalide ou expiré');
   }
 
-  // 2. Récupération de l'identifiant (UID) de l'utilisateur via son email
-  const { data: userData, error: userError } = await this.supabase.client.auth.admin.listUsers();
-  const user = userData.users.find(u => u.email === email);
-
-  if (userError || !user) {
-    throw new BadRequestException("Utilisateur non trouvé");
-  }
-
-  // 3. Mise à jour effective du mot de passe
-  // Utilisation de l'API Admin pour forcer le changement sans nécessiter l'ancien mot de passe
-  const { error } = await this.supabase.client.auth.admin.updateUserById(
-    user.id, 
-    { password: newPassword }
-  );
-
-  if (error) throw new BadRequestException(error.message);
-
-  return { message: "Mot de passe réinitialisé avec succès" };
+  return { 
+    message: 'OTP validé avec succès',
+    access_token: data.session?.access_token 
+  }; 
 }
+
+async resetPassword(resetDto: ResetPasswordDto) {
+
+
+  const { error: updateError } = await this.supabase.client.auth.updateUser({
+    password: resetDto.newPassword,
+  });
+
+  if (updateError) {
+    throw new BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
+  }
+
+  return { message: 'Réinitialisation du mot de passe réussie' };
+}
+//////////update password in settings ////////
+async updatePassword(email: string, currentPass: string, newPass: string) {
+
+  const { error: authError } = await this.supabase.client.auth.signInWithPassword({
+    email: email, 
+    password: currentPass,
+  });
+
+  if (authError) throw new UnauthorizedException('Le mot de passe actuel est incorrect');
+
+  const { error: updateError } = await this.supabase.client.auth.updateUser({
+    password: newPass
+  });
+
+  if (updateError) throw new BadRequestException(updateError.message);
+
+  return { message: 'Mot de passe mis à jour avec succès' };
+}
+
 }

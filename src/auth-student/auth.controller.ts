@@ -1,40 +1,42 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, VerifyOtpDto } from './dto/create-auth.dto';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from './auth/supabase/supabase.guard';
-
+import { verify } from 'crypto';
+import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
+import { EnseignantService } from '../auth-prof/auth-prof.service';
 @Controller('authStudent')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService, private readonly enseignantService: EnseignantService) {}
 ////LOGIN STUDENT
   @Post('logIn')
-  @ApiOperation({ summary: 'Login and receive a JWT token' })
+  @ApiOperation({ summary: 'Connexion réussie et réception du jeton JWT' })
   @ApiBody({ type: AuthCredentialsDto })
-  @ApiResponse({ status: 200, description: 'Login successful, returns JWT' })
-  @ApiResponse({ status: 401, description: 'Invalid credentials' })
+  @ApiResponse({ status: 200, description: 'Connexion réussie, retourne le JWT' })
+  @ApiResponse({ status: 401, description: 'Identifiants invalides' })
   findAll(@Body() AuthCredentialsDto: AuthCredentialsDto) {
     return this.authService.loginStudent(AuthCredentialsDto);
   }
 
 ////REFRESH TOKEN
 @Post('refresh')
-@ApiOperation({ summary: 'Refresh access token' })
+@ApiOperation({ summary: 'Rafraîchir le jeton d\'accès' })
 async refresh(@Body() refreshTokenDto: RefreshTokenDto) { 
   return await this.authService.refreshToken(refreshTokenDto.refresh_token);
 }
 ///LOGOUT STUDENT
   @UseGuards(SupabaseAuthGuard) 
   @Post('logOut')
-  @ApiOperation({ summary: 'Logout the current user' })
-  @ApiResponse({ status: 200, description: 'Logout successful' })
-  @ApiResponse({ status: 401, description: 'Unauthorized - invalid token' })
+  @ApiOperation({ summary: 'Déconnexion de l\'utilisateur actuel' })
+  @ApiResponse({ status: 200, description: 'Déconnexion réussie' })
+  @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
   async logOut() {
     return this.authService.logoutStudent();
   }
 ////SYNC STUDENTS
   @Post('sync-students')
-  @ApiOperation({ summary: 'Sync all students from DB to Supabase Auth' })
+  @ApiOperation({ summary: 'Synchroniser tous les étudiants de la base de données vers Supabase Auth' })
   async sync() {
     return await this.authService.syncStudentsToAuth();
   }
@@ -46,7 +48,7 @@ async sendOtp(@Body() sendOtpDto: SendOtpDto) {
 ///VERIFY OTP
 @Post('verify-otp')
 async verifyOtp(@Body() verifyOtpDto: VerifyOtpDto) {
-  return this.authService.verifyResetOtp(verifyOtpDto.email, verifyOtpDto.otp);
+  return this.authService.verifyResetOtp(verifyOtpDto);
 }
 
 //////RESET PASSWORD 
@@ -56,6 +58,21 @@ async verifyOtp(@Body() verifyOtpDto: VerifyOtpDto) {
 async resetPassword(@Body() resetDto: ResetPasswordDto) {
   return await this.authService.resetPassword(resetDto);
 }
+  @Post('update-password')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' })
+  @ApiResponse({ status: 201, description: 'Mot de passe mis à jour avec succès' })
+  @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
+  async updatePassword(@Req() req, @Body() body: UpdatePasswordDto) {
+    const userEmail = req.user.email;
+    console.log(userEmail);
+    return this.enseignantService.updatePassword(
+      userEmail, 
+      body.currentPassword, 
+      body.newPassword
+    );
+  }
 }
 
 

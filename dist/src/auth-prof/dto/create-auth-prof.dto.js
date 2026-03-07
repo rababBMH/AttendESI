@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ResetPasswordDto = exports.CreateAuthProfDto = void 0;
+exports.UpdatePasswordDto = exports.ResetPasswordDto = exports.CreateAuthProfDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateAuthProfDto {
@@ -55,4 +55,21 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: "Nouvelle mot de passe avec au moins 8 caractères" }),
     __metadata("design:type", String)
 ], ResetPasswordDto.prototype, "newPassword", void 0);
+class UpdatePasswordDto {
+    currentPassword;
+    newPassword;
+}
+exports.UpdatePasswordDto = UpdatePasswordDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'currentPassword123!', description: 'Mot de passe actuel' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], UpdatePasswordDto.prototype, "currentPassword", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: 'Nouveau mot de passe' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], UpdatePasswordDto.prototype, "newPassword", void 0);
 //# sourceMappingURL=create-auth-prof.dto.js.map

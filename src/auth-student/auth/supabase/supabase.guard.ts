@@ -10,6 +10,7 @@ export class SupabaseAuthGuard implements CanActivate {
     
     const authHeader = request.headers['authorization'];
     if (!authHeader) {
+      console.log('No Authorization header found');
       throw new UnauthorizedException('il y a un problème avec le token');
     }
 
@@ -19,6 +20,7 @@ export class SupabaseAuthGuard implements CanActivate {
     const { data: { user }, error } = await this.supabaseService.client.auth.getUser(token);
 
     if (error || !user) {
+      console.log('Supabase Auth Error:', error?.message);
       throw new UnauthorizedException('Le token est invalide ou a expiré');
     }
 

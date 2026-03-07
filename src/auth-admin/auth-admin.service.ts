@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, OnModuleInit, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { CreateAuthAdminDto } from './dto/create-auth-admin.dto';
 import { UpdateAuthAdminDto } from './dto/update-auth-admin.dto';
 import { EnseignantService } from '../auth-prof/auth-prof.service';
@@ -18,14 +18,14 @@ export class AuthAdminService  {
     where: { email: loginDto.email }
   });
 
-  if (!admin) throw new ForbiddenException('Access denied: Unauthorized Admin');
+  if (!admin) throw new ForbiddenException('Accès refusé : Administrateur non autorisé');
 
   const { data, error } = await this.supabase.client.auth.signInWithPassword({
     email: loginDto.email,
     password: loginDto.password,
   });
 
-  if (error) throw new UnauthorizedException('Invalid credentials');
+  if (error) throw new UnauthorizedException('Identifiants invalides');
 
   return {
     role: 'admin',
@@ -42,7 +42,7 @@ export class AuthAdminService  {
   });
 
   if (error || !data.session) {
-    throw new UnauthorizedException('Invalid or expired refresh token');
+    throw new UnauthorizedException('Le jeton de rafraîchissement est invalide ou expiré');
   }
 
   return {
@@ -61,46 +61,35 @@ export class AuthAdminService  {
   async sendOtp(SendOtpDto: SendOtpDto) {
     return this.enseignantService.sendOtp(SendOtpDto);
   }
-
-  ///VERIFIER OTP
-  async verifyOtp(VerifyOtpDto: VerifyOtpDto) {
-    return this.enseignantService.verifyOtp(VerifyOtpDto);
-  }
-
-  ////RESET PASSWORD
-  async resetPassword(resetPasswordDto: ResetPasswordDto) {
-    return this.enseignantService.resetPassword(resetPasswordDto);
-  }
-
+////Sync SERVICE DE SCOLARITE
   async sync() {
-    const Admins = await this.prisma.admin.findMany();
+    const ServicesScolarite = await this.prisma.serviceScolarite.findMany();
 
-    console.log(`📊 Found ${Admins.length} admins in local database.`);
+    console.log(`📊 Found ${ServicesScolarite.length} services de scolarité in local database.`);
 
-    if (Admins.length === 0) {
-      console.warn(' No admins found to sync. Please check your "Admin" table content.');
+    if (ServicesScolarite.length === 0) {
+      console.warn(' No services de scolarité found to sync. Please check your "ServiceScolarite" table content.');
       return [];
     }
 
     const results = [];
 
-    for (const Admin of Admins) {
+    for (const Service of ServicesScolarite) {
 
-      const email = Admin.email;
-      
+      const email = Service.email;
 
-      console.log(`🔄 Syncing: ${Admin.nom} ${Admin.prenom}...`);
+      console.log(`🔄 Syncing: ${Service.nom} ${Service.prenom}...`);
       const { data, error } = await this.supabase.client.auth.admin.createUser({
         email: email,
         email_confirm: true,
         user_metadata: {
-          nom: Admin.nom,
-          prenom: Admin.prenom,
+          nom: Service.nom,
+          prenom: Service.prenom,
         }
       });
 
       if (error) {
-        console.error(` Failed for ${email}:`, error.message);
+        console.error(`❌ Failed for ${email}:`, error.message);
         results.push({ email, status: 'Error', message: error.message });
       } else {
         results.push({ email, status: 'Success', userId: data.user.id });
@@ -110,4 +99,34 @@ export class AuthAdminService  {
     console.log('✅ Sync process finished.');
     return results;
   }
-}
+  async verifyResetOtp(verifyOtpDto: VerifyOtpDto) {
+    const { email, otp } = verifyOtpDto;
+    const { data, error } = await this.supabase.client.auth.verifyOtp({
+      email,
+      token: otp,
+      type: 'recovery', 
+    });
+  
+    if (error) {
+      throw new UnauthorizedException('Code invalide ou expiré');
+    }
+  
+    return { 
+      message: 'OTP validé avec succès',
+      access_token: data.session?.access_token 
+    }; 
+  }
+  
+  async resetPassword(resetDto: ResetPasswordDto) {
+  
+  
+    const { error: updateError } = await this.supabase.client.auth.updateUser({
+      password: resetDto.newPassword,
+    });
+  
+    if (updateError) {
+      throw new BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
+    }
+  
+    return { message: 'Réinitialisation du mot de passe réussie' };
+  }}

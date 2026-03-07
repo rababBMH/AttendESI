@@ -1,18 +1,21 @@
 import { AuthAdminService } from './auth-admin.service';
 import { CreateAuthAdminDto, ResetPasswordDto } from './dto/create-auth-admin.dto';
 import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
+import { EnseignantService } from '../auth-prof/auth-prof.service';
 export declare class AuthAdminController {
     private readonly authAdminService;
-    constructor(authAdminService: AuthAdminService);
+    private readonly enseignantService;
+    constructor(authAdminService: AuthAdminService, enseignantService: EnseignantService);
     logIn(authCredentialsDto: CreateAuthAdminDto): Promise<{
         role: string;
         user: {
             info: {
-                email: string;
-                role: string;
                 nom: string;
                 prenom: string;
+                email: string;
                 id: string;
+                role: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;
@@ -59,13 +62,11 @@ export declare class AuthAdminController {
         message: string;
     }>;
     verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<{
-        user: import("@supabase/auth-js").User | null;
-        session: import("@supabase/auth-js").Session | null;
-    } | {
-        user: null;
-        session: null;
+        message: string;
+        access_token: string;
     }>;
     resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
+    updatePassword(req: any, body: UpdatePasswordDto): Promise<any>;
 }

@@ -1,5 +1,5 @@
 import { SupabaseService } from './auth/supabase/supabase.service';
-import { AuthCredentialsDto, ResetPasswordDto } from './dto/create-auth.dto';
+import { AuthCredentialsDto, ResetPasswordDto, VerifyOtpDto } from './dto/create-auth.dto';
 import { PrismaService } from '../prisma.service';
 export declare class AuthService {
     private readonly supabaseService;
@@ -23,17 +23,14 @@ export declare class AuthService {
     sendOtp(email: string): Promise<{
         message: string;
     }>;
-    verifyResetOtp(email: string, token: string): Promise<{
-        user: import("@supabase/auth-js").User | null;
-        session: import("@supabase/auth-js").Session | null;
-    } | {
-        user: null;
-        session: null;
-    }>;
     logoutStudent(): Promise<{
         message: string;
     }>;
     syncStudentsToAuth(): Promise<any[]>;
+    verifyResetOtp(verifyOtpDto: VerifyOtpDto): Promise<{
+        message: string;
+        access_token: string;
+    }>;
     resetPassword(resetDto: ResetPasswordDto): Promise<{
         message: string;
     }>;

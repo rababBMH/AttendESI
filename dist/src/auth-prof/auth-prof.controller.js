@@ -39,20 +39,25 @@ let AuthProfController = class AuthProfController {
     sendOtp(sendOtpDto) {
         return this.authProfService.sendOtp(sendOtpDto);
     }
-    verifyOtp(verifyOtpDto) {
-        return this.authProfService.verifyOtp(verifyOtpDto);
+    async verifyOtp(verifyOtpDto) {
+        return await this.authProfService.verifyResetOtp(verifyOtpDto);
     }
-    resetPassword(resetPasswordDto) {
-        return this.authProfService.resetPassword(resetPasswordDto);
+    async updatePassword(req, body) {
+        const userEmail = req.user.email;
+        console.log(userEmail);
+        return this.authProfService.updatePassword(userEmail, body.currentPassword, body.newPassword);
+    }
+    async resetPassword(resetPasswordDto) {
+        return await this.authProfService.resetPassword(resetPasswordDto);
     }
 };
 exports.AuthProfController = AuthProfController;
 __decorate([
     (0, common_1.Post)('logIn'),
-    (0, swagger_1.ApiOperation)({ summary: 'Login and receive a JWT token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Connexion réussie et réception du jeton JWT' }),
     (0, swagger_1.ApiBody)({ type: create_auth_prof_dto_1.CreateAuthProfDto }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Login successful, returns JWT' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Invalid credentials' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Connexion réussie, retourne le JWT' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Identifiants invalides' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_prof_dto_1.CreateAuthProfDto]),
@@ -60,7 +65,7 @@ __decorate([
 ], AuthProfController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)('refresh'),
-    (0, swagger_1.ApiOperation)({ summary: 'Refresh access token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Rafraîchir le jeton d\'accès' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_dto_1.RefreshTokenDto]),
@@ -68,10 +73,11 @@ __decorate([
 ], AuthProfController.prototype, "refresh", null);
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Post)('logOut'),
-    (0, swagger_1.ApiOperation)({ summary: 'Logout the current user' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Logout successful' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Unauthorized - invalid token' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Déconnexion réussie' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
@@ -91,18 +97,31 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], AuthProfController.prototype, "sendOtp", null);
 __decorate([
-    (0, common_1.Post)('verify-otp'),
+    (0, common_1.Post)('verify-reset-otp'),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_dto_1.VerifyOtpDto]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], AuthProfController.prototype, "verifyOtp", null);
+__decorate([
+    (0, common_1.Post)('update-password'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Mot de passe mis à jour avec succès' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, create_auth_prof_dto_1.UpdatePasswordDto]),
+    __metadata("design:returntype", Promise)
+], AuthProfController.prototype, "updatePassword", null);
 __decorate([
     (0, common_1.Post)('reset-password'),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_auth_prof_dto_1.ResetPasswordDto]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], AuthProfController.prototype, "resetPassword", null);
 exports.AuthProfController = AuthProfController = __decorate([
     (0, common_1.Controller)('auth-prof'),

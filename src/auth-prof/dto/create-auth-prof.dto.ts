@@ -33,3 +33,14 @@ export class ResetPasswordDto {
   @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe avec au moins 8 caractères" })
   newPassword: string;
 }
+export class UpdatePasswordDto {
+  @ApiProperty({ example: 'currentPassword123!', description: 'Mot de passe actuel' })
+  @IsString()
+  @IsNotEmpty()
+  currentPassword: string;
+
+  @ApiProperty({ example: 'newPassword123!', description: 'Nouveau mot de passe' })
+  @IsString()
+  @IsNotEmpty()
+  newPassword: string;
+}
