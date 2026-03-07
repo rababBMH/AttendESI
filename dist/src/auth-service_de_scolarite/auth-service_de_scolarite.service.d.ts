@@ -16,10 +16,10 @@ export declare class AuthServiceDeScolariteService {
         user: {
             info: {
                 email: string;
-                nom: string;
-                prenom: string;
                 role: string;
                 id: string;
+                nom: string;
+                prenom: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;

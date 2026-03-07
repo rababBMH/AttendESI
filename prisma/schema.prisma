@@ -16,9 +16,11 @@ datasource db {
 model etudiant {
   id            Int     @id @default(autoincrement())
   email         String  @unique
+  auth_id   String?  @unique
   role         String
   nom          String
   prenom      String
+  photo_url String?
   etablissement String @default("ESI-SBA")
   situation    String
   groupe       Int

@@ -11,11 +11,11 @@ export declare class AuthServiceDeScolariteController {
         role: string;
         user: {
             info: {
-                id: string;
                 email: string;
+                role: string;
+                id: string;
                 nom: string;
                 prenom: string;
-                role: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;

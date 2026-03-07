@@ -1,0 +1,12 @@
+import { PrismaService } from '../prisma.service';
+import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
+export declare class GetProfileService {
+    private prisma;
+    private supabase;
+    constructor(prisma: PrismaService, supabase: SupabaseService);
+    getStudentProfile(authId: string): Promise<{
+        nom: string;
+        prenom: string;
+        photo_url: string;
+    }>;
+}
