@@ -28,7 +28,7 @@ let AuthService = class AuthService {
             throw new common_1.UnauthorizedException('email est introuvable');
         }
         const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
-            email: student.email,
+            email: authCredentialsDto.email,
             password: authCredentialsDto.password,
         });
         if (error) {

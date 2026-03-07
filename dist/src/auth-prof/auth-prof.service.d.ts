@@ -36,4 +36,7 @@ export declare class EnseignantService {
     resetPassword(resetDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
+    updatePassword(email: string, currentPass: string, newPass: string): Promise<{
+        message: string;
+    }>;
 }

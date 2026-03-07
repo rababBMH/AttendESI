@@ -21,11 +21,13 @@ let SupabaseAuthGuard = class SupabaseAuthGuard {
         const request = context.switchToHttp().getRequest();
         const authHeader = request.headers['authorization'];
         if (!authHeader) {
+            console.log('No Authorization header found');
             throw new common_1.UnauthorizedException('il y a un problème avec le token');
         }
         const token = authHeader.split(' ')[1];
         const { data: { user }, error } = await this.supabaseService.client.auth.getUser(token);
         if (error || !user) {
+            console.log('Supabase Auth Error:', error?.message);
             throw new common_1.UnauthorizedException('Le token est invalide ou a expiré');
         }
         request.user = user;

@@ -116,6 +116,20 @@ let EnseignantService = class EnseignantService {
         }
         return { message: 'Réinitialisation du mot de passe réussie' };
     }
+    async updatePassword(email, currentPass, newPass) {
+        const { error: authError } = await this.supabase.client.auth.signInWithPassword({
+            email: email,
+            password: currentPass,
+        });
+        if (authError)
+            throw new common_1.UnauthorizedException('Le mot de passe actuel est incorrect');
+        const { error: updateError } = await this.supabase.client.auth.updateUser({
+            password: newPass
+        });
+        if (updateError)
+            throw new common_1.BadRequestException(updateError.message);
+        return { message: 'Mot de passe mis à jour avec succès' };
+    }
 };
 exports.EnseignantService = EnseignantService;
 exports.EnseignantService = EnseignantService = __decorate([

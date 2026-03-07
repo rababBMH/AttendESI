@@ -1,5 +1,5 @@
 import { EnseignantService } from './auth-prof.service';
-import { CreateAuthProfDto, ResetPasswordDto } from './dto/create-auth-prof.dto';
+import { CreateAuthProfDto, ResetPasswordDto, UpdatePasswordDto } from './dto/create-auth-prof.dto';
 import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 export declare class AuthProfController {
     private readonly authProfService;
@@ -27,6 +27,9 @@ export declare class AuthProfController {
     verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<{
         message: string;
         access_token: string;
+    }>;
+    updatePassword(req: any, body: UpdatePasswordDto): Promise<{
+        message: string;
     }>;
     resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
         message: string;

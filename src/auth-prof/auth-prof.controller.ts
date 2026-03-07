@@ -1,10 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
 import { EnseignantService } from './auth-prof.service';
-import { CreateAuthProfDto, ResetPasswordDto } from './dto/create-auth-prof.dto';
+import { CreateAuthProfDto, ResetPasswordDto ,UpdatePasswordDto} from './dto/create-auth-prof.dto';
 import { UpdateAuthProfDto } from './dto/update-auth-prof.dto';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+
 
 @Controller('auth-prof')
 export class AuthProfController {
@@ -29,6 +30,7 @@ export class AuthProfController {
     
     ////LOGOUT PROFESSEUR
       @UseGuards(SupabaseAuthGuard) 
+      @ApiBearerAuth()
       @Post('logOut')
       @ApiOperation({ summary: 'Déconnexion de l\'utilisateur actuel' })
       @ApiResponse({ status: 200, description: 'Déconnexion réussie' })
@@ -53,8 +55,22 @@ export class AuthProfController {
   async verifyOtp(@Body() verifyOtpDto: VerifyOtpDto) {
     return await this.authProfService.verifyResetOtp(verifyOtpDto);
   }
-
-  // المرحلة الثانية: تغيير كلمة المرور بعد التحقق الناجح
+/////update password in settings////////
+@Post('update-password')
+@ApiBearerAuth()
+@UseGuards(SupabaseAuthGuard) 
+@ApiOperation({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' })
+@ApiResponse({ status: 201, description: 'Mot de passe mis à jour avec succès' })
+@ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
+async updatePassword(@Req() req, @Body() body: UpdatePasswordDto) {
+  const userEmail = req.user.email;
+  console.log(userEmail);
+  return this.authProfService.updatePassword(
+    userEmail, 
+    body.currentPassword, 
+    body.newPassword
+  );
+}
   @Post('reset-password')
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     return await this.authProfService.resetPassword(resetPasswordDto);

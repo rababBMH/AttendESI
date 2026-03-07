@@ -142,4 +142,23 @@ async resetPassword(resetDto: ResetPasswordDto) {
   }
 
   return { message: 'Réinitialisation du mot de passe réussie' };
-}}
+}
+//////////update password in settings ////////
+async updatePassword(email: string, currentPass: string, newPass: string) {
+
+  const { error: authError } = await this.supabase.client.auth.signInWithPassword({
+    email: email, 
+    password: currentPass,
+  });
+
+  if (authError) throw new UnauthorizedException('Le mot de passe actuel est incorrect');
+
+  const { error: updateError } = await this.supabase.client.auth.updateUser({
+    password: newPass
+  });
+
+  if (updateError) throw new BadRequestException(updateError.message);
+
+  return { message: 'Mot de passe mis à jour avec succès' };
+}
+}

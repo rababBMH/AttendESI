@@ -42,6 +42,11 @@ let AuthProfController = class AuthProfController {
     async verifyOtp(verifyOtpDto) {
         return await this.authProfService.verifyResetOtp(verifyOtpDto);
     }
+    async updatePassword(req, body) {
+        const userEmail = req.user.email;
+        console.log(userEmail);
+        return this.authProfService.updatePassword(userEmail, body.currentPassword, body.newPassword);
+    }
     async resetPassword(resetPasswordDto) {
         return await this.authProfService.resetPassword(resetPasswordDto);
     }
@@ -68,6 +73,7 @@ __decorate([
 ], AuthProfController.prototype, "refresh", null);
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Post)('logOut'),
     (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Déconnexion réussie' }),
@@ -97,6 +103,19 @@ __decorate([
     __metadata("design:paramtypes", [create_auth_dto_1.VerifyOtpDto]),
     __metadata("design:returntype", Promise)
 ], AuthProfController.prototype, "verifyOtp", null);
+__decorate([
+    (0, common_1.Post)('update-password'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Mot de passe mis à jour avec succès' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, create_auth_prof_dto_1.UpdatePasswordDto]),
+    __metadata("design:returntype", Promise)
+], AuthProfController.prototype, "updatePassword", null);
 __decorate([
     (0, common_1.Post)('reset-password'),
     __param(0, (0, common_1.Body)()),
