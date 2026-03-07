@@ -1,0 +1,64 @@
+import 'package:etudiant/core/styling/app_colors.dart';
+import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int currentIndex = 0;
+  List<Widget> screens = [
+    const Center(child: Text('Accueil Screen')),
+    const Center(child: Text('Justificatifs Screen')),
+    const Center(child: Text('Planning Screen')),
+    const Center(child: Text('Paramètres Screen')),
+  ];
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: screens[currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: AppColors.greyColor,
+        selectedItemColor: AppColors.blueColorA,
+        selectedLabelStyle: AppStyles.blueA15w500,
+        unselectedItemColor: AppColors.blueColorA,
+        unselectedLabelStyle: AppStyles.blueA15w500.copyWith(fontSize: 13.sp,), 
+        elevation: 1,
+        currentIndex: currentIndex,
+        onTap: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
+        items: [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined, size: 32.sp),
+            activeIcon: Icon(Icons.home, size: 32.sp),
+            label: 'Accueil',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.description_outlined, size: 32.sp),
+            activeIcon: Icon(Icons.description, size: 32.sp),
+            label: 'Justificatifs' ,
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month_outlined, size: 32.sp),
+            activeIcon: Icon(Icons.calendar_month, size: 32.sp),
+            label: 'Planning',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings_outlined, size: 32.sp),
+            activeIcon: Icon(Icons.settings, size: 32.sp),
+            label: 'Paramètres',
+          ),
+        ],
+      ),
+    );
+  }
+}

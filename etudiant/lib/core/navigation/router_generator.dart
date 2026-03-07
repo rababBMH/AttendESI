@@ -1,3 +1,4 @@
+import 'package:etudiant/features/main_screen/main_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
@@ -52,6 +53,11 @@ class RouterGenerator {
         path: AppRoutes.splashscreen,
         name: AppRoutes.splashscreen,
         builder: (context, state) => SplashScreen(),
+      ),
+       GoRoute(
+        path: AppRoutes.mainScreen,
+        name: AppRoutes.mainScreen,
+        builder: (context, state) => MainScreen(),
       ),
 
       GoRoute(
