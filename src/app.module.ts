@@ -9,10 +9,12 @@ import { AuthServiceDeScolariteModule } from './auth-service_de_scolarite/auth-s
 import { AuthAdminModule } from './auth-admin/auth-admin.module';
 import { PrismaService } from './prisma.service';
 import { GetProfileModule } from './get-profile/get-profile.module';
+import { NotificationsModule } from './notifications/notifications.module';
+
 @Module({
   imports: [AuthModule, ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule],
+  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService,PrismaService],
 })

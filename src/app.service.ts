@@ -36,7 +36,6 @@ async syncAll() {
 }
 
 private async syncTable(modelName: string, role: string) {
- 
   const prismaModel = modelName.charAt(0).toLowerCase() + modelName.slice(1);
   const model = this.prisma[prismaModel];
   
@@ -49,7 +48,6 @@ private async syncTable(modelName: string, role: string) {
     if (!this.isValidUUID(record.id)) {
       console.log(`🔄 Syncing ${role}: ${record.email}...`);
 
-   
       const { data, error } = await this.supabase.client.auth.admin.createUser({
         email: record.email,
         password: record.password || 'Temp123456!',
@@ -59,26 +57,28 @@ private async syncTable(modelName: string, role: string) {
 
       let userId = data?.user?.id;
 
+      
       if (error && error.message.includes('already been registered')) {
         const { data: userList } = await this.supabase.client.auth.admin.listUsers();
         const existingUser = userList.users.find(u => u.email === record.email);
         userId = existingUser?.id;
       }
 
-      
-      if (userId) {
-        try {
-          await this.prisma.$executeRawUnsafe(
-            `UPDATE "${modelName}" SET id = $1 WHERE email = $2`,
-            userId,
-            record.email
-          );
-          
-          console.log(`✅ Successfully linked ID for: ${record.email}`);
-        } catch (dbError) {
-          console.error(`❌ SQL Update failed for ${record.email}:`, dbError);
-        }
-      }
+      // app.service.ts
+
+if (userId) {
+  try {
+    await this.prisma.$executeRawUnsafe(
+      `UPDATE "${modelName}" SET auth_id = $1::uuid WHERE email = $2`,
+      userId,
+      record.email
+    );
+    
+    console.log(`✅ Successfully linked AuthID for: ${record.email}`);
+  } catch (dbError) {
+    console.error(`❌ SQL Update failed for ${record.email}:`, dbError);
+  }
+}
     }
   }
 }

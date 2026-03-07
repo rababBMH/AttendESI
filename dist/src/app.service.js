@@ -63,8 +63,8 @@ let AppService = class AppService {
                 }
                 if (userId) {
                     try {
-                        await this.prisma.$executeRawUnsafe(`UPDATE "${modelName}" SET id = $1 WHERE email = $2`, userId, record.email);
-                        console.log(`✅ Successfully linked ID for: ${record.email}`);
+                        await this.prisma.$executeRawUnsafe(`UPDATE "${modelName}" SET auth_id = $1::uuid WHERE email = $2`, userId, record.email);
+                        console.log(`✅ Successfully linked AuthID for: ${record.email}`);
                     }
                     catch (dbError) {
                         console.error(`❌ SQL Update failed for ${record.email}:`, dbError);

@@ -8,5 +8,9 @@ export declare class GetProfileService {
         nom: string;
         prenom: string;
         photo_url: string;
+        situation: string;
+        groupe: number;
+        willaya_naiss: string;
+        date_naissance: Date;
     }>;
 }

@@ -16,6 +16,7 @@ export declare class AuthAdminService {
                 email: string;
                 role: string;
                 id: string;
+                auth_id: string | null;
                 nom: string;
                 prenom: string;
             };

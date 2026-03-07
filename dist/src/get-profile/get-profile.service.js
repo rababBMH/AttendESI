@@ -27,6 +27,10 @@ let GetProfileService = class GetProfileService {
                 nom: true,
                 prenom: true,
                 photo_url: true,
+                willaya_naiss: true,
+                date_naissance: true,
+                situation: true,
+                groupe: true,
             },
         });
         if (!student) {
