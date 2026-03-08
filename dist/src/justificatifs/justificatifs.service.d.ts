@@ -43,4 +43,13 @@ export declare class JustificatifsService {
         createdAt: Date;
         id: number;
     }>;
+    findByStudent(authId: string): Promise<{
+        matiere: string;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        status: string;
+        createdAt: Date;
+        id: number;
+    }[]>;
 }

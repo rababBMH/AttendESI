@@ -67,4 +67,12 @@ async update(
 async remove(@Param('id') id: string, @Req() req: any) {
   return this.justificatifsService.deleteJustificatif(+id, req.user.id);
 }
+
+@Get('my-justificatifs')
+@UseGuards(SupabaseAuthGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Récupérer la liste de mes justificatifs' })
+async getMyJustificatifs(@Req() req: any) {
+  return this.justificatifsService.findByStudent(req.user.id);
+}
 }

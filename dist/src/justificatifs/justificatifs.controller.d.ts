@@ -40,4 +40,13 @@ export declare class JustificatifsController {
         createdAt: Date;
         id: number;
     }>;
+    getMyJustificatifs(req: any): Promise<{
+        matiere: string;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        status: string;
+        createdAt: Date;
+        id: number;
+    }[]>;
 }

@@ -101,6 +101,25 @@ let JustificatifsService = class JustificatifsService {
             where: { id },
         });
     }
+    async findByStudent(authId) {
+        return await this.prisma.justificatif.findMany({
+            where: {
+                studentAuthId: authId,
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+            select: {
+                id: true,
+                matiere: true,
+                dateAbsence: true,
+                typeJustification: true,
+                status: true,
+                createdAt: true,
+                raison: true,
+            },
+        });
+    }
 };
 exports.JustificatifsService = JustificatifsService;
 exports.JustificatifsService = JustificatifsService = __decorate([

@@ -117,4 +117,27 @@ async deleteJustificatif(id: number, authId: string) {
     where: { id },
   });
 }
+
+// src/justificatifs/justificatifs.service.ts
+
+async findByStudent(authId: string) {
+  return await this.prisma.justificatif.findMany({
+    where: {
+      studentAuthId: authId, 
+    },
+    orderBy: {
+      createdAt: 'desc', 
+    },
+    select: {
+      id: true,
+      matiere: true,
+      dateAbsence: true,
+      typeJustification: true,
+      status: true, 
+      createdAt: true,
+      raison: true,
+      
+    },
+  });
+}
 }

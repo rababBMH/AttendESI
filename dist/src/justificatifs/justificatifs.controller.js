@@ -41,6 +41,9 @@ let JustificatifsController = class JustificatifsController {
     async remove(id, req) {
         return this.justificatifsService.deleteJustificatif(+id, req.user.id);
     }
+    async getMyJustificatifs(req) {
+        return this.justificatifsService.findByStudent(req.user.id);
+    }
 };
 exports.JustificatifsController = JustificatifsController;
 __decorate([
@@ -93,6 +96,16 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], JustificatifsController.prototype, "remove", null);
+__decorate([
+    (0, common_1.Get)('my-justificatifs'),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer la liste de mes justificatifs' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], JustificatifsController.prototype, "getMyJustificatifs", null);
 exports.JustificatifsController = JustificatifsController = __decorate([
     (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiBearerAuth)(),
