@@ -14,6 +14,23 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+  // Dynamic user data
+  final String userName = "Boumahdi";
+  final String userPrenom = "Rabab";
+  final String userGroup = "05";
+
+  // Dynamic absence data
+  final List<Map<String, dynamic>> absenceModules = [
+    {"module": "SE 1", "justified": 10.0, "unjustified": 10.0},
+    {"module": "BDD", "justified": 40.0, "unjustified": 40.0},
+    {"module": "RES 1", "justified": 40.0, "unjustified": 0.0},
+    {"module": "RO", "justified": 80.0, "unjustified": 20.0},
+    {"module": "IGL", "justified": 40.0, "unjustified": 20.0},
+    {"module": "THL", "justified": 0.0, "unjustified": 40.0},
+    {"module": "IGL", "justified": 40.0, "unjustified": 20.0},
+    {"module": "THL", "justified": 0.0, "unjustified": 40.0},
+  ];
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -22,7 +39,11 @@ class _HomeState extends State<Home> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const HeaderCard(),
+            HeaderCard(
+              userName: userName,
+              userPrenom: userPrenom,
+              userGroup: userGroup,
+            ),
             HeightSpace(40),
             Expanded(
               child: ListView(
@@ -34,7 +55,7 @@ class _HomeState extends State<Home> {
                     ),
                   ),
                   HeightSpace(16),
-                  const AbsenceGrid(),
+                  AbsenceGrid(modules: absenceModules),
                   HeightSpace(16),
                   Align(
                     alignment: Alignment.centerRight,

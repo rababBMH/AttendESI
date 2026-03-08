@@ -8,9 +8,15 @@ import 'package:intl/intl.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 class HeaderCard extends StatefulWidget {
+  final String userName;
+  final String userPrenom;
+  final String userGroup;
+
   const HeaderCard({
     super.key,
-
+    required this.userName,
+    required this.userPrenom,
+    required this.userGroup,
   });
 
   @override
@@ -31,8 +37,13 @@ class _HeaderCardState extends State<HeaderCard> {
               child: ProfileAvatar(width: 50.sp, height: 50.sp),
             ),
             WidthSpace(10),
+
             /// Name
-            Info(name: "Boumahdi Rabab", group: "05"),
+            Info(
+              nom: widget.userName,
+              prenom: widget.userPrenom,
+              group: widget.userGroup,
+            ),
             ///////////////////////////////////////////////////////////////////
             /// Notification
             IconButton(
@@ -54,20 +65,14 @@ class _HeaderCardState extends State<HeaderCard> {
   }
 }
 
-
-class DateBox extends StatefulWidget {
+class DateBox extends StatelessWidget {
   const DateBox({super.key});
 
-  @override
-  State<DateBox> createState() => _DateBoxState();
-}
-
-class _DateBoxState extends State<DateBox> {
   String getFormattedDate() {
     final now = DateTime.now();
     final formatter = DateFormat('EEEE, dd MMMM', 'fr_FR');
     String date = formatter.format(now);
-    // Mettre la première lettre du jour et du mois en majuscule
+
     return date
         .split(' ')
         .map((word) => word[0].toUpperCase() + word.substring(1))
@@ -105,17 +110,18 @@ class _DateBoxState extends State<DateBox> {
   }
 }
 
-class Info extends StatefulWidget {
-  final String name;
+class Info extends StatelessWidget {
+  final String nom;
+  final String prenom;
   final String group;
 
-  const Info({super.key, required this.name, required this.group});
+  const Info({
+    super.key,
+    required this.group,
+    required this.nom,
+    required this.prenom,
+  });
 
-  @override
-  State<Info> createState() => _InfoState();
-}
-
-class _InfoState extends State<Info> {
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -123,10 +129,10 @@ class _InfoState extends State<Info> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.name,
+            "$nom $prenom",
             style: AppStyles.black15w600.copyWith(color: AppColors.blueColorA),
           ),
-          Text("Groupe: ${widget.group}", style: AppStyles.grey10w600),
+          Text("Groupe: $group", style: AppStyles.grey10w600),
         ],
       ),
     );

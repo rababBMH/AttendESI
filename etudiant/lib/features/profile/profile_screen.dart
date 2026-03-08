@@ -22,7 +22,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             /// Avatar
             ProfileAvatar(width: 100.sp, height: 100.sp),
             HeightSpace(20),
-
             /// Name
             Text(
               "Boumahdi Rabab",
@@ -30,7 +29,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             HeightSpace(10),
             
-           
           ],
         ),
       ),

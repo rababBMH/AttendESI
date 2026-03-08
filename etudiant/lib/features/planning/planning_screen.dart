@@ -99,13 +99,12 @@ class _PlanningScreenState extends State<PlanningScreen>
     );
 
     final planning = widget.planning ?? testPlanning;
-
     // Determine what to show for normal/examen tab
     List<DaySchedule> normalExamSchedule =
-        planning.normal != null && planning.normal!.isNotEmpty
-        ? planning.normal!
-        : (planning.exam != null && planning.exam!.isNotEmpty
-              ? planning.exam!
+        planning.exam != null && planning.exam!.isNotEmpty
+        ? planning.exam!
+        : (planning.normal != null && planning.normal!.isNotEmpty
+              ? planning.normal!
               : []);
 
     // Determine the label for normal/examen tab
