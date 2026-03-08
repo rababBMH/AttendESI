@@ -54,7 +54,7 @@ class RouterGenerator {
         name: AppRoutes.splashscreen,
         builder: (context, state) => SplashScreen(),
       ),
-       GoRoute(
+      GoRoute(
         path: AppRoutes.mainScreen,
         name: AppRoutes.mainScreen,
         builder: (context, state) => MainScreen(),
@@ -85,6 +85,6 @@ class RouterGenerator {
         },
       ),
     ],
-    initialLocation: AppRoutes.mainScreen,
+    initialLocation: AppRoutes.splashscreen,
   );
 }

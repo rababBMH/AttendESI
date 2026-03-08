@@ -16,22 +16,26 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const HeaderCard(),
-            HeightSpace(40),
-            Text(
-              "Taux d'absence par module:",
-              style: AppStyles.black15w700.copyWith(color: const Color(0xFF3C3F44)),
-            ),
-            HeightSpace(16),
-            const Expanded(child: AbsenceGrid()),
-            const LegendCard(),
-          ],
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const HeaderCard(),
+              HeightSpace(40),
+              Text(
+                "Taux d'absence par module:",
+                style: AppStyles.black15w700.copyWith(
+                  color: const Color(0xFF3C3F44),
+                ),
+              ),
+              HeightSpace(16),
+              const Expanded(child: AbsenceGrid()),
+              const LegendCard(),
+            ],
+          ),
         ),
       ),
     );
