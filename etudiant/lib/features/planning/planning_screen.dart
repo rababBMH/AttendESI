@@ -1,5 +1,7 @@
 import 'package:etudiant/core/assets/images.dart';
+import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:etudiant/features/planning/models/schedule_model.dart';
 import 'package:etudiant/features/planning/widget/day_schedule_card.dart';
 import 'package:flutter/material.dart';
@@ -34,27 +36,24 @@ class _PlanningScreenState extends State<PlanningScreen>
   Widget build(BuildContext context) {
     // Test data as fallback
     final PlanningModel testPlanning = PlanningModel(
-      normal: [
-        DaySchedule(
-          day: "Lundi",
-          courses: [
-            Course(
-              name: "Mathématiques",
-              time: "08:00-10:00",
-              room: "Salle A1",
-            ),
-            Course(name: "Physique", time: "10:15-12:15", room: "Salle B2"),
-          ],
-        ),
-        DaySchedule(
-          day: "Mardi",
-          courses: [
-            Course(name: "Informatique", time: "09:00-11:00", room: "Salle C3"),
-          ],
-        ),
-      ],
+      normal: null,
       exam: [
         DaySchedule(
+          day: "Dimanche",
+          courses: [
+            Course(
+              name: "Algorithmique",
+              time: "08:00-10:00",
+              room: "Salle A1",
+            ),
+            Course(
+              name: "Base de données",
+              time: "10:15-12:15",
+              room: "Salle B2",
+            ),
+          ],
+        ),
+        DaySchedule(
           day: "Lundi",
           courses: [
             Course(
@@ -68,29 +67,35 @@ class _PlanningScreenState extends State<PlanningScreen>
         DaySchedule(
           day: "Mardi",
           courses: [
-            Course(name: "Informatique", time: "09:00-11:00", room: "Salle C3"),
-          ],
-        ),
-      ],
-      replacement: [
-        DaySchedule(
-          day: "Lundi",
-          courses: [
             Course(
-              name: "Mathématiques",
+              name: "Algorithmique",
               time: "08:00-10:00",
               room: "Salle A1",
             ),
-            Course(name: "Physique", time: "10:15-12:15", room: "Salle B2"),
+            Course(
+              name: "Base de données",
+              time: "10:15-12:15",
+              room: "Salle B2",
+            ),
           ],
         ),
         DaySchedule(
-          day: "Mardi",
+          day: "Mercredi",
           courses: [
-            Course(name: "Informatique", time: "09:00-11:00", room: "Salle C3"),
+            Course(
+              name: "Algorithmique",
+              time: "08:00-10:00",
+              room: "Salle A1",
+            ),
+            Course(
+              name: "Base de données",
+              time: "10:15-12:15",
+              room: "Salle B2",
+            ),
           ],
         ),
       ],
+      replacement: null,
     );
 
     final planning = widget.planning ?? testPlanning;
@@ -117,67 +122,78 @@ class _PlanningScreenState extends State<PlanningScreen>
         ? planning.replacement!
         : [];
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-        child: Column(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: const Color(0xffFAFCFE),
-                borderRadius: BorderRadius.circular(12.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 4,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Emploi du temps", style: AppStyles.blueA20w700),
+        centerTitle: true,
+        backgroundColor: AppColors.greyColor,
+        elevation: 0,
+        toolbarHeight: 80.h,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+          child: Column(
+            children: [
+              HeightSpace(20.h),
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xffFAFCFE),
+                  borderRadius: BorderRadius.circular(12.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: TabBar(
+                  labelStyle: AppStyles.black15w700,
+                  indicatorColor: const Color(0xff0F6BFA),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicatorWeight: 2.w,
+                  controller: _tabController,
+                  tabs: [
+                    Tab(text: normalExamLabel),
+                    Tab(text: "Remplacement"),
+                  ],
+                ),
               ),
-              child: TabBar(
-                labelStyle: AppStyles.black15w700,
-                indicatorColor: const Color(0xff0F6BFA),
-                indicatorSize: TabBarIndicatorSize.tab,
-                controller: _tabController,
-                tabs: [
-                  Tab(text: normalExamLabel),
-                  Tab(text: "Remplacement"),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  /// PAGE NORMAL/EXAMEN
-                  normalExamSchedule.isNotEmpty
-                      ? ListView.builder(
-                          padding: EdgeInsets.all(10),
-                          itemCount: normalExamSchedule.length,
-                          itemBuilder: (context, index) {
-                            return DayScheduleCard(
-                              schedule: normalExamSchedule[index],
-                            );
-                          },
-                        )
-                      : _buildEmptyState(),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    /// PAGE NORMAL/EXAMEN
+                    normalExamSchedule.isNotEmpty
+                        ? ListView.builder(
+                            padding: EdgeInsets.all(10),
+                            itemCount: normalExamSchedule.length,
+                            itemBuilder: (context, index) {
+                              return DayScheduleCard(
+                                schedule: normalExamSchedule[index],
+                              );
+                            },
+                          )
+                        : _buildEmptyState(),
 
-                  /// PAGE REMPLACEMENT
-                  replacementSchedule.isNotEmpty
-                      ? ListView.builder(
-                          padding: EdgeInsets.all(10),
-                          itemCount: replacementSchedule.length,
-                          itemBuilder: (context, index) {
-                            return DayScheduleCard(
-                              schedule: replacementSchedule[index],
-                            );
-                          },
-                        )
-                      : _buildEmptyState(),
-                ],
+                    /// PAGE REMPLACEMENT
+                    replacementSchedule.isNotEmpty
+                        ? ListView.builder(
+                            padding: EdgeInsets.all(10),
+                            itemCount: replacementSchedule.length,
+                            itemBuilder: (context, index) {
+                              return DayScheduleCard(
+                                schedule: replacementSchedule[index],
+                              );
+                            },
+                          )
+                        : _buildEmptyState(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

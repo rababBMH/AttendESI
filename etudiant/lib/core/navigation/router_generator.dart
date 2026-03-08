@@ -1,5 +1,4 @@
 import 'package:etudiant/features/main_screen/main_screen.dart';
-import 'package:etudiant/features/planning/planning_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
@@ -10,7 +9,6 @@ import 'package:etudiant/features/auth/otp/forget_password.dart';
 import 'package:etudiant/features/auth/login/login.dart';
 import 'package:etudiant/features/auth/otp/otp_code.dart';
 import 'package:etudiant/features/auth/otp/reset_password.dart';
-import 'package:etudiant/features/home/home.dart';
 import 'package:etudiant/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
@@ -45,11 +43,7 @@ class RouterGenerator {
           );
         },
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        name: AppRoutes.home,
-        builder: (context, state) => Home(),
-      ),
+    
       GoRoute(
         path: AppRoutes.splashscreen,
         name: AppRoutes.splashscreen,
@@ -60,11 +54,7 @@ class RouterGenerator {
         name: AppRoutes.mainScreen,
         builder: (context, state) => MainScreen(),
       ),
-       GoRoute(
-        path: AppRoutes.planning,
-        name: AppRoutes.planning,
-        builder: (context, state) => PlanningScreen(),
-      ),
+    
       GoRoute(
         path: AppRoutes.otpcode,
         name: AppRoutes.otpcode,

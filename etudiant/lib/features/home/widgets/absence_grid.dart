@@ -8,6 +8,8 @@ class AbsenceGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.count(
+      shrinkWrap: true, 
+      physics: const NeverScrollableScrollPhysics(), 
       crossAxisCount: 2,
       mainAxisSpacing: 12.h,
       crossAxisSpacing: 12.w,

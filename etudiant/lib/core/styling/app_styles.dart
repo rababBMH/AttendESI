@@ -68,6 +68,13 @@ class AppStyles {
       fontWeight: FontWeight.w500,
     ),
   );
+   static TextStyle blueA20w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 20.sp,
+      color: Color(0xFF123A7A),
+      fontWeight: FontWeight.w700,
+    ),
+  );
   static TextStyle black15w700 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 15.sp,

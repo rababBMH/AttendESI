@@ -24,13 +24,25 @@ class _HomeState extends State<Home> {
           children: [
             const HeaderCard(),
             HeightSpace(40),
-            Text(
-              "Taux d'absence par module:",
-              style: AppStyles.black15w700.copyWith(color: const Color(0xFF3C3F44)),
+            Expanded(
+              child: ListView(
+                children: [
+                  Text(
+                    "Taux d'absence par module:",
+                    style: AppStyles.black15w700.copyWith(
+                      color: const Color(0xFF3C3F44),
+                    ),
+                  ),
+                  HeightSpace(16),
+                  const AbsenceGrid(),
+                  HeightSpace(16),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: const LegendCard(),
+                  ),
+                ],
+              ),
             ),
-            HeightSpace(16),
-            const Expanded(child: AbsenceGrid()),
-            const LegendCard(),
           ],
         ),
       ),

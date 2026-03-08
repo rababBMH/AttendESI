@@ -6,34 +6,30 @@ class LegendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      heightFactor: 2.5.h,
-      alignment: Alignment.centerRight,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: const Color(0xffF2F7FC),
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: const Color(0xFFC4D7EC)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 4,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            _LegendItem(color: Color(0xFF7EBDEB), label: 'Total Absences'),
-            SizedBox(height: 6),
-            _LegendItem(color: Color(0xFF2B90D7), label: 'Absences Justifiée'),
-            SizedBox(height: 6),
-            _LegendItem(color: Color(0xFFF06464), label: '3 absences ou plus'),
-          ],
-        ),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: const Color(0xffF2F7FC),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: const Color(0xFFC4D7EC)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 4,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: const [
+          _LegendItem(color: Color(0xFF7EBDEB), label: 'Total Absences'),
+          SizedBox(height: 6),
+          _LegendItem(color: Color(0xFF2B90D7), label: 'Absences Justifiée'),
+          SizedBox(height: 6),
+          _LegendItem(color: Color(0xFFF06464), label: '3 absences ou plus'),
+        ],
       ),
     );
   }
