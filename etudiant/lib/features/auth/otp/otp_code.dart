@@ -1,5 +1,4 @@
 import 'dart:math';
-
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
