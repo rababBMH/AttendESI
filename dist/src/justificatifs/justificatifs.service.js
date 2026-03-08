@@ -73,6 +73,34 @@ let JustificatifsService = class JustificatifsService {
             },
         });
     }
+    async updateJustificatif(id, dto, authId) {
+        const justificatif = await this.prisma.justificatif.findFirst({
+            where: { id, studentAuthId: authId },
+        });
+        if (!justificatif) {
+            throw new Error('Justificatif non trouvé ou accès non autorisé');
+        }
+        return await this.prisma.justificatif.update({
+            where: { id },
+            data: {
+                matiere: dto.matiere,
+                raison: dto.raison,
+                typeJustification: dto.typeJustification,
+                dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+            },
+        });
+    }
+    async deleteJustificatif(id, authId) {
+        const justificatif = await this.prisma.justificatif.findFirst({
+            where: { id, studentAuthId: authId },
+        });
+        if (!justificatif) {
+            throw new Error('Impossible de supprimer : justificatif introuvable');
+        }
+        return await this.prisma.justificatif.delete({
+            where: { id },
+        });
+    }
 };
 exports.JustificatifsService = JustificatifsService;
 exports.JustificatifsService = JustificatifsService = __decorate([

@@ -45,4 +45,26 @@ export class JustificatifsController {
     const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
     return this.justificatifsService.submitJustificatif(dto, fileUrl, authId);
   }
+
+  // src/justificatifs/justificatifs.controller.ts
+
+@Patch(':id')
+@UseGuards(SupabaseAuthGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Modifier un justificatif' })
+async update(
+  @Param('id') id: string,
+  @Body() dto: UpdateJustificatifDto,
+  @Req() req: any
+) {
+  return this.justificatifsService.updateJustificatif(+id, dto, req.user.id);
+}
+
+@Delete(':id')
+@ApiBearerAuth()
+@UseGuards(SupabaseAuthGuard)
+@ApiOperation({ summary: 'Annuler/Supprimer un justificatif' })
+async remove(@Param('id') id: string, @Req() req: any) {
+  return this.justificatifsService.deleteJustificatif(+id, req.user.id);
+}
 }

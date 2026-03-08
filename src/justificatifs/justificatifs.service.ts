@@ -76,4 +76,45 @@ export class JustificatifsService {
       },
     });
   }
+
+  // src/justificatifs/justificatifs.service.ts
+
+
+// src/justificatifs/justificatifs.service.ts
+
+async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string) {
+  
+  const justificatif = await this.prisma.justificatif.findFirst({
+    where: { id, studentAuthId: authId }, 
+  });
+
+  if (!justificatif) {
+    throw new Error('Justificatif non trouvé ou accès non autorisé');
+  }
+
+  return await this.prisma.justificatif.update({
+    where: { id }, 
+    data: {
+      matiere: dto.matiere,
+      raison: dto.raison,
+      typeJustification: dto.typeJustification, 
+      dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+    },
+  });
+}
+
+
+async deleteJustificatif(id: number, authId: string) {
+  const justificatif = await this.prisma.justificatif.findFirst({
+    where: { id, studentAuthId: authId },
+  });
+
+  if (!justificatif) {
+    throw new Error('Impossible de supprimer : justificatif introuvable');
+  }
+
+  return await this.prisma.justificatif.delete({
+    where: { id },
+  });
+}
 }
