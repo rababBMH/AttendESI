@@ -1,0 +1,82 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.JustificatifsService = exports.SupabaseServiceJ = void 0;
+const common_1 = require("@nestjs/common");
+const supabase_js_1 = require("@supabase/supabase-js");
+const prisma_service_1 = require("../prisma.service");
+let SupabaseServiceJ = class SupabaseServiceJ {
+    supabase;
+    constructor() {
+        this.supabase = (0, supabase_js_1.createClient)(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+    }
+    async uploadFile(file, bucket) {
+        const fileExt = file.originalname.split('.').pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+        const filePath = `justificatifs/${fileName}`;
+        const { data, error } = await this.supabase.storage
+            .from(bucket)
+            .upload(filePath, file.buffer, {
+            contentType: file.mimetype,
+            upsert: false
+        });
+        if (error)
+            throw new Error(`Supabase upload error: ${error.message}`);
+        const { data: urlData } = this.supabase.storage
+            .from(bucket)
+            .getPublicUrl(filePath);
+        return urlData.publicUrl;
+    }
+};
+exports.SupabaseServiceJ = SupabaseServiceJ;
+exports.SupabaseServiceJ = SupabaseServiceJ = __decorate([
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [])
+], SupabaseServiceJ);
+let JustificatifsService = class JustificatifsService {
+    prisma;
+    supabase;
+    constructor(prisma) {
+        this.prisma = prisma;
+        this.supabase = (0, supabase_js_1.createClient)(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+    }
+    async uploadFileToStorage(file, bucket) {
+        const fileExt = file.originalname.split('.').pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+        const filePath = `justificatifs/${fileName}`;
+        const { error } = await this.supabase.storage
+            .from(bucket)
+            .upload(filePath, file.buffer, { contentType: file.mimetype });
+        if (error)
+            throw new Error(`Supabase upload error: ${error.message}`);
+        const { data: urlData } = this.supabase.storage.from(bucket).getPublicUrl(filePath);
+        return urlData.publicUrl;
+    }
+    async submitJustificatif(dto, fileUrl, authId) {
+        return await this.prisma.justificatif.create({
+            data: {
+                matiere: dto.matiere,
+                dateAbsence: new Date(dto.dateAbsence),
+                typeJustification: dto.typeJustification,
+                raison: dto.raison,
+                status: "EN_ATTENTE",
+                fileUrl: fileUrl,
+                studentAuthId: authId,
+            },
+        });
+    }
+};
+exports.JustificatifsService = JustificatifsService;
+exports.JustificatifsService = JustificatifsService = __decorate([
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+], JustificatifsService);
+//# sourceMappingURL=justificatifs.service.js.map

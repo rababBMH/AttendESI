@@ -99,3 +99,18 @@ model contact_admin {
   createdAt    DateTime @default(now())
 
 }
+
+// schema.prisma
+model Justificatif {
+  id                Int      @id @default(autoincrement())
+  matiere           String
+  dateAbsence       DateTime @map("date_absence")
+  typeJustification String   @map("type_justification")
+  raison            String   @db.Text
+  fileUrl           String   @map("file_url")
+  status            String   @default("EN_ATTENTE")
+  studentAuthId     String   @map("auth_id")
+  createdAt         DateTime @default(now()) 
+
+  @@map("justificatif")
+}

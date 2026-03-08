@@ -1,0 +1,79 @@
+import { Injectable } from '@nestjs/common';
+import { CreateJustificatifDto } from './dto/create-justificatif.dto';
+import { UpdateJustificatifDto } from './dto/update-justificatif.dto';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { PrismaService } from '../prisma.service'
+@Injectable()
+export class SupabaseServiceJ {
+  private supabase: SupabaseClient;
+
+  constructor() {
+    this.supabase = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    );
+  }
+
+  async uploadFile(file: Express.Multer.File, bucket: string): Promise<string> {
+    const fileExt = file.originalname.split('.').pop();
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+    const filePath = `justificatifs/${fileName}`;
+
+    const { data, error } = await this.supabase.storage
+      .from(bucket)
+      .upload(filePath, file.buffer, {
+        contentType: file.mimetype,
+        upsert: false
+      });
+
+    if (error) throw new Error(`Supabase upload error: ${error.message}`);
+    const { data: urlData } = this.supabase.storage
+      .from(bucket)
+      .getPublicUrl(filePath);
+
+    return urlData.publicUrl;
+  }
+}
+
+@Injectable()
+export class JustificatifsService {
+  private supabase: SupabaseClient;
+
+  constructor(private prisma: PrismaService) {
+    this.supabase = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_KEY
+    );
+  }
+
+  // الدالة الأولى: للرفع فقط (تأخذ مدخلين)
+  async uploadFileToStorage(file: Express.Multer.File, bucket: string): Promise<string> {
+    const fileExt = file.originalname.split('.').pop();
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+    const filePath = `justificatifs/${fileName}`;
+
+    const { error } = await this.supabase.storage
+      .from(bucket)
+      .upload(filePath, file.buffer, { contentType: file.mimetype });
+
+    if (error) throw new Error(`Supabase upload error: ${error.message}`);
+
+    const { data: urlData } = this.supabase.storage.from(bucket).getPublicUrl(filePath);
+    return urlData.publicUrl;
+  }
+
+  
+  async submitJustificatif(dto: any, fileUrl: string, authId: string) {
+    return await this.prisma.justificatif.create({
+      data: {
+        matiere: dto.matiere,
+        dateAbsence: new Date(dto.dateAbsence),
+        typeJustification: dto.typeJustification,
+        raison: dto.raison,
+        status: "EN_ATTENTE",
+        fileUrl: fileUrl,
+        studentAuthId: authId, 
+      },
+    });
+  }
+}

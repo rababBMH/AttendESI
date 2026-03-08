@@ -4,11 +4,11 @@ export declare class ContacterAdminController {
     private readonly contacterAdminService;
     constructor(contacterAdminService: ContacterAdminService);
     sendToAdmin(dto: CreateContacterAdminDto, req: any): Promise<{
-        sujet: string;
         description: string;
+        id: number;
+        createdAt: Date;
+        sujet: string;
         senderName: string;
         authId: string;
-        createdAt: Date;
-        id: number;
     }>;
 }
