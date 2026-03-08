@@ -4,7 +4,7 @@ import { CreateJustificatifDto } from './dto/create-justificatif.dto';
 import { UpdateJustificatifDto } from './dto/update-justificatif.dto';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 
 @ApiTags('Justificatifs')
@@ -22,6 +22,9 @@ export class JustificatifsController {
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data') 
   @ApiOperation({ summary: 'Soumettre un justificatif d\'absence' })
+  @ApiResponse({ status: 201, description: 'Justificatif soumis avec succès.' })
+  @ApiResponse({ status: 400, description: 'Requête invalide.' })
+  @ApiResponse({ status: 401, description: 'Non autorisé.' })
   @ApiBody({
     schema: {
       type: 'object',
@@ -52,6 +55,8 @@ export class JustificatifsController {
 @UseGuards(SupabaseAuthGuard)
 @ApiBearerAuth()
 @ApiOperation({ summary: 'Modifier un justificatif' })
+@ApiResponse({ status: 200, description: 'Justificatif modifié avec succès.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
 async update(
   @Param('id') id: string,
   @Body() dto: UpdateJustificatifDto,
@@ -64,6 +69,8 @@ async update(
 @ApiBearerAuth()
 @UseGuards(SupabaseAuthGuard)
 @ApiOperation({ summary: 'Annuler/Supprimer un justificatif' })
+@ApiResponse({ status: 200, description: 'Justificatif supprimé avec succès.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
 async remove(@Param('id') id: string, @Req() req: any) {
   return this.justificatifsService.deleteJustificatif(+id, req.user.id);
 }
@@ -72,7 +79,21 @@ async remove(@Param('id') id: string, @Req() req: any) {
 @UseGuards(SupabaseAuthGuard)
 @ApiBearerAuth()
 @ApiOperation({ summary: 'Récupérer la liste de mes justificatifs' })
+@ApiResponse({ status: 200, description: 'Liste des justificatifs récupérée avec succès.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
 async getMyJustificatifs(@Req() req: any) {
   return this.justificatifsService.findByStudent(req.user.id);
+}
+
+// src/matieres/matieres.controller.ts
+
+@Get('GetMatieres')
+@ApiBearerAuth()
+@UseGuards(SupabaseAuthGuard)
+@ApiOperation({ summary: 'Afficher les modules selon le niveau et la spécialité' })
+@ApiResponse({ status: 200, description: 'Liste des modules récupérée avec succès.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
+async getModulesBySituation(@Req() req: any) {
+  return this.justificatifsService.getMatieresBySituation(req.user.id);
 }
 }

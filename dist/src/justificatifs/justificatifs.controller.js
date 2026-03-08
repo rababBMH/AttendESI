@@ -44,6 +44,9 @@ let JustificatifsController = class JustificatifsController {
     async getMyJustificatifs(req) {
         return this.justificatifsService.findByStudent(req.user.id);
     }
+    async getModulesBySituation(req) {
+        return this.justificatifsService.getMatieresBySituation(req.user.id);
+    }
 };
 exports.JustificatifsController = JustificatifsController;
 __decorate([
@@ -52,6 +55,9 @@ __decorate([
     (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
     (0, swagger_1.ApiConsumes)('multipart/form-data'),
     (0, swagger_1.ApiOperation)({ summary: 'Soumettre un justificatif d\'absence' }),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Justificatif soumis avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 400, description: 'Requête invalide.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
     (0, swagger_1.ApiBody)({
         schema: {
             type: 'object',
@@ -78,6 +84,8 @@ __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Modifier un justificatif' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Justificatif modifié avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Req)()),
@@ -90,6 +98,8 @@ __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Annuler/Supprimer un justificatif' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Justificatif supprimé avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -101,11 +111,25 @@ __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer la liste de mes justificatifs' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des justificatifs récupérée avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], JustificatifsController.prototype, "getMyJustificatifs", null);
+__decorate([
+    (0, common_1.Get)('GetMatieres'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Afficher les modules selon le niveau et la spécialité' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des modules récupérée avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], JustificatifsController.prototype, "getModulesBySituation", null);
 exports.JustificatifsController = JustificatifsController = __decorate([
     (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiBearerAuth)(),

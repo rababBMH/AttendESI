@@ -49,4 +49,11 @@ export declare class JustificatifsController {
         createdAt: Date;
         id: number;
     }[]>;
+    getModulesBySituation(req: any): Promise<{
+        id: number;
+        nom_matiere: string;
+        coefficient: number;
+        situation: string;
+        specialite: string[];
+    }[]>;
 }

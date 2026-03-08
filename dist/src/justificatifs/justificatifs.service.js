@@ -120,6 +120,24 @@ let JustificatifsService = class JustificatifsService {
             },
         });
     }
+    async getMatieresBySituation(studentId) {
+        const student = await this.prisma.etudiant.findUnique({
+            where: { auth_id: studentId },
+            select: { situation: true, specialite: true }
+        });
+        if (!student)
+            throw new common_1.NotFoundException('Étudiant non trouvé');
+        return await this.prisma.matiere.findMany({
+            where: {
+                situation: student.situation,
+                OR: [
+                    { specialite: { has: student.specialite } },
+                    { specialite: { isEmpty: true } }
+                ]
+            },
+            orderBy: { nom_matiere: "asc" }
+        });
+    }
 };
 exports.JustificatifsService = JustificatifsService;
 exports.JustificatifsService = JustificatifsService = __decorate([

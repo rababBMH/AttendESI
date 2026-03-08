@@ -72,7 +72,9 @@ model Matiere {
   nom_matiere String
   coefficient Int      @default(1)
   situation   String
+  specialite  String[] @default([])
   professeurs professeur[] 
+  @@map("matiere")
 }
 
 model Notification {

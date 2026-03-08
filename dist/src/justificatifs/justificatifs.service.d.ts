@@ -12,44 +12,51 @@ export declare class JustificatifsService {
     uploadFileToStorage(file: Express.Multer.File, bucket: string): Promise<string>;
     submitJustificatif(dto: any, fileUrl: string, authId: string): Promise<{
         matiere: string;
+        id: number;
+        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        fileUrl: string;
         status: string;
+        fileUrl: string;
         studentAuthId: string;
-        createdAt: Date;
-        id: number;
     }>;
     updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string): Promise<{
         matiere: string;
+        id: number;
+        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        fileUrl: string;
         status: string;
+        fileUrl: string;
         studentAuthId: string;
-        createdAt: Date;
-        id: number;
     }>;
     deleteJustificatif(id: number, authId: string): Promise<{
         matiere: string;
+        id: number;
+        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        fileUrl: string;
         status: string;
+        fileUrl: string;
         studentAuthId: string;
-        createdAt: Date;
-        id: number;
     }>;
     findByStudent(authId: string): Promise<{
         matiere: string;
+        id: number;
+        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         status: string;
-        createdAt: Date;
+    }[]>;
+    getMatieresBySituation(studentId: string): Promise<{
         id: number;
+        situation: string;
+        specialite: string[];
+        nom_matiere: string;
+        coefficient: number;
     }[]>;
 }
