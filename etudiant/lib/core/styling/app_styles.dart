@@ -40,6 +40,12 @@ class AppStyles {
       color: AppColors.blackColor,
       fontWeight: FontWeight.w600,
     ),
+  ); static TextStyle black8w300 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 8.sp,
+      color: AppColors.blackColor,
+      fontWeight: FontWeight.w300,
+    ),
   );
   static TextStyle grey20w500 = GoogleFonts.poppins(
     textStyle: TextStyle(

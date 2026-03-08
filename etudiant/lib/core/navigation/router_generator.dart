@@ -1,4 +1,5 @@
 import 'package:etudiant/features/main_screen/main_screen.dart';
+import 'package:etudiant/features/planning/planning_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
@@ -59,7 +60,11 @@ class RouterGenerator {
         name: AppRoutes.mainScreen,
         builder: (context, state) => MainScreen(),
       ),
-
+       GoRoute(
+        path: AppRoutes.planning,
+        name: AppRoutes.planning,
+        builder: (context, state) => PlanningScreen(),
+      ),
       GoRoute(
         path: AppRoutes.otpcode,
         name: AppRoutes.otpcode,
