@@ -38,12 +38,13 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(Duration(seconds: 3));
     sl<SecureStorage>().getaccessToken().then((value) {
       if (value != null && value.isNotEmpty) {
-        context.pushNamed(AppRoutes.home);
+        context.pushNamed(AppRoutes.mainScreen);
       } else {
         context.pushNamed(AppRoutes.login);
       }
     });
   }
+
   @override
   void dispose() {
     controller.dispose();

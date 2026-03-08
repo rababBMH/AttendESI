@@ -26,9 +26,7 @@ class _HomeState extends State<Home> {
             HeightSpace(40),
             Text(
               "Taux d'absence par module:",
-              style: AppStyles.black15w700.copyWith(
-                color: const Color(0xFF3C3F44),
-              ),
+              style: AppStyles.black15w700.copyWith(color: const Color(0xFF3C3F44)),
             ),
             HeightSpace(16),
             const Expanded(child: AbsenceGrid()),

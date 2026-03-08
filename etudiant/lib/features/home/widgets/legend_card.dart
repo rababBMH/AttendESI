@@ -42,9 +42,7 @@ class LegendCard extends StatelessWidget {
 class _LegendItem extends StatelessWidget {
   final Color color;
   final String label;
-
   const _LegendItem({required this.color, required this.label});
-
   @override
   Widget build(BuildContext context) {
     return Row(
