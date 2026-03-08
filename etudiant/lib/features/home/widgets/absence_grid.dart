@@ -11,7 +11,7 @@ class AbsenceGrid extends StatelessWidget {
       crossAxisCount: 2,
       mainAxisSpacing: 12.h,
       crossAxisSpacing: 12.w,
-      childAspectRatio: 2.r,
+      childAspectRatio: 1.95.r,
 
       children: const [
         AbsenceModuleCard(module: "SE 1", justified: 10, unjustified: 10),

@@ -13,5 +13,6 @@ class AppColors {
   static Color verygreyColor = Color(0xFFE0E0E0);
   static Color whiteColor = Colors.white;
   static Color blackColor = Colors.black;
-  static Color redColor =Color(0xFFF56764);
+  static Color redColor = Color(0xFFF56764);
+  static Color scaffoldBackgroundColor = Color(0xFFFAFCFE);
 }

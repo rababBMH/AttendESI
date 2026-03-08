@@ -24,8 +24,7 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp.router(
           theme: ThemeData(
-            scaffoldBackgroundColor: AppColors.whiteColor,
-
+            scaffoldBackgroundColor: AppColors.scaffoldBackgroundColor,
             pageTransitionsTheme: const PageTransitionsTheme(
               builders: {
                 TargetPlatform.android: GoTransitions.fadeUpwards,
