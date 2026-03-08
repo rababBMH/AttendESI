@@ -8,6 +8,7 @@ export declare class NotificationsService {
     getSenderName(authId: string): Promise<string>;
     sendNotification(dto: CreateNotificationDto, authId: string): Promise<{
         title: string;
+        id: number;
         content: string;
         from: string;
         targetStudentId: string | null;
@@ -15,10 +16,10 @@ export declare class NotificationsService {
         targetSituation: string | null;
         isGlobal: boolean;
         createdAt: Date;
-        id: number;
     }>;
     getHistory(studentAuthId: string): Promise<{
         title: string;
+        id: number;
         content: string;
         from: string;
         targetStudentId: string | null;
@@ -26,6 +27,5 @@ export declare class NotificationsService {
         targetSituation: string | null;
         isGlobal: boolean;
         createdAt: Date;
-        id: number;
     }[]>;
 }

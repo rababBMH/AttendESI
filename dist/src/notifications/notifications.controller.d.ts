@@ -5,6 +5,7 @@ export declare class NotificationsController {
     constructor(notificationsService: NotificationsService);
     create(createDto: CreateNotificationDto, req: any): Promise<{
         title: string;
+        id: number;
         content: string;
         from: string;
         targetStudentId: string | null;
@@ -12,10 +13,10 @@ export declare class NotificationsController {
         targetSituation: string | null;
         isGlobal: boolean;
         createdAt: Date;
-        id: number;
     }>;
     findAll(req: any): Promise<{
         title: string;
+        id: number;
         content: string;
         from: string;
         targetStudentId: string | null;
@@ -23,6 +24,5 @@ export declare class NotificationsController {
         targetSituation: string | null;
         isGlobal: boolean;
         createdAt: Date;
-        id: number;
     }[]>;
 }
