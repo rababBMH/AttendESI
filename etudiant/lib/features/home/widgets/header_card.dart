@@ -1,9 +1,11 @@
+import 'package:etudiant/core/navigation/app_routes.dart';
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/widgets/profile.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
@@ -33,7 +35,7 @@ class _HeaderCardState extends State<HeaderCard> {
           children: [
             /// Avatar
             GestureDetector(
-              onTap: () {},
+              onTap: () {context.pushNamed(AppRoutes.profileScreen);},
               child: ProfileAvatar(width: 50.sp, height: 50.sp),
             ),
             WidthSpace(10),

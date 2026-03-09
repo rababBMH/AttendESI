@@ -1,4 +1,7 @@
 import 'package:etudiant/features/main_screen/main_screen.dart';
+import 'package:etudiant/features/profile/profile_screen.dart';
+import 'package:etudiant/features/settings/screens/change_password.dart';
+import 'package:etudiant/features/settings/screens/contact_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
@@ -43,18 +46,13 @@ class RouterGenerator {
           );
         },
       ),
-    
+
       GoRoute(
         path: AppRoutes.splashscreen,
         name: AppRoutes.splashscreen,
         builder: (context, state) => SplashScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.mainScreen,
-        name: AppRoutes.mainScreen,
-        builder: (context, state) => MainScreen(),
-      ),
-    
+
       GoRoute(
         path: AppRoutes.otpcode,
         name: AppRoutes.otpcode,
@@ -79,7 +77,37 @@ class RouterGenerator {
           );
         },
       ),
+
+      GoRoute(
+        path: AppRoutes.mainScreen,
+        name: AppRoutes.mainScreen,
+        builder: (context, state) => MainScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileScreen,
+        name: AppRoutes.profileScreen,
+        builder: (context, state) => ProfileScreen(
+          userName: "Boumahdi",
+          userPrenom: "Rabab",
+          birthDate: "01-01-2000",
+          birthPlace: "Relizane",
+          niveau: 4,
+          groupe: 2,
+          specialite: Specialite.isi,
+        ),
+      ),
+       GoRoute(
+        path: AppRoutes.changePassword,
+        name: AppRoutes.changePassword,
+        builder: (context, state) => ChangePassword(),
+      ),
+       GoRoute(
+        path: AppRoutes.contactAdmin,
+        name: AppRoutes.contactAdmin,
+        builder: (context, state) => ContactAdmin(),
+      ),
     ],
+ 
     initialLocation: AppRoutes.splashscreen,
   );
 }

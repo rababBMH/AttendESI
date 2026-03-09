@@ -11,13 +11,12 @@ class AppStyles {
       fontWeight: FontWeight.w600,
     ),
   );
-  static TextStyle gridtext = GoogleFonts.poppins(
-    fontSize: 25.sp,
-    fontWeight: FontWeight.w700,
-    foreground: Paint()
-      ..shader = LinearGradient(
-        colors: [AppColors.blueColorE, Color(0xFF03B1EE)],
-      ).createShader(Rect.fromLTWH(0.0, 0.0, 200.0, 70.0)),
+    static TextStyle white24w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 15.sp,
+      color: AppColors.whiteColor,
+      fontWeight: FontWeight.w700,
+    ),
   );
 
   static TextStyle black13w500 = GoogleFonts.poppins(
@@ -27,13 +26,7 @@ class AppStyles {
       fontWeight: FontWeight.w500,
     ),
   );
-  static TextStyle white24w700 = GoogleFonts.poppins(
-    textStyle: TextStyle(
-      fontSize: 15.sp,
-      color: AppColors.whiteColor,
-      fontWeight: FontWeight.w700,
-    ),
-  );
+
   static TextStyle black15w600 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 15.sp,
@@ -45,6 +38,13 @@ class AppStyles {
       fontSize: 8.sp,
       color: AppColors.blackColor,
       fontWeight: FontWeight.w300,
+    ),
+  );
+    static TextStyle black15w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 15.sp,
+      color: Color(0xFF454545),
+      fontWeight: FontWeight.bold,
     ),
   );
   static TextStyle grey20w500 = GoogleFonts.poppins(
@@ -61,6 +61,13 @@ class AppStyles {
       fontWeight: FontWeight.w600,
     ),
   );
+   static TextStyle grey14w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 14.sp,
+      color: Color(0xFF828282),
+      fontWeight: FontWeight.w700,
+    ),
+  );
   static TextStyle blueA15w500 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 15.sp,
@@ -75,13 +82,14 @@ class AppStyles {
       fontWeight: FontWeight.w700,
     ),
   );
-  static TextStyle black15w700 = GoogleFonts.poppins(
+  static TextStyle blue14w700 = GoogleFonts.poppins(
     textStyle: TextStyle(
-      fontSize: 15.sp,
-      color: Color(0xFF454545),
-      fontWeight: FontWeight.bold,
+      fontSize: 14.sp,
+      color: Color(0xFF1F3352),
+      fontWeight: FontWeight.w700,
     ),
   );
+
   static TextStyle blueF9w900 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 9.sp,
@@ -102,6 +110,14 @@ class AppStyles {
       color: Color(0xFFF56764),
       fontWeight: FontWeight.w900,
     ),
+  );
+    static TextStyle gridtext = GoogleFonts.poppins(
+    fontSize: 25.sp,
+    fontWeight: FontWeight.w700,
+    foreground: Paint()
+      ..shader = LinearGradient(
+        colors: [AppColors.blueColorE, Color(0xFF03B1EE)],
+      ).createShader(Rect.fromLTWH(0.0, 0.0, 200.0, 70.0)),
   );
   TextStyle gradientTextStyle = GoogleFonts.poppins(
     fontSize: 14,

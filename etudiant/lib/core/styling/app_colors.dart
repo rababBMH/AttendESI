@@ -11,6 +11,7 @@ class AppColors {
   static Color greyColor = Color(0xFFE4EEFA);
   static Color whiteGreyColor = Color(0xFFFAFCFE);
   static Color verygreyColor = Color(0xFFE0E0E0);
+  static Color lightGreyColor = Color(0xFFF2F7FC);
   static Color whiteColor = Colors.white;
   static Color blackColor = Colors.black;
   static Color redColor = Color(0xFFF56764);

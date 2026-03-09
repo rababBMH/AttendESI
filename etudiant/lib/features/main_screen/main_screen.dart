@@ -2,6 +2,7 @@ import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/features/home/home.dart';
 import 'package:etudiant/features/planning/planning_screen.dart';
+import 'package:etudiant/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -18,7 +19,7 @@ class _MainScreenState extends State<MainScreen> {
     Home(),
     const Center(child: Text('Justificatifs Screen')),
     PlanningScreen(),
-    const Center(child: Text('Paramètres Screen')),
+    SettingsScreen(),
   ];
   @override
   Widget build(BuildContext context) {

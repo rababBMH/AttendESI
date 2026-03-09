@@ -46,7 +46,7 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
           Images.profile,
           width: widget.width * 0.8,
           height: widget.height * 0.8,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
         ),
       ),
     );
