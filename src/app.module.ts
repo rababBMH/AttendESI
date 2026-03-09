@@ -12,11 +12,12 @@ import { GetProfileModule } from './get-profile/get-profile.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ContacterAdminModule } from './contacter-admin/contacter-admin.module';
 import { JustificatifsModule } from './justificatifs/justificatifs.module';
+import { EmploiModule } from './emploi/emploi.module';
 
 @Module({
   imports: [AuthModule, ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule],
+  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService,PrismaService],
 })

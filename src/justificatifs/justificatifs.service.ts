@@ -142,14 +142,6 @@ async findByStudent(authId: string) {
 }
 
 
-// src/matieres/matieres.service.ts
-
-
-
-// src/justificatifs/justificatifs.service.ts
-
-// src/justificatifs/justificatifs.service.ts
-
 async getMatieresBySituation(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentId },

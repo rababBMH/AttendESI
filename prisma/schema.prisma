@@ -49,6 +49,7 @@ model professeur {
   email        String    @unique
   role         String
   matieres     Matiere[] 
+  emploisDuTemps   emploi_du_temps[]
 }
 
 model ServiceScolarite {
@@ -74,6 +75,7 @@ model Matiere {
   situation   String
   specialite  String[] @default([])
   professeurs professeur[] 
+  emploisDuTemps  emploi_du_temps[]
   @@map("matiere")
 }
 
@@ -115,4 +117,22 @@ model Justificatif {
   createdAt         DateTime @default(now()) 
 
   @@map("justificatif")
+}
+model emploi_du_temps {
+  id          Int      @id @default(autoincrement())
+  jour        Int      
+  heureDebut  String  
+  heureFin    String   
+  typeSeance  String 
+  salle       String   
+  situation   String   
+  specialite  String?  
+  groupe     String?  
+  matiereId   Int      @map("matiere_id")
+  matiere     Matiere  @relation(fields: [matiereId], references: [id])
+  professeurId Int?    @map("id_prof") 
+  professeur   professeur? @relation(fields: [professeurId], references: [id_prof])
+  updatedAt   DateTime @updatedAt
+
+  
 }
