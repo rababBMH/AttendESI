@@ -48,9 +48,9 @@ class AbsenceModuleCard extends StatelessWidget {
           Text(
             module,
             style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 9.sp,
-              color: Color(0xFF454545),
+              fontWeight: FontWeight.w700,
+              fontSize: 14.sp,
+              color:AppColors.blackColor,
             ),
           ),
 
@@ -58,6 +58,7 @@ class AbsenceModuleCard extends StatelessWidget {
 
           /// Total Absences (justified + unjustified)
           LinearProgressIndicator(
+            borderRadius: BorderRadius.circular(13.r),
             value: totalAbsence / 100,
             color: totalAbsence >= 60
                 ? AppColors.redColor
@@ -69,14 +70,15 @@ class AbsenceModuleCard extends StatelessWidget {
           Text(
             "$totalAbsence %",
             style: totalAbsence >= 60
-                ? AppStyles.red9w900
-                : AppStyles.blueF9w900,
+                ? AppStyles.red13w900
+                : AppStyles.blueF13w900,
           ),
 
           HeightSpace(8),
 
           /// Justified Absences
           LinearProgressIndicator(
+             borderRadius: BorderRadius.circular(13.r),
             value: justified / 100,
             color: justified >= 60 ? AppColors.redColor : AppColors.bleuColor2,
             backgroundColor: AppColors.whiteGreyColor,
@@ -85,7 +87,7 @@ class AbsenceModuleCard extends StatelessWidget {
 
           Text(
             "$justified %",
-            style: justified >= 60 ? AppStyles.red9w900 : AppStyles.blue9w900,
+            style: justified >= 60 ? AppStyles.red13w900 : AppStyles.blue13w900,
           ),
         ],
       ),

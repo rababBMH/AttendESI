@@ -44,9 +44,9 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
       child: ClipOval(
         child: Image.asset(
           Images.profile,
-          width: widget.width * 0.8,
-          height: widget.height * 0.8,
-          fit: BoxFit.contain,
+          width: widget.width * 0.9,
+          height: widget.height * 0.9,
+          fit: BoxFit.cover,
         ),
       ),
     );

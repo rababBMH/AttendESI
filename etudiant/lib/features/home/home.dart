@@ -2,6 +2,7 @@ import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'widgets/header_card.dart';
 import 'widgets/absence_grid.dart';
 import 'widgets/legend_card.dart';
@@ -27,8 +28,6 @@ class _HomeState extends State<Home> {
     {"module": "RO", "justified": 80.0, "unjustified": 20.0},
     {"module": "IGL", "justified": 40.0, "unjustified": 20.0},
     {"module": "THL", "justified": 0.0, "unjustified": 40.0},
-    {"module": "IGL", "justified": 40.0, "unjustified": 20.0},
-    {"module": "THL", "justified": 0.0, "unjustified": 40.0},
   ];
 
   @override
@@ -44,19 +43,21 @@ class _HomeState extends State<Home> {
               userPrenom: userPrenom,
               userGroup: userGroup,
             ),
-            HeightSpace(40),
+            HeightSpace(10),
             Expanded(
               child: ListView(
                 children: [
+                   DateBox(),
+                   HeightSpace(26),
                   Text(
                     "Taux d'absence par module:",
                     style: AppStyles.black15w700.copyWith(
-                      color: const Color(0xFF3C3F44),
+                      color: const Color(0xFF454545),
                     ),
                   ),
-                  HeightSpace(16),
+                  HeightSpace(40),
                   AbsenceGrid(modules: absenceModules),
-                  HeightSpace(16),
+                  HeightSpace(40),
                   Align(
                     alignment: Alignment.centerRight,
                     child: const LegendCard(),
@@ -66,6 +67,51 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class DateBox extends StatelessWidget {
+  const DateBox({super.key});
+
+  String getFormattedDate() {
+    final now = DateTime.now();
+    final formatter = DateFormat('EEEE, dd MMMM', 'fr_FR');
+    String date = formatter.format(now);
+
+    return date
+        .split(' ')
+        .map((word) => word[0].toUpperCase() + word.substring(1))
+        .join(' ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xffF2F7FC),
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Aujourd'hui:",
+            style: AppStyles.blueA20w700.copyWith(color: Color(0xFF454545),fontWeight: FontWeight.w600),
+          ),
+          HeightSpace(3),
+          Text(getFormattedDate(), style: AppStyles().gradientTextStyle),
+        ],
       ),
     );
   }

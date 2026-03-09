@@ -1,3 +1,4 @@
+import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -12,13 +13,7 @@ class LegendCard extends StatelessWidget {
         color: const Color(0xffF2F7FC),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: const Color(0xFFC4D7EC)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 4,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,7 +21,7 @@ class LegendCard extends StatelessWidget {
         children: const [
           _LegendItem(color: Color(0xFF7EBDEB), label: 'Total Absences'),
           SizedBox(height: 6),
-          _LegendItem(color: Color(0xFF2B90D7), label: 'Absences Justifiée'),
+          _LegendItem(color: Color(0xFF2B90D7), label: 'Absences Justifiées'),
           SizedBox(height: 6),
           _LegendItem(color: Color(0xFFF06464), label: '3 absences ou plus'),
         ],
@@ -49,8 +44,8 @@ class _LegendItem extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 10.sp,
-            color: const Color(0xFF6F7682),
+            fontSize: 12.sp,
+            color: AppColors.blackColor,
             fontWeight: FontWeight.w700,
           ),
         ),

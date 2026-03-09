@@ -13,9 +13,9 @@ class AbsenceGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 2,
-      mainAxisSpacing: 12.h,
+      mainAxisSpacing: 40.h,
       crossAxisSpacing: 12.w,
-      childAspectRatio: 1.95.r,
+      childAspectRatio: 1.7.r,
 
       children: modules
           .map(

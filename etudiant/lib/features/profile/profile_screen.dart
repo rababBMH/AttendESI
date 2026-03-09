@@ -1,11 +1,10 @@
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
-import 'package:etudiant/core/widgets/profile.dart';
+import 'package:etudiant/features/profile/widget/profile.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:etudiant/features/profile/widget/info_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 
 class ProfileScreen extends StatefulWidget {
   final String userName;
@@ -54,7 +53,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: ProfileAvatar(width: 120.sp, height: 120.sp),
               ),
               HeightSpace(20),
-
               /// Name
               Text(
                 "${widget.userName} ${widget.userPrenom}",
@@ -62,8 +60,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               HeightSpace(40),
               InfoCard(
-                title: "Ecole superieur en Informatique 08 mai 1945",
-                footer: "-SIDI BEL ABBES-",
+                title:
+                    "Ecole superieur en Informatique 08 mai 1945 \n -SIDI BEL ABBES-",
+                textAlign: TextAlign.center,
               ),
               HeightSpace(5),
               InfoCard(
@@ -91,14 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-
-
-enum Specialite {
-  isi,
-  siw,
-  iasd,
-  cyb, 
-}
+enum Specialite { isi, siw, iasd, cyb }
 
 extension SpecialiteName on Specialite {
   String get label {
@@ -143,15 +135,15 @@ class LevelSection extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Niveau : ", style: AppStyles.blue14w700),
-                Text("$niveau ème", style: AppStyles.grey14w700),
+                Text("Niveau: ", style: AppStyles.blue14w700),
+                Text("$niveauème", style: AppStyles.grey14w700),
               ],
             ),
 
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Groupe : ", style: AppStyles.blue14w700),
+                Text("Groupe: ", style: AppStyles.blue14w700),
                 Text(
                   groupe.toString().padLeft(2, '0'),
                   style: AppStyles.grey14w700,
@@ -163,7 +155,7 @@ class LevelSection extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Spécialité : ", style: AppStyles.blue14w700),
+                  Text("Spécialité: ", style: AppStyles.blue14w700),
                   Text(specialite!.label, style: AppStyles.grey14w700),
                 ],
               ),

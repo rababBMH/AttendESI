@@ -38,7 +38,7 @@ class _DayScheduleCardState extends State<DayScheduleCard> {
             ),
             child: Text(
               widget.schedule.day,
-              style: AppStyles.white24w700.copyWith(fontSize: 15.sp),
+              style: AppStyles.white15w700.copyWith(fontSize: 18.sp),
             ),
           ),
 
@@ -87,7 +87,12 @@ class _CourseTileState extends State<CourseTile> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 /// NOM
-                Text(widget.course.name, style: AppStyles.black13w500),
+                Text(
+                  widget.course.name,
+                  style: AppStyles.black15w700.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
                 HeightSpace(4),
 
                 /// HEURE + SALLE
@@ -95,22 +100,22 @@ class _CourseTileState extends State<CourseTile> {
                   children: [
                     Icon(
                       Icons.access_time,
-                      size: 14,
+                      size: 14.sp,
                       color: AppColors.blueColorA,
                     ),
                     WidthSpace(4),
                     Text(
                       "${widget.course.startTime} - ${widget.course.endTime}",
-                      style: AppStyles.black8w300,
+                      style: AppStyles.black12w300,
                     ),
                     WidthSpace(14),
                     Icon(
                       Icons.location_on,
-                      size: 14,
+                      size: 14.sp,
                       color: AppColors.blueColorA,
                     ),
                     WidthSpace(4),
-                    Text(widget.course.room, style: AppStyles.black8w300),
+                    Text(widget.course.room, style: AppStyles.black12w300),
                   ],
                 ),
               ],

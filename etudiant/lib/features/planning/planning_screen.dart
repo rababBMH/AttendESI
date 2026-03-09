@@ -34,7 +34,6 @@ class _PlanningScreenState extends State<PlanningScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Test data as fallback
     final PlanningModel testPlanning = PlanningModel(
       normal: null,
       exam: [
@@ -51,6 +50,11 @@ class _PlanningScreenState extends State<PlanningScreen>
               time: "10:15-12:15",
               room: "Salle B2",
             ),
+            Course(
+              name: "Base de données",
+              time: "10:15-12:15",
+              room: "Salle B2",
+            ),
           ],
         ),
         DaySchedule(
@@ -61,7 +65,6 @@ class _PlanningScreenState extends State<PlanningScreen>
               time: "08:00-10:00",
               room: "Salle A1",
             ),
-            Course(name: "Physique", time: "10:15-12:15", room: "Salle B2"),
           ],
         ),
         DaySchedule(
@@ -128,6 +131,7 @@ class _PlanningScreenState extends State<PlanningScreen>
         backgroundColor: AppColors.greyColor,
         elevation: 0,
         toolbarHeight: 80.h,
+        automaticallyImplyLeading: false,
       ),
       body: SafeArea(
         child: Padding(
@@ -138,7 +142,7 @@ class _PlanningScreenState extends State<PlanningScreen>
               Container(
                 decoration: BoxDecoration(
                   color: const Color(0xffFAFCFE),
-                  borderRadius: BorderRadius.circular(12.r),
+                  borderRadius: BorderRadius.circular(8.r),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.2),
@@ -175,7 +179,6 @@ class _PlanningScreenState extends State<PlanningScreen>
                             },
                           )
                         : _buildEmptyState(),
-
                     /// PAGE REMPLACEMENT
                     replacementSchedule.isNotEmpty
                         ? ListView.builder(

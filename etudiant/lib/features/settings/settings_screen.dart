@@ -32,39 +32,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
           child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                HeightSpace(60),
-                Image.asset(
-                  Images.settingsPicture,
-                  width: 300.w,
-                  height: 240.h,
-                ),
-                HeightSpace(80),
-                Bottons(
-                  title: "Changer le mot de passe",
-                  textstyle: AppStyles.white24w700.copyWith(fontSize: 15.sp),
-                  onPress: () {
-                    context.pushNamed(AppRoutes.changePassword);
-                  },
-                ),
-                HeightSpace(20),
-                Bottons(
-                  title: "Contacter Admin",
-                  textstyle: AppStyles.white24w700.copyWith(fontSize: 15.sp),
-                  onPress: () {
-                    context.pushNamed(AppRoutes.contactAdmin);
-                  },
-                ),
-                HeightSpace(140),
-                myOutlinedBottom(
-                  title: "Deconnexion",
-                  onPress: () {
-                    context.pushNamed(AppRoutes.login);
-                  },
-                ),
-              ],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  HeightSpace(20),
+                  Image.asset(
+                    Images.settingsPicture,
+                    width: 300.w,
+                    height: 240.h,
+                  ),
+                  HeightSpace(50),
+                  Bottons(
+                    title: "Changer le mot de passe",
+                    textstyle: AppStyles.white15w700,
+                    onPress: () {
+                      context.pushNamed(AppRoutes.changePassword);
+                    },
+                  ),
+                  HeightSpace(20),
+                  Bottons(
+                    title: "Contacter Admin",
+                    textstyle: AppStyles.white15w700,
+                    onPress: () {
+                      context.pushNamed(AppRoutes.contactAdmin);
+                    },
+                  ),
+                  HeightSpace(110),
+                  myOutlinedBottom(
+                    title: "Deconnexion",
+                    onPress: () {
+                      context.pushNamed(AppRoutes.login);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

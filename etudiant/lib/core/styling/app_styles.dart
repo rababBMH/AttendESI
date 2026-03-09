@@ -11,14 +11,27 @@ class AppStyles {
       fontWeight: FontWeight.w600,
     ),
   );
-    static TextStyle white24w700 = GoogleFonts.poppins(
+  static TextStyle white15w700 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 15.sp,
       color: AppColors.whiteColor,
       fontWeight: FontWeight.w700,
     ),
   );
-
+  static TextStyle black25w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 25.sp,
+      color: Color(0xFF454545),
+      fontWeight: FontWeight.w700,
+    ),
+  );
+   static TextStyle black15w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 15.sp,
+      color: Color(0xFF454545),
+      fontWeight: FontWeight.bold,
+    ),
+  );
   static TextStyle black13w500 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 13.sp,
@@ -26,25 +39,18 @@ class AppStyles {
       fontWeight: FontWeight.w500,
     ),
   );
-
   static TextStyle black15w600 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 15.sp,
       color: AppColors.blackColor,
       fontWeight: FontWeight.w600,
     ),
-  ); static TextStyle black8w300 = GoogleFonts.poppins(
+  );
+  static TextStyle black12w300 = GoogleFonts.poppins(
     textStyle: TextStyle(
-      fontSize: 8.sp,
+      fontSize: 12.sp,
       color: AppColors.blackColor,
       fontWeight: FontWeight.w300,
-    ),
-  );
-    static TextStyle black15w700 = GoogleFonts.poppins(
-    textStyle: TextStyle(
-      fontSize: 15.sp,
-      color: Color(0xFF454545),
-      fontWeight: FontWeight.bold,
     ),
   );
   static TextStyle grey20w500 = GoogleFonts.poppins(
@@ -54,18 +60,25 @@ class AppStyles {
       fontWeight: FontWeight.w500,
     ),
   );
-  static TextStyle grey10w600 = GoogleFonts.poppins(
+  static TextStyle grey14w600 = GoogleFonts.poppins(
     textStyle: TextStyle(
-      fontSize: 10.sp,
+      fontSize: 14.sp,
       color: Color(0xFF828282),
       fontWeight: FontWeight.w600,
     ),
   );
-   static TextStyle grey14w700 = GoogleFonts.poppins(
+  static TextStyle grey14w700 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 14.sp,
       color: Color(0xFF828282),
       fontWeight: FontWeight.w700,
+    ),
+  );
+   static TextStyle grey16w500 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 16.sp,
+      color: Color(0xFF828282),
+      fontWeight: FontWeight.w500,
     ),
   );
   static TextStyle blueA15w500 = GoogleFonts.poppins(
@@ -75,7 +88,7 @@ class AppStyles {
       fontWeight: FontWeight.w500,
     ),
   );
-   static TextStyle blueA20w700 = GoogleFonts.poppins(
+  static TextStyle blueA20w700 = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 20.sp,
       color: Color(0xFF123A7A),
@@ -90,28 +103,28 @@ class AppStyles {
     ),
   );
 
-  static TextStyle blueF9w900 = GoogleFonts.poppins(
+  static TextStyle blueF13w900 = GoogleFonts.poppins(
     textStyle: TextStyle(
-      fontSize: 9.sp,
+      fontSize: 13.sp,
       color: AppColors.bleuColorF,
       fontWeight: FontWeight.w900,
     ),
   );
-  static TextStyle blue9w900 = GoogleFonts.poppins(
+  static TextStyle blue13w900 = GoogleFonts.poppins(
     textStyle: TextStyle(
-      fontSize: 9.sp,
+      fontSize: 13.sp,
       color: AppColors.bleuColor2,
       fontWeight: FontWeight.w900,
     ),
   );
-  static TextStyle red9w900 = GoogleFonts.poppins(
+  static TextStyle red13w900 = GoogleFonts.poppins(
     textStyle: TextStyle(
-      fontSize: 9.sp,
+      fontSize: 13.sp,
       color: Color(0xFFF56764),
       fontWeight: FontWeight.w900,
     ),
   );
-    static TextStyle gridtext = GoogleFonts.poppins(
+  static TextStyle gridtext = GoogleFonts.poppins(
     fontSize: 25.sp,
     fontWeight: FontWeight.w700,
     foreground: Paint()

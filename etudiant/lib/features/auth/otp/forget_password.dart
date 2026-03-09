@@ -108,9 +108,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                         SizedBox(height: 214.h),
                         Bottons(
                           title: "Continuer",
-                          textstyle: AppStyles.white24w700.copyWith(
-                            fontSize: 15.sp,
-                          ),
+                          textstyle: AppStyles.white15w700,
                           onPress: () {
                             if (_formKey.currentState!.validate()) {
                               context.read<OtpCubit>().sendOtp(
