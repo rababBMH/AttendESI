@@ -108,6 +108,6 @@ class RouterGenerator {
       ),
     ],
  
-    initialLocation: AppRoutes.mainScreen,
+    initialLocation: AppRoutes.splashscreen,
   );
 }
