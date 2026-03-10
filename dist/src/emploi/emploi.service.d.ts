@@ -16,6 +16,8 @@ export declare class EmploiService {
         nomMatiere: string;
         nomProfesseur: string;
     }[]>;
+    private parseTime;
+    private convertTimeToDate;
     importExamsFromExcel(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
     getStudentExams(studentId: string): Promise<{
         id: number;

@@ -61,8 +61,8 @@ let EmploiService = class EmploiService {
         const rawData = xlsx.utils.sheet_to_json(worksheet);
         const formattedData = rawData.map((row) => ({
             jour: this.mapDayToNumber(row.Jour),
-            heureDebut: row.Heure_Debut.toString(),
-            heureFin: row.Heure_Fin.toString(),
+            heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
+            heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
             salle: row.Salle.toString(),
             situation: row.Situation.toString(),
             specialite: row.Specialite || null,
@@ -122,21 +122,78 @@ let EmploiService = class EmploiService {
                 : 'Enseignant non assigné'
         }));
     }
+    parseTime(value) {
+        if (!value)
+            return "00:00:00";
+        if (value instanceof Date) {
+            const hours = value.getHours().toString().padStart(2, '0');
+            const minutes = value.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}:00`;
+        }
+        if (typeof value === 'number') {
+            const totalSeconds = Math.round(value * 24 * 3600);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:00`;
+        }
+        if (typeof value === 'string') {
+            let timeStr = value.trim();
+            if (timeStr.toLowerCase().includes('am') || timeStr.toLowerCase().includes('pm')) {
+                const parts = timeStr.split(/\s+/);
+                let [hours, minutes] = parts[0].split(':');
+                const modifier = parts[1]?.toLowerCase();
+                if (hours === '12')
+                    hours = '00';
+                if (modifier === 'pm')
+                    hours = (parseInt(hours, 10) + 12).toString();
+                return `${hours.padStart(2, '0')}:${minutes.padStart(2, '0')}:00`;
+            }
+            if (timeStr.includes(':')) {
+                const parts = timeStr.split(':');
+                return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}:00`;
+            }
+        }
+        return "00:00:00";
+    }
+    convertTimeToDate(timeStr) {
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        const date = new Date(1970, 0, 1);
+        date.setHours(hours, minutes, 0, 0);
+        return date;
+    }
     async importExamsFromExcel(file) {
-        const workbook = xlsx.read(file.buffer, { type: 'buffer' });
+        const workbook = xlsx.read(file.buffer, { type: 'buffer', cellDates: true });
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         const rawData = xlsx.utils.sheet_to_json(worksheet);
-        const formattedExams = rawData.map((row) => ({
-            date: new Date(row.Date),
-            heureDebut: row.Heure_Debut.toString(),
-            heureFin: row.Heure_Fin.toString(),
-            salle: row.Salle.toString(),
-            type: row.Type ? String(row.Type) : 'EMD',
-            situation: row.Situation.toString(),
-            specialite: row.Specialite || null,
-            matiereId: parseInt(row.MatiereId),
-        }));
+        const formattedExams = rawData.map((row) => {
+            let examDate;
+            if (row.Date instanceof Date) {
+                examDate = row.Date;
+            }
+            else if (typeof row.Date === 'number') {
+                examDate = new Date(Math.round((row.Date - 25569) * 86400 * 1000));
+            }
+            else if (typeof row.Date === 'string') {
+                examDate = new Date(row.Date);
+            }
+            else {
+                examDate = new Date();
+            }
+            if (isNaN(examDate.getTime())) {
+                examDate = new Date();
+            }
+            return {
+                date: examDate,
+                heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
+                heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
+                salle: row.Salle ? row.Salle.toString() : 'N/A',
+                type: row.Type ? String(row.Type) : 'EMD',
+                situation: row.Situation ? row.Situation.toString() : '',
+                specialite: row.Specialite || null,
+                matiereId: parseInt(row.MatiereId),
+            };
+        });
         return await this.prisma.examen.createMany({
             data: formattedExams,
             skipDuplicates: true,
