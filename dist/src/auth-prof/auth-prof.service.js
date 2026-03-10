@@ -92,21 +92,43 @@ let EnseignantService = class EnseignantService {
         console.log('✅ Sync process finished.');
         return results;
     }
-    async resetPassword(ResetPasswordDto) {
-        const { email, otp, newPassword } = ResetPasswordDto;
-        const isOtpValid = await this.authService.verifyResetOtp(email, otp);
-        if (!isOtpValid) {
-            throw new common_1.UnauthorizedException("Code OTP invalide ou expiré pour la réinitialisation");
+    async verifyResetOtp(verifyOtpDto) {
+        const { email, otp } = verifyOtpDto;
+        const { data, error } = await this.supabase.client.auth.verifyOtp({
+            email,
+            token: otp,
+            type: 'recovery',
+        });
+        if (error) {
+            throw new common_1.UnauthorizedException('Code invalide ou expiré');
         }
-        const { data: userData, error: userError } = await this.supabase.client.auth.admin.listUsers();
-        const user = userData.users.find(u => u.email === email);
-        if (userError || !user) {
-            throw new common_1.BadRequestException("Utilisateur non trouvé");
+        return {
+            message: 'OTP validé avec succès',
+            access_token: data.session?.access_token
+        };
+    }
+    async resetPassword(resetDto) {
+        const { error: updateError } = await this.supabase.client.auth.updateUser({
+            password: resetDto.newPassword,
+        });
+        if (updateError) {
+            throw new common_1.BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
         }
-        const { error } = await this.supabase.client.auth.admin.updateUserById(user.id, { password: newPassword });
-        if (error)
-            throw new common_1.BadRequestException(error.message);
-        return { message: "Mot de passe réinitialisé avec succès" };
+        return { message: 'Réinitialisation du mot de passe réussie' };
+    }
+    async updatePassword(email, currentPass, newPass) {
+        const { error: authError } = await this.supabase.client.auth.signInWithPassword({
+            email: email,
+            password: currentPass,
+        });
+        if (authError)
+            throw new common_1.UnauthorizedException('Le mot de passe actuel est incorrect');
+        const { error: updateError } = await this.supabase.client.auth.updateUser({
+            password: newPass
+        });
+        if (updateError)
+            throw new common_1.BadRequestException(updateError.message);
+        return { message: 'Mot de passe mis à jour avec succès' };
     }
 };
 exports.EnseignantService = EnseignantService;

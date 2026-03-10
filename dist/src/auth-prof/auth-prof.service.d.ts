@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { AuthService } from '../auth-student/auth.service';
 import { ResetPasswordDto } from './dto/create-auth-prof.dto';
-import { SendOtpDto } from '../auth-student/dto/create-auth.dto';
+import { SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 export declare class EnseignantService {
     private prisma;
     private supabase;
@@ -29,7 +29,14 @@ export declare class EnseignantService {
         user: import("@supabase/auth-js").User;
     }>;
     syncProfToAuth(): Promise<any[]>;
-    resetPassword(ResetPasswordDto: ResetPasswordDto): Promise<{
+    verifyResetOtp(verifyOtpDto: VerifyOtpDto): Promise<{
+        message: string;
+        access_token: string;
+    }>;
+    resetPassword(resetDto: ResetPasswordDto): Promise<{
+        message: string;
+    }>;
+    updatePassword(email: string, currentPass: string, newPass: string): Promise<{
         message: string;
     }>;
 }
