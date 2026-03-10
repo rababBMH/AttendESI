@@ -11,11 +11,12 @@ export declare class AuthServiceDeScolariteController {
         role: string;
         user: {
             info: {
+                email: string;
+                role: string;
+                id: string;
+                auth_id: string | null;
                 nom: string;
                 prenom: string;
-                email: string;
-                id: string;
-                role: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;
@@ -68,5 +69,7 @@ export declare class AuthServiceDeScolariteController {
     resetPassword(resetPasswordDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
-    updatePassword(req: any, body: UpdatePasswordDto): Promise<any>;
+    updatePassword(req: any, body: UpdatePasswordDto): Promise<{
+        message: string;
+    }>;
 }

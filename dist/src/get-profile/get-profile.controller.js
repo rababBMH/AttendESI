@@ -32,7 +32,7 @@ __decorate([
     (0, common_1.Get)('profile'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
-    (0, swagger_1.ApiResponse)({ status: 201, description: 'Profil récupéré avec succès' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Profil récupéré avec succès' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
     (0, swagger_1.ApiOperation)({ summary: 'Obtenir mon profil personnel (via Token)' }),
     __param(0, (0, common_1.Req)()),

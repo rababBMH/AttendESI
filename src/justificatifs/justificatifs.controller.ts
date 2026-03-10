@@ -1,0 +1,48 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, UseInterceptors, UploadedFile, Req } from '@nestjs/common';
+import { SupabaseServiceJ, JustificatifsService} from './justificatifs.service';
+import { CreateJustificatifDto } from './dto/create-justificatif.dto';
+import { UpdateJustificatifDto } from './dto/update-justificatif.dto';
+import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
+
+@ApiTags('Justificatifs')
+@ApiBearerAuth()
+@Controller('justificatifs')
+export class JustificatifsController {
+  constructor(
+    private readonly supabaseService: SupabaseService, 
+    private readonly supabaseServiceJ: SupabaseServiceJ,
+    private readonly justificatifsService: JustificatifsService 
+  ) {}
+
+  @Post('upload')
+  @UseGuards(SupabaseAuthGuard)
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data') 
+  @ApiOperation({ summary: 'Soumettre un justificatif d\'absence' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+      properties: {
+        file: { type: 'string', format: 'binary' }, 
+        matiere: { type: 'string', example: 'Networking' },
+        dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+        typeJustification: { type: 'string', example: 'Médical' },
+        raison: { type: 'string', example: 'Grippe sévère' },
+        status: { type: 'string', example: 'EN_ATTENTE' }
+      },
+    },
+  })
+  async uploadJustificatif(
+    @Body() dto: CreateJustificatifDto, 
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: any
+  ) {
+    const authId = req.user.id || req.user.sub;
+    const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
+    return this.justificatifsService.submitJustificatif(dto, fileUrl, authId);
+  }
+}
