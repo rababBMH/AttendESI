@@ -55,5 +55,6 @@ export declare class JustificatifsController {
         specialite: string[];
         nom_matiere: string;
         coefficient: number;
+        nombre_exclus: number;
     }[]>;
 }

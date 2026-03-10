@@ -30,6 +30,18 @@ let EmploiController = class EmploiController {
         const studentId = req.user.id;
         return await this.emploiService.getStudentSchedule(studentId);
     }
+    async uploadExams(file) {
+        return await this.emploiService.importExamsFromExcel(file);
+    }
+    async getMyExams(req) {
+        return await this.emploiService.getStudentExams(req.user.id);
+    }
+    async uploadExamsRemplacement(file) {
+        return await this.emploiService.importExamsFromExcel(file);
+    }
+    async getMyExamsRemplacement(req) {
+        return await this.emploiService.getStudentExamsRemplacement(req.user.id);
+    }
 };
 exports.EmploiController = EmploiController;
 __decorate([
@@ -59,11 +71,73 @@ __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer l\'emploi du temps de l\'étudiant connecté' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Emploi du temps récupéré avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Étudiant non trouvé.' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], EmploiController.prototype, "getMySchedule", null);
+__decorate([
+    (0, common_1.Post)('upload-excel-exams'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Importer le calendrier des examens via Excel' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Calendrier des examens importé avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 400, description: 'Erreur lors de l\'importation du calendrier des examens.' }),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: { file: { type: 'string', format: 'binary' } },
+        },
+    }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "uploadExams", null);
+__decorate([
+    (0, common_1.Get)('my-exams'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer les examens de l\'étudiant' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des examens récupérée avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Étudiant non trouvé.' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "getMyExams", null);
+__decorate([
+    (0, common_1.Post)('upload-excel-examsRemplacement'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Importer le calendrier des examens via Excel' }),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: { file: { type: 'string', format: 'binary' } },
+        },
+    }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "uploadExamsRemplacement", null);
+__decorate([
+    (0, common_1.Get)('my-exams-remplacement'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer les examens de remplacement de l\'étudiant' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des examens de remplacement récupérée avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Étudiant non trouvé.' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "getMyExamsRemplacement", null);
 exports.EmploiController = EmploiController = __decorate([
     (0, swagger_1.ApiTags)('Emploi du Temps'),
     (0, common_1.Controller)('emploi'),

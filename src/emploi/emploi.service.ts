@@ -88,5 +88,136 @@ async getStudentSchedule(studentId: string) {
     
   }));
 }
+////////////emploi examen//////////////
+  // src/examen/examen.service.ts
+
+async importExamsFromExcel(file: Express.Multer.File) {
+  const workbook = xlsx.read(file.buffer, { type: 'buffer' });
+  const sheetName = workbook.SheetNames[0];
+  const worksheet = workbook.Sheets[sheetName];
+  const rawData = xlsx.utils.sheet_to_json(worksheet);
+  
+  const formattedExams = rawData.map((row: any) => ({
+    date: new Date(row.Date), 
+    heureDebut: row.Heure_Debut.toString(),
+    heureFin: row.Heure_Fin.toString(),
+    salle: row.Salle.toString(),
+    type: row.Type ? String(row.Type) : 'EMD', 
+    situation: row.Situation.toString(),
+    specialite: row.Specialite || null,
+    matiereId: parseInt(row.MatiereId),
+  }));
+
+  return await this.prisma.examen.createMany({
+    data: formattedExams,
+    skipDuplicates: true,
+  });
+}
+  
+
+
+async getStudentExams(studentId: string) {
+  const student = await this.prisma.etudiant.findUnique({
+    where: { auth_id: studentId },
+    select: { situation: true, specialite: true }
+  });
+
+  if (!student) throw new NotFoundException('Étudiant non trouvé');
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const exams = await this.prisma.examen.findMany({
+    where: {
+      situation: student.situation,
+      // 💡 إضافة الشرط هنا لفلترة نوع الامتحان
+      type: 'EMD', 
+      OR: [
+        { specialite: student.specialite },
+        { specialite: null } 
+      ],
+      date: {
+        gte: today,
+      },
+    },
+    include: {
+      matiere: {
+        select: {
+          nom_matiere: true,
+        }
+      }
+    },
+    orderBy: { date: 'asc' }
+  });
+
+  const getDayName = (date: Date): string => {
+    const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    return days[date.getDay()];
+  };
+
+  return exams.map(item => ({
+    id: item.id,
+    jour: getDayName(new Date(item.date)),
+    date: item.date, 
+    heureDebut: item.heureDebut,
+    heureFin: item.heureFin,
+    salle: item.salle,
+    type: item.type,
+    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+  }));
+}
+
+async getStudentExamsRemplacement(studentId: string) {
+  const student = await this.prisma.etudiant.findUnique({
+    where: { auth_id: studentId },
+    select: { situation: true, specialite: true }
+  });
+
+  if (!student) throw new NotFoundException('Étudiant non trouvé');
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const exams = await this.prisma.examen.findMany({
+    where: {
+      situation: student.situation,
+      // 💡 إضافة الشرط هنا لفلترة نوع الامتحان
+      type: 'REMPLACEMENT',
+      OR: [
+        { specialite: student.specialite },
+        { specialite: null }
+      ],
+      date: {
+        gte: today,
+      },
+    },
+    include: {
+      matiere: {
+        select: {
+          nom_matiere: true,
+        }
+      }
+    },
+    orderBy: { date: 'asc' }
+  });
+
+  const getDayName = (date: Date): string => {
+    const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    return days[date.getDay()];
+  };
+
+  return exams.map(item => ({
+    id: item.id,
+    jour: getDayName(new Date(item.date)),
+    date: item.date,
+    heureDebut: item.heureDebut,
+    heureFin: item.heureFin,
+    salle: item.salle,
+    type: item.type,
+    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+  }));
+}
+
+  
 }
 

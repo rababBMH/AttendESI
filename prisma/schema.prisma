@@ -37,7 +37,7 @@ model etudiant {
   moy_bac Float
   serie_bac String
   date_naissance DateTime
-
+  absences   absence[]
 }
 
 
@@ -73,9 +73,12 @@ model Matiere {
   nom_matiere String
   coefficient Int      @default(1)
   situation   String
+  nombre_exclus Int       @default(5)
   specialite  String[] @default([])
   professeurs professeur[] 
   emploisDuTemps  emploi_du_temps[]
+  examens Examen[]
+  absences   absence[]
   @@map("matiere")
 }
 
@@ -121,8 +124,8 @@ model Justificatif {
 model emploi_du_temps {
   id          Int      @id @default(autoincrement())
   jour        Int      
-  heureDebut  String  
-  heureFin    String   
+  heureDebut  DateTime  
+  heureFin    DateTime   
   typeSeance  String 
   salle       String   
   situation   String   
@@ -135,4 +138,30 @@ model emploi_du_temps {
   updatedAt   DateTime @updatedAt
 
   
+}
+
+model Examen {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  heureDebut  DateTime
+  heureFin    DateTime
+  salle       String
+  type        String   //  "EMD", "Remplacement"
+  matiereId   Int      @map("matiere_id")
+  matiere     Matiere  @relation(fields: [matiereId], references: [id])
+  situation   String   // 1CP, 2CS...
+  specialite  String?
+
+  @@map("examen")
+}
+
+model absence {
+  id           Int      @id @default(autoincrement())
+  dateAbsence  DateTime @default(now()) @map("date_absence")
+  authId       String   @map("auth_id")
+  etudiant     etudiant @relation(fields: [authId], references: [auth_id], onDelete: Cascade)
+  matiereId    Int      @map("matiere_id")
+  matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
+
+  @@map("absence")
 }

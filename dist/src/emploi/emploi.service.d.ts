@@ -9,11 +9,32 @@ export declare class EmploiService {
     getStudentSchedule(studentId: string): Promise<{
         id: number;
         jour: number;
-        heureDebut: string;
-        heureFin: string;
+        heureDebut: Date;
+        heureFin: Date;
         salle: string;
         typeSeance: string;
         nomMatiere: string;
         nomProfesseur: string;
+    }[]>;
+    importExamsFromExcel(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
+    getStudentExams(studentId: string): Promise<{
+        id: number;
+        jour: string;
+        date: Date;
+        heureDebut: Date;
+        heureFin: Date;
+        salle: string;
+        type: string;
+        nomMatiere: string;
+    }[]>;
+    getStudentExamsRemplacement(studentId: string): Promise<{
+        id: number;
+        jour: string;
+        date: Date;
+        heureDebut: Date;
+        heureFin: Date;
+        salle: string;
+        type: string;
+        nomMatiere: string;
     }[]>;
 }

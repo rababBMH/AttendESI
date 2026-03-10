@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, Upl
 import { EmploiService } from './emploi.service';
 import { CreateEmploiDto } from './dto/create-emploi.dto';
 import { UpdateEmploiDto } from './dto/update-emploi.dto';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 @ApiTags('Emploi du Temps')
@@ -34,9 +34,64 @@ export class EmploiController {
   @ApiBearerAuth()
   @UseGuards(SupabaseAuthGuard) 
   @ApiOperation({ summary: 'Récupérer l\'emploi du temps de l\'étudiant connecté' })
+  @ApiResponse({ status: 200, description: 'Emploi du temps récupéré avec succès.' })
+  @ApiResponse({ status: 404, description: 'Étudiant non trouvé.' })
   async getMySchedule(@Req() req: any) {
     const studentId = req.user.id; 
     return await this.emploiService.getStudentSchedule(studentId);
   }
+
+  @Post('upload-excel-exams')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Importer le calendrier des examens via Excel' })
+  @ApiResponse({ status: 200, description: 'Calendrier des examens importé avec succès.' })
+  @ApiResponse({ status: 400, description: 'Erreur lors de l\'importation du calendrier des examens.' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadExams(@UploadedFile() file: Express.Multer.File) {
+    return await this.emploiService.importExamsFromExcel(file);
+  }
+
+  @Get('my-exams')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Récupérer les examens de l\'étudiant' })
+  @ApiResponse({ status: 200, description: 'Liste des examens récupérée avec succès.' })
+  @ApiResponse({ status: 404, description: 'Étudiant non trouvé.' })
+  async getMyExams(@Req() req: any) {
+    return await this.emploiService.getStudentExams(req.user.id);
+  }
+
+  @Post('upload-excel-examsRemplacement')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Importer le calendrier des examens via Excel' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @UseInterceptors(FileInterceptor('file'))
+  async uploadExamsRemplacement(@UploadedFile() file: Express.Multer.File) {
+    return await this.emploiService.importExamsFromExcel(file);
+  }
+
+  @Get('my-exams-remplacement')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Récupérer les examens de remplacement de l\'étudiant' })
+  @ApiResponse({ status: 200, description: 'Liste des examens de remplacement récupérée avec succès.' })
+  @ApiResponse({ status: 404, description: 'Étudiant non trouvé.' })
+  async getMyExamsRemplacement(@Req() req: any) {
+    return await this.emploiService.getStudentExamsRemplacement(req.user.id);
+  }
 }
+
 
