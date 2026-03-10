@@ -116,6 +116,7 @@ model Justificatif {
   raison            String   @db.Text
   fileUrl           String   @map("file_url")
   status            String   @default("EN_ATTENTE")
+  status_scolarite  String   @default("EN_ATTENTE")
   studentAuthId     String   @map("auth_id")
   createdAt         DateTime @default(now()) 
 
