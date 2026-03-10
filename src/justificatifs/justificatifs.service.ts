@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateJustificatifDto } from './dto/create-justificatif.dto';
 import { UpdateJustificatifDto } from './dto/update-justificatif.dto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -76,4 +76,89 @@ export class JustificatifsService {
       },
     });
   }
+
+  // src/justificatifs/justificatifs.service.ts
+
+
+// src/justificatifs/justificatifs.service.ts
+
+async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string) {
+  
+  const justificatif = await this.prisma.justificatif.findFirst({
+    where: { id, studentAuthId: authId }, 
+  });
+
+  if (!justificatif) {
+    throw new Error('Justificatif non trouvé ou accès non autorisé');
+  }
+
+  return await this.prisma.justificatif.update({
+    where: { id }, 
+    data: {
+      matiere: dto.matiere,
+      raison: dto.raison,
+      typeJustification: dto.typeJustification, 
+      dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+    },
+  });
+}
+
+
+async deleteJustificatif(id: number, authId: string) {
+  const justificatif = await this.prisma.justificatif.findFirst({
+    where: { id, studentAuthId: authId },
+  });
+
+  if (!justificatif) {
+    throw new Error('Impossible de supprimer : justificatif introuvable');
+  }
+
+  return await this.prisma.justificatif.delete({
+    where: { id },
+  });
+}
+
+// src/justificatifs/justificatifs.service.ts
+
+async findByStudent(authId: string) {
+  return await this.prisma.justificatif.findMany({
+    where: {
+      studentAuthId: authId, 
+    },
+    orderBy: {
+      createdAt: 'desc', 
+    },
+    select: {
+      id: true,
+      matiere: true,
+      dateAbsence: true,
+      typeJustification: true,
+      status: true, 
+      createdAt: true,
+      raison: true,
+      
+    },
+  });
+}
+
+
+async getMatieresBySituation(studentId: string) {
+  const student = await this.prisma.etudiant.findUnique({
+    where: { auth_id: studentId },
+    select: { situation: true, specialite: true }
+  });
+
+  if (!student) throw new NotFoundException('Étudiant non trouvé');
+
+  return await this.prisma.matiere.findMany({
+    where: {
+      situation: student.situation,
+      OR: [
+        { specialite: { has: student.specialite } }, 
+        { specialite: { isEmpty: true } } 
+      ]
+    },
+    orderBy: { nom_matiere: "asc" }
+  });
+}
 }

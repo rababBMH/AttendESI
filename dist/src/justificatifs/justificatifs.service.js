@@ -73,6 +73,71 @@ let JustificatifsService = class JustificatifsService {
             },
         });
     }
+    async updateJustificatif(id, dto, authId) {
+        const justificatif = await this.prisma.justificatif.findFirst({
+            where: { id, studentAuthId: authId },
+        });
+        if (!justificatif) {
+            throw new Error('Justificatif non trouvé ou accès non autorisé');
+        }
+        return await this.prisma.justificatif.update({
+            where: { id },
+            data: {
+                matiere: dto.matiere,
+                raison: dto.raison,
+                typeJustification: dto.typeJustification,
+                dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+            },
+        });
+    }
+    async deleteJustificatif(id, authId) {
+        const justificatif = await this.prisma.justificatif.findFirst({
+            where: { id, studentAuthId: authId },
+        });
+        if (!justificatif) {
+            throw new Error('Impossible de supprimer : justificatif introuvable');
+        }
+        return await this.prisma.justificatif.delete({
+            where: { id },
+        });
+    }
+    async findByStudent(authId) {
+        return await this.prisma.justificatif.findMany({
+            where: {
+                studentAuthId: authId,
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+            select: {
+                id: true,
+                matiere: true,
+                dateAbsence: true,
+                typeJustification: true,
+                status: true,
+                createdAt: true,
+                raison: true,
+            },
+        });
+    }
+    async getMatieresBySituation(studentId) {
+        const student = await this.prisma.etudiant.findUnique({
+            where: { auth_id: studentId },
+            select: { situation: true, specialite: true }
+        });
+        if (!student)
+            throw new common_1.NotFoundException('Étudiant non trouvé');
+        return await this.prisma.matiere.findMany({
+            where: {
+                situation: student.situation,
+                OR: [
+                    { specialite: { has: student.specialite } },
+                    { specialite: { isEmpty: true } }
+                ]
+            },
+            orderBy: { nom_matiere: "asc" }
+        });
+    }
 };
 exports.JustificatifsService = JustificatifsService;
 exports.JustificatifsService = JustificatifsService = __decorate([

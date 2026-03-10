@@ -1,3 +1,4 @@
+import { UpdateJustificatifDto } from './dto/update-justificatif.dto';
 import { PrismaService } from '../prisma.service';
 export declare class SupabaseServiceJ {
     private supabase;
@@ -16,8 +17,47 @@ export declare class JustificatifsService {
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        fileUrl: string;
         status: string;
+        fileUrl: string;
         studentAuthId: string;
     }>;
+    updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string): Promise<{
+        matiere: string;
+        id: number;
+        createdAt: Date;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        status: string;
+        fileUrl: string;
+        studentAuthId: string;
+    }>;
+    deleteJustificatif(id: number, authId: string): Promise<{
+        matiere: string;
+        id: number;
+        createdAt: Date;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        status: string;
+        fileUrl: string;
+        studentAuthId: string;
+    }>;
+    findByStudent(authId: string): Promise<{
+        matiere: string;
+        id: number;
+        createdAt: Date;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        status: string;
+    }[]>;
+    getMatieresBySituation(studentId: string): Promise<{
+        id: number;
+        situation: string;
+        specialite: string[];
+        nom_matiere: string;
+        coefficient: number;
+        nombre_exclus: number;
+    }[]>;
 }
