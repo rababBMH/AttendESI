@@ -71,7 +71,6 @@ export class JustificatifsService {
         typeJustification: dto.typeJustification,
         raison: dto.raison,
         status: "EN_ATTENTE",
-        status_scolarite: "EN_ATTENTE",
         fileUrl: fileUrl,
         studentAuthId: authId, 
       },
