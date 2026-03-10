@@ -39,6 +39,7 @@ class _HeaderCardState extends State<HeaderCard> {
               child: ProfileAvatar(width: 70.sp, height: 70.sp),
             ),
             WidthSpace(10),
+
             /// Name + Group
             Expanded(
               child: Column(
@@ -55,6 +56,7 @@ class _HeaderCardState extends State<HeaderCard> {
                 ],
               ),
             ),
+
             /// Notification
             IconButton(
               icon: Icon(
@@ -62,7 +64,9 @@ class _HeaderCardState extends State<HeaderCard> {
                 size: 30.sp,
                 color: const Color(0xff213656),
               ),
-              onPressed: () {},
+              onPressed: () {
+                context.pushNamed(AppRoutes.notification);
+              },
               color: AppColors.blueColorA,
             ),
           ],

@@ -1,4 +1,7 @@
+import 'package:etudiant/features/justificatifs/soumettre_justificatifs.dart';
 import 'package:etudiant/features/main_screen/main_screen.dart';
+import 'package:etudiant/features/notifications/notification_details.dart';
+import 'package:etudiant/features/notifications/notifications.dart';
 import 'package:etudiant/features/profile/profile_screen.dart';
 import 'package:etudiant/features/settings/screens/change_password.dart';
 import 'package:etudiant/features/settings/screens/contact_admin.dart';
@@ -52,7 +55,31 @@ class RouterGenerator {
         name: AppRoutes.splashscreen,
         builder: (context, state) => SplashScreen(),
       ),
+      GoRoute(
+        path: AppRoutes.soumettrejustificatif,
+        name: AppRoutes.soumettrejustificatif,
+        builder: (context, state) => SoumettreJustificatifsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notification,
+        name: AppRoutes.notification,
+        builder: (context, state) => Notifications(),
+      ),
+      GoRoute(
+        path: AppRoutes.notificationdetails,
+        name: AppRoutes.notificationdetails,
+        builder: (context, state) {
+          final args = state.extra as Map<String, dynamic>;
 
+          return NotificationDetails(
+            title: args['title'] ?? "Sans titre",
+            from: args['from'] ?? "Inconnu",
+            to: args['to'] ?? "N/A",
+            date: args['date'] ?? "",
+            message: args['message'] ?? "",
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.otpcode,
         name: AppRoutes.otpcode,
@@ -96,18 +123,18 @@ class RouterGenerator {
           specialite: Specialite.isi,
         ),
       ),
-       GoRoute(
+      GoRoute(
         path: AppRoutes.changePassword,
         name: AppRoutes.changePassword,
         builder: (context, state) => ChangePassword(),
       ),
-       GoRoute(
+      GoRoute(
         path: AppRoutes.contactAdmin,
         name: AppRoutes.contactAdmin,
         builder: (context, state) => ContactAdmin(),
       ),
     ],
- 
+
     initialLocation: AppRoutes.splashscreen,
   );
 }

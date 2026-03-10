@@ -1,3 +1,4 @@
+import 'package:etudiant/core/navigation/app_routes.dart';
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/widgets/Bottons.dart';
@@ -5,6 +6,7 @@ import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:etudiant/features/justificatifs/widgets/justification_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class Justificatifs extends StatefulWidget {
   const Justificatifs({super.key});
@@ -14,7 +16,6 @@ class Justificatifs extends StatefulWidget {
 }
 
 class _JustificatifsState extends State<Justificatifs> {
-  // Simulation de la réponse Backend
   final List<Map<String, String>> justificatifsData = [
     {
       "title": "Algorithmique",
@@ -62,11 +63,9 @@ class _JustificatifsState extends State<Justificatifs> {
 
               Expanded(
                 child: ListView.builder(
-                  // Utilisation de builder simple pour gérer le bouton à la fin
-                  itemCount: justificatifsData.length + 1, // +1 pour le bouton
+                  itemCount: justificatifsData.length + 1,
                   physics: const BouncingScrollPhysics(),
                   itemBuilder: (context, index) {
-                    // Si on est à l'index final, on affiche le bouton
                     if (index == justificatifsData.length) {
                       return Padding(
                         padding: EdgeInsets.symmetric(
@@ -74,22 +73,20 @@ class _JustificatifsState extends State<Justificatifs> {
                           horizontal: 26.w,
                         ),
                         child: Bottons(
-                          textstyle: AppStyles.white24w700.copyWith(
+                          textstyle: AppStyles.white15w700.copyWith(
                             fontSize: 15.sp,
                           ),
-                          title:
-                              "Nouveau justificatif", // Assure-toi que ton widget accepte un titre
-                          onPress: () {},
+                          title: "Nouveau justificatif",
+                          onPress: () {
+                            context.pushNamed(AppRoutes.soumettrejustificatif);
+                          },
                         ),
                       );
                     }
 
-                    // Sinon, on affiche la carte normale
                     final item = justificatifsData[index];
                     return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: 16.h,
-                      ), // Remplace separatorBuilder
+                      padding: EdgeInsets.only(bottom: 16.h),
                       child: JustificationCard(
                         title: item['title']!,
                         date: item['date']!,
