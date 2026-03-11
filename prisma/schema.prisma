@@ -111,6 +111,7 @@ model contact_admin {
   description  String   @db.Text
   senderName   String
   authId String  @map("auth_id")
+  role String
   createdAt    DateTime @default(now())
 
 }

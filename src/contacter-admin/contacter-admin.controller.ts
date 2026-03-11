@@ -20,4 +20,15 @@ export class ContacterAdminController {
     return this.contacterAdminService.createRequest(dto, authId);
   }
 
+  @Post('send')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard)
+  @ApiResponse({ status: 201, description: 'Demande envoyée avec succès.' })
+  @ApiResponse({ status: 401, description: 'Interdit - Accès non autorisé.' })
+  async sendToProfAdmin(@Body() dto: CreateContacterAdminDto, @Req() req: any) {
+    const authId = req.user.id;
+
+    return this.contacterAdminService.createProfRequest(dto, authId);
+  }
+
 }
