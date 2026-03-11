@@ -17,12 +17,11 @@ class Justification {
     required this.raison,
   });
 
-  // --- FIX 1: Factory for a SINGLE object ---
   factory Justification.fromJson(Map<String, dynamic> json) {
     return Justification(
-      id: json['id'] ?? 0, // Default to 0 if null
+      id: json['id'] ?? 0,
       matiere: json['matiere'] ?? 'Unknown',
-      // Use tryParse to prevent crashes if the date string is broken
+
       dateAbsence:
           DateTime.tryParse(json['dateAbsence'] ?? '') ?? DateTime.now(),
       typeJustification: json['typeJustification'] ?? '',
@@ -32,8 +31,6 @@ class Justification {
     );
   }
 
-  // --- FIX 2: Static method to handle the LIST ---
-  // This allows you to call Justification.fromList(response.data)
   static List<Justification> fromList(dynamic jsonData) {
     if (jsonData is List) {
       return jsonData.map((item) => Justification.fromJson(item)).toList();

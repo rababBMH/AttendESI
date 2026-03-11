@@ -49,7 +49,7 @@ class _LoginState extends State<Login> {
           if (state is SuccessState) {
             ShowSnackBar.showAnimatedSnackDialog(
               context: context,
-              message: "Connexion réussie !", // French message
+              message: "Connexion réussie !",
               type: AnimatedSnackBarType.success,
             );
 
@@ -179,10 +179,10 @@ class _LoginState extends State<Login> {
                                         _emailController.text,
                                         _passwordController.text,
                                       );
+                                      context.pushReplacementNamed(
+                                        AppRoutes.mainScreen,
+                                      );
                                     }
-                                    context.pushReplacementNamed(
-                                      AppRoutes.mainScreen,
-                                    );
                                   },
                                 ),
                               ],

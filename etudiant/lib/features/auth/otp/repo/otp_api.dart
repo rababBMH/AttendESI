@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:etudiant/core/networking/dio_helper.dart';
@@ -8,7 +7,6 @@ import 'package:etudiant/core/utils/service_locator.dart';
 
 class OtpApi {
   final DioHelper dioHelper;
-
   OtpApi(this.dioHelper);
 
   Future<Either<String, String>> sendOtp({required String email}) async {
@@ -52,8 +50,6 @@ class OtpApi {
         endpoints: EndPoints.verifyOtp,
         data: {"email": email, "otp": otp},
       );
-
-      // Saving token upon successful verification
       await sl<SecureStorage>().setauthtoken(response.data['access_token']);
       return const Right("Code vérifié avec succès !");
     } on DioException catch (e) {
@@ -71,13 +67,9 @@ class OtpApi {
     required String newPassword,
   }) async {
     try {
-      final String? token = await sl<SecureStorage>().getauthtoken();
-
-      log("Sending Token: $token");
       await dioHelper.postrequestwhithtoken(
         endpoints: EndPoints.changepassword,
         data: {"email": email, "otp": otp, "newPassword": newPassword},
-        token: token!,
         isTemporary: true,
       );
 

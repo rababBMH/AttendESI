@@ -46,8 +46,28 @@ class _JustificatifsState extends State<Justificatifs> {
       "submissionDate": "01/02/2026",
     },
   ];
-
   @override
+  void initState() {
+    super.initState();
+
+    testJustificationFetch();
+  }
+
+  void testJustificationFetch() async {
+    final repo = sl<JustificatifsRepo>();
+    final result = await repo.getProducts();
+
+    result.fold((errorMessage) => log('❌ TEST FAILED: $errorMessage'), (
+      justifications,
+    ) {
+      log('✅ TEST SUCCESS');
+      log('Items found: ${justifications.length}');
+      if (justifications.isNotEmpty) {
+        log('First Item: ${justifications.first.matiere}');
+      }
+    });
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
