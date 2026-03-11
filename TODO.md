@@ -1,37 +1,20 @@
-# Task: Refactor Profile/Settings Cubits and Navigation
+# TODO - Corrections
 
-## Objective
-Refactor the settings and profile features to:
-1. Remove manual instance creation in cubits (use DI like Justificatifs)
-2. Remove jsonEncode/jsonDecode usage
-3. Update profile and header_card navigation to use Bloc pattern
+## Status: IN PROGRESS
 
-## Steps to Complete:
+### Steps:
+- [ ] 1. Rename secire_storage.dart to secure_storage.dart (using terminal)
+- [ ] 2. Update imports in all 7 files that reference secire_storage
+- [ ] 3. Remove duplicate AuthCubit registration in service_locator.dart
+- [ ] 4. Remove duplicate OtpCubit registration in service_locator.dart
 
-### Step 1: Update SecureStorage
-- [x] Add methods to save/get profile as Map (not JSON string)
-- [x] Keep existing methods for backward compatibility or update them
+### Files to update:
+- etudiant/lib/core/utils/secire_storage.dart → rename to secure_storage.dart
+- etudiant/lib/core/utils/service_locator.dart
+- etudiant/lib/core/networking/dio_helper.dart
+- etudiant/lib/features/auth/login/repo/auth_api.dart
+- etudiant/lib/features/auth/otp/repo/otp_api.dart
+- etudiant/lib/features/settings/repo/change_password_api.dart
+- etudiant/lib/features/settings/repo/contact_admin_api.dart
+- etudiant/lib/features/splashscreen/splashscreen.dart
 
-### Step 2: Update ProfileCubit
-- [x] Receive SecureStorage via constructor DI (like JustificatifsCubit)
-- [x] Remove jsonEncode/jsonDecode - use Map directly
-- [x] Update service_locator to inject SecureStorage
-
-### Step 3: Update Home Screen
-- [x] Remove duplicate local state variables
-- [x] Use BlocBuilder to access profile state directly
-- [x] Use BlocListener for state changes
-
-### Step 4: Update HeaderCard
-- [x] Get profile from BlocBuilder instead of parameters
-- [x] Update to use context.read() pattern
-
-### Step 5: Update Router for Profile Screen
-- [x] Update profile route to use BlocProvider
-- [x] Remove profile from extra parameters
-- [x] ProfileScreen should use BlocBuilder
-
-### Step 6: Test and Verify
-- [ ] Verify app compiles
-- [ ] Test profile loading
-- [ ] Test navigation
