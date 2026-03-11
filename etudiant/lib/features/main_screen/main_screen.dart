@@ -3,6 +3,7 @@ import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/utils/service_locator.dart';
 
 import 'package:etudiant/features/home/home.dart';
+import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
 
 import 'package:etudiant/features/justificatifs/justificatifs.dart';
 import 'package:etudiant/features/planning/planning_screen.dart';
