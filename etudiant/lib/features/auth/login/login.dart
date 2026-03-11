@@ -180,6 +180,9 @@ class _LoginState extends State<Login> {
                                         _passwordController.text,
                                       );
                                     }
+                                    context.pushReplacementNamed(
+                                      AppRoutes.mainScreen,
+                                    );
                                   },
                                 ),
                               ],

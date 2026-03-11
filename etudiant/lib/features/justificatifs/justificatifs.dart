@@ -1,8 +1,12 @@
+import 'dart:developer';
+
 import 'package:etudiant/core/navigation/app_routes.dart';
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:etudiant/core/utils/service_locator.dart';
 import 'package:etudiant/core/widgets/Bottons.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
+import 'package:etudiant/features/justificatifs/repo/justificatis_repo.dart';
 import 'package:etudiant/features/justificatifs/widgets/justification_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

@@ -8,7 +8,6 @@ class AbsenceModuleCard extends StatelessWidget {
   final String module;
   final double justified;
   final double unjustified;
-
   const AbsenceModuleCard({
     super.key,
     required this.module,
@@ -25,9 +24,7 @@ class AbsenceModuleCard extends StatelessWidget {
       width: 190.w,
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: isAtRisk
-            ? Colors.red.shade50
-            : AppColors.greyColor,
+        color: isAtRisk ? Colors.red.shade50 : AppColors.greyColor,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           width: 0.5.w,
@@ -50,7 +47,7 @@ class AbsenceModuleCard extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 14.sp,
-              color:AppColors.blackColor,
+              color: AppColors.blackColor,
             ),
           ),
 
@@ -78,7 +75,7 @@ class AbsenceModuleCard extends StatelessWidget {
 
           /// Justified Absences
           LinearProgressIndicator(
-             borderRadius: BorderRadius.circular(13.r),
+            borderRadius: BorderRadius.circular(13.r),
             value: justified / 100,
             color: justified >= 60 ? AppColors.redColor : AppColors.bleuColor2,
             backgroundColor: AppColors.whiteGreyColor,

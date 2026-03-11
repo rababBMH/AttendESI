@@ -5,4 +5,5 @@ class EndPoints {
   static const verifyOtp = "/authStudent/verify-otp";
   static const changepassword = "/authStudent/reset-password";
   static const refreshtoken = "/authStudent/refresh";
+  static const getjustificatif = "/justificatifs/my-justificatifs";
 }

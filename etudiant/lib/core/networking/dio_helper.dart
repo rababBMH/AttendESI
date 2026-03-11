@@ -18,15 +18,9 @@ class DioHelper {
     dio!.interceptors.add(
       InterceptorsWrapper(
         onError: (DioException e, ErrorInterceptorHandler handler) async {
-          // 1. Get flags from the request options
           bool isTemporary = e.requestOptions.extra['isTemporary'] ?? false;
           bool needsToken = e.requestOptions.extra['needsToken'] ?? true;
 
-          // 2. Only attempt refresh if:
-          // - It's a 401
-          // - It's NOT a public request (needsToken == true)
-          // - It's NOT a temporary token (isTemporary == false)
-          // - It's NOT already a retry
           if (e.response?.statusCode == 401 &&
               needsToken &&
               !isTemporary &&
@@ -67,7 +61,6 @@ class DioHelper {
     );
   }
 
-  // ------------------- POST WITH TOKEN (Access or Temporary) -------------------
   Future<Response> postrequestwhithtoken({
     required String endpoints,
     required Map<String, dynamic> data,
@@ -84,7 +77,11 @@ class DioHelper {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
           },
-          extra: {'isTemporary': isTemporary, 'needsToken': true},
+          extra: {
+            'isTemporary': isTemporary,
+            'needsToken': true,
+            'isRetry': false,
+          },
         ),
       );
     } catch (e) {
@@ -92,7 +89,6 @@ class DioHelper {
     }
   }
 
-  // ------------------- PUBLIC POST (No Token) -------------------
   Future<Response> postrequest({
     required String endpoints,
     required Map<String, dynamic> data,
@@ -106,8 +102,32 @@ class DioHelper {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
           },
+          extra: {'needsToken': false},
+        ),
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getrequest({
+    required String endpoints,
+    required String token,
+    required bool isTemporary,
+  }) async {
+    try {
+      return await dio!.get(
+        endpoints,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
           extra: {
-            'needsToken': false, // Tell interceptor this is a public request
+            'isTemporary': isTemporary,
+            'needsToken': true,
+            'isRetry': false,
           },
         ),
       );
@@ -116,7 +136,6 @@ class DioHelper {
     }
   }
 
-  // ------------------- REFRESH METHOD -------------------
   Future<Response?> refreshTokenMethod(String oldRefreshToken) async {
     try {
       Dio refreshDio = Dio(BaseOptions(baseUrl: EndPoints.baseUrl));
