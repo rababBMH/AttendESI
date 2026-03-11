@@ -35,4 +35,17 @@ export declare class EmploiController {
         type: string;
         nomMatiere: string;
     }[]>;
+    getProfessorSchedule(req: any): Promise<{
+        id: number;
+        jourNom: string;
+        jourIndex: number;
+        heureDebut: Date;
+        heureFin: Date;
+        salle: string;
+        typeSeance: string;
+        situation: string;
+        specialite: string;
+        nomMatiere: string;
+        nomCompletProf: string;
+    }[]>;
 }

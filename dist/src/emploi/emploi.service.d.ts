@@ -39,4 +39,17 @@ export declare class EmploiService {
         type: string;
         nomMatiere: string;
     }[]>;
+    getProfessorSchedule(authId: string): Promise<{
+        id: number;
+        jourNom: string;
+        jourIndex: number;
+        heureDebut: Date;
+        heureFin: Date;
+        salle: string;
+        typeSeance: string;
+        situation: string;
+        specialite: string;
+        nomMatiere: string;
+        nomCompletProf: string;
+    }[]>;
 }

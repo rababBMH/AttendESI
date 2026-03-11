@@ -68,7 +68,6 @@ __decorate([
                 dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
                 typeJustification: { type: 'string', example: 'Médical' },
                 raison: { type: 'string', example: 'Grippe sévère' },
-                status: { type: 'string', example: 'EN_ATTENTE' }
             },
         },
     }),

@@ -40,8 +40,8 @@ export declare class AbsenceService {
         message: string;
         absences: {
             id: number;
-            dateAbsence: Date;
             authId: string;
+            dateAbsence: Date;
             matiereId: number;
         }[];
     }>;
@@ -55,8 +55,8 @@ export declare class AbsenceService {
     }[]>;
     modifierAbsence(id: number, dto: Partial<CreateAbsenceDto>): Promise<{
         id: number;
-        dateAbsence: Date;
         authId: string;
+        dateAbsence: Date;
         matiereId: number;
     }>;
 }

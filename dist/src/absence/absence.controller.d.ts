@@ -45,15 +45,15 @@ export declare class AbsenceController {
         message: string;
         absences: {
             id: number;
-            dateAbsence: Date;
             authId: string;
+            dateAbsence: Date;
             matiereId: number;
         }[];
     }>;
     modifier(id: number, dto: Partial<CreateAbsenceDto>): Promise<{
         id: number;
-        dateAbsence: Date;
         authId: string;
+        dateAbsence: Date;
         matiereId: number;
     }>;
 }

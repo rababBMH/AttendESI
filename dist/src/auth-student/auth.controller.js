@@ -76,6 +76,7 @@ __decorate([
 ], AuthController.prototype, "refresh", null);
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Post)('logOut'),
     (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Déconnexion réussie' }),

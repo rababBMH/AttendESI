@@ -31,6 +31,7 @@ let GetProfileService = class GetProfileService {
                 date_naissance: true,
                 situation: true,
                 groupe: true,
+                specialite: true,
             },
         });
         if (!student) {

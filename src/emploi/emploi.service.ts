@@ -290,6 +290,52 @@ async getStudentExamsRemplacement(studentId: string) {
   }));
 }
 
-  
+/////////emploi de prof////////
+async getProfessorSchedule(authId: string) {
+
+  const professor = await this.prisma.professeur.findUnique({
+    where: { auth_id: authId },
+    select: { id_prof: true, nom: true, prenom: true }
+  });
+
+  if (!professor) {
+    throw new NotFoundException("Enseignant non trouvé pour cet identifiant.");
+  }
+
+ 
+  const schedule = await this.prisma.emploi_du_temps.findMany({
+    where: {
+      professeurId: professor.id_prof
+    },
+    include: {
+      matiere: {
+        select: {
+          nom_matiere: true,
+        }
+      }
+    },
+    orderBy: [
+      { jour: 'asc' }, // الترتيب حسب اليوم
+      { heureDebut: 'asc' } // ثم حسب وقت البداية
+    ]
+  });
+
+
+  const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
+
+  return schedule.map(item => ({
+    id: item.id,
+    jourNom: dayNames[item.jour] || 'Inconnu',
+    jourIndex: item.jour,
+    heureDebut: item.heureDebut,
+    heureFin: item.heureFin,
+    salle: item.salle,
+    typeSeance: item.typeSeance,
+    situation: item.situation,
+    specialite: item.specialite,
+    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+    nomCompletProf: `${professor.nom} ${professor.prenom}`
+  }));
+}
 }
 
