@@ -1,3 +1,5 @@
+import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
+import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
 import 'package:etudiant/features/justificatifs/repo/justificatis_repo.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -35,12 +37,7 @@ void setupServiceLocator() {
   sl.registerLazySingleton<JustificatifsRepo>(
     () => JustificatifsRepo(sl<DioHelper>()),
   );
-  //
   //sl.registerLazySingleton<CartRepo>(() => CartRepo(sl<DioHelper>()));
-
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
-  sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
-  sl.registerFactory<ContactAdminCubit>(() => ContactAdminCubit(sl()));
-  sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl()));
 }

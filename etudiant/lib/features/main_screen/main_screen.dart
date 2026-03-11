@@ -1,10 +1,14 @@
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:etudiant/core/utils/service_locator.dart';
+
 import 'package:etudiant/features/home/home.dart';
+
 import 'package:etudiant/features/justificatifs/justificatifs.dart';
 import 'package:etudiant/features/planning/planning_screen.dart';
 import 'package:etudiant/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MainScreen extends StatefulWidget {
@@ -18,7 +22,11 @@ class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
   List<Widget> screens = [
     Home(),
-    Justificatifs(),
+
+    BlocProvider(
+      create: (context) => sl<JustificatifsCubit>(),
+      child: const Justificatifs(),
+    ),
     PlanningScreen(),
     SettingsScreen(),
   ];
