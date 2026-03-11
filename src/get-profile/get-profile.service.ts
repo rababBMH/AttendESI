@@ -18,6 +18,7 @@ async getStudentProfile(authId: string) {
       date_naissance: true,
       situation: true,
       groupe: true,
+      specialite: true,
     },
   });
 

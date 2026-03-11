@@ -64,9 +64,9 @@ export class AbsenceService {
       matiere: matiere.nom_matiere,
       total_absences: totalAbsences,
       absences_justifiees: absencesJustifiees,
-      taux_total: tauxTotal,        // يمثل إجمالي الغياب (البار الرمادي)
-      taux_justifie: tauxJustifie,  // يمثل الجزء المبرر (البار الأزرق فوق الرمادي)
-      // المعيار: إذا تجاوز الغياب 25% من حصص المادة (حسب نظام ESI-SBA)
+      taux_total: tauxTotal,       
+      taux_justifie: tauxJustifie, 
+     
       critique: totalAbsences >= Math.ceil(totalSeancesMatiere * 0.25),
     };
   });
