@@ -6,4 +6,6 @@ class EndPoints {
   static const changepassword = "/authStudent/reset-password";
   static const refreshtoken = "/authStudent/refresh";
   static const getjustificatif = "/justificatifs/my-justificatifs";
+  static const getmatiers = "/justificatifs/GetMatieres";
+  static const uploadjustificatifs = "/justificatifs/upload";
 }

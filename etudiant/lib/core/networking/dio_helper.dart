@@ -93,7 +93,7 @@ class DioHelper {
 
   Future<Response> postrequestwhithtoken({
     required String endpoints,
-    required Map<String, dynamic> data,
+    required dynamic data,
     required bool isTemporary,
   }) async {
     try {
@@ -102,7 +102,9 @@ class DioHelper {
         data: data,
         options: Options(
           headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': data is FormData
+                ? 'multipart/form-data'
+                : 'application/json',
             'Accept': 'application/json',
           },
           extra: {

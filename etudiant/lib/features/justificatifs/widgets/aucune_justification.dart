@@ -5,7 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AucuneJustificationWidget extends StatelessWidget {
-  const AucuneJustificationWidget({super.key});
+  final String Title1;
+  final String Title2;
+  const AucuneJustificationWidget({
+    super.key,
+    required this.Title1,
+    required this.Title2,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +23,7 @@ class AucuneJustificationWidget extends StatelessWidget {
         children: [
           HeightSpace(45),
           Text(
-            "Aucune Justificatif pour le moment",
+            Title1,
             textAlign: TextAlign.center,
             style: AppStyles.blue14w700.copyWith(
               fontSize: 19.sp,
@@ -26,7 +32,7 @@ class AucuneJustificationWidget extends StatelessWidget {
           ),
           HeightSpace(10),
           Text(
-            "Vous serez informé dès qu’un changement survient.",
+            Title2,
             textAlign: TextAlign.center,
             style: AppStyles.grey14w600.copyWith(fontSize: 19.sp),
           ),

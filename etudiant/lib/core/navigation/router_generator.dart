@@ -1,3 +1,4 @@
+import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
 import 'package:etudiant/features/justificatifs/soumettre_justificatifs.dart';
 import 'package:etudiant/features/main_screen/main_screen.dart';
 import 'package:etudiant/features/notifications/notification_details.dart';
@@ -40,6 +41,16 @@ class RouterGenerator {
         },
       ),
       GoRoute(
+        path: AppRoutes.soumettrejustificatif,
+        name: AppRoutes.soumettrejustificatif,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<SoumettreCubit>(),
+            child: const SoumettreJustificatifsScreen(),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.forgetpassword,
         name: AppRoutes.forgetpassword,
         builder: (context, state) {
@@ -55,11 +66,7 @@ class RouterGenerator {
         name: AppRoutes.splashscreen,
         builder: (context, state) => SplashScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.soumettrejustificatif,
-        name: AppRoutes.soumettrejustificatif,
-        builder: (context, state) => SoumettreJustificatifsScreen(),
-      ),
+
       GoRoute(
         path: AppRoutes.notification,
         name: AppRoutes.notification,

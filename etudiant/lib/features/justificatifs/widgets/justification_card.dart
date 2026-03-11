@@ -9,7 +9,7 @@ class JustificationCard extends StatelessWidget {
   final String title;
   final String date;
   final String type;
-  final String reason;
+
   final String status;
   final void Function() onPressmodifier;
   final void Function() onPresssupprimer;
@@ -21,7 +21,7 @@ class JustificationCard extends StatelessWidget {
     required this.title,
     required this.date,
     required this.type,
-    required this.reason,
+
     required this.status,
     required this.onPressmodifier,
     required this.onPresssupprimer,
@@ -37,10 +37,10 @@ class JustificationCard extends StatelessWidget {
       const Color(0xFF04AAEF), // bleuColor1
     ];
 
-    if (status == "Validé") {
+    if (status == "Valide") {
       statusBg = const Color(0xFFB1DDC5);
       adminComment = "   Justificatif accepté";
-    } else if (status == "Réfuser") {
+    } else if (status == "Refuse") {
       statusBg = const Color(0xFFF0B9B3);
       adminComment = "   Justificatif réfusé";
     } else {
@@ -99,7 +99,7 @@ class JustificationCard extends StatelessWidget {
               fontSize: 14.sp,
             ),
           ),
-          Text(reason, style: TextStyle(fontSize: 14.sp)),
+
           HeightSpace(11),
           Text(
             "Commentaire Administrateur:",
@@ -119,7 +119,7 @@ class JustificationCard extends StatelessWidget {
           ),
           status != "En attente" ? const HeightSpace(21) : HeightSpace(0),
           Text("Soumis le: $submissionDate", style: TextStyle(fontSize: 15.sp)),
-          if (status == "En attente") ...[
+          if (status == "En Attente") ...[
             const HeightSpace(15),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,

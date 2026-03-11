@@ -8,7 +8,7 @@ import 'package:etudiant/features/justificatifs/models/justification.dart';
 class JustificatifsRepo {
   final DioHelper dio;
   JustificatifsRepo(this.dio);
-  Future<Either<String, List<Justification>>> getProducts() async {
+  Future<Either<String, List<Justification>>> getjustifications() async {
     try {
       final response = await dio.getrequest(
         endpoints: EndPoints.getjustificatif,
@@ -24,6 +24,52 @@ class JustificatifsRepo {
       final serverMessage =
           e.response?.data['message'] ?? "probleme de connexion de serveur";
       return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
+    }
+  }
+
+  Future<List<String>> getMatieres() async {
+    try {
+      final response = await dio.getrequest(endpoints: EndPoints.getmatiers);
+      if (response.statusCode == 200) {
+        final List data = response.data;
+        return data.map((m) => m['nom_matiere'] as String).toList();
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<Either<String, String>> uploadJustificatif({
+    required String matiere,
+    required String dateAbsence,
+    required String typeJustification,
+    required String raison,
+    required String filePath,
+  }) async {
+    try {
+      final FormData data = FormData.fromMap({
+        'matiere': matiere,
+        'dateAbsence': dateAbsence,
+        'typeJustification': typeJustification,
+        'raison': raison,
+        'status': 'EN_ATTENTE',
+        'file': await MultipartFile.fromFile(filePath),
+      });
+      final response = await dio.postrequestwhithtoken(
+        endpoints: EndPoints.uploadjustificatifs,
+        data: data,
+        isTemporary: false,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return Right("Justificatif soumis avec succès");
+      }
+      return Left("Une erreur inattendue est survenue");
+    } on DioException catch (e) {
+      return Left(e.response?.data['message'] ?? "Problème de connexion");
     } catch (e) {
       return Left("Une erreur inattendue est survenue");
     }
