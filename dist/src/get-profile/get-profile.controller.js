@@ -26,6 +26,10 @@ let GetProfileController = class GetProfileController {
         const authId = req.user.id;
         return this.getProfileService.getStudentProfile(authId);
     }
+    async getProfProfile(req) {
+        const authId = req.user.id;
+        return this.getProfileService.getProfProfile(authId);
+    }
 };
 exports.GetProfileController = GetProfileController;
 __decorate([
@@ -40,6 +44,18 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], GetProfileController.prototype, "getMyProfile", null);
+__decorate([
+    (0, common_1.Get)('profileProf'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Profil récupéré avec succès' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Obtenir mon profil personnel (via Token)' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], GetProfileController.prototype, "getProfProfile", null);
 exports.GetProfileController = GetProfileController = __decorate([
     (0, common_1.Controller)('get-profile'),
     __metadata("design:paramtypes", [get_profile_service_1.GetProfileService])

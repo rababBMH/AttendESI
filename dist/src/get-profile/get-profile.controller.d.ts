@@ -12,4 +12,12 @@ export declare class GetProfileController {
         willaya_naiss: string;
         date_naissance: Date;
     }>;
+    getProfProfile(req: any): Promise<{
+        description: string;
+        nom: string;
+        prenom: string;
+        photo_url: string;
+        willaya_naiss: string;
+        date_naissance: Date;
+    }>;
 }

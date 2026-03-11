@@ -19,5 +19,14 @@ async getMyProfile(@Req() req) {
   const authId = req.user.id;
   return this.getProfileService.getStudentProfile(authId);
 }
-
+@Get('profileProf') 
+@ApiBearerAuth()
+@UseGuards(SupabaseAuthGuard) 
+@ApiResponse({ status: 200, description: 'Profil récupéré avec succès' })
+@ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
+@ApiOperation({ summary: 'Obtenir mon profil personnel (via Token)' })
+async getProfProfile(@Req() req) {
+  const authId = req.user.id;
+  return this.getProfileService.getProfProfile(authId);
+}
 }
