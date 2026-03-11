@@ -45,15 +45,8 @@ class ProfileModel {
     };
   }
 
-  int get niveau {
-    if (situation == null) return 1;
-    if (situation!.contains('1CPI')) return 1;
-    if (situation!.contains('2CPI')) return 2;
-    if (situation!.contains('3CSI')) return 3;
-    if (situation!.contains('1CSI')) return 4;
-    if (situation!.contains('2CSI')) return 5;
-    return 1;
-  }
+
+  String get displaySituation => situation ?? "";
 
   String get fullName => "$nom $prenom";
 

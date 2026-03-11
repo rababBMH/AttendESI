@@ -11,8 +11,8 @@ import 'package:etudiant/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:etudiant/features/auth/otp/repo/otp_api.dart';
 import 'package:etudiant/features/settings/repo/change_password_api.dart';
 import 'package:etudiant/features/settings/repo/contact_admin_api.dart';
-import 'package:etudiant/features/profile/repo/profile_api.dart';
-import 'package:etudiant/features/profile/cubit/profile_cubit.dart';
+import 'package:etudiant/features/home/repo/profile_api.dart';
+import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/settings/cubit/change_password_cubit.dart';
 import 'package:etudiant/features/settings/cubit/contact_admin_cubit.dart';
 
@@ -39,7 +39,7 @@ void setupServiceLocator() {
   //sl.registerLazySingleton<CartRepo>(() => CartRepo(sl<DioHelper>()));
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
-  sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl()));
+  sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl<ProfileApi>()));
   sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
   sl.registerFactory<ContactAdminCubit>(() => ContactAdminCubit(sl()));
   sl.registerFactory<JustificatifsCubit>(() => JustificatifsCubit(sl()));

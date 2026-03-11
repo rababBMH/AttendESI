@@ -4,6 +4,35 @@ import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+
+class AbsenceGrid extends StatelessWidget {
+  final List<Map<String, dynamic>> modules;
+
+  const AbsenceGrid({super.key, required this.modules});
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      mainAxisSpacing: 40.h,
+      crossAxisSpacing: 12.w,
+      childAspectRatio: 1.7.r,
+
+      children: modules
+          .map(
+            (module) => AbsenceModuleCard(
+              module: module['module'] as String,
+              justified: module['justified'] as double,
+              unjustified: module['unjustified'] as double,
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
 class AbsenceModuleCard extends StatelessWidget {
   final String module;
   final double justified;

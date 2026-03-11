@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:etudiant/core/networking/dio_helper.dart';
 import 'package:etudiant/core/networking/endpoints.dart';
-import 'package:etudiant/features/profile/models/profile_model.dart';
+import 'package:etudiant/features/home/models/profile_model.dart';
 
 class ProfileApi {
   final DioHelper dioHelper;

@@ -1,4 +1,4 @@
-import 'package:etudiant/features/profile/models/profile_model.dart';
+import 'package:etudiant/features/home/models/profile_model.dart';
 
 abstract class ProfileState {}
 

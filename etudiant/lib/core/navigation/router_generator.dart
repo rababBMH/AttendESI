@@ -3,8 +3,7 @@ import 'package:etudiant/features/justificatifs/soumettre_justificatifs.dart';
 import 'package:etudiant/features/main_screen/main_screen.dart';
 import 'package:etudiant/features/notifications/notification_details.dart';
 import 'package:etudiant/features/notifications/notifications.dart';
-import 'package:etudiant/features/profile/profile_screen.dart';
-import 'package:etudiant/features/profile/models/profile_model.dart';
+import 'package:etudiant/features/home/profile_screen.dart';
 import 'package:etudiant/features/settings/change_password.dart';
 import 'package:etudiant/features/settings/contact_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +18,7 @@ import 'package:etudiant/features/auth/otp/otp_code.dart';
 import 'package:etudiant/features/auth/otp/reset_password.dart';
 import 'package:etudiant/features/settings/cubit/change_password_cubit.dart';
 import 'package:etudiant/features/settings/cubit/contact_admin_cubit.dart';
+import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
@@ -124,20 +124,9 @@ class RouterGenerator {
         path: AppRoutes.profileScreen,
         name: AppRoutes.profileScreen,
         builder: (context, state) {
-          final args = state.extra as Map<String, dynamic>?;
-          final profile = args?['profile'] as ProfileModel?;
-          final isLoading = args?['isLoading'] as bool? ?? false;
-
-          return ProfileScreen(
-            userName: profile?.nom ?? "",
-            userPrenom: profile?.prenom ?? "",
-            birthDate: profile?.formattedDate ?? "",
-            birthPlace: profile?.willaya_naiss ?? "",
-            niveau: profile?.niveau ?? 1,
-            groupe: profile?.groupe ?? 1,
-            specialite: parseSpecialite(profile?.specialite),
-            photoUrl: profile?.photoUrl,
-            isLoading: isLoading,
+          return BlocProvider(
+            create: (context) => sl<ProfileCubit>()..getProfile(),
+            child: const ProfileScreen(),
           );
         },
       ),

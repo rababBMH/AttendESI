@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorage {
@@ -71,20 +72,29 @@ class SecureStorage {
     await _storage.delete(key: _refreshtoken, aOptions: _getAndroidOptions());
   }
 
-  /// Profile methods
-  Future<void> saveProfile(String profileJson) async {
+  /// Profile methods - using Map directly (not JSON string)
+  Future<void> saveProfile(Map<String, dynamic> profileMap) async {
+    final jsonString = jsonEncode(profileMap);
     await _storage.write(
       key: _profileKey,
-      value: profileJson,
+      value: jsonString,
       aOptions: _getAndroidOptions(),
     );
   }
 
-  Future<String?> getProfile() async {
-    return await _storage.read(
+  Future<Map<String, dynamic>?> getProfile() async {
+    final jsonString = await _storage.read(
       key: _profileKey,
       aOptions: _getAndroidOptions(),
     );
+    if (jsonString == null || jsonString.isEmpty) {
+      return null;
+    }
+    try {
+      return jsonDecode(jsonString) as Map<String, dynamic>;
+    } catch (e) {
+      return null;
+    }
   }
 
   Future<void> deleteProfile() async {
