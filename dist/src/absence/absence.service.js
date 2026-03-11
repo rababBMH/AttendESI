@@ -73,6 +73,119 @@ let AbsenceService = class AbsenceService {
             taux_absence_par_module,
         };
     }
+    async getNiveaux() {
+        const etudiants = await this.prisma.etudiant.findMany({
+            select: { specialite: true },
+            distinct: ['specialite'],
+            where: { specialite: { not: null } },
+        });
+        console.log('niveaux trouvés:', etudiants);
+        return etudiants.map((e) => e.specialite);
+    }
+    async getGroupesByNiveau(niveau) {
+        const niveauDecoded = decodeURIComponent(niveau).trim();
+        console.log('niveau decoded:', niveauDecoded);
+        const groupes = await this.prisma.etudiant.findMany({
+            select: { groupe: true },
+            distinct: ['groupe'],
+            where: {
+                specialite: {
+                    equals: niveauDecoded,
+                    mode: 'insensitive',
+                },
+            },
+            orderBy: { groupe: 'asc' },
+        });
+        console.log('groupes:', groupes);
+        return groupes.map((e) => e.groupe);
+    }
+    async getMatieresByGroupe(groupe) {
+        const etudiant = await this.prisma.etudiant.findFirst({
+            where: { groupe },
+            select: { specialite: true },
+        });
+        console.log('specialite etudiant:', etudiant?.specialite);
+        if (!etudiant?.specialite)
+            return [];
+        return this.prisma.matiere.findMany({
+            where: {
+                specialite: { has: etudiant.specialite },
+            },
+            select: { id: true, nom_matiere: true },
+            orderBy: { nom_matiere: 'asc' },
+        });
+    }
+    async getEtudiantsByGroupe(groupe) {
+        return this.prisma.etudiant.findMany({
+            where: { groupe },
+            select: {
+                id: true,
+                nom: true,
+                prenom: true,
+                auth_id: true,
+                specialite: true,
+                groupe: true,
+            },
+            orderBy: { nom: 'asc' },
+        });
+    }
+    async marquerAbsences(dto, absences) {
+        const absents = absences.filter((a) => !a.present);
+        const created = await Promise.all(absents.map((a) => this.prisma.absence.create({
+            data: {
+                matiereId: dto.matiereId,
+                dateAbsence: new Date(dto.dateAbsence),
+                authId: a.authId,
+            },
+        })));
+        return {
+            message: `${created.length} absence(s) enregistrée(s)`,
+            absences: created,
+        };
+    }
+    async getListeAbsencesParGroupe(groupe, matiereId) {
+        const etudiants = await this.prisma.etudiant.findMany({
+            where: { groupe },
+            select: { id: true, nom: true, prenom: true, auth_id: true },
+            orderBy: { nom: 'asc' },
+        });
+        return Promise.all(etudiants.map(async (etudiant) => {
+            const totalAbsences = await this.prisma.absence.count({
+                where: { authId: etudiant.auth_id, matiereId },
+            });
+            const matiere = await this.prisma.matiere.findUnique({
+                where: { id: matiereId },
+                select: { nom_matiere: true },
+            });
+            const absencesJustifiees = await this.prisma.justificatif.count({
+                where: {
+                    studentAuthId: etudiant.auth_id,
+                    matiere: matiere?.nom_matiere,
+                    status: 'ACCEPTE',
+                },
+            });
+            return {
+                id: etudiant.id,
+                nom: etudiant.nom,
+                prenom: etudiant.prenom,
+                auth_id: etudiant.auth_id,
+                total_absences: totalAbsences,
+                absences_justifiees: absencesJustifiees,
+            };
+        }));
+    }
+    async modifierAbsence(id, dto) {
+        const a = await this.prisma.absence.findUnique({ where: { id } });
+        if (!a)
+            throw new common_1.NotFoundException('Absence introuvable');
+        return this.prisma.absence.update({
+            where: { id },
+            data: {
+                ...(dto.matiereId && { matiereId: dto.matiereId }),
+                ...(dto.dateAbsence && { dateAbsence: new Date(dto.dateAbsence) }),
+            },
+        });
+    }
 };
 exports.AbsenceService = AbsenceService;
 exports.AbsenceService = AbsenceService = __decorate([
