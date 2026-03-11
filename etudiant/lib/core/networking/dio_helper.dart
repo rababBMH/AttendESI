@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
 import 'package:etudiant/core/networking/endpoints.dart';
-import 'package:etudiant/core/utils/secure_storage.dart';
+import 'package:etudiant/core/utils/secire_storage.dart';
 import 'package:etudiant/core/utils/service_locator.dart';
 
 class DioHelper {

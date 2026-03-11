@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:etudiant/core/networking/dio_helper.dart';
 import 'package:etudiant/core/networking/endpoints.dart';
-import 'package:etudiant/core/utils/secure_storage.dart';
+import 'package:etudiant/core/utils/secire_storage.dart';
 import 'package:etudiant/core/utils/service_locator.dart';
 import 'package:etudiant/features/auth/login/models/auth_tokens.dart';
 
