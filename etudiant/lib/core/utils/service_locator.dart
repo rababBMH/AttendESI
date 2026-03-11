@@ -1,4 +1,5 @@
 import 'package:etudiant/features/justificatifs/repo/justificatis_repo.dart';
+import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:etudiant/core/navigation/router_generator.dart';
@@ -12,6 +13,8 @@ import 'package:etudiant/features/settings/repo/change_password_api.dart';
 import 'package:etudiant/features/settings/repo/contact_admin_api.dart';
 import 'package:etudiant/features/profile/repo/profile_api.dart';
 import 'package:etudiant/features/profile/cubit/profile_cubit.dart';
+import 'package:etudiant/features/settings/cubit/change_password_cubit.dart';
+import 'package:etudiant/features/settings/cubit/contact_admin_cubit.dart';
 
 GetIt sl = GetIt.instance;
 
@@ -37,4 +40,7 @@ void setupServiceLocator() {
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
   sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl()));
+  sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
+  sl.registerFactory<ContactAdminCubit>(() => ContactAdminCubit(sl()));
+  sl.registerFactory<JustificatifsCubit>(() => JustificatifsCubit(sl()));
 }
