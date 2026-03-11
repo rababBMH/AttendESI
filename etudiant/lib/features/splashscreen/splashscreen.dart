@@ -1,4 +1,4 @@
-import 'package:etudiant/core/utils/secire_storage.dart';
+import 'package:etudiant/core/utils/secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
