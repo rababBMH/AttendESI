@@ -6,7 +6,6 @@ import 'package:etudiant/core/utils/snack_bar.dart';
 import 'package:etudiant/core/widgets/Bottons.dart';
 import 'package:etudiant/core/widgets/fields.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
-
 import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/soumettre_state.dart';
 import 'package:etudiant/features/justificatifs/repo/justificatis_repo.dart';

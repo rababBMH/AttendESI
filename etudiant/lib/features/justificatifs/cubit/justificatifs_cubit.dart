@@ -15,12 +15,18 @@ class JustificatifsCubit extends Cubit<JustificationState> {
     final Either<String, List<Justification>> res = await justificatifsRepo
         .getjustifications();
     res.fold(
-      (left) {
-        emit(ErrorState(left));
-      },
-      (right) {
-        emit(LoadedState(right));
-      },
+      (left) => emit(ErrorState(left)),
+      (right) => emit(LoadedState(right)),
+    );
+  }
+
+  Future<void> deletejustificatif(String id) async {
+    emit(DeleteLoadingState());
+    final Either<String, String> res = await justificatifsRepo
+        .deletejustification(id);
+    res.fold(
+      (left) => emit(DeleteErrorState(left)),
+      (right) => fetchjustificatifs(), // refreshes list after delete
     );
   }
 }

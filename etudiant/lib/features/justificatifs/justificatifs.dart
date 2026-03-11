@@ -1,6 +1,8 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:etudiant/core/utils/snack_bar.dart';
 import 'package:etudiant/core/widgets/Bottons.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
@@ -26,6 +28,156 @@ class _JustificatifsState extends State<Justificatifs> {
   void initState() {
     super.initState();
     context.read<JustificatifsCubit>().fetchjustificatifs();
+  }
+
+  void _showDeleteDialog(BuildContext context, String id) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return BlocProvider.value(
+          value: context.read<JustificatifsCubit>(),
+          child: BlocConsumer<JustificatifsCubit, JustificationState>(
+            listener: (context, state) {
+              if (state is LoadedState) {
+                Navigator.of(dialogContext).pop();
+              }
+              if (state is DeleteErrorState) {
+                ShowSnackBar.showAnimatedSnackDialog(
+                  context: context,
+                  message: state.error,
+                  type: AnimatedSnackBarType.error,
+                );
+              }
+            },
+            builder: (context, state) {
+              final isLoading = state is DeleteLoadingState;
+              return Dialog(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24.r),
+                ),
+                backgroundColor: AppColors.greyColor, // your light blue-grey
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 32.h,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 72.w,
+                        height: 72.w,
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF0B9B3).withOpacity(0.6),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.delete_outline_rounded,
+                            size: 38.sp,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+
+                      HeightSpace(20),
+
+                      Text(
+                        'Supprimer le justificatif',
+                        style: AppStyles.blueA20w700.copyWith(fontSize: 17.sp),
+                        textAlign: TextAlign.center,
+                      ),
+
+                      HeightSpace(10),
+
+                      Text(
+                        'Cette action est irréversible.\nVoulez-vous vraiment continuer ?',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.grey[500],
+                          height: 1.6,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      HeightSpace(28),
+
+                      isLoading
+                          ? Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8.h),
+                              child: CircularProgressIndicator(
+                                color: AppColors.blueColorA,
+                              ),
+                            )
+                          : Row(
+                              children: [
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () =>
+                                        Navigator.of(dialogContext).pop(),
+                                    child: Container(
+                                      height: 46.h,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          12.r,
+                                        ),
+                                        border: Border.all(
+                                          color: AppColors.blueColorA,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'Annuler',
+                                          style: AppStyles.black15w600.copyWith(
+                                            color: AppColors.blueColorA,
+                                            fontSize: 13.sp,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                WidthSpace(12),
+
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => context
+                                        .read<JustificatifsCubit>()
+                                        .deletejustificatif(id),
+                                    child: Container(
+                                      height: 46.h,
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        borderRadius: BorderRadius.circular(
+                                          12.r,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          'Supprimer',
+                                          style: AppStyles.black15w600.copyWith(
+                                            color: AppColors.whiteColor,
+                                            fontSize: 13.sp,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -56,8 +208,8 @@ class _JustificatifsState extends State<Justificatifs> {
                           return Padding(
                             padding: EdgeInsets.only(bottom: 16.h),
                             child: ShimmerEffect(
-                              baseColor: Colors.grey[200]!,
-                              highlightColor: Colors.grey[100]!,
+                              baseColor: AppColors.greyColor,
+                              highlightColor: AppColors.lightGreyColor,
                               child: Container(
                                 padding: EdgeInsets.all(20.sp),
                                 decoration: BoxDecoration(
@@ -184,7 +336,6 @@ class _JustificatifsState extends State<Justificatifs> {
                             parent: ClampingScrollPhysics(),
                           ),
                           itemCount: justificatifsData.length + 1,
-
                           itemBuilder: (context, index) {
                             if (index == justificatifsData.length) {
                               return Padding(
@@ -217,7 +368,10 @@ class _JustificatifsState extends State<Justificatifs> {
                                 submissionDate:
                                     "${item.createdAt.day.toString().padLeft(2, '0')}/${item.createdAt.month.toString().padLeft(2, '0')}/${item.createdAt.year}",
                                 onPressmodifier: () {},
-                                onPresssupprimer: () {},
+                                onPresssupprimer: () => _showDeleteDialog(
+                                  context,
+                                  item.id.toString(),
+                                ),
                               ),
                             );
                           },
