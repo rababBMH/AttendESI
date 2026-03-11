@@ -9,7 +9,7 @@ class EndPoints {
   static const getjustificatif = "/justificatifs/my-justificatifs";
   static const getmatiers = "/justificatifs/GetMatieres";
   static const uploadjustificatifs = "/justificatifs/upload";
-   static const contactAdmin = "/contacter-admin/send";
+  static const contactAdmin = "/contacter-admin/send";
   static const getProfile = "/get-profile/profile";
-  
+  static String deletejustificatif(String id) => '/justificatifs/$id';
 }

@@ -141,6 +141,24 @@ class DioHelper {
     }
   }
 
+  //--------------------Delete-----------------------------
+  Future<Response> deleterequest({required String endpoints}) async {
+    try {
+      return await dio!.delete(
+        endpoints,
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          extra: {'needsToken': true, 'isTemporary': false, 'isRetry': false},
+        ),
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   // ------------------- GET WITH TOKEN -------------------
   Future<Response> getrequest({required String endpoints}) async {
     try {

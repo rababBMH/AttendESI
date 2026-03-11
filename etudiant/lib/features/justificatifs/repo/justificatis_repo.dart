@@ -19,7 +19,7 @@ class JustificatifsRepo {
         );
         return Right(justification);
       }
-      return Left("Unexpected status: ${response.statusCode}");
+      return Left("Une erreur inattendue est survenue");
     } on DioException catch (e) {
       final serverMessage =
           e.response?.data['message'] ?? "probleme de connexion de serveur";
@@ -39,6 +39,24 @@ class JustificatifsRepo {
       return [];
     } catch (e) {
       return [];
+    }
+  }
+
+  Future<Either<String, String>> deletejustification(String id) async {
+    try {
+      final response = await dio.deleterequest(
+        endpoints: EndPoints.deletejustificatif(id),
+      );
+      if (response.statusCode == 200) {
+        return Right('Justificatif supprimé avec succès.');
+      }
+      return Left("Une erreur inattendue est survenue");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "probleme de connexion de serveur";
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
 
