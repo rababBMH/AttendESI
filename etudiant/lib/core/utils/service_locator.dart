@@ -1,8 +1,8 @@
+import 'package:etudiant/features/home/cubit/profile_cubit.dart';
+import 'package:etudiant/features/home/repo/profile_api.dart';
 import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
 import 'package:etudiant/features/justificatifs/repo/justificatis_repo.dart';
-import 'package:etudiant/features/profile/cubit/profile_cubit.dart';
-import 'package:etudiant/features/profile/repo/profile_api.dart';
 import 'package:etudiant/features/settings/cubit/change_password_cubit.dart';
 import 'package:etudiant/features/settings/cubit/contact_admin_cubit.dart';
 import 'package:etudiant/features/settings/repo/change_password_api.dart';
@@ -16,12 +16,7 @@ import 'package:etudiant/features/auth/login/cubit/auth_cubit.dart';
 import 'package:etudiant/features/auth/login/repo/auth_api.dart';
 import 'package:etudiant/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:etudiant/features/auth/otp/repo/otp_api.dart';
-import 'package:etudiant/features/settings/repo/change_password_api.dart';
-import 'package:etudiant/features/settings/repo/contact_admin_api.dart';
-import 'package:etudiant/features/profile/repo/profile_api.dart';
-import 'package:etudiant/features/profile/cubit/profile_cubit.dart';
-import 'package:etudiant/features/settings/cubit/change_password_cubit.dart';
-import 'package:etudiant/features/settings/cubit/contact_admin_cubit.dart';
+
 
 GetIt sl = GetIt.instance;
 
