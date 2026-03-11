@@ -1,26 +1,34 @@
 import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:etudiant/core/utils/service_locator.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
+import 'package:etudiant/features/home/widgets/header_card.dart';
+import 'package:etudiant/features/home/widgets/absence_grid.dart';
+import 'package:etudiant/features/home/widgets/legend_card.dart';
+import 'package:etudiant/features/profile/cubit/profile_cubit.dart';
+import 'package:etudiant/features/profile/cubit/profile_state.dart';
+import 'package:etudiant/features/profile/models/profile_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
-import 'widgets/header_card.dart';
-import 'widgets/absence_grid.dart';
-import 'widgets/legend_card.dart';
 
 class Home extends StatefulWidget {
-  const Home({super.key});
+  final ProfileModel? profile;
+
+  const Home({super.key, this.profile});
 
   @override
   State<Home> createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> {
-  // Dynamic user data
-  final String userName = "Boumahdi";
-  final String userPrenom = "Rabab";
-  final String userGroup = "05";
+  String? userName;
+  String? userPrenom;
+  String? userGroup;
+  String? photoUrl;
+  ProfileModel? _profile;
+  bool _isLoading = true;
 
-  // Dynamic absence data
   final List<Map<String, dynamic>> absenceModules = [
     {"module": "SE 1", "justified": 10.0, "unjustified": 10.0},
     {"module": "BDD", "justified": 40.0, "unjustified": 40.0},
@@ -31,41 +39,113 @@ class _HomeState extends State<Home> {
   ];
 
   @override
+  void didUpdateWidget(Home oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.profile != null) {
+      userName = widget.profile!.nom;
+      userPrenom = widget.profile!.prenom;
+      userGroup = widget.profile!.groupe.toString().padLeft(2, '0');
+      photoUrl = widget.profile!.photoUrl;
+    }
+  }
+
+  void _updateProfile(ProfileModel profile) {
+    setState(() {
+      userName = profile.nom;
+      userPrenom = profile.prenom;
+      userGroup = profile.groupe.toString().padLeft(2, '0');
+      photoUrl = profile.photoUrl;
+      _profile = profile;
+    });
+  }
+
+  Future<void> _loadProfile(ProfileCubit profileCubit) async {
+    // Check if there's a cached profile first
+    final cachedProfileJson = await profileCubit.getCachedProfile();
+    if (cachedProfileJson != null) {
+      // Use cached profile - no loading state needed
+      setState(() {
+        userName = cachedProfileJson.nom;
+        userPrenom = cachedProfileJson.prenom;
+        userGroup = cachedProfileJson.groupe.toString().padLeft(2, '0');
+        photoUrl = cachedProfileJson.photoUrl;
+        _profile = cachedProfileJson;
+        _isLoading = false;
+      });
+    } else {
+      // No cache - fetch from API (will show shimmer)
+      await profileCubit.getProfile();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            HeaderCard(
-              userName: userName,
-              userPrenom: userPrenom,
-              userGroup: userGroup,
-            ),
-            HeightSpace(10),
-            Expanded(
-              child: ListView(
-                children: [
-                   DateBox(),
-                   HeightSpace(26),
-                  Text(
-                    "Taux d'absence par module:",
-                    style: AppStyles.black15w700.copyWith(
-                      color: const Color(0xFF454545),
-                    ),
+    if (widget.profile != null) {
+      userName = widget.profile!.nom;
+      userPrenom = widget.profile!.prenom;
+      userGroup = widget.profile!.groupe.toString().padLeft(2, '0');
+      photoUrl = widget.profile!.photoUrl;
+    }
+
+    return BlocProvider(
+      create: (context) {
+        final cubit = sl<ProfileCubit>();
+        _loadProfile(cubit);
+        return cubit;
+      },
+      child: BlocListener<ProfileCubit, ProfileState>(
+        listener: (context, state) {
+          if (state is ProfileSuccessState) {
+            _updateProfile(state.profile);
+            setState(() {
+              _isLoading = false;
+            });
+          }
+          if (state is ProfileLoadingState) {
+            setState(() {
+              _isLoading = true;
+            });
+          }
+        },
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HeaderCard(
+                  userName: userName,
+                  userPrenom: userPrenom,
+                  userGroup: userGroup,
+                  photoUrl: photoUrl,
+                  profile: _profile,
+                  isLoading: _isLoading,
+                ),
+                HeightSpace(10),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      const DateBox(),
+                      HeightSpace(26),
+                      Text(
+                        "Taux d'absence par module:",
+                        style: AppStyles.black15w700.copyWith(
+                          color: const Color(0xFF454545),
+                        ),
+                      ),
+                      HeightSpace(40),
+                      AbsenceGrid(modules: absenceModules),
+                      HeightSpace(40),
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: LegendCard(),
+                      ),
+                    ],
                   ),
-                  HeightSpace(40),
-                  AbsenceGrid(modules: absenceModules),
-                  HeightSpace(40),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: const LegendCard(),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -107,9 +187,12 @@ class DateBox extends StatelessWidget {
         children: [
           Text(
             "Aujourd'hui:",
-            style: AppStyles.blueA20w700.copyWith(color: Color(0xFF454545),fontWeight: FontWeight.w600),
+            style: AppStyles.blueA20w700.copyWith(
+              color: const Color(0xFF454545),
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          HeightSpace(3),
+          const HeightSpace(3),
           Text(getFormattedDate(), style: AppStyles().gradientTextStyle),
         ],
       ),

@@ -1,7 +1,6 @@
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/features/home/home.dart';
-
 import 'package:etudiant/features/justificatifs/justificatifs.dart';
 import 'package:etudiant/features/planning/planning_screen.dart';
 import 'package:etudiant/features/settings/settings_screen.dart';

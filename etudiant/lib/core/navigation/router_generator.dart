@@ -3,8 +3,9 @@ import 'package:etudiant/features/main_screen/main_screen.dart';
 import 'package:etudiant/features/notifications/notification_details.dart';
 import 'package:etudiant/features/notifications/notifications.dart';
 import 'package:etudiant/features/profile/profile_screen.dart';
-import 'package:etudiant/features/settings/screens/change_password.dart';
-import 'package:etudiant/features/settings/screens/contact_admin.dart';
+import 'package:etudiant/features/profile/models/profile_model.dart';
+import 'package:etudiant/features/settings/change_password.dart';
+import 'package:etudiant/features/settings/contact_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
@@ -15,6 +16,8 @@ import 'package:etudiant/features/auth/otp/forget_password.dart';
 import 'package:etudiant/features/auth/login/login.dart';
 import 'package:etudiant/features/auth/otp/otp_code.dart';
 import 'package:etudiant/features/auth/otp/reset_password.dart';
+import 'package:etudiant/features/settings/cubit/change_password_cubit.dart';
+import 'package:etudiant/features/settings/cubit/contact_admin_cubit.dart';
 import 'package:etudiant/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
@@ -26,8 +29,8 @@ class RouterGenerator {
       //  builders: {
       //   TargetPlatform.android: GoTransitions.fadeUpwards,
       //  TargetPlatform.iOS: GoTransitions.cupertino,
-      // TargetPlatform.macOS: GoTransitions.cupertino,
-      //},
+      //  TargetPlatform.macOS: GoTransitions.cupertino,
+      // },
       // ),
       GoRoute(
         path: AppRoutes.login,
@@ -113,25 +116,39 @@ class RouterGenerator {
       GoRoute(
         path: AppRoutes.profileScreen,
         name: AppRoutes.profileScreen,
-        builder: (context, state) => ProfileScreen(
-          userName: "Boumahdi",
-          userPrenom: "Rabab",
-          birthDate: "01-01-2000",
-          birthPlace: "Relizane",
-          niveau: 4,
-          groupe: 2,
-          specialite: Specialite.isi,
-        ),
+        builder: (context, state) {
+          final args = state.extra as Map<String, dynamic>?;
+          final profile = args?['profile'] as ProfileModel?;
+          final isLoading = args?['isLoading'] as bool? ?? false;
+
+          return ProfileScreen(
+            userName: profile?.nom ?? "",
+            userPrenom: profile?.prenom ?? "",
+            birthDate: profile?.formattedDate ?? "",
+            birthPlace: profile?.willaya_naiss ?? "",
+            niveau: profile?.niveau ?? 1,
+            groupe: profile?.groupe ?? 1,
+            specialite: parseSpecialite(profile?.specialite),
+            photoUrl: profile?.photoUrl,
+            isLoading: isLoading,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.changePassword,
         name: AppRoutes.changePassword,
-        builder: (context, state) => ChangePassword(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<ChangePasswordCubit>(),
+          child: const ChangePassword(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.contactAdmin,
         name: AppRoutes.contactAdmin,
-        builder: (context, state) => ContactAdmin(),
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<ContactAdminCubit>(),
+          child: const ContactAdmin(),
+        ),
       ),
     ],
 

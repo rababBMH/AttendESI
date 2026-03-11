@@ -53,7 +53,7 @@ class _LoginState extends State<Login> {
               type: AnimatedSnackBarType.success,
             );
 
-            GoRouter.of(context).pushNamed(AppRoutes.home);
+            GoRouter.of(context).pushNamed(AppRoutes.mainScreen);
           }
         },
         builder: (context, state) {
@@ -179,9 +179,7 @@ class _LoginState extends State<Login> {
                                         _emailController.text,
                                         _passwordController.text,
                                       );
-                                      context.pushReplacementNamed(
-                                        AppRoutes.mainScreen,
-                                      );
+                                    
                                     }
                                   },
                                 ),

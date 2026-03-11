@@ -12,6 +12,7 @@ class SecureStorage {
   static const String _accesstoken = "access_auth_token";
   static const String _refreshtoken = "refresh_auth_token";
   static const String _authtoken = "auth_token";
+  static const String _profileKey = "cached_profile";
 
   /// Save token
   Future<void> setAccessToken(String? token) async {
@@ -68,5 +69,25 @@ class SecureStorage {
 
   Future<void> removerefreshToken() async {
     await _storage.delete(key: _refreshtoken, aOptions: _getAndroidOptions());
+  }
+
+  /// Profile methods
+  Future<void> saveProfile(String profileJson) async {
+    await _storage.write(
+      key: _profileKey,
+      value: profileJson,
+      aOptions: _getAndroidOptions(),
+    );
+  }
+
+  Future<String?> getProfile() async {
+    return await _storage.read(
+      key: _profileKey,
+      aOptions: _getAndroidOptions(),
+    );
+  }
+
+  Future<void> deleteProfile() async {
+    await _storage.delete(key: _profileKey, aOptions: _getAndroidOptions());
   }
 }
