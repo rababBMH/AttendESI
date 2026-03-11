@@ -20,7 +20,6 @@ import 'package:pinput/pinput.dart';
 class OtpCode extends StatefulWidget {
   final String email;
   const OtpCode({super.key, required this.email});
-
   @override
   State<OtpCode> createState() => _OtpCodeState();
 }
@@ -38,7 +37,6 @@ class _OtpCodeState extends State<OtpCode> {
 
   @override
   Widget build(BuildContext context) {
-    // Styling the OTP boxes
     final defaultPinTheme = PinTheme(
       width: 50.w,
       height: 60.h,

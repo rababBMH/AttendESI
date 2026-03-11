@@ -91,9 +91,9 @@ class JustificationCard extends StatelessWidget {
           ),
           const HeightSpace(5),
           Text("Date: $date", style: TextStyle(fontSize: 14.sp)),
-          HeightSpace(4),
+          HeightSpace(8),
           Text(
-            type,
+            "Type:$type",
             style: AppStyles.black15w600.copyWith(
               fontWeight: FontWeight.w500,
               fontSize: 14.sp,

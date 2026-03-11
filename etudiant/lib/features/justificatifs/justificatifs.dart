@@ -56,8 +56,8 @@ class _JustificatifsState extends State<Justificatifs> {
                           return Padding(
                             padding: EdgeInsets.only(bottom: 16.h),
                             child: ShimmerEffect(
-                              baseColor: Colors.grey[200]!,
-                              highlightColor: Colors.grey[100]!,
+                              baseColor: AppColors.greyColor,
+                              highlightColor: AppColors.lightGreyColor,
                               child: Container(
                                 padding: EdgeInsets.all(20.sp),
                                 decoration: BoxDecoration(
