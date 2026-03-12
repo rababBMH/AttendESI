@@ -73,7 +73,7 @@ let JustificatifsService = class JustificatifsService {
             },
         });
     }
-    async updateJustificatif(id, dto, authId) {
+    async updateJustificatif(id, dto, authId, fileUrl) {
         const justificatif = await this.prisma.justificatif.findFirst({
             where: { id, studentAuthId: authId },
         });
@@ -87,7 +87,8 @@ let JustificatifsService = class JustificatifsService {
                 raison: dto.raison,
                 typeJustification: dto.typeJustification,
                 dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
-                status: "En Attente"
+                status: "En Attente",
+                file: fileUrl
             },
         });
     }

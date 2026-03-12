@@ -82,7 +82,7 @@ export class JustificatifsService {
 
 // src/justificatifs/justificatifs.service.ts
 
-async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string) {
+async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string,fileUrl: string,) {
   
   const justificatif = await this.prisma.justificatif.findFirst({
     where: { id, studentAuthId: authId }, 
@@ -99,7 +99,8 @@ async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string)
       raison: dto.raison,
       typeJustification: dto.typeJustification, 
       dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
-      status:"En Attente"
+      status:"En Attente",
+      file:fileUrl
     },
   });
 }

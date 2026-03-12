@@ -21,7 +21,7 @@ export declare class JustificatifsService {
         createdAt: Date;
         id: number;
     }>;
-    updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string): Promise<{
+    updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string, fileUrl: string): Promise<{
         matiere: string;
         dateAbsence: Date;
         typeJustification: string;
