@@ -8,9 +8,16 @@ class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit(this._profileApi) : super(ProfileInitialState());
 
   final ProfileApi _profileApi;
+  ProfileModel? _cachedProfile; // Memory cache - fetch once
 
-  // Get profile from API
+  // Get profile: use memory cache if available, else API and cache
   Future<void> getProfile() async {
+    if (_cachedProfile != null) {
+      // Return from memory (no API call)
+      emit(ProfileSuccessState(_cachedProfile!));
+      return;
+    }
+
     emit(ProfileLoadingState());
 
     final Either<String, ProfileModel> res = await _profileApi.getProfile();
@@ -20,13 +27,16 @@ class ProfileCubit extends Cubit<ProfileState> {
         emit(ProfileErrorState(left));
       },
       (right) {
+        _cachedProfile = right; // Cache in memory
         emit(ProfileSuccessState(right));
       },
     );
   }
 
-  // Refresh profile (for pull-to-refresh)
+  // Refresh profile: force API call, update cache
   Future<void> refreshProfile() async {
+    emit(ProfileLoadingState());
+
     final Either<String, ProfileModel> res = await _profileApi.getProfile();
 
     res.fold(
@@ -34,8 +44,15 @@ class ProfileCubit extends Cubit<ProfileState> {
         emit(ProfileErrorState(left));
       },
       (right) {
+        _cachedProfile = right; // Update cache
         emit(ProfileSuccessState(right));
       },
     );
+  }
+
+  // Clear cache (e.g., on logout)
+  void clearCache() {
+    _cachedProfile = null;
+    emit(ProfileInitialState());
   }
 }

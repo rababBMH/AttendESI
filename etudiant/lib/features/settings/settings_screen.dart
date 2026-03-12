@@ -2,12 +2,19 @@ import 'package:etudiant/core/assets/images.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:etudiant/core/utils/secure_storage.dart';
 import 'package:etudiant/core/widgets/Bottons.dart';
 import 'package:etudiant/core/widgets/outlined_bottom.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:etudiant/core/utils/service_locator.dart';
+import 'package:etudiant/features/settings/cubit/logout_cubit.dart';
+import 'package:etudiant/features/settings/cubit/logout_state.dart';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
+import 'package:etudiant/core/utils/snack_bar.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -59,11 +66,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   HeightSpace(110),
-                  myOutlinedBottom(
-                    title: "Deconnexion",
-                    onPress: () {
-                      context.pushNamed(AppRoutes.login);
-                    },
+                  BlocProvider(
+                    create: (context) => sl<LogoutCubit>(),
+                    child: BlocConsumer<LogoutCubit, LogoutState>(
+                      listener: (context, state) {
+                        if (state is LogoutSuccessState) {
+                          ShowSnackBar.showAnimatedSnackDialog(
+                            context: context,
+                            message: state.message,
+                            type: AnimatedSnackBarType.success,
+                          );
+                          sl<SecureStorage>().removeaccessToken();
+                          sl<SecureStorage>().removerefreshToken();
+                          context.pushReplacementNamed(AppRoutes.login);
+                        } else if (state is LogoutErrorState) {
+                          ShowSnackBar.showAnimatedSnackDialog(
+                            context: context,
+                            message: state.error,
+                            type: AnimatedSnackBarType.error,
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        return myOutlinedBottom(
+                          title: "Deconnexion",
+                          isloading: state is LogoutLoadingState,
+                          onPress: () {
+                            if (state is! LogoutLoadingState) {
+                              context.read<LogoutCubit>().logout();
+                            }
+                          },
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),

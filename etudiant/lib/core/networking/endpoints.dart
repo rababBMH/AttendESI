@@ -11,5 +11,6 @@ class EndPoints {
   static const uploadjustificatifs = "/justificatifs/upload";
   static const contactAdmin = "/contacter-admin/send";
   static const getProfile = "/get-profile/profile";
+  static const logout = "/authStudent/logOut";
   static String deletejustificatif(String id) => '/justificatifs/$id';
 }

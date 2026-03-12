@@ -14,15 +14,18 @@ class ContactAdminApi {
     required String description,
   }) async {
     try {
-      // Check if token exists first
       final token = await sl<SecureStorage>().getaccessToken();
+
       if (token == null || token.isEmpty) {
         return Left("Vous devez être connecté pour contacter l'admin");
       }
 
+      
+      final payload = {"subject": sujet, "message": description};
+
       final response = await dioHelper.postrequestwhithtoken(
         endpoints: EndPoints.contactAdmin,
-        data: {"sujet": sujet, "description": description},
+        data: payload,
         isTemporary: false,
       );
 
@@ -31,16 +34,30 @@ class ContactAdminApi {
           response.data['message'] ?? "Demande envoyée avec succès.",
         );
       }
-      return Left("Une erreur inattendue est survenue");
+      return Left("Serveur temporairement indisponible. Réessayez plus tard.");
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
         return Left("Session expirée. Veuillez vous reconnecter");
       }
-      final serverMessage =
-          e.response?.data['message'] ?? "probleme de connexion de serveur";
-      return Left(serverMessage);
+
+
+      String errorMsg = "Serveur temporairement indisponible";
+      if (e.response?.data != null) {
+        if (e.response!.data is Map) {
+          errorMsg =
+              e.response!.data['message'] ??
+              e.response!.data['error'] ??
+              e.response!.data['detail'] ??
+              errorMsg;
+        } else {
+          errorMsg = e.response!.data.toString();
+        }
+      } else if (e.message != null) {
+        errorMsg = e.message!;
+      }
+      return Left(errorMsg);
     } catch (e) {
-      return Left("Une erreur inattendue est survenue");
+      return Left("Erreur inattendue: $e");
     }
   }
 }

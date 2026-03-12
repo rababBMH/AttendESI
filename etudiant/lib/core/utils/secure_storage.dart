@@ -1,4 +1,4 @@
-import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorage {
@@ -9,13 +9,13 @@ class SecureStorage {
   // Instance of FlutterSecureStorage
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
-  // Keys (to avoid typos everywhere)
+  // Keys for tokens only (profile storage removed as unnecessary)
   static const String _accesstoken = "access_auth_token";
   static const String _refreshtoken = "refresh_auth_token";
   static const String _authtoken = "auth_token";
-  static const String _profileKey = "cached_profile";
+  // _profileKey removed - no persistent profile cache needed
 
-  /// Save token
+  /// Save tokens
   Future<void> setAccessToken(String? token) async {
     await _storage.write(
       key: _accesstoken,
@@ -40,7 +40,7 @@ class SecureStorage {
     );
   }
 
-  /// Get token
+  /// Get tokens
   Future<String?> getaccessToken() async {
     return await _storage.read(
       key: _accesstoken,
@@ -59,7 +59,7 @@ class SecureStorage {
     );
   }
 
-  /// Remove token
+  /// Remove tokens
   Future<void> removeaccessToken() async {
     await _storage.delete(key: _accesstoken, aOptions: _getAndroidOptions());
   }
@@ -72,32 +72,5 @@ class SecureStorage {
     await _storage.delete(key: _refreshtoken, aOptions: _getAndroidOptions());
   }
 
-  /// Profile methods - using Map directly (not JSON string)
-  Future<void> saveProfile(Map<String, dynamic> profileMap) async {
-    final jsonString = jsonEncode(profileMap);
-    await _storage.write(
-      key: _profileKey,
-      value: jsonString,
-      aOptions: _getAndroidOptions(),
-    );
-  }
-
-  Future<Map<String, dynamic>?> getProfile() async {
-    final jsonString = await _storage.read(
-      key: _profileKey,
-      aOptions: _getAndroidOptions(),
-    );
-    if (jsonString == null || jsonString.isEmpty) {
-      return null;
-    }
-    try {
-      return jsonDecode(jsonString) as Map<String, dynamic>;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  Future<void> deleteProfile() async {
-    await _storage.delete(key: _profileKey, aOptions: _getAndroidOptions());
-  }
+  
 }
