@@ -46,7 +46,7 @@ export class JustificatifsService {
     );
   }
 
-  // الدالة الأولى: للرفع فقط (تأخذ مدخلين)
+
   async uploadFileToStorage(file: Express.Multer.File, bucket: string): Promise<string> {
     const fileExt = file.originalname.split('.').pop();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;

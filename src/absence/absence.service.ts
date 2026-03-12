@@ -35,7 +35,7 @@ export class AbsenceService {
 
   
   const justificatifs = await this.prisma.justificatif.findMany({
-    where: { studentAuthId: authId,status: 'ACCEPTE' },
+    where: { studentAuthId: authId,status: 'Valide' },
   });
 
   
@@ -55,7 +55,7 @@ export class AbsenceService {
     const absencesJustifiees = justifiesMatiere.length;
     
     
-    const totalSeancesMatiere = matiere.nombre_exclus || 15; 
+    const totalSeancesMatiere = matiere.nombre_exclus || 5; 
 
     const tauxTotal = Math.round((totalAbsences / totalSeancesMatiere) * 100);
     const tauxJustifie = Math.round((absencesJustifiees / totalSeancesMatiere) * 100);
