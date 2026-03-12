@@ -9,52 +9,52 @@ export declare class JustificatifsController {
     constructor(supabaseService: SupabaseService, supabaseServiceJ: SupabaseServiceJ, justificatifsService: JustificatifsService);
     uploadJustificatif(dto: CreateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
         matiere: string;
-        id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        status: string;
         fileUrl: string;
+        status: string;
         studentAuthId: string;
+        createdAt: Date;
+        id: number;
     }>;
     update(id: string, dto: UpdateJustificatifDto, req: any): Promise<{
         matiere: string;
-        id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        status: string;
         fileUrl: string;
+        status: string;
         studentAuthId: string;
+        createdAt: Date;
+        id: number;
     }>;
     remove(id: string, req: any): Promise<{
         matiere: string;
-        id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        status: string;
         fileUrl: string;
+        status: string;
         studentAuthId: string;
+        createdAt: Date;
+        id: number;
     }>;
     getMyJustificatifs(req: any): Promise<{
         matiere: string;
-        id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         status: string;
+        createdAt: Date;
+        id: number;
     }[]>;
     getModulesBySituation(req: any): Promise<{
         id: number;
-        situation: string;
-        specialite: string[];
         nom_matiere: string;
         coefficient: number;
+        situation: string;
         nombre_exclus: number;
+        specialite: string[];
     }[]>;
 }

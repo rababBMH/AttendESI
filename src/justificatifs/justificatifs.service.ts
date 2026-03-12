@@ -70,7 +70,7 @@ export class JustificatifsService {
         dateAbsence: new Date(dto.dateAbsence),
         typeJustification: dto.typeJustification,
         raison: dto.raison,
-        status: "EN_ATTENTE",
+        status: "En Attente",
         fileUrl: fileUrl,
         studentAuthId: authId, 
       },
