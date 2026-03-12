@@ -3,14 +3,11 @@ import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:etudiant/features/home/widgets/absence_module_card.dart';
 import 'package:etudiant/features/home/widgets/header_card.dart';
 import 'package:etudiant/features/home/widgets/legend_card.dart';
-import 'package:etudiant/features/home/cubit/profile_cubit.dart';
-import 'package:etudiant/features/home/cubit/profile_state.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
-class Home extends StatelessWidget {
+class Home extends StatefulWidget {
   const Home({super.key});
 
   static const List<Map<String, dynamic>> absenceModules = [
@@ -23,10 +20,15 @@ class Home extends StatelessWidget {
   ];
 
   @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+   @override
+
+  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProfileCubit, ProfileState>(
-      builder: (context, state) {
-        return SafeArea(
+    return SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
             child: Column(
@@ -46,7 +48,7 @@ class Home extends StatelessWidget {
                         ),
                       ),
                       HeightSpace(40),
-                      AbsenceGrid(modules: absenceModules),
+                      AbsenceGrid(modules: Home.absenceModules),
                       HeightSpace(40),
                       const Align(
                         alignment: Alignment.centerRight,
@@ -59,8 +61,6 @@ class Home extends StatelessWidget {
             ),
           ),
         );
-      },
-    );
   }
 }
 

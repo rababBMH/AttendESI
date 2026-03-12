@@ -13,8 +13,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
-class HeaderCard extends StatelessWidget {
+class HeaderCard extends StatefulWidget {
   const HeaderCard({super.key});
+
+  @override
+  State<HeaderCard> createState() => _HeaderCardState();
+}
+
+class _HeaderCardState extends State<HeaderCard> {
+   @override
+  void initState() {
+    super.initState();
+    context.read<ProfileCubit>().refreshProfile();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +50,7 @@ class HeaderCard extends StatelessWidget {
           userName = state.profile.nom;
           userPrenom = state.profile.prenom;
           userGroup = state.profile.groupe.toString().padLeft(2, '0');
-       
+
           photoUrl = state.profile.photoUrl;
         }
 
@@ -82,10 +93,10 @@ class HeaderCard extends StatelessWidget {
                         "${userName ?? ''} ${userPrenom ?? ''}".trim(),
                         style: AppStyles.blueA20w700.copyWith(fontSize: 16.sp),
                       ),
-                        Text(
-                          "Groupe: ${userGroup ?? ''}",
-                          style: AppStyles.grey14w600,
-                        ),
+                      Text(
+                        "Groupe: ${userGroup ?? ''}",
+                        style: AppStyles.grey14w600,
+                      ),
                     ],
                   ),
                 ),

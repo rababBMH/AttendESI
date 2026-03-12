@@ -125,7 +125,7 @@ class RouterGenerator {
         name: AppRoutes.profileScreen,
         builder: (context, state) {
           return BlocProvider(
-            create: (context) => sl<ProfileCubit>()..getProfile(),
+            create: (context) => sl<ProfileCubit>()..refreshProfile(),
             child: const ProfileScreen(),
           );
         },

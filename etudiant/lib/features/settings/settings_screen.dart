@@ -35,75 +35,73 @@ class _SettingsScreenState extends State<SettingsScreen> {
         toolbarHeight: 80.h,
         automaticallyImplyLeading: false,
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  HeightSpace(20),
-                  Image.asset(
-                    Images.settingsPicture,
-                    width: 300.w,
-                    height: 240.h,
+      body: BlocProvider<LogoutCubit>(
+        create: (context) => sl<LogoutCubit>(),
+        child: BlocConsumer<LogoutCubit, LogoutState>(
+          listener: (context, state) {
+            if (state is LogoutSuccessState) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.message,
+                type: AnimatedSnackBarType.success,
+              );
+              sl<SecureStorage>().removeaccessToken();
+              sl<SecureStorage>().removerefreshToken();
+              GoRouter.of(context).pushNamed(AppRoutes.login);
+            }
+            if (state is LogoutErrorState) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.error,
+                type: AnimatedSnackBarType.error,
+              );
+            }
+          },
+          builder: (context, state) {
+           
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      HeightSpace(20),
+                      Image.asset(
+                        Images.settingsPicture,
+                        width: 300.w,
+                        height: 240.h,
+                      ),
+                      HeightSpace(50),
+                      Bottons(
+                        title: "Changer le mot de passe",
+                        textstyle: AppStyles.white15w700,
+                        onPress: () {
+                          context.pushNamed(AppRoutes.changePassword);
+                        },
+                      ),
+                      HeightSpace(20),
+                      Bottons(
+                        title: "Contacter Admin",
+                        textstyle: AppStyles.white15w700,
+                        onPress: () {
+                          context.pushNamed(AppRoutes.contactAdmin);
+                        },
+                      ),
+                      HeightSpace(110),
+                      myOutlinedBottom(
+                        title: "Deconnexion",
+                        isloading: state is LogoutLoadingState,
+                        onPress: () {
+                          context.read<LogoutCubit>().logout();
+                        },
+                      ),
+                    ],
                   ),
-                  HeightSpace(50),
-                  Bottons(
-                    title: "Changer le mot de passe",
-                    textstyle: AppStyles.white15w700,
-                    onPress: () {
-                      context.pushNamed(AppRoutes.changePassword);
-                    },
-                  ),
-                  HeightSpace(20),
-                  Bottons(
-                    title: "Contacter Admin",
-                    textstyle: AppStyles.white15w700,
-                    onPress: () {
-                      context.pushNamed(AppRoutes.contactAdmin);
-                    },
-                  ),
-                  HeightSpace(110),
-                  BlocProvider(
-                    create: (context) => sl<LogoutCubit>(),
-                    child: BlocConsumer<LogoutCubit, LogoutState>(
-                      listener: (context, state) {
-                        if (state is LogoutSuccessState) {
-                          ShowSnackBar.showAnimatedSnackDialog(
-                            context: context,
-                            message: state.message,
-                            type: AnimatedSnackBarType.success,
-                          );
-                          sl<SecureStorage>().removeaccessToken();
-                          sl<SecureStorage>().removerefreshToken();
-                          context.pushReplacementNamed(AppRoutes.login);
-                        } else if (state is LogoutErrorState) {
-                          ShowSnackBar.showAnimatedSnackDialog(
-                            context: context,
-                            message: state.error,
-                            type: AnimatedSnackBarType.error,
-                          );
-                        }
-                      },
-                      builder: (context, state) {
-                        return myOutlinedBottom(
-                          title: "Deconnexion",
-                          isloading: state is LogoutLoadingState,
-                          onPress: () {
-                            if (state is! LogoutLoadingState) {
-                              context.read<LogoutCubit>().logout();
-                            }
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
