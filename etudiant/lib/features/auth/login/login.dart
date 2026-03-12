@@ -14,6 +14,7 @@ import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:etudiant/features/auth/login/cubit/auth_cubit.dart';
 import 'package:etudiant/features/auth/login/cubit/auth_state.dart';
 
+
 class Login extends StatefulWidget {
   const Login({super.key});
 
@@ -52,7 +53,6 @@ class _LoginState extends State<Login> {
               message: "Connexion réussie !",
               type: AnimatedSnackBarType.success,
             );
-
             GoRouter.of(context).pushNamed(AppRoutes.mainScreen);
           }
         },
