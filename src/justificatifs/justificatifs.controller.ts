@@ -54,6 +54,8 @@ export class JustificatifsController {
 @Patch(':id')
 @UseGuards(SupabaseAuthGuard)
 @ApiBearerAuth()
+@UseInterceptors(FileInterceptor('file'))
+@ApiConsumes('multipart/form-data') 
 @ApiOperation({ summary: 'Modifier un justificatif' })
 @ApiResponse({ status: 200, description: 'Justificatif modifié avec succès.' })
 @ApiResponse({ status: 401, description: 'Non autorisé.' })

@@ -83,6 +83,8 @@ __decorate([
     (0, common_1.Patch)(':id'),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
     (0, swagger_1.ApiOperation)({ summary: 'Modifier un justificatif' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Justificatif modifié avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
