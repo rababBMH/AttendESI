@@ -20,7 +20,7 @@ export class ContacterAdminController {
     return this.contacterAdminService.createRequest(dto, authId);
   }
 
-  @Post('send')
+  @Post('sendProfToAdmin')
   @ApiBearerAuth()
   @UseGuards(SupabaseAuthGuard)
   @ApiResponse({ status: 201, description: 'Demande envoyée avec succès.' })

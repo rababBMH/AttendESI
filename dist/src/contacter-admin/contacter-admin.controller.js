@@ -46,7 +46,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ContacterAdminController.prototype, "sendToAdmin", null);
 __decorate([
-    (0, common_1.Post)('send'),
+    (0, common_1.Post)('sendProfToAdmin'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiResponse)({ status: 201, description: 'Demande envoyée avec succès.' }),
