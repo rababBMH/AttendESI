@@ -11,6 +11,7 @@ import 'package:etudiant/features/settings/cubit/contact_admin_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 class ContactAdmin extends StatefulWidget {
   const ContactAdmin({super.key});
@@ -137,10 +138,11 @@ class _ContactAdminState extends State<ContactAdmin> {
                                 }
                               },
                       ),
-                      HeightSpace(10),
+                      HeightSpace(25),
                       myOutlinedBottom(
                         onPress: () {
                           _clearFields();
+                          context.pop();
                         },
                         title: "Annuler",
                         radius: 20.r,

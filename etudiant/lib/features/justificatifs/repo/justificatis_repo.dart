@@ -45,7 +45,7 @@ class JustificatifsRepo {
   Future<Either<String, String>> deletejustification(String id) async {
     try {
       final response = await dio.deleterequest(
-        endpoints: EndPoints.deletejustificatif(id),
+        endpoints: EndPoints.deleteandupdatejustificatif(id),
       );
       if (response.statusCode == 200) {
         return Right('Justificatif supprimé avec succès.');
@@ -73,7 +73,6 @@ class JustificatifsRepo {
         'dateAbsence': dateAbsence,
         'typeJustification': typeJustification,
         'raison': raison,
-        'status': 'EN_ATTENTE',
         'file': await MultipartFile.fromFile(filePath),
       });
       final response = await dio.postrequestwhithtoken(
@@ -88,6 +87,39 @@ class JustificatifsRepo {
       return Left("Une erreur inattendue est survenue");
     } on DioException catch (e) {
       return Left(e.response?.data['message'] ?? "Problème de connexion");
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
+    }
+  }
+
+  Future<Either<String, String>> updatejustification(
+    String id, {
+    required String matiere,
+    required String dateAbsence,
+    required String typeJustification,
+    required String raison,
+    required String filePath,
+  }) async {
+    try {
+      final FormData data = FormData.fromMap({
+        'matiere': matiere,
+        'dateAbsence': dateAbsence,
+        'typeJustification': typeJustification,
+        'raison': raison,
+        'file': await MultipartFile.fromFile(filePath),
+      });
+      final response = await dio.patchrequest(
+        endpoints: EndPoints.deleteandupdatejustificatif(id),
+        data: data,
+      );
+      if (response.statusCode == 200) {
+        return Right('Justificatif modifié avec succès.');
+      }
+      return Left("Une erreur inattendue est survenue");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "probleme de connexion de serveur";
+      return Left(serverMessage);
     } catch (e) {
       return Left("Une erreur inattendue est survenue");
     }

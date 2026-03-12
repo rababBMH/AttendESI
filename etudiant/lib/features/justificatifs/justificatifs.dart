@@ -56,7 +56,7 @@ class _JustificatifsState extends State<Justificatifs> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24.r),
                 ),
-                backgroundColor: AppColors.greyColor, // your light blue-grey
+                backgroundColor: AppColors.greyColor,
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 24.w,
@@ -80,17 +80,13 @@ class _JustificatifsState extends State<Justificatifs> {
                           ),
                         ),
                       ),
-
                       HeightSpace(20),
-
                       Text(
                         'Supprimer le justificatif',
                         style: AppStyles.blueA20w700.copyWith(fontSize: 17.sp),
                         textAlign: TextAlign.center,
                       ),
-
                       HeightSpace(10),
-
                       Text(
                         'Cette action est irréversible.\nVoulez-vous vraiment continuer ?',
                         style: TextStyle(
@@ -102,7 +98,6 @@ class _JustificatifsState extends State<Justificatifs> {
                         textAlign: TextAlign.center,
                       ),
                       HeightSpace(28),
-
                       isLoading
                           ? Padding(
                               padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -139,9 +134,7 @@ class _JustificatifsState extends State<Justificatifs> {
                                     ),
                                   ),
                                 ),
-
                                 WidthSpace(12),
-
                                 Expanded(
                                   child: GestureDetector(
                                     onTap: () => context
@@ -307,6 +300,7 @@ class _JustificatifsState extends State<Justificatifs> {
                         },
                       );
                     }
+
                     if (state is ErrorState) {
                       return AucuneJustificationWidget(
                         Title1: "Une erreur est survenue",
@@ -314,6 +308,7 @@ class _JustificatifsState extends State<Justificatifs> {
                             "Veuillez vérifier votre connexion et réessayer",
                       );
                     }
+
                     if (state is LoadedState) {
                       final List<Justification> justificatifsData =
                           state.products;
@@ -325,56 +320,87 @@ class _JustificatifsState extends State<Justificatifs> {
                               "Vous serez informé dès qu'un changement survient.",
                         );
                       }
+
+                      // ✅ CustomScrollView: button sticks to bottom when few items,
+                      // scrolls with content when many items
                       return RefreshIndicator(
                         backgroundColor: AppColors.whiteColor,
                         color: AppColors.blueColorE,
                         onRefresh: () async => context
                             .read<JustificatifsCubit>()
                             .fetchjustificatifs(),
-                        child: ListView.builder(
-                          physics: const BouncingScrollPhysics(
-                            parent: ClampingScrollPhysics(),
+                        child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
                           ),
-                          itemCount: justificatifsData.length + 1,
-                          itemBuilder: (context, index) {
-                            if (index == justificatifsData.length) {
-                              return Padding(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: 20.h,
-                                  horizontal: 26.w,
-                                ),
-                                child: Bottons(
-                                  textstyle: AppStyles.white15w700.copyWith(
-                                    fontSize: 15.sp,
+                          slivers: [
+                            SliverList(
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                final item = justificatifsData[index];
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 16.h),
+                                  child: JustificationCard(
+                                    title: item.matiere,
+                                    date:
+                                        "${item.dateAbsence.day.toString().padLeft(2, '0')}/${item.dateAbsence.month.toString().padLeft(2, '0')}/${item.dateAbsence.year}",
+                                    type: item.typeJustification,
+                                    status: item.status,
+                                    submissionDate:
+                                        "${item.createdAt.day.toString().padLeft(2, '0')}/${item.createdAt.month.toString().padLeft(2, '0')}/${item.createdAt.year}",
+                                    onPressmodifier: () {
+                                      context.pushNamed(
+                                        AppRoutes.editjustification,
+                                        extra: {
+                                          'id': item.id,
+                                          'matiere': item.matiere,
+                                          'dateAbsence':
+                                              "${item.dateAbsence.day.toString().padLeft(2, '0')}/${item.dateAbsence.month.toString().padLeft(2, '0')}/${item.dateAbsence.year}",
+                                          'typeJustification':
+                                              item.typeJustification,
+                                          'raisonAbsence': item.raison,
+                                        },
+                                      );
+                                    },
+                                    onPresssupprimer: () => _showDeleteDialog(
+                                      context,
+                                      item.id.toString(),
+                                    ),
                                   ),
-                                  title: "Nouveau justificatif",
-                                  onPress: () {
-                                    context.pushNamed(
-                                      AppRoutes.soumettrejustificatif,
-                                    );
-                                  },
-                                ),
-                              );
-                            }
-                            final item = justificatifsData[index];
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: 16.h),
-                              child: JustificationCard(
-                                title: item.matiere,
-                                date:
-                                    "${item.dateAbsence.day.toString().padLeft(2, '0')}/${item.dateAbsence.month.toString().padLeft(2, '0')}/${item.dateAbsence.year}",
-                                type: item.typeJustification,
-                                status: item.status,
-                                submissionDate:
-                                    "${item.createdAt.day.toString().padLeft(2, '0')}/${item.createdAt.month.toString().padLeft(2, '0')}/${item.createdAt.year}",
-                                onPressmodifier: () {},
-                                onPresssupprimer: () => _showDeleteDialog(
-                                  context,
-                                  item.id.toString(),
-                                ),
+                                );
+                              }, childCount: justificatifsData.length),
+                            ),
+
+                            // ✅ This sliver fills remaining space and pushes
+                            // the button to the bottom when content is short
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 20.h,
+                                      horizontal: 26.w,
+                                    ),
+                                    child: Bottons(
+                                      textstyle: AppStyles.white15w700.copyWith(
+                                        fontSize: 15.sp,
+                                      ),
+                                      title: "Nouveau justificatif",
+                                      onPress: () {
+                                        context.pushNamed(
+                                          AppRoutes.soumettrejustificatif,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
-                            );
-                          },
+                            ),
+                          ],
                         ),
                       );
                     }

@@ -5,7 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AucuneNotification extends StatelessWidget {
-  const AucuneNotification({super.key});
+  final String title1;
+  final String title2;
+  const AucuneNotification({
+    super.key,
+    required this.title1,
+    required this.title2,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +23,7 @@ class AucuneNotification extends StatelessWidget {
         children: [
           HeightSpace(45),
           Text(
-            "Aucune notification pour le moment",
+            title1,
             textAlign: TextAlign.center,
             style: AppStyles.blue14w700.copyWith(
               fontSize: 19.sp,
@@ -26,7 +32,7 @@ class AucuneNotification extends StatelessWidget {
           ),
           HeightSpace(10),
           Text(
-            "Vous serez informé dès qu’un changement survient.",
+            title2,
             textAlign: TextAlign.center,
             style: AppStyles.grey14w600.copyWith(fontSize: 19.sp),
           ),

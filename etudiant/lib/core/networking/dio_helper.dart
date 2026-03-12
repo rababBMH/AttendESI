@@ -159,6 +159,29 @@ class DioHelper {
     }
   }
 
+  Future<Response> patchrequest({
+    required String endpoints,
+    required dynamic data,
+  }) async {
+    try {
+      return await dio!.patch(
+        endpoints,
+        data: data,
+        options: Options(
+          headers: {
+            'Content-Type': data is FormData
+                ? 'multipart/form-data'
+                : 'application/json',
+            'Accept': 'application/json',
+          },
+          extra: {'needsToken': true, 'isTemporary': false, 'isRetry': false},
+        ),
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   // ------------------- GET WITH TOKEN -------------------
   Future<Response> getrequest({required String endpoints}) async {
     try {

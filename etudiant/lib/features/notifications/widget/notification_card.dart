@@ -74,10 +74,7 @@ class NotificationCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "$time ago",
-                style: AppStyles.blue14w700.copyWith(fontSize: 17.sp),
-              ),
+              Text(time, style: AppStyles.blue14w700.copyWith(fontSize: 17.sp)),
               GestureDetector(
                 onTap: onTap,
                 child: Text(

@@ -1,6 +1,9 @@
 import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
+import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
+import 'package:etudiant/features/justificatifs/edit_justification.dart';
 import 'package:etudiant/features/justificatifs/soumettre_justificatifs.dart';
 import 'package:etudiant/features/main_screen/main_screen.dart';
+import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
 import 'package:etudiant/features/notifications/notification_details.dart';
 import 'package:etudiant/features/notifications/notifications.dart';
 import 'package:etudiant/features/home/profile_screen.dart';
@@ -71,11 +74,6 @@ class RouterGenerator {
       ),
 
       GoRoute(
-        path: AppRoutes.notification,
-        name: AppRoutes.notification,
-        builder: (context, state) => Notifications(),
-      ),
-      GoRoute(
         path: AppRoutes.notificationdetails,
         name: AppRoutes.notificationdetails,
         builder: (context, state) {
@@ -131,12 +129,37 @@ class RouterGenerator {
         },
       ),
       GoRoute(
+        path: AppRoutes.notification,
+        name: AppRoutes.notification,
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<NotificationsCubit>(),
+          child: const Notifications(),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.changePassword,
         name: AppRoutes.changePassword,
         builder: (context, state) => BlocProvider(
           create: (context) => sl<ChangePasswordCubit>(),
           child: const ChangePassword(),
         ),
+      ),
+      GoRoute(
+        name: AppRoutes.editjustification,
+        path: AppRoutes.editjustification,
+        builder: (context, state) {
+          final args = state.extra as Map<String, dynamic>;
+          return BlocProvider(
+            create: (context) => sl<UpdateCubit>(),
+            child: ModifierJustificatifScreen(
+              id: args['id']!.toString(),
+              matiere: args['matiere']!,
+              dateAbsence: args['dateAbsence']!,
+              typeJustification: args['typeJustification']!,
+              raisonAbsence: args['raisonAbsence']!,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.contactAdmin,

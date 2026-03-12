@@ -1,4 +1,7 @@
 import 'package:etudiant/core/navigation/router_generator.dart';
+import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
+import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
+import 'package:etudiant/features/notifications/repo/notification_repo.dart';
 import 'package:etudiant/features/settings/repo/change_password_api.dart';
 import 'package:etudiant/features/settings/repo/contact_admin_api.dart';
 import 'package:etudiant/features/settings/repo/logout_api.dart';
@@ -26,22 +29,32 @@ Future<void> setupServiceLocator() async {
   sl.registerSingleton<SecureStorage>(SecureStorage());
   sl.registerSingleton<DioHelper>(DioHelper());
 
-    sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
-    sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
-    sl.registerLazySingleton<ProfileApi>(() => ProfileApi(sl<DioHelper>()));
-    sl.registerLazySingleton<ProfileCubit>(() => ProfileCubit(sl<ProfileApi>()));
-    sl.registerLazySingleton<ChangePasswordApi>(() => ChangePasswordApi(sl<DioHelper>()),);
-    sl.registerLazySingleton<ContactAdminApi>(() => ContactAdminApi(sl<DioHelper>()),);
-    sl.registerLazySingleton<LogoutApi>(() => LogoutApi(sl<DioHelper>()),);
-    sl.registerLazySingleton<JustificatifsRepo>(() => JustificatifsRepo(sl<DioHelper>()));
-  
+  sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
+  sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
+  sl.registerLazySingleton<ProfileApi>(() => ProfileApi(sl<DioHelper>()));
+  sl.registerLazySingleton<ProfileCubit>(() => ProfileCubit(sl<ProfileApi>()));
+  sl.registerLazySingleton<ChangePasswordApi>(
+    () => ChangePasswordApi(sl<DioHelper>()),
+  );
+  sl.registerLazySingleton<ContactAdminApi>(
+    () => ContactAdminApi(sl<DioHelper>()),
+  );
+  sl.registerLazySingleton<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
+  sl.registerLazySingleton<NotificationRepo>(
+    () => NotificationRepo(sl<DioHelper>()),
+  );
+  sl.registerLazySingleton<JustificatifsRepo>(
+    () => JustificatifsRepo(sl<DioHelper>()),
+  );
+
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
-  
+
   sl.registerFactory<JustificatifsCubit>(() => JustificatifsCubit(sl()));
   sl.registerFactory<SoumettreCubit>(() => SoumettreCubit(sl()));
   sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
   sl.registerFactory<ContactAdminCubit>(() => ContactAdminCubit(sl()));
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
-
+  sl.registerFactory<UpdateCubit>(() => UpdateCubit(sl()));
+  sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl()));
 }

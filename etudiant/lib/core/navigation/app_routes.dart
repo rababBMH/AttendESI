@@ -12,4 +12,5 @@ class AppRoutes {
   static const String soumettrejustificatif = "/soummetrejustificatif";
   static const String notification = "/notification";
   static const String notificationdetails = "/notificationdetails";
+  static const String editjustification = "/editjustification";
 }
