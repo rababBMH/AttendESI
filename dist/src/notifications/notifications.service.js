@@ -38,38 +38,42 @@ let NotificationsService = class NotificationsService {
         });
         return admin?.nom || "Administration ESI-SBA";
     }
-    async sendNotification(dto, authId) {
-        const senderName = await this.getSenderName(authId);
-        console.log(`📤 Sending notification from: ${senderName} (authId: ${authId})`);
-        return await this.prisma.notification.create({
-            data: {
-                title: dto.title,
-                content: dto.content,
-                from: senderName,
-                targetStudentId: dto.target_student_id,
-                targetGroup: dto.target_group,
-                targetSituation: dto.target_situation,
-                isGlobal: dto.is_global,
-            },
-        });
-    }
     async getHistory(studentAuthId) {
         const student = await this.prisma.etudiant.findUnique({
-            where: { auth_id: studentAuthId }
+            where: { auth_id: studentAuthId },
+            select: { situation: true, groupe: true }
         });
-        if (!student)
-            return [];
         return await this.prisma.notification.findMany({
             where: {
                 OR: [
                     { isGlobal: true },
-                    { targetSituation: student.situation },
-                    { targetGroup: student.groupe },
-                    { targetStudentId: studentAuthId }
+                    { targetStudentId: studentAuthId },
+                    {
+                        AND: [
+                            { targetSituation: student?.situation || undefined },
+                            {
+                                OR: [
+                                    { targetGroup: student?.groupe || undefined },
+                                    { targetGroup: null }
+                                ]
+                            }
+                        ]
+                    }
                 ]
             },
             orderBy: { createdAt: 'desc' }
         });
+    }
+    async getNotificationHistory(prof_id) {
+        const received = await this.prisma.notification.findMany({
+            where: { auth_sender: prof_id },
+            orderBy: { createdAt: 'desc' },
+        });
+        const sent = await this.prisma.notification.findMany({
+            where: { auth_sender: prof_id },
+            orderBy: { createdAt: 'desc' },
+        });
+        return { received, sent };
     }
 };
 exports.NotificationsService = NotificationsService;

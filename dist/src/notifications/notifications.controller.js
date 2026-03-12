@@ -15,7 +15,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.NotificationsController = void 0;
 const common_1 = require("@nestjs/common");
 const notifications_service_1 = require("./notifications.service");
-const create_notification_dto_1 = require("./dto/create-notification.dto");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const swagger_1 = require("@nestjs/swagger");
 let NotificationsController = class NotificationsController {
@@ -23,27 +22,11 @@ let NotificationsController = class NotificationsController {
     constructor(notificationsService) {
         this.notificationsService = notificationsService;
     }
-    async create(createDto, req) {
-        const authId = req.user.id;
-        return this.notificationsService.sendNotification(createDto, authId);
-    }
     async findAll(req) {
         return this.notificationsService.getHistory(req.user.id);
     }
 };
 exports.NotificationsController = NotificationsController;
-__decorate([
-    (0, common_1.Post)('send'),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiResponse)({ status: 201, description: 'Notification envoyée avec succès.' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
-    __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Req)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_notification_dto_1.CreateNotificationDto, Object]),
-    __metadata("design:returntype", Promise)
-], NotificationsController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)('my-inbox'),
     (0, swagger_1.ApiBearerAuth)(),

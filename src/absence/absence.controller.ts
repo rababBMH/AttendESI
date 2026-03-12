@@ -31,6 +31,7 @@ export class AbsenceController {
   // ════════ PROFESSEUR ════════
 
   @Get('niveaux')
+  @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : liste des niveaux' })
   async getNiveaux() {
@@ -39,12 +40,14 @@ export class AbsenceController {
 
   @Get('groupes/:niveau')
   @UseGuards(SupabaseProfGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : groupes par niveau' })
   async getGroupes(@Param('niveau') niveau: string) {
     return this.absenceService.getGroupesByNiveau(niveau);
   }
 
   @Get('matieres/:groupe')
+  @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : matières par groupe' })
   async getMatieres(@Param('groupe', ParseIntPipe) groupe: number) {
@@ -52,6 +55,7 @@ export class AbsenceController {
   }
 
   @Get('etudiants/:groupe')
+  @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : liste étudiants par groupe' })
   async getEtudiants(@Param('groupe', ParseIntPipe) groupe: number) {
@@ -60,6 +64,7 @@ export class AbsenceController {
 
   @Get('liste/:groupe/:matiereId')
   @UseGuards(SupabaseProfGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : liste absences avec compteurs' })
   async getListe(
     @Param('groupe', ParseIntPipe) groupe: number,
@@ -69,6 +74,7 @@ export class AbsenceController {
   }
 
   @Post('marquer')
+  @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : marquer les absences' })
   async marquer(@Body() body: MarquerAbsencesBody) {
@@ -77,6 +83,7 @@ export class AbsenceController {
    }
 
   @Patch(':id')
+  @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : modifier une absence' })
   async modifier(

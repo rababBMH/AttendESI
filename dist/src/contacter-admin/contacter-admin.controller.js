@@ -27,6 +27,10 @@ let ContacterAdminController = class ContacterAdminController {
         const authId = req.user.id;
         return this.contacterAdminService.createRequest(dto, authId);
     }
+    async sendToProfAdmin(dto, req) {
+        const authId = req.user.id;
+        return this.contacterAdminService.createProfRequest(dto, authId);
+    }
 };
 exports.ContacterAdminController = ContacterAdminController;
 __decorate([
@@ -41,6 +45,18 @@ __decorate([
     __metadata("design:paramtypes", [create_contacter_admin_dto_1.CreateContacterAdminDto, Object]),
     __metadata("design:returntype", Promise)
 ], ContacterAdminController.prototype, "sendToAdmin", null);
+__decorate([
+    (0, common_1.Post)('send'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Demande envoyée avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Interdit - Accès non autorisé.' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_contacter_admin_dto_1.CreateContacterAdminDto, Object]),
+    __metadata("design:returntype", Promise)
+], ContacterAdminController.prototype, "sendToProfAdmin", null);
 exports.ContacterAdminController = ContacterAdminController = __decorate([
     (0, common_1.Controller)('contacter-admin'),
     __metadata("design:paramtypes", [contacter_admin_service_1.ContacterAdminService])

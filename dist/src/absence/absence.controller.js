@@ -65,6 +65,7 @@ __decorate([
 ], AbsenceController.prototype, "getAccueil", null);
 __decorate([
     (0, common_1.Get)('niveaux'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : liste des niveaux' }),
     __metadata("design:type", Function),
@@ -74,6 +75,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('groupes/:niveau'),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : groupes par niveau' }),
     __param(0, (0, common_1.Param)('niveau')),
     __metadata("design:type", Function),
@@ -82,6 +84,7 @@ __decorate([
 ], AbsenceController.prototype, "getGroupes", null);
 __decorate([
     (0, common_1.Get)('matieres/:groupe'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : matières par groupe' }),
     __param(0, (0, common_1.Param)('groupe', common_1.ParseIntPipe)),
@@ -91,6 +94,7 @@ __decorate([
 ], AbsenceController.prototype, "getMatieres", null);
 __decorate([
     (0, common_1.Get)('etudiants/:groupe'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : liste étudiants par groupe' }),
     __param(0, (0, common_1.Param)('groupe', common_1.ParseIntPipe)),
@@ -101,6 +105,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('liste/:groupe/:matiereId'),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : liste absences avec compteurs' }),
     __param(0, (0, common_1.Param)('groupe', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Param)('matiereId', common_1.ParseIntPipe)),
@@ -110,6 +115,7 @@ __decorate([
 ], AbsenceController.prototype, "getListe", null);
 __decorate([
     (0, common_1.Post)('marquer'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : marquer les absences' }),
     __param(0, (0, common_1.Body)()),
@@ -119,6 +125,7 @@ __decorate([
 ], AbsenceController.prototype, "marquer", null);
 __decorate([
     (0, common_1.Patch)(':id'),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : modifier une absence' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

@@ -95,6 +95,7 @@ model Notification {
   title             String
   content           String
   from              String   @map("sender_name")
+  auth_sender       String   @map("auth_sender")
   targetStudentId   String?  @map("target_student_id")
   targetGroup       Int?     @map("target_group")
   targetSituation   String?  @map("target_situation")
