@@ -3,7 +3,6 @@ export declare class CreateJustificatifDto {
     dateAbsence: string;
     typeJustification: string;
     raison: string;
-    status: string;
 }
 declare const UpdateJustificatifDto_base: typeof CreateJustificatifDto;
 export declare class UpdateJustificatifDto extends UpdateJustificatifDto_base {

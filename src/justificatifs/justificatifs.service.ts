@@ -99,6 +99,7 @@ async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string)
       raison: dto.raison,
       typeJustification: dto.typeJustification, 
       dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+      status:"En Attente"
     },
   });
 }
