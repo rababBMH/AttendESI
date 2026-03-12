@@ -35,8 +35,9 @@ let JustificatifsController = class JustificatifsController {
         const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
         return this.justificatifsService.submitJustificatif(dto, fileUrl, authId);
     }
-    async update(id, dto, req) {
-        return this.justificatifsService.updateJustificatif(+id, dto, req.user.id);
+    async update(id, dto, file, req) {
+        const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
+        return this.justificatifsService.updateJustificatif(+id, dto, req.user.id, fileUrl);
     }
     async remove(id, req) {
         return this.justificatifsService.deleteJustificatif(+id, req.user.id);
@@ -85,11 +86,25 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Modifier un justificatif' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Justificatif modifié avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+            properties: {
+                file: { type: 'string', format: 'binary' },
+                matiere: { type: 'string', example: 'Networking' },
+                dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+                typeJustification: { type: 'string', example: 'Médical' },
+                raison: { type: 'string', example: 'Grippe sévère' },
+            },
+        },
+    }),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
-    __param(2, (0, common_1.Req)()),
+    __param(2, (0, common_1.UploadedFile)()),
+    __param(3, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, update_justificatif_dto_1.UpdateJustificatifDto, Object]),
+    __metadata("design:paramtypes", [String, update_justificatif_dto_1.UpdateJustificatifDto, Object, Object]),
     __metadata("design:returntype", Promise)
 ], JustificatifsController.prototype, "update", null);
 __decorate([

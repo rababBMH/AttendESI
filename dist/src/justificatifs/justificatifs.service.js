@@ -88,7 +88,7 @@ let JustificatifsService = class JustificatifsService {
                 typeJustification: dto.typeJustification,
                 dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
                 status: "En Attente",
-                file: fileUrl
+                fileUrl: fileUrl
             },
         });
     }
