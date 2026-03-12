@@ -20,24 +20,23 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
+  List<Widget> screens = [
+    BlocProvider(
+      create: (context) => sl<ProfileCubit>(),
+      child: const Home(),
+    ),
+    BlocProvider(
+      create: (context) => sl<JustificatifsCubit>(),
+      child: const Justificatifs(),
+    ),
+    PlanningScreen(),
+    SettingsScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => sl<ProfileCubit>()..getProfile()),
-        BlocProvider(create: (context) => sl<JustificatifsCubit>()),
-      ],
-      child: Scaffold(
-        body: IndexedStack(
-          index: currentIndex,
-          children: const [
-            Home(),
-            Justificatifs(),
-            PlanningScreen(),
-            SettingsScreen(),
-          ],
-        ),
+    return Scaffold(
+        body: screens[currentIndex],
         bottomNavigationBar: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           backgroundColor: AppColors.greyColor,
@@ -75,7 +74,7 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ],
         ),
-      ),
+    
     );
   }
 }
