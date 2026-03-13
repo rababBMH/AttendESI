@@ -68,20 +68,20 @@ class _SoumettreJustificatifsScreenState
         }
       },
       builder: (context, state) {
-        return SafeArea(
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(
-                "Suivi des justificatifs",
-                style: AppStyles.blueA20w700,
-              ),
-              centerTitle: true,
-              backgroundColor: AppColors.greyColor,
-              elevation: 0,
-              toolbarHeight: 80.h,
-              automaticallyImplyLeading: true,
+        return (Scaffold(
+          appBar: AppBar(
+            title: Text(
+              "Suivi des justificatifs",
+              style: AppStyles.blueA20w700,
             ),
-            body: SingleChildScrollView(
+            centerTitle: true,
+            backgroundColor: AppColors.greyColor,
+            elevation: 0,
+            toolbarHeight: 80.h,
+            automaticallyImplyLeading: true,
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 25.w),
               child: Form(
                 key: _formKey,
@@ -189,7 +189,7 @@ class _SoumettreJustificatifsScreenState
               ),
             ),
           ),
-        );
+        ));
       },
     );
   }

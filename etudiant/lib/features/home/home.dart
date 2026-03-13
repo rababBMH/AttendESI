@@ -1,114 +1,355 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
+import 'package:etudiant/core/assets/images.dart';
+import 'package:etudiant/core/navigation/app_routes.dart';
+import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
+import 'package:etudiant/core/utils/snack_bar.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
+import 'package:etudiant/features/home/cubit/profile_cubit.dart';
+import 'package:etudiant/features/home/cubit/profile_state.dart';
 import 'package:etudiant/features/home/widgets/absence_module_card.dart';
-import 'package:etudiant/features/home/widgets/header_card.dart';
-import 'package:etudiant/features/home/widgets/legend_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:shimmer_effect/shimmer_effect.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
-
-  static const List<Map<String, dynamic>> absenceModules = [
-    {"module": "SE 1", "justified": 10.0, "unjustified": 10.0},
-    {"module": "BDD", "justified": 40.0, "unjustified": 40.0},
-    {"module": "RES 1", "justified": 40.0, "unjustified": 0.0},
-    {"module": "RO", "justified": 80.0, "unjustified": 20.0},
-    {"module": "IGL", "justified": 40.0, "unjustified": 20.0},
-    {"module": "THL", "justified": 0.0, "unjustified": 40.0},
-  ];
 
   @override
   State<Home> createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> {
-   @override
+  final List<Map<String, dynamic>> modules = const [
+    {"name": "SYS", "total": 40.0, "justified": 20.0},
+    {"name": "BDD", "total": 40.0, "justified": 20.0},
+    {"name": "Réseaux 1", "total": 80.0, "justified": 0.0},
+    {"name": "RO", "total": 40.0, "justified": 20.0},
+    {"name": "Anglais 1", "total": 40.0, "justified": 20.0},
+    {"name": "IGL", "total": 100.0, "justified": 80.0},
+    {"name": "Analyse Numérique", "total": 100.0, "justified": 80.0},
+    {"name": "THL", "total": 40.0, "justified": 40.0},
+    {"name": "RO", "total": 40.0, "justified": 20.0},
+    {"name": "Anglais 1", "total": 40.0, "justified": 20.0},
+    {"name": "IGL", "total": 100.0, "justified": 80.0},
+    {"name": "Analyse Numérique", "total": 100.0, "justified": 80.0},
+    {"name": "THL", "total": 40.0, "justified": 40.0},
+    {"name": "THL", "total": 40.0, "justified": 40.0},
+    {"name": "RO", "total": 40.0, "justified": 20.0},
+    {"name": "Anglais 1", "total": 40.0, "justified": 20.0},
+    {"name": "IGL", "total": 100.0, "justified": 80.0},
+    {"name": "Analyse Numérique", "total": 100.0, "justified": 80.0},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProfileCubit>().refreshProfile();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return
-     SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Scaffold(
+      body: SafeArea(
+        child: BlocConsumer<ProfileCubit, ProfileState>(
+          listener: (context, state) {
+            if (state is ProfileErrorState) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.error,
+                type: AnimatedSnackBarType.error,
+              );
+            }
+          },
+          builder: (context, state) {
+            final isLoading = state is ProfileLoadingState;
+            final profile = state is ProfileSuccessState ? state.profile : null;
+            return Column(
               children: [
-                HeaderCard(),
-                HeightSpace(10),
-                Expanded(
-                  child: ListView(
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 16.h,
+                  ),
+                  child: Row(
                     children: [
-                      const DateBox(),
-                      HeightSpace(26),
-                      Text(
-                        "Taux d'absence par module:",
-                        style: AppStyles.black15w700.copyWith(
-                          color: const Color(0xFF454545),
+                      isLoading
+                          ? _ShimmerCircle(radius: 24.r)
+                          : InkWell(
+                              onTap: () {
+                                context.push(
+                                  AppRoutes.profileScreen,
+                                  extra: {
+                                    'nom': profile!.nom,
+                                    'prenom': profile.prenom,
+                                    'willayaNaiss': profile.willayaNaiss,
+                                    'dateNaissance': profile.dateNaissance,
+                                    'situation': profile.situation,
+                                    'groupe': profile.groupe,
+                                    'specialite': profile.specialite,
+                                  },
+                                );
+                              },
+                              child: CircleAvatar(
+                                radius: 24.r,
+                                backgroundColor: const Color(0xFFDDE6F5),
+
+                                child: Image.asset(Images.profile),
+                              ),
+                            ),
+                      WidthSpace(12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          isLoading
+                              ? _ShimmerBox(width: 130.w, height: 14.h)
+                              : Text(
+                                  profile != null
+                                      ? "${profile.prenom} ${profile.nom}"
+                                      : "---",
+                                  style: AppStyles.black15w600.copyWith(
+                                    color: const Color(0xFF123A7A),
+                                  ),
+                                ),
+                          HeightSpace(4),
+                          isLoading
+                              ? Padding(
+                                  padding: EdgeInsets.only(top: 4.h),
+                                  child: _ShimmerBox(width: 80.w, height: 12.h),
+                                )
+                              : Text(
+                                  profile != null
+                                      ? "groupe:${profile.groupe}"
+                                      : "---",
+                                  style: AppStyles.grey14w600,
+                                ),
+                        ],
+                      ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: () {
+                          context.push(AppRoutes.notification);
+                        },
+                        child: Stack(
+                          children: [
+                            Icon(
+                              Icons.notifications_outlined,
+                              size: 28.sp,
+                              color: AppColors.blueColorA,
+                            ),
+                            Positioned(
+                              right: 0,
+                              top: 0,
+                              child: Container(
+                                width: 8.w,
+                                height: 8.w,
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      HeightSpace(40),
-                      AbsenceGrid(modules: Home.absenceModules),
-                      HeightSpace(40),
-                      const Align(
-                        alignment: Alignment.centerRight,
-                        child: LegendCard(),
+                    ],
+                  ),
+                ),
+
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 19.w,
+                      vertical: 16.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF2F7FC),
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Aujourd'huit:",
+                          style: AppStyles.black15w600.copyWith(
+                            fontSize: 20.sp,
+                          ),
+                        ),
+                        HeightSpace(2),
+                        Text(
+                          DateFormat(
+                            "EEEE, dd MMMM",
+                            "fr_FR",
+                          ).format(DateTime.now()),
+                          style: AppStyles.grey16w500,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                HeightSpace(14),
+
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Taux d'absence par module:",
+                      style: AppStyles.black15w700.copyWith(fontSize: 16.sp),
+                    ),
+                  ),
+                ),
+
+                HeightSpace(10),
+
+                Expanded(
+                  child: Stack(
+                    children: [
+                      GridView.builder(
+                        physics: const BouncingScrollPhysics(), // ✅
+                        padding: EdgeInsets.only(
+                          left: 20.w,
+                          right: 20.w,
+                          bottom: 100.h, //
+                        ),
+                        itemCount: modules.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12.w,
+                          mainAxisSpacing: 12.h,
+                          childAspectRatio: 1.2,
+                        ),
+                        itemBuilder: (context, index) {
+                          final module = modules[index];
+                          return ModuleAbsenceCard(
+                            moduleName: module["name"],
+                            totalAbsencePercent: module["total"],
+                            justifiedPercent: module["justified"],
+                          );
+                        },
+                      ),
+                      Positioned(
+                        bottom: 16.h,
+                        right: 20.w,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 10.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10.r),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.08),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _LegendItem(
+                                color: const Color(0xFF9DD4FF),
+                                label: "Total Absences",
+                              ),
+                              SizedBox(height: 6.h),
+                              _LegendItem(
+                                color: const Color(0xFF3796E2),
+                                label: "Absences justifiée",
+                              ),
+                              SizedBox(height: 6.h),
+                              _LegendItem(
+                                color: const Color(0xFFF56764),
+                                label: "3 absences ou plus",
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
-          ),
-        );
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 
-class DateBox extends StatelessWidget {
-  const DateBox({super.key});
-
-  String getFormattedDate() {
-    final now = DateTime.now();
-    final formatter = DateFormat('EEEE, dd MMMM', 'fr_FR');
-    String date = formatter.format(now);
-
-    return date
-        .split(' ')
-        .map((word) => word[0].toUpperCase() + word.substring(1))
-        .join(' ');
-  }
+class _ShimmerCircle extends StatelessWidget {
+  final double radius;
+  const _ShimmerCircle({required this.radius});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xffF2F7FC),
-        borderRadius: BorderRadius.circular(12.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    return ShimmerEffect(
+      baseColor: AppColors.lightGreyColor,
+      highlightColor: AppColors.lightGreyColor,
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: AppColors.lightGreyColor,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Aujourd'hui:",
-            style: AppStyles.blueA20w700.copyWith(
-              color: const Color(0xFF454545),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const HeightSpace(3),
-          Text(getFormattedDate(), style: AppStyles().gradientTextStyle),
-        ],
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final double width;
+  final double height;
+  const _ShimmerBox({required this.width, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerEffect(
+      baseColor: AppColors.lightGreyColor,
+      highlightColor: AppColors.lightGreyColor,
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.grey[300],
+          borderRadius: BorderRadius.circular(4.r),
+        ),
       ),
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _LegendItem({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 14.w,
+          height: 8.h,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(3.r),
+          ),
+        ),
+        WidthSpace(8),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11.sp, color: Colors.black87),
+        ),
+      ],
     );
   }
 }

@@ -1,240 +1,200 @@
-import 'package:animated_snack_bar/animated_snack_bar.dart';
+import 'package:etudiant/core/assets/images.dart';
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
-import 'package:etudiant/core/utils/snack_bar.dart';
-import 'package:etudiant/core/utils/shimmer_box.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
-import 'package:etudiant/features/home/widgets/info_card.dart';
-import 'package:etudiant/features/home/cubit/profile_cubit.dart';
-import 'package:etudiant/features/home/cubit/profile_state.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final String nom;
+  final String prenom;
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<ProfileCubit, ProfileState>(
-      listener: (context, state) {
-        if (state is ProfileErrorState) {
-          ShowSnackBar.showAnimatedSnackDialog(
-            context: context,
-            message: state.error,
-            type: AnimatedSnackBarType.error,
-          );
-        }
-      },
-      builder: (context, state) {
-        bool isLoading = state is ProfileLoadingState;
-        String? userName;
-        String? userPrenom;
-        String? birthDate;
-        String? birthPlace;
-        String? situation;
-        int? groupe;
-        String? photoUrl;
-        Specialite? specialite;
+  final String willayaNaiss;
+  final String dateNaissance;
+  final String situation;
+  final int groupe;
+  final String specialite;
 
-        if (state is ProfileSuccessState) {
-          userName = state.profile.nom;
-          userPrenom = state.profile.prenom;
-          birthDate = state.profile.formattedDate;
-          birthPlace = state.profile.willaya_naiss;
-          situation = state.profile.displaySituation;
-          groupe = state.profile.groupe;
-          photoUrl = state.profile.photoUrl;
-          specialite = parseSpecialite(state.profile.specialite);
-        }
+  const ProfileScreen({
+    super.key,
+    required this.nom,
+    required this.prenom,
 
-        if (isLoading) {
-          return Scaffold(
-            appBar: AppBar(
-              leading: BackButton(color: AppColors.blueColorA),
-              title: Text("Profile", style: AppStyles.blueA20w700),
-              backgroundColor: AppColors.greyColor,
-              elevation: 0,
-              toolbarHeight: 80.h,
-            ),
-            body: const SafeArea(child: ShimmerProfileCard()),
-          );
-        }
+    required this.willayaNaiss,
+    required this.dateNaissance,
+    required this.situation,
+    required this.groupe,
+    required this.specialite,
+  });
 
-        return Scaffold(
-          appBar: AppBar(
-            leading: BackButton(color: AppColors.blueColorA),
-            title: Text("Profile", style: AppStyles.blueA20w700),
-            backgroundColor: AppColors.greyColor,
-            elevation: 0,
-            toolbarHeight: 80.h,
-          ),
-          body: SafeArea(
-            child: _buildProfileContent(
-              userName,
-              userPrenom,
-              birthDate,
-              birthPlace,
-              situation,
-              groupe,
-              specialite,
-              photoUrl,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildProfileContent(
-    String? nom,
-    String? prenom,
-    String? birthDate,
-    String? birthPlace,
-    String? situation,
-    int? groupe,
-    Specialite? specialite,
-    String? photoUrl,
-  ) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          /// Avatar
-          HeightSpace(20),
-          Center(
-            child: ProfileAvatar(
-              width: 120.sp,
-              height: 120.sp,
-              imageUrl: photoUrl,
-            ),
-          ),
-          HeightSpace(20),
-
-          /// Name
-          Text(
-            "$nom $prenom",
-            style: AppStyles.blueA20w700.copyWith(fontSize: 21.sp),
-          ),
-          HeightSpace(40),
-          InfoCard(
-            title:
-                "Ecole superieur en Informatique 08 mai 1945 \n -SIDI BEL ABBES-",
-            textAlign: TextAlign.center,
-          ),
-          HeightSpace(5),
-          InfoCard(
-            title: "Date de naissance",
-            subtitle: birthDate,
-            subtitleIcon: Icons.calendar_month_outlined,
-          ),
-          HeightSpace(5),
-          InfoCard(
-            title: "Place de naissance",
-            subtitle: birthPlace,
-            subtitleIcon: Icons.location_on_outlined,
-          ),
-          HeightSpace(10),
-          LevelSection(
-            situation: situation,
-            groupe: groupe,
-            specialite: specialite,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-enum Specialite { isi, siw, iasd, cyb }
-
-Specialite? parseSpecialite(String? specialite) {
-  if (specialite == null) return null;
-  switch (specialite.toUpperCase()) {
-    case 'ISI':
-      return Specialite.isi;
-    case 'SIW':
-      return Specialite.siw;
-    case 'IASD':
-      return Specialite.iasd;
-    case 'CYB':
-      return Specialite.cyb;
-    default:
-      return null;
-  }
-}
-
-extension SpecialiteName on Specialite {
-  String get label {
-    switch (this) {
-      case Specialite.isi:
-        return "ISI";
-      case Specialite.siw:
-        return "SIW";
-      case Specialite.iasd:
-        return "IASD";
-      case Specialite.cyb:
-        return "CYB";
+  String _formatDate(String raw) {
+    try {
+      final dt = DateTime.parse(raw);
+      return DateFormat("dd-MM-yyyy").format(dt);
+    } catch (_) {
+      return raw;
     }
   }
-}
-
-class LevelSection extends StatelessWidget {
-  final String? situation;
-  final int? groupe;
-  final Specialite? specialite;
-
-  const LevelSection({super.key, this.situation, this.groupe, this.specialite});
 
   @override
   Widget build(BuildContext context) {
-    // Use empty string as fallback to avoid null issues
-    final situationValue = situation ?? "";
-    final groupeValue = groupe ?? 1;
-
-    bool showSpecialite =
-        (situationValue.contains('3CSI') ||
-            situationValue.contains('1CSI') ||
-            situationValue.contains('2CSI')) &&
-        specialite != null;
-
-    return Container(
-      width: 390.w,
-      decoration: BoxDecoration(
-        color: AppColors.lightGreyColor,
-        borderRadius: BorderRadius.circular(16.r),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Profile", style: AppStyles.blueA20w700),
+        centerTitle: true,
+        backgroundColor: AppColors.greyColor,
+        elevation: 0,
+        toolbarHeight: 80.h,
+        automaticallyImplyLeading: true,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+      body: SafeArea(
+        child: Column(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("Niveau: ", style: AppStyles.blue14w700),
-                Text(situationValue, style: AppStyles.grey14w700),
-              ],
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("Groupe: ", style: AppStyles.blue14w700),
-                Text(
-                  groupeValue.toString().padLeft(2, '0'),
-                  style: AppStyles.grey14w700,
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Column(
+                  children: [
+                    HeightSpace(20),
+
+                    CircleAvatar(
+                      radius: 90.r,
+                      backgroundColor: const Color(0xFFE4EEFA),
+
+                      child: Image.asset(Images.profile),
+                    ),
+
+                    HeightSpace(16),
+
+                    Text(
+                      "$prenom $nom",
+                      style: AppStyles.black15w700.copyWith(
+                        fontSize: 18.sp,
+                        color: const Color(0xFF123A7A),
+                      ),
+                    ),
+
+                    HeightSpace(24),
+
+                    _InfoCard(
+                      child: Center(
+                        child: Text(
+                          "Ecole superieur en Informatique 08 mai 1945\n-${willayaNaiss.toUpperCase()}-",
+                          textAlign: TextAlign.center,
+                          style: AppStyles.blueA20w700.copyWith(
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    HeightSpace(19),
+
+                    _InfoCard(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 37.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Date de naissance",
+                              style: AppStyles.blue14w700.copyWith(
+                                color: Color(0xFF1F3352),
+                              ),
+                            ),
+                            HeightSpace(6),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 16.sp,
+                                  color: Colors.grey[600],
+                                ),
+                                WidthSpace(6),
+                                Text(
+                                  _formatDate(dateNaissance),
+                                  style: AppStyles.grey14w700,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    HeightSpace(21),
+
+                    _InfoCard(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 37.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Place de naissance",
+                              style: AppStyles.blue14w700.copyWith(
+                                color: Color(0xFF1F3352),
+                              ),
+                            ),
+                            HeightSpace(6),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.location_city_outlined,
+                                  size: 16.sp,
+                                  color: Colors.grey[600],
+                                ),
+                                WidthSpace(6),
+                                Text(willayaNaiss, style: AppStyles.grey14w700),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    HeightSpace(21),
+
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 14.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF2F7FC),
+                        borderRadius: BorderRadius.circular(14.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.08),
+                            blurRadius: 8,
+                            spreadRadius: 1,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 37.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _InfoChip(label: "Niveau", value: situation),
+
+                            _InfoChip(label: "Groupe", value: "$groupe"),
+
+                            _InfoChip(label: "Spécialité", value: specialite),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    HeightSpace(30),
+                  ],
                 ),
-              ],
-            ),
-            if (showSpecialite)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Spécialité: ", style: AppStyles.blue14w700),
-                  Text(specialite!.label, style: AppStyles.grey14w700),
-                ],
               ),
+            ),
           ],
         ),
       ),
@@ -242,49 +202,48 @@ class LevelSection extends StatelessWidget {
   }
 }
 
-class ProfileAvatar extends StatefulWidget {
-  final String? imageUrl;
-  final double width;
-  final double height;
-
-  const ProfileAvatar({
-    super.key,
-    this.imageUrl,
-    required this.width,
-    required this.height,
-  });
-
-  @override
-  State<ProfileAvatar> createState() => _ProfileAvatarState();
-}
-
-class _ProfileAvatarState extends State<ProfileAvatar> {
-  bool hasError = false;
+class _InfoCard extends StatelessWidget {
+  final Widget child;
+  const _InfoCard({required this.child});
 
   @override
   Widget build(BuildContext context) {
-    // Show network image
-    if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty && !hasError) {
-      return CircleAvatar(
-        radius: widget.width / 2,
-        backgroundColor: AppColors.greyColor,
-        backgroundImage: NetworkImage(widget.imageUrl!),
-        onBackgroundImageError: (exception, stackTrace) {
-          setState(() {
-            hasError = true;
-          });
-        },
-      );
-    }
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF2F7FC),
+        borderRadius: BorderRadius.circular(14.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 8,
+            spreadRadius: 1,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
 
-    // Show default image
-    return CircleAvatar(
-      radius: widget.width / 2,
-      backgroundColor: AppColors.greyColor,
-      child: Icon(
-        Icons.person,
-        size: widget.width * 0.6,
-        color: AppColors.blueColorA,
+class _InfoChip extends StatelessWidget {
+  final String label;
+  final String value;
+  const _InfoChip({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: "$label: ",
+            style: AppStyles.blue14w700.copyWith(color: Color(0xFF1F3352)),
+          ),
+          TextSpan(text: value, style: AppStyles.grey14w700),
+        ],
       ),
     );
   }

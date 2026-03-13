@@ -1,3 +1,4 @@
+import 'package:etudiant/features/home/profile_screen.dart';
 import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
 import 'package:etudiant/features/justificatifs/edit_justification.dart';
@@ -6,7 +7,6 @@ import 'package:etudiant/features/main_screen/main_screen.dart';
 import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
 import 'package:etudiant/features/notifications/notification_details.dart';
 import 'package:etudiant/features/notifications/notifications.dart';
-import 'package:etudiant/features/home/profile_screen.dart';
 import 'package:etudiant/features/settings/change_password.dart';
 import 'package:etudiant/features/settings/contact_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,7 +21,7 @@ import 'package:etudiant/features/auth/otp/otp_code.dart';
 import 'package:etudiant/features/auth/otp/reset_password.dart';
 import 'package:etudiant/features/settings/cubit/change_password_cubit.dart';
 import 'package:etudiant/features/settings/cubit/contact_admin_cubit.dart';
-import 'package:etudiant/features/home/cubit/profile_cubit.dart';
+
 import 'package:etudiant/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
@@ -118,13 +118,21 @@ class RouterGenerator {
         name: AppRoutes.mainScreen,
         builder: (context, state) => MainScreen(),
       ),
+
       GoRoute(
         path: AppRoutes.profileScreen,
         name: AppRoutes.profileScreen,
         builder: (context, state) {
-          return BlocProvider(
-            create: (context) => sl<ProfileCubit>(),
-            child: const ProfileScreen(),
+          final args = state.extra as Map<String, dynamic>;
+          return ProfileScreen(
+            nom: args['nom'],
+            prenom: args['prenom'],
+
+            willayaNaiss: args['willayaNaiss'],
+            dateNaissance: args['dateNaissance'],
+            situation: args['situation'],
+            groupe: args['groupe'],
+            specialite: args['specialite'],
           );
         },
       ),

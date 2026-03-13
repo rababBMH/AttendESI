@@ -2,7 +2,7 @@ import 'package:etudiant/features/home/models/profile_model.dart';
 
 abstract class ProfileState {}
 
-class ProfileInitialState extends ProfileState {}
+class ProfileInitial extends ProfileState {}
 
 class ProfileLoadingState extends ProfileState {}
 

@@ -1,122 +1,110 @@
-import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+class ModuleAbsenceCard extends StatelessWidget {
+  final String moduleName;
+  final double totalAbsencePercent;
+  final double justifiedPercent;
 
-class AbsenceGrid extends StatelessWidget {
-  final List<Map<String, dynamic>> modules;
+  const ModuleAbsenceCard({
+    super.key,
+    required this.moduleName,
+    required this.totalAbsencePercent,
+    required this.justifiedPercent,
+  });
 
-  const AbsenceGrid({super.key, required this.modules});
+  bool get _isDanger => totalAbsencePercent > 50 || justifiedPercent > 50;
+
+  Color get _cardColor =>
+      _isDanger ? const Color(0xFFFEF2F2) : const Color(0xFFE4EEFA);
+
+  Color get _totalBarColor => totalAbsencePercent > 50
+      ? const Color(0xFFF56764)
+      : const Color(0xFF9DD4FF);
+
+  Color get _totalLabelColor => totalAbsencePercent > 50
+      ? const Color(0xFFF56764)
+      : const Color(0xFF9DD4FF);
+
+  Color get _justifiedBarColor =>
+      justifiedPercent > 50 ? const Color(0xFFF56764) : const Color(0xFF3796E2);
+
+  Color get _justifiedLabelColor =>
+      justifiedPercent > 50 ? const Color(0xFFF56764) : const Color(0xFF3796E2);
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 40.h,
-      crossAxisSpacing: 12.w,
-      childAspectRatio: 1.7.r,
-
-      children: modules
-          .map(
-            (module) => AbsenceModuleCard(
-              module: module['module'] as String,
-              justified: module['justified'] as double,
-              unjustified: module['unjustified'] as double,
-            ),
-          )
-          .toList(),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.09),
+            blurRadius: 8,
+            spreadRadius: 1,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HeightSpace(6),
+          Text(moduleName, style: AppStyles.black15w700),
+          HeightSpace(14),
+          _AbsenceBar(
+            percent: totalAbsencePercent,
+            color: _totalBarColor,
+            label: "${totalAbsencePercent.toInt()}%",
+            labelColor: _totalLabelColor,
+          ),
+          HeightSpace(10),
+          _AbsenceBar(
+            percent: justifiedPercent,
+            color: _justifiedBarColor,
+            label: "${justifiedPercent.toInt()}%",
+            labelColor: _justifiedLabelColor,
+          ),
+        ],
+      ),
     );
   }
 }
 
-class AbsenceModuleCard extends StatelessWidget {
-  final String module;
-  final double justified;
-  final double unjustified;
-  const AbsenceModuleCard({
-    super.key,
-    required this.module,
-    required this.justified,
-    required this.unjustified,
+class _AbsenceBar extends StatelessWidget {
+  final double percent;
+  final Color color;
+  final String label;
+  final Color labelColor;
+
+  const _AbsenceBar({
+    required this.percent,
+    required this.color,
+    required this.label,
+    required this.labelColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final double totalAbsence = justified + unjustified;
-    final bool isAtRisk = totalAbsence >= 60 || justified >= 60;
-    return Container(
-      height: 40.h,
-      width: 190.w,
-      padding: EdgeInsets.all(12.r),
-      decoration: BoxDecoration(
-        color: isAtRisk ? Colors.red.shade50 : AppColors.greyColor,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          width: 0.5.w,
-          color: isAtRisk ? AppColors.redColor : AppColors.bleuColorF,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4.r),
+          child: LinearProgressIndicator(
+            value: (percent / 100).clamp(0.0, 1.0),
+            backgroundColor: Colors.white.withOpacity(0.6),
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+            minHeight: 6.h,
+          ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 4,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            module,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 14.sp,
-              color: AppColors.blackColor,
-            ),
-          ),
-
-          HeightSpace(10),
-
-          /// Total Absences (justified + unjustified)
-          LinearProgressIndicator(
-            borderRadius: BorderRadius.circular(13.r),
-            value: totalAbsence / 100,
-            color: totalAbsence >= 60
-                ? AppColors.redColor
-                : AppColors.bleuColorF,
-            backgroundColor: AppColors.whiteGreyColor,
-          ),
-
-          HeightSpace(6),
-          Text(
-            "$totalAbsence %",
-            style: totalAbsence >= 60
-                ? AppStyles.red13w900
-                : AppStyles.blueF13w900,
-          ),
-
-          HeightSpace(8),
-
-          /// Justified Absences
-          LinearProgressIndicator(
-            borderRadius: BorderRadius.circular(13.r),
-            value: justified / 100,
-            color: justified >= 60 ? AppColors.redColor : AppColors.bleuColor2,
-            backgroundColor: AppColors.whiteGreyColor,
-          ),
-          HeightSpace(6),
-
-          Text(
-            "$justified %",
-            style: justified >= 60 ? AppStyles.red13w900 : AppStyles.blue13w900,
-          ),
-        ],
-      ),
+        HeightSpace(6),
+        Text(label, style: AppStyles.blueF13w900.copyWith(color: labelColor)),
+      ],
     );
   }
 }

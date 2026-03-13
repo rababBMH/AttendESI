@@ -13,7 +13,7 @@ import 'package:etudiant/features/auth/login/repo/auth_api.dart';
 import 'package:etudiant/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:etudiant/features/auth/otp/repo/otp_api.dart';
 import 'package:etudiant/features/home/cubit/profile_cubit.dart';
-import 'package:etudiant/features/home/repo/profile_api.dart';
+import 'package:etudiant/features/home/repo/home_repo.dart';
 import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
 import 'package:etudiant/features/justificatifs/repo/justificatis_repo.dart';
@@ -31,15 +31,13 @@ Future<void> setupServiceLocator() async {
 
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
-  sl.registerLazySingleton<ProfileApi>(() => ProfileApi(sl<DioHelper>()));
-  sl.registerLazySingleton<ProfileCubit>(() => ProfileCubit(sl<ProfileApi>()));
+  sl.registerLazySingleton<HomeRepo>(() => HomeRepo(sl<DioHelper>()));
+  sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl()));
   sl.registerLazySingleton<ChangePasswordApi>(
     () => ChangePasswordApi(sl<DioHelper>()),
   );
-  sl.registerLazySingleton<ContactAdminApi>(
-    () => ContactAdminApi(sl<DioHelper>()),
-  );
-  sl.registerLazySingleton<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
+  sl.registerFactory<ContactAdminApi>(() => ContactAdminApi(sl<DioHelper>()));
+  sl.registerFactory<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
   sl.registerLazySingleton<NotificationRepo>(
     () => NotificationRepo(sl<DioHelper>()),
   );
