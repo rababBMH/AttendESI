@@ -44,7 +44,6 @@ class _HeaderCardState extends State<HeaderCard> {
           userName = state.profile.nom;
           userPrenom = state.profile.prenom;
           userGroup = state.profile.groupe.toString().padLeft(2, '0');
-
           photoUrl = state.profile.photoUrl;
         }
 

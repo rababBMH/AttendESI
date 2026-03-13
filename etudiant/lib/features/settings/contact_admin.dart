@@ -99,7 +99,6 @@ class _ContactAdminState extends State<ContactAdmin> {
                       ),
                       HeightSpace(40),
                       Text("  Description:", style: AppStyles.black13w500),
-
                       HeightSpace(9),
                       Fields(
                         title: "Décrire votre situation en détail...",
