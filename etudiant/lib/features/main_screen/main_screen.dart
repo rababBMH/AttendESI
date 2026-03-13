@@ -8,6 +8,7 @@ import 'package:etudiant/features/justificatifs/justificatifs.dart';
 import 'package:etudiant/features/planning/planning_screen.dart';
 import 'package:etudiant/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -20,11 +21,9 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
+
   List<Widget> screens = [
-     BlocProvider(
-      create: (context) => sl<ProfileCubit>(),
-      child:const Home(),
-    ),
+    BlocProvider(create: (context) => sl<ProfileCubit>(), child: const Home()),
     BlocProvider(
       create: (context) => sl<JustificatifsCubit>(),
       child: const Justificatifs(),
@@ -35,7 +34,20 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (currentIndex != 0) {
+          // ✅ Not on home → go to home
+          setState(() {
+            currentIndex = 0;
+          });
+        } else {
+          // ✅ On home → exit app
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
         body: screens[currentIndex],
         bottomNavigationBar: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
@@ -74,6 +86,7 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ],
         ),
+      ),
     );
   }
 }

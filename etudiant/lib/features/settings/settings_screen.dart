@@ -2,7 +2,6 @@ import 'package:etudiant/core/assets/images.dart';
 import 'package:etudiant/core/navigation/app_routes.dart';
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
-import 'package:etudiant/core/utils/secure_storage.dart';
 import 'package:etudiant/core/widgets/Bottons.dart';
 import 'package:etudiant/core/widgets/outlined_bottom.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
@@ -45,9 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 message: state.message,
                 type: AnimatedSnackBarType.success,
               );
-              sl<SecureStorage>().removeaccessToken();
-              sl<SecureStorage>().removerefreshToken();
-              GoRouter.of(context).pushNamed(AppRoutes.login);
+              context.goNamed(AppRoutes.login);
             }
             if (state is LogoutErrorState) {
               ShowSnackBar.showAnimatedSnackDialog(
@@ -58,47 +55,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
             }
           },
           builder: (context, state) {
-           
-            return SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      HeightSpace(20),
-                      Image.asset(
-                        Images.settingsPicture,
-                        width: 300.w,
-                        height: 240.h,
-                      ),
-                      HeightSpace(50),
-                      Bottons(
-                        title: "Changer le mot de passe",
-                        textstyle: AppStyles.white15w700,
-                        onPress: () {
-                          context.pushNamed(AppRoutes.changePassword);
-                        },
-                      ),
-                      HeightSpace(20),
-                      Bottons(
-                        title: "Contacter Admin",
-                        textstyle: AppStyles.white15w700,
-                        onPress: () {
-                          context.pushNamed(AppRoutes.contactAdmin);
-                        },
-                      ),
-                      HeightSpace(110),
-                      myOutlinedBottom(
-                        title: "Deconnexion",
-                        isloading: state is LogoutLoadingState,
-                        onPress: () {
-                          context.read<LogoutCubit>().logout();
-                        },
-                      ),
-                    ],
+            return Padding(
+              padding: EdgeInsets.symmetric(horizontal: 33.w),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          Images.settingsPicture,
+                          width: 300.w,
+                          height: 240.h,
+                        ),
+                        HeightSpace(50),
+                        Bottons(
+                          title: "Changer le mot de passe",
+                          textstyle: AppStyles.white15w700,
+                          onPress: () {
+                            context.pushNamed(AppRoutes.changePassword);
+                          },
+                        ),
+                        HeightSpace(20),
+                        Bottons(
+                          title: "Contacter Admin",
+                          textstyle: AppStyles.white15w700,
+                          onPress: () {
+                            context.pushNamed(AppRoutes.contactAdmin);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 24.h),
+                    child: myOutlinedBottom(
+                      title: "Deconnexion",
+                      isloading: state is LogoutLoadingState,
+                      onPress: () {
+                        context.read<LogoutCubit>().logout();
+                      },
+                    ),
+                  ),
+                ],
               ),
             );
           },

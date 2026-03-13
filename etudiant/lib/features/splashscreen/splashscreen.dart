@@ -1,5 +1,6 @@
 import 'package:etudiant/core/utils/secure_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
@@ -24,7 +25,6 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-
     controller = AnimationController(
       duration: const Duration(seconds: 1, milliseconds: 50),
       vsync: this,
@@ -35,14 +35,15 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> navigation() async {
-    await Future.delayed(Duration(seconds: 3));
-    sl<SecureStorage>().getaccessToken().then((value) {
-      if (value != null && value.isNotEmpty) {
-        context.pushNamed(AppRoutes.mainScreen);
-      } else {
-        context.pushNamed(AppRoutes.login);
-      }
-    });
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return; // ✅ Safety check
+    final value = await sl<SecureStorage>().getaccessToken();
+    if (!mounted) return; // ✅ Safety check after await
+    if (value != null && value.isNotEmpty) {
+      context.goNamed(AppRoutes.mainScreen);
+    } else {
+      context.goNamed(AppRoutes.login);
+    }
   }
 
   @override
@@ -53,12 +54,19 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: Center(
-        child: ScaleTransition(
-          scale: animation,
-          child: SvgPicture.asset(Images.logo, height: 250.h, width: 250.w),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        // ✅ Exit app on back press in splash
+        SystemNavigator.pop();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.whiteColor,
+        body: Center(
+          child: ScaleTransition(
+            scale: animation,
+            child: SvgPicture.asset(Images.logo, height: 250.h, width: 250.w),
+          ),
         ),
       ),
     );

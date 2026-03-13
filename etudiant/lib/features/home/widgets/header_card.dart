@@ -21,12 +21,6 @@ class HeaderCard extends StatefulWidget {
 }
 
 class _HeaderCardState extends State<HeaderCard> {
-   @override
-  void initState() {
-    super.initState();
-    context.read<ProfileCubit>().refreshProfile();
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ProfileCubit, ProfileState>(
@@ -62,7 +56,6 @@ class _HeaderCardState extends State<HeaderCard> {
           children: [
             Row(
               children: [
-                /// Avatar
                 GestureDetector(
                   onTap: () {
                     context.pushNamed(AppRoutes.profileScreen);
@@ -84,7 +77,6 @@ class _HeaderCardState extends State<HeaderCard> {
                 ),
                 WidthSpace(10),
 
-                /// Name + Group
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +93,6 @@ class _HeaderCardState extends State<HeaderCard> {
                   ),
                 ),
 
-                /// Notification
                 IconButton(
                   icon: Icon(
                     MdiIcons.bellOutline,

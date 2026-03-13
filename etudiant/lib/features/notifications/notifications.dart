@@ -6,7 +6,6 @@ import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
 import 'package:etudiant/features/notifications/cubit/notification_state.dart';
 import 'package:etudiant/features/notifications/model/notification_model.dart';
 import 'package:etudiant/features/notifications/widget/aucune_notification.dart';
-
 import 'package:etudiant/features/notifications/widget/notification_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
