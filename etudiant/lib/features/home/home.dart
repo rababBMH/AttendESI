@@ -5,6 +5,8 @@ import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/utils/snack_bar.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
+import 'package:etudiant/features/home/cubit/absence_cubit.dart';
+import 'package:etudiant/features/home/cubit/absence_state.dart';
 import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/home/cubit/profile_state.dart';
 import 'package:etudiant/features/home/widgets/absence_module_card.dart';
@@ -23,31 +25,17 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  final List<Map<String, dynamic>> modules = const [
-    {"name": "SYS", "total": 40.0, "justified": 20.0},
-    {"name": "BDD", "total": 40.0, "justified": 20.0},
-    {"name": "Réseaux 1", "total": 80.0, "justified": 0.0},
-    {"name": "RO", "total": 40.0, "justified": 20.0},
-    {"name": "Anglais 1", "total": 40.0, "justified": 20.0},
-    {"name": "IGL", "total": 100.0, "justified": 80.0},
-    {"name": "Analyse Numérique", "total": 100.0, "justified": 80.0},
-    {"name": "THL", "total": 40.0, "justified": 40.0},
-    {"name": "RO", "total": 40.0, "justified": 20.0},
-    {"name": "Anglais 1", "total": 40.0, "justified": 20.0},
-    {"name": "IGL", "total": 100.0, "justified": 80.0},
-    {"name": "Analyse Numérique", "total": 100.0, "justified": 80.0},
-    {"name": "THL", "total": 40.0, "justified": 40.0},
-    {"name": "THL", "total": 40.0, "justified": 40.0},
-    {"name": "RO", "total": 40.0, "justified": 20.0},
-    {"name": "Anglais 1", "total": 40.0, "justified": 20.0},
-    {"name": "IGL", "total": 100.0, "justified": 80.0},
-    {"name": "Analyse Numérique", "total": 100.0, "justified": 80.0},
-  ];
-
   @override
   void initState() {
     super.initState();
-    context.read<ProfileCubit>().refreshProfile();
+    context
+        .read<ProfileCubit>()
+        .refreshProfile(); // ✅ profile loads once on init
+    context.read<AbsenceCubit>().getAbsences(); // ✅ absences loads once on init
+  }
+
+  Future<void> _refreshAbsences() async {
+    await context.read<AbsenceCubit>().getAbsences();
   }
 
   @override
@@ -80,10 +68,11 @@ class _HomeState extends State<Home> {
                           ? _ShimmerCircle(radius: 24.r)
                           : InkWell(
                               onTap: () {
+                                if (profile == null) return;
                                 context.push(
                                   AppRoutes.profileScreen,
                                   extra: {
-                                    'nom': profile!.nom,
+                                    'nom': profile.nom,
                                     'prenom': profile.prenom,
                                     'willayaNaiss': profile.willayaNaiss,
                                     'dateNaissance': profile.dateNaissance,
@@ -96,7 +85,6 @@ class _HomeState extends State<Home> {
                               child: CircleAvatar(
                                 radius: 24.r,
                                 backgroundColor: const Color(0xFFDDE6F5),
-
                                 child: Image.asset(Images.profile),
                               ),
                             ),
@@ -209,72 +197,129 @@ class _HomeState extends State<Home> {
                 HeightSpace(10),
 
                 Expanded(
-                  child: Stack(
-                    children: [
-                      GridView.builder(
-                        physics: const BouncingScrollPhysics(), // ✅
-                        padding: EdgeInsets.only(
-                          left: 20.w,
-                          right: 20.w,
-                          bottom: 100.h, //
-                        ),
-                        itemCount: modules.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12.w,
-                          mainAxisSpacing: 12.h,
-                          childAspectRatio: 1.2,
-                        ),
-                        itemBuilder: (context, index) {
-                          final module = modules[index];
-                          return ModuleAbsenceCard(
-                            moduleName: module["name"],
-                            totalAbsencePercent: module["total"],
-                            justifiedPercent: module["justified"],
-                          );
-                        },
-                      ),
-                      Positioned(
-                        bottom: 16.h,
-                        right: 20.w,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 14.w,
-                            vertical: 10.h,
+                  child: BlocConsumer<AbsenceCubit, AbsenceState>(
+                    listener: (context, absenceState) {
+                      if (absenceState is AbsenceErrorState) {
+                        ShowSnackBar.showAnimatedSnackDialog(
+                          context: context,
+                          message: absenceState.error,
+                          type: AnimatedSnackBarType.error,
+                        );
+                      }
+                    },
+                    builder: (context, absenceState) {
+                      if (absenceState is AbsenceLoadingState) {
+                        return GridView.builder(
+                          padding: EdgeInsets.only(
+                            left: 20.w,
+                            right: 20.w,
+                            bottom: 100.h,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10.r),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
+                          itemCount: 8,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
+                                childAspectRatio: 1.2,
                               ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _LegendItem(
-                                color: const Color(0xFF9DD4FF),
-                                label: "Total Absences",
+                          itemBuilder: (context, index) {
+                            return ShimmerEffect(
+                              baseColor: AppColors.lightGreyColor,
+                              highlightColor: Colors.grey[100]!,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: AppColors.lightGreyColor,
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
                               ),
-                              SizedBox(height: 6.h),
-                              _LegendItem(
-                                color: const Color(0xFF3796E2),
-                                label: "Absences justifiée",
+                            );
+                          },
+                        );
+                      }
+
+                      final modules = absenceState is AbsenceSuccessState
+                          ? absenceState.modules
+                          : [];
+
+                      return RefreshIndicator(
+                        color: AppColors.blueColorE,
+                        backgroundColor: Colors.white,
+                        onRefresh:
+                            _refreshAbsences, // ✅ pull down = refresh absences
+                        child: Stack(
+                          children: [
+                            GridView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
                               ),
-                              SizedBox(height: 6.h),
-                              _LegendItem(
-                                color: const Color(0xFFF56764),
-                                label: "3 absences ou plus",
+                              padding: EdgeInsets.only(
+                                left: 20.w,
+                                right: 20.w,
+                                bottom: 100.h,
                               ),
-                            ],
-                          ),
+                              itemCount: modules.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 12.w,
+                                    mainAxisSpacing: 12.h,
+                                    childAspectRatio: 1.2,
+                                  ),
+                              itemBuilder: (context, index) {
+                                final module = modules[index];
+                                return ModuleAbsenceCard(
+                                  moduleName: module.matiere,
+                                  totalAbsencePercent: module.tauxTotal,
+                                  justifiedPercent: module.tauxJustifie,
+                                );
+                              },
+                            ),
+
+                            Positioned(
+                              bottom: 16.h,
+                              right: 20.w,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 14.w,
+                                  vertical: 10.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10.r),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.08),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _LegendItem(
+                                      color: const Color(0xFF9DD4FF),
+                                      label: "Total Absences",
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    _LegendItem(
+                                      color: const Color(0xFF3796E2),
+                                      label: "Absences justifiée",
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    _LegendItem(
+                                      color: const Color(0xFFF56764),
+                                      label: "3 absences ou plus",
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
               ],
@@ -303,6 +348,7 @@ class _ShimmerCircle extends StatelessWidget {
   }
 }
 
+// ── Shimmer box ────────────────────────────────────────────────────────────────
 class _ShimmerBox extends StatelessWidget {
   final double width;
   final double height;

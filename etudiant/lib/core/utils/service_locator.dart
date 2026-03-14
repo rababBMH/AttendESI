@@ -1,4 +1,5 @@
 import 'package:etudiant/core/navigation/router_generator.dart';
+import 'package:etudiant/features/home/cubit/absence_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
 import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
 import 'package:etudiant/features/notifications/repo/notification_repo.dart';
@@ -46,11 +47,9 @@ Future<void> setupServiceLocator() async {
   sl.registerLazySingleton<JustificatifsRepo>(
     () => JustificatifsRepo(sl<DioHelper>()),
   );
-  sl.registerLazySingleton<PlanningRepo>(
-    () => PlanningRepo(sl<DioHelper>()),
-  );
+  sl.registerLazySingleton<PlanningRepo>(() => PlanningRepo(sl<DioHelper>()));
 
-sl.registerFactory<PlanningCubit>(() => PlanningCubit(sl()));
+  sl.registerFactory<PlanningCubit>(() => PlanningCubit(sl()));
 
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
@@ -62,4 +61,5 @@ sl.registerFactory<PlanningCubit>(() => PlanningCubit(sl()));
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
   sl.registerFactory<UpdateCubit>(() => UpdateCubit(sl()));
   sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl()));
+  sl.registerFactory<AbsenceCubit>(() => AbsenceCubit(sl()));
 }

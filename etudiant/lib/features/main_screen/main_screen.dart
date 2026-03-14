@@ -1,6 +1,7 @@
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/utils/service_locator.dart';
+import 'package:etudiant/features/home/cubit/absence_cubit.dart';
 import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/home/home.dart';
 import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
@@ -24,30 +25,33 @@ class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
 
   List<Widget> screens = [
-    BlocProvider(create: (context) => sl<ProfileCubit>(), child: const Home()),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => sl<ProfileCubit>()),
+        BlocProvider(create: (context) => sl<AbsenceCubit>()..getAbsences()),
+      ],
+      child: const Home(),
+    ),
     BlocProvider(
       create: (context) => sl<JustificatifsCubit>(),
       child: const Justificatifs(),
     ),
-     BlocProvider(
+    BlocProvider(
       create: (context) => sl<PlanningCubit>(),
       child: const PlanningScreen(),
     ),
     SettingsScreen(),
   ];
-
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (currentIndex != 0) {
-          // ✅ Not on home → go to home
           setState(() {
             currentIndex = 0;
           });
         } else {
-          // ✅ On home → exit app
           SystemNavigator.pop();
         }
       },

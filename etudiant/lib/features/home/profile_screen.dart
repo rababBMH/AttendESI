@@ -4,13 +4,12 @@ import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
+
 import 'package:intl/intl.dart';
 
 class ProfileScreen extends StatelessWidget {
   final String nom;
   final String prenom;
-
   final String willayaNaiss;
   final String dateNaissance;
   final String situation;
