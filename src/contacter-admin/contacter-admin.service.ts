@@ -23,6 +23,25 @@ async createRequest(dto: CreateContacterAdminDto, authId: string) {
       senderName: student ? `${student.prenom} ${student.nom}` : 'Étudiant Inconnu',
       authId: authId,
       createdAt: new Date(),
+      role : "Etudiant"
+    },
+  });
+}
+async createProfRequest(dto: CreateContacterAdminDto, authId: string) {
+ 
+  const prof = await this.prisma.professeur.findUnique({
+    where: { auth_id: authId },
+    select: { nom: true, prenom: true}
+  });
+
+  return await this.prisma.contact_admin.create({
+    data: {
+      sujet: dto.sujet,
+      description: dto.description,
+      senderName: prof ? `${prof.prenom} ${prof.nom}` : 'Prof Inconnu',
+      authId: authId,
+      createdAt: new Date(),
+      role : "Prof"
     },
   });
 }

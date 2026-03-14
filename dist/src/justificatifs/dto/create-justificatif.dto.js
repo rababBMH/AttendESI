@@ -17,7 +17,6 @@ class CreateJustificatifDto {
     dateAbsence;
     typeJustification;
     raison;
-    status;
 }
 exports.CreateJustificatifDto = CreateJustificatifDto;
 __decorate([
@@ -48,16 +47,6 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateJustificatifDto.prototype, "raison", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({
-        example: 'EN_ATTENTE',
-        default: 'EN_ATTENTE',
-        description: 'Le statut initial du justificatif'
-    }),
-    (0, class_validator_1.IsNotEmpty)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], CreateJustificatifDto.prototype, "status", void 0);
 class UpdateJustificatifDto extends (CreateJustificatifDto) {
 }
 exports.UpdateJustificatifDto = UpdateJustificatifDto;

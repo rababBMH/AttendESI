@@ -35,7 +35,7 @@ export class JustificatifsController {
         dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
         typeJustification: { type: 'string', example: 'Médical' },
         raison: { type: 'string', example: 'Grippe sévère' },
-        status: { type: 'string', example: 'EN_ATTENTE' }
+        //status: { type: 'string', example: 'EN_ATTENTE' }
       },
     },
   })
@@ -54,15 +54,34 @@ export class JustificatifsController {
 @Patch(':id')
 @UseGuards(SupabaseAuthGuard)
 @ApiBearerAuth()
+@UseInterceptors(FileInterceptor('file'))
+@ApiConsumes('multipart/form-data') 
 @ApiOperation({ summary: 'Modifier un justificatif' })
 @ApiResponse({ status: 200, description: 'Justificatif modifié avec succès.' })
 @ApiResponse({ status: 401, description: 'Non autorisé.' })
+@ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+      properties: {
+        file: { type: 'string', format: 'binary' }, 
+        matiere: { type: 'string', example: 'Networking' },
+        dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+        typeJustification: { type: 'string', example: 'Médical' },
+        raison: { type: 'string', example: 'Grippe sévère' },
+        //status: { type: 'string', example: 'EN_ATTENTE' }
+      },
+    },
+  })
 async update(
   @Param('id') id: string,
   @Body() dto: UpdateJustificatifDto,
+  @UploadedFile() file: Express.Multer.File,
   @Req() req: any
+  
 ) {
-  return this.justificatifsService.updateJustificatif(+id, dto, req.user.id);
+   const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
+  return this.justificatifsService.updateJustificatif(+id, dto, req.user.id,fileUrl);
 }
 
 @Delete(':id')

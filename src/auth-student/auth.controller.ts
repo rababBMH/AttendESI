@@ -27,6 +27,7 @@ async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
 }
 ///LOGOUT STUDENT
   @UseGuards(SupabaseAuthGuard) 
+  @ApiBearerAuth()
   @Post('logOut')
   @ApiOperation({ summary: 'Déconnexion de l\'utilisateur actuel' })
   @ApiResponse({ status: 200, description: 'Déconnexion réussie' })

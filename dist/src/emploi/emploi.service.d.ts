@@ -8,7 +8,7 @@ export declare class EmploiService {
     private mapDayToNumber;
     getStudentSchedule(studentId: string): Promise<{
         id: number;
-        jour: number;
+        jour: string;
         heureDebut: Date;
         heureFin: Date;
         salle: string;
@@ -38,5 +38,18 @@ export declare class EmploiService {
         salle: string;
         type: string;
         nomMatiere: string;
+    }[]>;
+    getProfessorSchedule(authId: string): Promise<{
+        id: number;
+        jourNom: any;
+        jourIndex: string;
+        heureDebut: Date;
+        heureFin: Date;
+        salle: string;
+        typeSeance: string;
+        situation: string;
+        specialite: string;
+        nomMatiere: string;
+        nomCompletProf: string;
     }[]>;
 }

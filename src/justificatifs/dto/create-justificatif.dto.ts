@@ -26,13 +26,13 @@ export class CreateJustificatifDto {
   @IsString()
   raison: string;
 
-  @ApiProperty({ 
-    example: 'EN_ATTENTE', 
-    default: 'EN_ATTENTE',
-    description: 'Le statut initial du justificatif' 
-  })
-  @IsNotEmpty()
-  @IsString()
-  status: string;
+  // @ApiProperty({ 
+  //   example: 'EN_ATTENTE', 
+  //   default: 'EN_ATTENTE',
+  //   description: 'Le statut initial du justificatif' 
+  // })
+  // @IsNotEmpty()
+  // @IsString()
+  // status: string;
 }
 export class UpdateJustificatifDto extends (CreateJustificatifDto) {}

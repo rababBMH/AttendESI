@@ -19,7 +19,7 @@ export class EmploiService {
     
 const formattedData = rawData.map((row: any) => ({
   
-  jour: this.mapDayToNumber(row.Jour),
+  jour: row.Jour ? String(row.Jour).trim() : 'Dimanche',
   heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
   heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
   salle: row.Salle.toString(),
@@ -147,7 +147,7 @@ async importExamsFromExcel(file: Express.Multer.File) {
   
   const formattedExams = rawData.map((row: any) => {
     let examDate: Date;
-
+    
     
     if (row.Date instanceof Date) {
       
@@ -179,7 +179,8 @@ async importExamsFromExcel(file: Express.Multer.File) {
       specialite: row.Specialite || null,
       matiereId: parseInt(row.MatiereId),
     };
-  });
+  }); 
+  
 
   return await this.prisma.examen.createMany({
     data: formattedExams,
@@ -290,6 +291,52 @@ async getStudentExamsRemplacement(studentId: string) {
   }));
 }
 
-  
+/////////emploi de prof////////
+async getProfessorSchedule(authId: string) {
+
+  const professor = await this.prisma.professeur.findUnique({
+    where: { auth_id: authId },
+    select: { id_prof: true, nom: true, prenom: true }
+  });
+
+  if (!professor) {
+    throw new NotFoundException("Enseignant non trouvé pour cet identifiant.");
+  }
+
+ 
+  const schedule = await this.prisma.emploi_du_temps.findMany({
+    where: {
+      professeurId: professor.id_prof
+    },
+    include: {
+      matiere: {
+        select: {
+          nom_matiere: true,
+        }
+      }
+    },
+    orderBy: [
+      { jour: 'asc' }, // الترتيب حسب اليوم
+      { heureDebut: 'asc' } // ثم حسب وقت البداية
+    ]
+  });
+
+
+  const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
+
+  return schedule.map(item => ({
+    id: item.id,
+    jourNom: dayNames[item.jour] || 'Inconnu',
+    jourIndex: item.jour,
+    heureDebut: item.heureDebut,
+    heureFin: item.heureFin,
+    salle: item.salle,
+    typeSeance: item.typeSeance,
+    situation: item.situation,
+    specialite: item.specialite,
+    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+    nomCompletProf: `${professor.nom} ${professor.prenom}`
+  }));
+}
 }
 

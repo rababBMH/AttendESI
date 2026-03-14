@@ -39,6 +39,23 @@ let GetProfileService = class GetProfileService {
         }
         return student;
     }
+    async getProfProfile(authId) {
+        const prof = await this.prisma.professeur.findUnique({
+            where: { auth_id: authId },
+            select: {
+                nom: true,
+                prenom: true,
+                photo_url: true,
+                willaya_naiss: true,
+                date_naissance: true,
+                description: true,
+            },
+        });
+        if (!prof) {
+            throw new common_1.NotFoundException('Étudiant non trouvé dans la base de données');
+        }
+        return prof;
+    }
 };
 exports.GetProfileService = GetProfileService;
 exports.GetProfileService = GetProfileService = __decorate([

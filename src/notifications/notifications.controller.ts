@@ -9,15 +9,15 @@ import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
-  @Post('send')
-  @ApiBearerAuth()
-  @ApiResponse({ status: 201, description: 'Notification envoyée avec succès.' })
-  @ApiResponse({ status: 401, description: 'Non autorisé.' })
-  @UseGuards(SupabaseAuthGuard) 
-  async create(@Body() createDto: CreateNotificationDto, @Req() req) {
-    const authId = req.user.id;
-    return this.notificationsService.sendNotification(createDto, authId );
-  }
+  // @Post('send')
+  // @ApiBearerAuth()
+  // @ApiResponse({ status: 201, description: 'Notification envoyée avec succès.' })
+  // @ApiResponse({ status: 401, description: 'Non autorisé.' })
+  // @UseGuards(SupabaseAuthGuard) 
+  // async create(@Body() createDto: CreateNotificationDto, @Req() req) {
+  //   const authId = req.user.id;
+  //   return this.notificationsService.sendNotification(createDto, authId );
+  // }
 
   @Get('my-inbox')
   @ApiBearerAuth()

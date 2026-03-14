@@ -4,6 +4,16 @@ export declare class ContacterAdminController {
     private readonly contacterAdminService;
     constructor(contacterAdminService: ContacterAdminService);
     sendToAdmin(dto: CreateContacterAdminDto, req: any): Promise<{
+        role: string;
+        description: string;
+        id: number;
+        createdAt: Date;
+        sujet: string;
+        senderName: string;
+        authId: string;
+    }>;
+    sendToProfAdmin(dto: CreateContacterAdminDto, req: any): Promise<{
+        role: string;
         description: string;
         id: number;
         createdAt: Date;

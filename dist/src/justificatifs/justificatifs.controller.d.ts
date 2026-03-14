@@ -14,19 +14,19 @@ export declare class JustificatifsController {
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        status: string;
         fileUrl: string;
+        status: string;
         studentAuthId: string;
     }>;
-    update(id: string, dto: UpdateJustificatifDto, req: any): Promise<{
+    update(id: string, dto: UpdateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
         matiere: string;
         id: number;
         createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        status: string;
         fileUrl: string;
+        status: string;
         studentAuthId: string;
     }>;
     remove(id: string, req: any): Promise<{
@@ -36,8 +36,8 @@ export declare class JustificatifsController {
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
-        status: string;
         fileUrl: string;
+        status: string;
         studentAuthId: string;
     }>;
     getMyJustificatifs(req: any): Promise<{
@@ -56,5 +56,6 @@ export declare class JustificatifsController {
         nom_matiere: string;
         coefficient: number;
         nombre_exclus: number;
+        professors_auth_ids: string[];
     }[]>;
 }

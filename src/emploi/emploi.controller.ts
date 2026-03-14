@@ -92,6 +92,16 @@ export class EmploiController {
   async getMyExamsRemplacement(@Req() req: any) {
     return await this.emploiService.getStudentExamsRemplacement(req.user.id);
   }
+
+  @Get('enseignant/mon-emploi')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Récupérer l\'emploi du temps de l\'enseignant connecté' })
+  @ApiResponse({ status: 200, description: 'Emploi du temps récupéré avec succès.' })
+  @ApiResponse({ status: 404, description: 'Enseignant non trouvé.' })
+  async getProfessorSchedule(@Req() req) {
+  return this.emploiService.getProfessorSchedule(req.user.id);
+}
 }
 
 

@@ -46,7 +46,7 @@ export class JustificatifsService {
     );
   }
 
-  // الدالة الأولى: للرفع فقط (تأخذ مدخلين)
+
   async uploadFileToStorage(file: Express.Multer.File, bucket: string): Promise<string> {
     const fileExt = file.originalname.split('.').pop();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
@@ -70,7 +70,7 @@ export class JustificatifsService {
         dateAbsence: new Date(dto.dateAbsence),
         typeJustification: dto.typeJustification,
         raison: dto.raison,
-        status: "EN_ATTENTE",
+        status: "En Attente",
         fileUrl: fileUrl,
         studentAuthId: authId, 
       },
@@ -82,7 +82,7 @@ export class JustificatifsService {
 
 // src/justificatifs/justificatifs.service.ts
 
-async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string) {
+async updateJustificatif(id: number, dto: any, authId: string,fileUrl: string,) {
   
   const justificatif = await this.prisma.justificatif.findFirst({
     where: { id, studentAuthId: authId }, 
@@ -99,6 +99,8 @@ async updateJustificatif(id: number, dto: UpdateJustificatifDto, authId: string)
       raison: dto.raison,
       typeJustification: dto.typeJustification, 
       dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+      status:"En Attente",
+      fileUrl:fileUrl
     },
   });
 }

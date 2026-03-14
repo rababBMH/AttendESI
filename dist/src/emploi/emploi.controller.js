@@ -42,6 +42,9 @@ let EmploiController = class EmploiController {
     async getMyExamsRemplacement(req) {
         return await this.emploiService.getStudentExamsRemplacement(req.user.id);
     }
+    async getProfessorSchedule(req) {
+        return this.emploiService.getProfessorSchedule(req.user.id);
+    }
 };
 exports.EmploiController = EmploiController;
 __decorate([
@@ -138,6 +141,18 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], EmploiController.prototype, "getMyExamsRemplacement", null);
+__decorate([
+    (0, common_1.Get)('enseignant/mon-emploi'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer l\'emploi du temps de l\'enseignant connecté' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Emploi du temps récupéré avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Enseignant non trouvé.' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "getProfessorSchedule", null);
 exports.EmploiController = EmploiController = __decorate([
     (0, swagger_1.ApiTags)('Emploi du Temps'),
     (0, common_1.Controller)('emploi'),

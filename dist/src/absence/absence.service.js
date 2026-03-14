@@ -20,33 +20,51 @@ let AbsenceService = class AbsenceService {
     async getAccueil(authId) {
         const student = await this.prisma.etudiant.findUnique({
             where: { auth_id: authId },
-            select: { nom: true, prenom: true, groupe: true },
+            select: {
+                nom: true,
+                prenom: true,
+                groupe: true,
+                situation: true,
+                specialite: true
+            },
         });
         if (!student)
             throw new common_1.NotFoundException('Étudiant non trouvé');
         const today = new Date();
         const jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-        const mois = [
-            'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-            'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
-        ];
+        const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
         const dateFormatted = `${jours[today.getDay()]}, ${today.getDate()} ${mois[today.getMonth()]}`;
-        const absences = await this.prisma.absence.findMany({
-            where: { authId },
-            include: {
-                matiere: true,
-            },
-        });
-        const justificatifs = await this.prisma.justificatif.findMany({
-            where: { studentAuthId: authId, status: 'ACCEPTE' },
-        });
-        const matieresMap = new Map();
-        absences.forEach((abs) => {
-            if (!matieresMap.has(abs.matiereId)) {
-                matieresMap.set(abs.matiereId, abs.matiere);
+        const allMatieres = await this.prisma.matiere.findMany({
+            where: {
+                situation: student.situation,
+                OR: [
+                    {
+                        specialite: {
+                            has: student.specialite
+                        }
+                    },
+                    {
+                        specialite: {
+                            isEmpty: true
+                        }
+                    },
+                    {
+                        specialite: {
+                            equals: []
+                        }
+                    }
+                ]
             }
         });
-        const taux_absence_par_module = Array.from(matieresMap.values()).map((matiere) => {
+        const [absences, justificatifs] = await Promise.all([
+            this.prisma.absence.findMany({ where: {
+                    authId: {
+                        has: authId
+                    }
+                } }),
+            this.prisma.justificatif.findMany({ where: { studentAuthId: authId, status: 'Valide' } })
+        ]);
+        const taux_absence_par_module = allMatieres.map((matiere) => {
             const absencesMatiere = absences.filter((a) => a.matiereId === matiere.id);
             const justifiesMatiere = justificatifs.filter((j) => j.matiere === matiere.nom_matiere);
             const totalAbsences = absencesMatiere.length;
@@ -73,106 +91,174 @@ let AbsenceService = class AbsenceService {
             taux_absence_par_module,
         };
     }
-    async getNiveaux() {
-        const etudiants = await this.prisma.etudiant.findMany({
-            select: { specialite: true },
-            distinct: ['specialite'],
-            where: { specialite: { not: null } },
-        });
-        console.log('niveaux trouvés:', etudiants);
-        return etudiants.map((e) => e.specialite);
-    }
-    async getGroupesByNiveau(niveau) {
-        const niveauDecoded = decodeURIComponent(niveau).trim();
-        console.log('niveau decoded:', niveauDecoded);
-        const groupes = await this.prisma.etudiant.findMany({
-            select: { groupe: true },
-            distinct: ['groupe'],
+    async getNiveaux(profAuthId) {
+        const matieres = await this.prisma.matiere.findMany({
             where: {
-                specialite: {
+                professors_auth_ids: {
+                    has: profAuthId,
+                },
+            },
+            select: {
+                situation: true,
+                specialite: true,
+            },
+        });
+        const results = [];
+        matieres.forEach(m => {
+            if (m.situation)
+                results.push(m.situation);
+            if (m.specialite && m.specialite.length > 0) {
+                results.push(...m.specialite);
+            }
+        });
+        const uniqueNiveaux = [...new Set(results)].filter(val => val && val.trim() !== "");
+        console.log('Niveaux/Spécialités uniques pour le prof:', uniqueNiveaux);
+        return uniqueNiveaux;
+    }
+    async getGroupesByNiveau(niveau, specialite) {
+        const niveauDecoded = decodeURIComponent(niveau).trim();
+        const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
+        console.log(`Recherche groupes pour Niveau: ${niveauDecoded}, Spécialité: ${specialiteDecoded}`);
+        const groupes = await this.prisma.etudiant.findMany({
+            where: {
+                situation: {
                     equals: niveauDecoded,
                     mode: 'insensitive',
                 },
+                specialite: specialiteDecoded
+                    ? { equals: specialiteDecoded, mode: 'insensitive' }
+                    : { equals: null },
             },
-            orderBy: { groupe: 'asc' },
+            select: {
+                groupe: true,
+            },
+            distinct: ['groupe'],
+            orderBy: {
+                groupe: 'asc',
+            },
         });
-        console.log('groupes:', groupes);
-        return groupes.map((e) => e.groupe);
+        const result = groupes.map((e) => e.groupe).filter((g) => g !== null);
+        console.log('Groupes uniques trouvés :', result);
+        return result;
     }
-    async getMatieresByGroupe(groupe) {
-        const etudiant = await this.prisma.etudiant.findFirst({
-            where: { groupe },
-            select: { specialite: true },
-        });
-        console.log('specialite etudiant:', etudiant?.specialite);
-        if (!etudiant?.specialite)
-            return [];
-        return this.prisma.matiere.findMany({
+    async getMatieresByNiveauGroupAndProf(niveau, specialite, groupe, profAuthId) {
+        const niveauDecoded = decodeURIComponent(niveau).trim();
+        const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
+        return await this.prisma.matiere.findMany({
             where: {
-                specialite: { has: etudiant.specialite },
+                professors_auth_ids: { has: profAuthId },
+                situation: { equals: niveauDecoded, mode: 'insensitive' },
+                ...(specialiteDecoded
+                    ? { specialite: { has: specialiteDecoded } }
+                    : {
+                        OR: [
+                            { specialite: { equals: [] } },
+                            { specialite: { equals: null } }
+                        ]
+                    }),
+                emploisDuTemps: {
+                    some: {
+                        groupe: { equals: groupe },
+                    }
+                }
             },
             select: { id: true, nom_matiere: true },
+            distinct: ['id'],
             orderBy: { nom_matiere: 'asc' },
         });
     }
-    async getEtudiantsByGroupe(groupe) {
+    async getEtudiantsAppel(niveau, specialite, groupe) {
+        const niveauDecoded = decodeURIComponent(niveau).trim();
+        const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
         return this.prisma.etudiant.findMany({
-            where: { groupe },
+            where: {
+                situation: {
+                    equals: niveauDecoded,
+                    mode: 'insensitive',
+                },
+                specialite: specialiteDecoded
+                    ? { equals: specialiteDecoded, mode: 'insensitive' }
+                    : { equals: null },
+                groupe: groupe,
+            },
             select: {
                 id: true,
                 nom: true,
                 prenom: true,
                 auth_id: true,
                 specialite: true,
+                situation: true,
                 groupe: true,
             },
-            orderBy: { nom: 'asc' },
+            orderBy: [
+                { nom: 'asc' },
+                { prenom: 'asc' }
+            ],
         });
     }
-    async marquerAbsences(dto, absences) {
-        const absents = absences.filter((a) => !a.present);
-        const created = await Promise.all(absents.map((a) => this.prisma.absence.create({
-            data: {
-                matiereId: dto.matiereId,
-                dateAbsence: new Date(dto.dateAbsence),
-                authId: a.authId,
-            },
-        })));
-        return {
-            message: `${created.length} absence(s) enregistrée(s)`,
-            absences: created,
-        };
-    }
-    async getListeAbsencesParGroupe(groupe, matiereId) {
-        const etudiants = await this.prisma.etudiant.findMany({
-            where: { groupe },
-            select: { id: true, nom: true, prenom: true, auth_id: true },
-            orderBy: { nom: 'asc' },
-        });
-        return Promise.all(etudiants.map(async (etudiant) => {
-            const totalAbsences = await this.prisma.absence.count({
-                where: { authId: etudiant.auth_id, matiereId },
-            });
-            const matiere = await this.prisma.matiere.findUnique({
-                where: { id: matiereId },
-                select: { nom_matiere: true },
-            });
-            const absencesJustifiees = await this.prisma.justificatif.count({
+    async marquerAbsences(matiereId, dateStr, absentsAuthIds) {
+        const dateAbsence = new Date(dateStr);
+        return await this.prisma.$transaction(async (tx) => {
+            await tx.absence.deleteMany({
                 where: {
-                    studentAuthId: etudiant.auth_id,
-                    matiere: matiere?.nom_matiere,
-                    status: 'ACCEPTE',
-                },
+                    matiereId: matiereId,
+                    dateAbsence: dateAbsence,
+                }
             });
+            if (absentsAuthIds && absentsAuthIds.length > 0) {
+                const records = absentsAuthIds.map(id => ({
+                    matiereId: matiereId,
+                    dateAbsence: dateAbsence,
+                    authId: [id]
+                }));
+                return await tx.absence.createMany({
+                    data: records,
+                    skipDuplicates: true
+                });
+            }
+            return { count: 0 };
+        });
+    }
+    async getEtudiantsAvecStatistiques(niveau, specialite, groupe, matiereId) {
+        const niveauDecoded = decodeURIComponent(niveau).trim();
+        const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
+        const etudiants = await this.prisma.etudiant.findMany({
+            where: {
+                situation: { equals: niveauDecoded, mode: 'insensitive' },
+                specialite: specialiteDecoded ? { equals: specialiteDecoded, mode: 'insensitive' } : { equals: null },
+                groupe: groupe,
+            },
+            include: {
+                absences: {
+                    where: { matiereId: matiereId }
+                }
+            },
+            orderBy: [{ nom: 'asc' }],
+        });
+        const matiere = await this.prisma.matiere.findUnique({
+            where: { id: matiereId },
+            select: { nom_matiere: true }
+        });
+        const justificatifs = await this.prisma.justificatif.findMany({
+            where: {
+                status: 'Valide',
+                matiere: matiere?.nom_matiere
+            }
+        });
+        return etudiants.map(etudiant => {
+            const studentAbsences = etudiant.absences || [];
+            const totalAbsences = studentAbsences.length;
+            const absencesJustifiees = studentAbsences.filter(absence => {
+                return justificatifs.some(j => j.studentAuthId === etudiant.auth_id &&
+                    new Date(j.dateAbsence).toDateString() === new Date(absence.dateAbsence).toDateString());
+            }).length;
             return {
-                id: etudiant.id,
-                nom: etudiant.nom,
-                prenom: etudiant.prenom,
                 auth_id: etudiant.auth_id,
-                total_absences: totalAbsences,
-                absences_justifiees: absencesJustifiees,
+                nom_complet: `${etudiant.nom} ${etudiant.prenom}`,
+                totalAbsences: totalAbsences,
+                absencesJustifiees: absencesJustifiees,
             };
-        }));
+        });
     }
     async modifierAbsence(id, dto) {
         const a = await this.prisma.absence.findUnique({ where: { id } });

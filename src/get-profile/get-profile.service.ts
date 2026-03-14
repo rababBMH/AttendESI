@@ -28,5 +28,26 @@ async getStudentProfile(authId: string) {
 
   return student;
 }
+
+async getProfProfile(authId: string) {
+  const prof = await this.prisma.professeur.findUnique({
+    where: { auth_id: authId }, 
+    select: {
+      nom: true,
+      prenom: true,
+      photo_url: true,
+      willaya_naiss: true,
+      date_naissance: true,
+      description: true,
+      
+    },
+  });
+
+  if (!prof) {
+    throw new NotFoundException('Étudiant non trouvé dans la base de données');
+  }
+
+  return prof;
+}
 }
 
