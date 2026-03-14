@@ -60,7 +60,7 @@ let EmploiService = class EmploiService {
         const worksheet = workbook.Sheets[sheetName];
         const rawData = xlsx.utils.sheet_to_json(worksheet);
         const formattedData = rawData.map((row) => ({
-            jour: this.mapDayToNumber(row.Jour),
+            jour: row.Jour ? String(row.Jour).trim() : 'Dimanche',
             heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
             heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
             salle: row.Salle.toString(),

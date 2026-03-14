@@ -19,7 +19,7 @@ export class EmploiService {
     
 const formattedData = rawData.map((row: any) => ({
   
-  jour: this.mapDayToNumber(row.Jour),
+  jour: row.Jour ? String(row.Jour).trim() : 'Dimanche',
   heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
   heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
   salle: row.Salle.toString(),
@@ -147,7 +147,7 @@ async importExamsFromExcel(file: Express.Multer.File) {
   
   const formattedExams = rawData.map((row: any) => {
     let examDate: Date;
-
+    
     
     if (row.Date instanceof Date) {
       
@@ -179,7 +179,8 @@ async importExamsFromExcel(file: Express.Multer.File) {
       specialite: row.Specialite || null,
       matiereId: parseInt(row.MatiereId),
     };
-  });
+  }); 
+  
 
   return await this.prisma.examen.createMany({
     data: formattedExams,

@@ -1,5 +1,5 @@
 import { AbsenceService } from './absence.service';
-import { CreateAbsenceDto, MarquerAbsencesBody } from './dto/create-absence.dto';
+import { CreateAbsenceDto } from './dto/create-absence.dto';
 export declare class AbsenceController {
     private readonly absenceService;
     constructor(absenceService: AbsenceService);
@@ -11,7 +11,7 @@ export declare class AbsenceController {
         };
         date_aujourdhui: string;
         taux_absence_par_module: {
-            matiere: any;
+            matiere: string;
             total_absences: number;
             absences_justifiees: number;
             taux_total: number;
@@ -19,41 +19,35 @@ export declare class AbsenceController {
             critique: boolean;
         }[];
     }>;
-    getNiveaux(): Promise<string[]>;
-    getGroupes(niveau: string): Promise<number[]>;
-    getMatieres(groupe: number): Promise<{
+    getNiveaux(req: any): Promise<string[]>;
+    getGroupes(niveau: string, specialite?: string): Promise<number[]>;
+    getMatieres(niveau: string, specialite: string, groupe: string, req: any): Promise<{
         id: number;
         nom_matiere: string;
     }[]>;
-    getEtudiants(groupe: number): Promise<{
+    getEtudiants(niveau: string, specialite: string, groupe: string): Promise<{
         id: number;
         auth_id: string;
         nom: string;
         prenom: string;
+        situation: string;
         groupe: number;
         specialite: string;
     }[]>;
-    getListe(groupe: number, matiereId: number): Promise<{
-        id: number;
-        nom: string;
-        prenom: string;
+    getListe(niveau: string, specialite: string, groupe: string, matiereId: string): Promise<{
         auth_id: string;
-        total_absences: number;
-        absences_justifiees: number;
+        nom_complet: string;
+        totalAbsences: number;
+        absencesJustifiees: number;
     }[]>;
-    marquer(body: MarquerAbsencesBody): Promise<{
+    marquer(body: any): Promise<{
         message: string;
-        absences: {
-            id: number;
-            authId: string;
-            dateAbsence: Date;
-            matiereId: number;
-        }[];
+        count: number;
     }>;
     modifier(id: number, dto: Partial<CreateAbsenceDto>): Promise<{
         id: number;
-        authId: string;
         dateAbsence: Date;
+        authId: string[];
         matiereId: number;
     }>;
 }

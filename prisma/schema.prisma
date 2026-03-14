@@ -82,6 +82,7 @@ model Matiere {
   coefficient Int      @default(1)
   situation   String
   nombre_exclus Int       @default(5)
+  professors_auth_ids  String[] @default([])
   specialite  String[] @default([])
   professeurs professeur[] 
   emploisDuTemps  emploi_du_temps[]
@@ -133,7 +134,7 @@ model Justificatif {
 }
 model emploi_du_temps {
   id          Int      @id @default(autoincrement())
-  jour        Int      
+  jour        String      
   heureDebut  DateTime  
   heureFin    DateTime   
   typeSeance  String 
@@ -168,7 +169,7 @@ model Examen {
 model absence {
   id           Int      @id @default(autoincrement())
   dateAbsence  DateTime @default(now()) @map("date_absence")
-  authId       String   @map("auth_id")
+  authId       String[]  @map("auth_id")
   etudiant     etudiant @relation(fields: [authId], references: [auth_id], onDelete: Cascade)
   matiereId    Int      @map("matiere_id")
   matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
