@@ -1,9 +1,12 @@
 import 'package:admin/core/navigation/router_generator.dart';
 import 'package:admin/core/styling/app_colors.dart';
+import 'package:admin/core/utils/service_locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  setupServiceLocator();
   runApp(const MyApp());
 }
 
