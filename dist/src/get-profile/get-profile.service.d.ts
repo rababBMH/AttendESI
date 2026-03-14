@@ -10,6 +10,7 @@ export declare class GetProfileService {
         photo_url: string;
         situation: string;
         groupe: number;
+        specialite: string;
         willaya_naiss: string;
         date_naissance: Date;
     }>;
