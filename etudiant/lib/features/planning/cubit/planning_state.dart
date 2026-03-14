@@ -1,33 +1,44 @@
 import 'package:etudiant/features/planning/models/planning_model.dart';
 
-abstract class PlanningState {}
-
-/// État initial
-class InitialState extends PlanningState {}
-
-/// État de chargement
-class LoadingState extends PlanningState {}
-
-/// État chargé pour l'emploi du temps normal
-class ScheduleLoadedState extends PlanningState {
+class PlanningState {
   final List<PlanningModel> schedule;
-  ScheduleLoadedState(this.schedule);
-}
-
-/// État chargé pour les examens
-class ExamsLoadedState extends PlanningState {
   final List<PlanningModel> exams;
-  ExamsLoadedState(this.exams);
-}
+  final List<PlanningModel> remplacements;
 
-/// État chargé pour les examens de remplacement
-class ExamsRemplacementLoadedState extends PlanningState {
-  final List<PlanningModel> examsRemplacement;
-  ExamsRemplacementLoadedState(this.examsRemplacement);
-}
+  final bool isLoadingSchedule;
+  final bool isLoadingExams;
+  final bool isLoadingRemplacement;
 
-/// État d'erreur
-class ErrorState extends PlanningState {
-  final String error;
-  ErrorState(this.error);
+  final String? error;
+
+  const PlanningState({
+    this.schedule = const [],
+    this.exams = const [],
+    this.remplacements = const [],
+    this.isLoadingSchedule = false,
+    this.isLoadingExams = false,
+    this.isLoadingRemplacement = false,
+    this.error,
+  });
+
+  PlanningState copyWith({
+    List<PlanningModel>? schedule,
+    List<PlanningModel>? exams,
+    List<PlanningModel>? remplacements,
+    bool? isLoadingSchedule,
+    bool? isLoadingExams,
+    bool? isLoadingRemplacement,
+    String? error,
+  }) {
+    return PlanningState(
+      schedule: schedule ?? this.schedule,
+      exams: exams ?? this.exams,
+      remplacements: remplacements ?? this.remplacements,
+      isLoadingSchedule: isLoadingSchedule ?? this.isLoadingSchedule,
+      isLoadingExams: isLoadingExams ?? this.isLoadingExams,
+      isLoadingRemplacement:
+          isLoadingRemplacement ?? this.isLoadingRemplacement,
+      error: error ?? this.error,
+    );
+  }
 }

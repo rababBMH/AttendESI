@@ -1,44 +1,68 @@
 import 'package:dartz/dartz.dart';
-import 'package:etudiant/features/planning/repo/planning_api.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:etudiant/features/planning/models/planning_model.dart';
-import 'package:etudiant/features/planning/cubit/planning_state.dart';
+import 'package:etudiant/features/planning/repo/planning_api.dart';
+import 'planning_state.dart';
 
 class PlanningCubit extends Cubit<PlanningState> {
   final PlanningRepo planningRepo;
-  PlanningCubit(this.planningRepo) : super(InitialState());
 
-  /// Récupérer l'emploi du temps normal
+  PlanningCubit(this.planningRepo) : super(const PlanningState());
+
+  /// Fetch normal schedule
   Future<void> fetchSchedule() async {
-    emit(LoadingState());
+    emit(state.copyWith(isLoadingSchedule: true));
+
     final Either<String, List<PlanningModel>> res =
         await planningRepo.getMySchedule();
+
     res.fold(
-      (left) => emit(ErrorState(left)),
-      (right) => emit(ScheduleLoadedState(right)),
+      (error) => emit(state.copyWith(
+        error: error,
+        isLoadingSchedule: false,
+      )),
+      (data) => emit(state.copyWith(
+        schedule: data,
+        isLoadingSchedule: false,
+      )),
     );
   }
 
-  /// Récupérer les examens
+  /// Fetch exams
   Future<void> fetchExams() async {
-    emit(LoadingState());
+    emit(state.copyWith(isLoadingExams: true));
+
     final Either<String, List<PlanningModel>> res =
         await planningRepo.getMyExams();
+
     res.fold(
-      (left) => emit(ErrorState(left)),
-      (right) => emit(ExamsLoadedState(right)),
+      (error) => emit(state.copyWith(
+        error: error,
+        isLoadingExams: false,
+      )),
+      (data) => emit(state.copyWith(
+        exams: data,
+        isLoadingExams: false,
+      )),
     );
   }
 
-  /// Récupérer les examens de remplacement
+  /// Fetch replacement exams
   Future<void> fetchExamsRemplacement() async {
-    emit(LoadingState());
+    emit(state.copyWith(isLoadingRemplacement: true));
+
     final Either<String, List<PlanningModel>> res =
         await planningRepo.getMyExamsRemplacement();
+
     res.fold(
-      (left) => emit(ErrorState(left)),
-      (right) => emit(ExamsRemplacementLoadedState(right)),
+      (error) => emit(state.copyWith(
+        error: error,
+        isLoadingRemplacement: false,
+      )),
+      (data) => emit(state.copyWith(
+        remplacements: data,
+        isLoadingRemplacement: false,
+      )),
     );
   }
-
 }
