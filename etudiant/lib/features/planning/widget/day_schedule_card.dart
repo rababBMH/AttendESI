@@ -1,22 +1,23 @@
 import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/widgets/spacing.dart';
-import 'package:etudiant/features/planning/models/schedule_model.dart';
+import 'package:etudiant/features/planning/models/planning_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class DayScheduleCard extends StatefulWidget {
-  final DaySchedule schedule;
+class DayScheduleCard extends StatelessWidget {
+  final String jour;
+  final List<PlanningModel> matieres;
 
-  const DayScheduleCard({super.key, required this.schedule});
-
-  @override
-  State<DayScheduleCard> createState() => _DayScheduleCardState();
-}
-
-class _DayScheduleCardState extends State<DayScheduleCard> {
+  const DayScheduleCard({
+    super.key,
+    required this.jour,
+    required this.matieres,
+  });
+ 
   @override
   Widget build(BuildContext context) {
+    if (matieres.isEmpty) return SizedBox.shrink();
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
@@ -37,7 +38,7 @@ class _DayScheduleCardState extends State<DayScheduleCard> {
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
             ),
             child: Text(
-              widget.schedule.day,
+              jour,
               style: AppStyles.white15w700.copyWith(fontSize: 18.sp),
             ),
           ),
@@ -47,11 +48,11 @@ class _DayScheduleCardState extends State<DayScheduleCard> {
             padding: const EdgeInsets.all(10),
             child: Column(
               children: List.generate(
-                widget.schedule.courses.length,
+               matieres.length,
                 (i) => Column(
                   children: [
-                    CourseTile(course: widget.schedule.courses[i]),
-                    if (i < widget.schedule.courses.length - 1)
+                     MatiereItem(matiere: matieres[i]),
+                    if (i < matieres.length - 1)
                       Divider(color: AppColors.whiteColor, height: 12.h),
                   ],
                 ),
@@ -64,16 +65,13 @@ class _DayScheduleCardState extends State<DayScheduleCard> {
   }
 }
 
-class CourseTile extends StatefulWidget {
-  final Course course;
+class MatiereItem extends StatelessWidget {
+  final PlanningModel matiere;
 
-  const CourseTile({super.key, required this.course});
-
-  @override
-  State<CourseTile> createState() => _CourseTileState();
-}
-
-class _CourseTileState extends State<CourseTile> {
+  const MatiereItem({super.key, required this.matiere});
+   String formatTime(DateTime time) {
+    return "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}";
+  }
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -88,7 +86,7 @@ class _CourseTileState extends State<CourseTile> {
               children: [
                 /// NOM
                 Text(
-                  widget.course.name,
+                  matiere.nomMatiere!,
                   style: AppStyles.black15w700.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -105,7 +103,7 @@ class _CourseTileState extends State<CourseTile> {
                     ),
                     WidthSpace(4),
                     Text(
-                      "${widget.course.startTime} - ${widget.course.endTime}",
+                      "${formatTime(matiere.heureDebut!)} - ${formatTime(matiere.heureFin!)}",
                       style: AppStyles.black12w300,
                     ),
                     WidthSpace(14),
@@ -115,7 +113,7 @@ class _CourseTileState extends State<CourseTile> {
                       color: AppColors.blueColorA,
                     ),
                     WidthSpace(4),
-                    Text(widget.course.room, style: AppStyles.black12w300),
+                    Text(matiere.salle!, style: AppStyles.black12w300),
                   ],
                 ),
               ],

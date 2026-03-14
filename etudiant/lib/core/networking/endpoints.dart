@@ -14,4 +14,12 @@ class EndPoints {
   static const logout = "/authStudent/logOut";
   static const notification = "/notifications/my-inbox";
   static String deleteandupdatejustificatif(String id) => '/justificatifs/$id';
+  
+  static String mySchedule = "/emploi/my-schedule";
+
+  static String myExams = "/emploi/my-exams";
+  
+  static String myExamsRemplacement = "/emploi/my-exams-remplacement";
+
+
 }

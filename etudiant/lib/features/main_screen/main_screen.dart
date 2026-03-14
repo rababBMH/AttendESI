@@ -5,6 +5,7 @@ import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/home/home.dart';
 import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
 import 'package:etudiant/features/justificatifs/justificatifs.dart';
+import 'package:etudiant/features/planning/cubit/planning_cubit.dart';
 import 'package:etudiant/features/planning/planning_screen.dart';
 import 'package:etudiant/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,10 @@ class _MainScreenState extends State<MainScreen> {
       create: (context) => sl<JustificatifsCubit>(),
       child: const Justificatifs(),
     ),
-    PlanningScreen(),
+     BlocProvider(
+      create: (context) => sl<PlanningCubit>(),
+      child: const PlanningScreen(),
+    ),
     SettingsScreen(),
   ];
 

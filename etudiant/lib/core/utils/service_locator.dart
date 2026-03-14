@@ -2,6 +2,8 @@ import 'package:etudiant/core/navigation/router_generator.dart';
 import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
 import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
 import 'package:etudiant/features/notifications/repo/notification_repo.dart';
+import 'package:etudiant/features/planning/cubit/planning_cubit.dart';
+import 'package:etudiant/features/planning/repo/planning_api.dart';
 import 'package:etudiant/features/settings/repo/change_password_api.dart';
 import 'package:etudiant/features/settings/repo/contact_admin_api.dart';
 import 'package:etudiant/features/settings/repo/logout_api.dart';
@@ -44,6 +46,11 @@ Future<void> setupServiceLocator() async {
   sl.registerLazySingleton<JustificatifsRepo>(
     () => JustificatifsRepo(sl<DioHelper>()),
   );
+  sl.registerLazySingleton<PlanningRepo>(
+    () => PlanningRepo(sl<DioHelper>()),
+  );
+
+sl.registerFactory<PlanningCubit>(() => PlanningCubit(sl()));
 
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
