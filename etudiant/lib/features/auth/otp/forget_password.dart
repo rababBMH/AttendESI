@@ -79,7 +79,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                         ),
                         SizedBox(height: 32.h),
                         Text(
-                          "Entrer votre adresse e-mail et matricule pour rénitialiser votre mot de passe",
+                          "Entrer votre adresse e-mail pour rénitialiser votre mot de passe",
                           style: AppStyles.black15w600,
                           textAlign: TextAlign.center,
                         ),
