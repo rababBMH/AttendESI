@@ -13,7 +13,6 @@ class ShimmerHeaderCard extends StatelessWidget {
       highlightColor: AppColors.lightGreyColor,
       child: Row(
         children: [
-          // Avatar shimmer
           Container(
             width: 70.sp,
             height: 70.sp,

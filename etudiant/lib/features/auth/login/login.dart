@@ -1,4 +1,5 @@
 import 'package:animated_snack_bar/animated_snack_bar.dart';
+import 'package:etudiant/core/widgets/loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -63,7 +64,7 @@ class _LoginState extends State<Login> {
           },
           builder: (context, state) {
             if (state is LoadingState) {
-              //return const Loading();
+              return const Loading();
             }
 
             return SafeArea(

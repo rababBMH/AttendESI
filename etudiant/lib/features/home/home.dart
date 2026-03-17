@@ -28,10 +28,16 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     super.initState();
-    context
-        .read<ProfileCubit>()
-        .refreshProfile(); // ✅ profile loads once on init
-    context.read<AbsenceCubit>().getAbsences(); // ✅ absences loads once on init
+
+    final profileState = context.read<ProfileCubit>().state;
+    if (profileState is! ProfileSuccessState) {
+      context.read<ProfileCubit>().refreshProfile();
+    }
+
+    final absenceState = context.read<AbsenceCubit>().state;
+    if (absenceState is! AbsenceSuccessState) {
+      context.read<AbsenceCubit>().getAbsences();
+    }
   }
 
   Future<void> _refreshAbsences() async {
@@ -245,8 +251,7 @@ class _HomeState extends State<Home> {
                       return RefreshIndicator(
                         color: AppColors.blueColorE,
                         backgroundColor: Colors.white,
-                        onRefresh:
-                            _refreshAbsences, // ✅ pull down = refresh absences
+                        onRefresh: _refreshAbsences,
                         child: Stack(
                           children: [
                             GridView.builder(
@@ -348,7 +353,6 @@ class _ShimmerCircle extends StatelessWidget {
   }
 }
 
-// ── Shimmer box ────────────────────────────────────────────────────────────────
 class _ShimmerBox extends StatelessWidget {
   final double width;
   final double height;

@@ -23,25 +23,31 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
+  late List<Widget> screens;
 
-  List<Widget> screens = [
-    MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => sl<ProfileCubit>()),
-        BlocProvider(create: (context) => sl<AbsenceCubit>()..getAbsences()),
-      ],
-      child: const Home(),
-    ),
-    BlocProvider(
-      create: (context) => sl<JustificatifsCubit>(),
-      child: const Justificatifs(),
-    ),
-    BlocProvider(
-      create: (context) => sl<PlanningCubit>(),
-      child: const PlanningScreen(),
-    ),
-    SettingsScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    screens = [
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => sl<ProfileCubit>()),
+          BlocProvider(create: (context) => sl<AbsenceCubit>()),
+        ],
+        child: const Home(),
+      ),
+      BlocProvider(
+        create: (context) => sl<JustificatifsCubit>(),
+        child: const Justificatifs(),
+      ),
+      BlocProvider(
+        create: (context) => sl<PlanningCubit>(),
+        child: const PlanningScreen(),
+      ),
+      SettingsScreen(),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -56,7 +62,7 @@ class _MainScreenState extends State<MainScreen> {
         }
       },
       child: Scaffold(
-        body: screens[currentIndex],
+        body: IndexedStack(index: currentIndex, children: screens),
         bottomNavigationBar: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           backgroundColor: AppColors.greyColor,
