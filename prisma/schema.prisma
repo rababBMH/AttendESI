@@ -41,7 +41,7 @@ model etudiant {
   moy_bac Float
   serie_bac String
   date_naissance DateTime
-  absences   absence[]
+ 
 }
 
 
@@ -169,10 +169,13 @@ model Examen {
 model absence {
   id           Int      @id @default(autoincrement())
   dateAbsence  DateTime @default(now()) @map("date_absence")
-  authId       String[]  @map("auth_id")
-  etudiant     etudiant @relation(fields: [authId], references: [auth_id], onDelete: Cascade)
+  absences     String[] 
+  presences    String[]
   matiereId    Int      @map("matiere_id")
+  situation    String
+  groupe       Int
+  specialite   String?
   matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
-
+  @@unique([matiereId, dateAbsence, groupe, situation, specialite])
   @@map("absence")
 }

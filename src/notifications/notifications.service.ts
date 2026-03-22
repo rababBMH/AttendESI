@@ -34,25 +34,6 @@ async getSenderName(authId: string): Promise<string> {
   return admin?.nom || "Administration ESI-SBA";
 }
 
-// async sendNotification(dto: CreateNotificationDto, authId: string) {
-  
-//   const senderName = await this.getSenderName(authId);
-
-//   console.log(`📤 Sending notification from: ${senderName} (authId: ${authId})`);
-//   return await this.prisma.notification.create({
-//     data: {
-//       title: dto.title,
-//       content: dto.content,
-//       from: senderName, 
-//       targetStudentId: dto.target_student_id,
-//       targetGroup: dto.target_group,
-//       targetSituation: dto.target_situation,
-//       isGlobal: dto.is_global,
-//     },
-//   });
-// }
-  
-
 // notifications.service.ts
 async getHistory(studentAuthId: string) {
 

@@ -1,19 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, ParseIntPipe, Query, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, ParseIntPipe, Query, BadRequestException, InternalServerErrorException, Put } from '@nestjs/common';
 import { AbsenceService } from './absence.service';
-import { CreateAbsenceDto, FiltreAbsenceDto, MarquerAbsencesBody } from './dto/create-absence.dto';
-import { UpdateAbsenceDto } from './dto/update-absence.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
-
+import { ModifierAppelDto } from './dto/create-absence.dto';
+@ApiBearerAuth()
+@UseGuards(SupabaseProfGuard)
 @Controller('absence')
 export class AbsenceController {
   constructor(private readonly absenceService: AbsenceService) {}
   
   // ════════ ÉTUDIANT ════════
   @Get('accueil')
-  @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard) 
   @ApiOperation({ summary: 'Récupérer l\'accueil de l\'étudiant' })
   @ApiResponse({ status: 200, description: 'Accueil récupéré avec succès.' })
   @ApiResponse({ status: 404, description: 'Étudiant non trouvé.' })
@@ -21,19 +18,16 @@ export class AbsenceController {
     return this.absenceService.getAccueil(req.user.id);
   }
 
-  // @Get('me')
-  // @UseGuards(SupabaseAuthGuard)
-  // @ApiOperation({ summary: 'Étudiant : mes absences' })
-  // async findMine(@Req() req) {
-  //   return this.absenceService.findMyAbsences(req.user.id);
-  // }
+  
 
   // ════════ PROFESSEUR ════════
 
   @Get('niveaux')
   @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
-  @ApiOperation({ summary: 'Prof : liste des niveaux' })
+  @ApiOperation({ summary: 'Prof : liste des niveaux' })  
+  @ApiResponse({ status: 200, description: 'niveaux récupérés avec succès.' })
+  @ApiResponse({ status: 404, description: 'Aucun niveau trouvé.' })
   async getNiveaux(@Req() req) {
     const authId = req.user.id;
     return this.absenceService.getNiveaux(authId);
@@ -43,14 +37,16 @@ export class AbsenceController {
   @UseGuards(SupabaseProfGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : groupes par niveau' })
+  @ApiResponse({ status: 200, description: 'Groupes récupérés avec succès.' })
+  @ApiResponse({ status: 404, description: 'Aucun groupe trouvé pour le niveau fourni.' })
   async getGroupes(@Param('niveau') niveau: string,@Query('specialite') specialite?: string,) {
     return this.absenceService.getGroupesByNiveau(niveau,specialite || null);
   }
 
   @Get('matieres/:groupe')
-  @ApiBearerAuth()
-  @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : matières par groupe' })
+  @ApiResponse({ status: 200, description: 'Matières récupérées avec succès.' })
+  @ApiResponse({ status: 404, description: 'Aucune matière trouvée pour les critères fournis.' })
   async getMatieres( @Query('niveau') niveau: string,
   @Query('specialite') specialite: string,
   @Query('groupe') groupe: string,
@@ -62,8 +58,10 @@ export class AbsenceController {
   @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : liste étudiants par groupe' })
+  @ApiResponse({ status: 200, description: 'Étudiants récupérés avec succès.' })
+  @ApiResponse({ status: 404, description: 'Aucun étudiant trouvé pour le groupe fourni.' })
   async getEtudiants(@Query('niveau') niveau: string,
-  @Query('specialite') specialite: string, // يمكن أن تكون فارغة
+  @Query('specialite') specialite: string,
   @Query('groupe') groupe: string,) {
     const groupeNumber = parseInt(groupe, 10);
     return this.absenceService.getEtudiantsAppel(niveau,
@@ -75,72 +73,119 @@ export class AbsenceController {
   @UseGuards(SupabaseProfGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : liste absences avec compteurs' })
+  @ApiResponse({ status: 200, description: 'Liste des absences récupérée avec succès.' })
+  @ApiResponse({ status: 400, description: 'Paramètres invalides (niveau, groupe ou matière manquants).' })
+  @ApiResponse({ status: 404, description: 'Aucune donnée trouvée pour les critères fournis.' })
   async getListe(
     @Query('niveau') niveau: string,
-    @Query('specialite') specialite: string, // يمكن أن تكون فارغة
-    @Query('groupe') groupe: string,
+    @Query('specialite') specialite: string,
+    @Query('groupe') groupe: number,
     @Query('matiereId') matiereId: string,
   ) {
     if (!niveau || !groupe || !matiereId) {
       throw new BadRequestException('Le niveau, le groupe et la matière sont obligatoires.');
     }
-    const groupeNumber = parseInt(groupe, 10);
     const matiereIdNumber = parseInt(matiereId, 10);
-
+    const groupeINT = Number(groupe)
     return this.absenceService.getEtudiantsAvecStatistiques(niveau,
       specialite,
-      groupeNumber,
+      groupeINT,
       matiereIdNumber);
   }
 
-  @Post('marquer')
+  @Post('marquerAbsences')
   @ApiBearerAuth()
   @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Prof : marquer les absences' })
   @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        matiereId: { type: 'number', example: 1 },
-        date: { type: 'string', example: '2026-03-14' },
-        absentsAuthIds: { type: 'array', items: { type: 'string' }, example: ['auth_1', 'auth_2'] }
+  schema: {
+    type: 'object',
+    properties: {
+      matiereId: { 
+        type: 'number', 
+        description: 'L\'ID de la matière concernée', 
+        example: 5 
+      },
+      date: { 
+        type: 'string', 
+        description: 'Date de la séance (format YYYY-MM-DD)', 
+        example: '2026-03-14' 
+      },
+      niveau: { 
+        type: 'string', 
+        description: 'Ex: 1 ère année, 2 ème année...', 
+        example: '1 ère année' 
+      },
+      specialite: { 
+        type: 'string', 
+        description: 'Ex: CP, IASD, ISI...', 
+        example: 'CP' 
+      },
+      groupe: { 
+        type: 'string', 
+        description: 'Ex: groupe 01, groupe 02...', 
+        example: 'groupe 01' 
+      },
+      absents: { 
+        type: 'array', 
+        items: { type: 'string' }, 
+        description: 'Liste des UUIDs des étudiants absents',
+        example: ['uuid-abc-123', 'uuid-def-456'] 
+      },
+      presents: { 
+        type: 'array', 
+        items: { type: 'string' }, 
+        description: 'Liste des UUIDs des étudiants présents',
+        example: ['uuid-ghi-789', 'uuid-jkl-012'] 
       }
-    }
-  })
-  async marquer(@Body() body: any) {
-  // التحقق اليدوي من وجود البيانات (بديل للـ DTO)
-  const { matiereId, date, absentsAuthIds } = body;
-
-  if (!matiereId || !date || !Array.isArray(absentsAuthIds)) {
-    throw new BadRequestException("Données manquantes ou format invalide (matiereId, date, absentsAuthIds)");
+    },
+    required: ['matiereId', 'date', 'niveau', 'specialite', 'groupe', 'absents', 'presents']
   }
+})
+  @ApiResponse({ status: 201, description: 'Appel enregistré avec succès.' })
+  @ApiResponse({ status: 400, description: 'Données invalides pour l\'enregistrement de l\'appel.' })
+  async handleAppel(@Body() body: any) {
+  const { matiereId, date, absents, presents, niveau, specialite, groupe } = body;
 
-  try {
-    // تنفيذ العملية من خلال الـ Service الذي يحتوي على Transaction
-    const result = await this.absenceService.marquerAbsences(
-      Number(matiereId), // التأكد من أنه رقم
-      date,
-      absentsAuthIds
-    );
-
-    return {
-      message: "Opération réussie",
-      count: result.count
-    };
-  } catch (error) {
-    throw new InternalServerErrorException("Erreur de transaction : " + error.message);
-  }
+  return await this.absenceService.enregistrerAppelGlobal(
+    Number(matiereId),
+    date,
+    absents,
+    presents,
+    groupe,
+    niveau,
+    specialite
+    
+  );
 }
-  @Patch(':id')
-  @ApiBearerAuth()
-  @UseGuards(SupabaseProfGuard)
-  @ApiOperation({ summary: 'Prof : modifier une absence' })
-  async modifier(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: Partial<CreateAbsenceDto>,
-  ) {
-    return this.absenceService.modifierAbsence(id, dto);
-  }
 
-  
+@Get('edit-list')
+  @ApiOperation({ summary: 'Récupérer la liste d\'appel pour modification' })
+  @ApiResponse({ status: 200, description: 'Liste pour modification récupérée avec succès.' })
+  @ApiResponse({ status: 404, description: 'Aucun enregistrement trouvé pour la date/matière fournie.' })
+  async getListePourModification(
+    @Query('matiereId') matiereId: string,
+    @Query('date') date: string,
+    @Query('niveau') niveau: string,
+    @Query('specialite') specialite: string,
+    @Query('groupe') groupe: string,
+  ) {
+    return await this.absenceService.getListePourModification(
+      Number(matiereId),
+      date,
+      niveau,
+      specialite,
+      Number(groupe),
+    );
+  }
+// src/absence/absence.controller.ts
+
+@Put('modifier')
+  @ApiOperation({ summary: 'Modifier la feuille d\'absence d\'une séance existante' })
+  @ApiBody({ type: ModifierAppelDto }) // affiche le schéma DTO dans Swagger
+  @ApiResponse({ status: 200, description: 'Appel modifié avec succès.' })
+  @ApiResponse({ status: 400, description: 'Données invalides pour la modification.' })
+  async handleModifierAppel(@Body() body: ModifierAppelDto) {
+    return await this.absenceService.ModifierAppel(body);
+  }
 }

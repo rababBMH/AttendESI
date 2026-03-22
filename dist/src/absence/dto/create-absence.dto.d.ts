@@ -16,3 +16,12 @@ export declare class MarquerAbsencesBody {
         present: boolean;
     }[];
 }
+export declare class ModifierAppelDto {
+    matiereId: number;
+    dateStr: string;
+    niveau: string;
+    specialite: string;
+    groupe: number;
+    absents: string[];
+    presents: string[];
+}

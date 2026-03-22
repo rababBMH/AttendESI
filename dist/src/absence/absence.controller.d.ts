@@ -1,5 +1,5 @@
 import { AbsenceService } from './absence.service';
-import { CreateAbsenceDto } from './dto/create-absence.dto';
+import { ModifierAppelDto } from './dto/create-absence.dto';
 export declare class AbsenceController {
     private readonly absenceService;
     constructor(absenceService: AbsenceService);
@@ -12,11 +12,13 @@ export declare class AbsenceController {
         date_aujourdhui: string;
         taux_absence_par_module: {
             matiere: string;
+            niveau: string;
+            specialite: string;
+            groupe: number;
             total_absences: number;
             absences_justifiees: number;
             taux_total: number;
             taux_justifie: number;
-            critique: boolean;
         }[];
     }>;
     getNiveaux(req: any): Promise<string[]>;
@@ -26,7 +28,6 @@ export declare class AbsenceController {
         nom_matiere: string;
     }[]>;
     getEtudiants(niveau: string, specialite: string, groupe: string): Promise<{
-        id: number;
         auth_id: string;
         nom: string;
         prenom: string;
@@ -34,20 +35,35 @@ export declare class AbsenceController {
         groupe: number;
         specialite: string;
     }[]>;
-    getListe(niveau: string, specialite: string, groupe: string, matiereId: string): Promise<{
-        auth_id: string;
-        nom_complet: string;
+    getListe(niveau: string, specialite: string, groupe: number, matiereId: string): Promise<{
+        nomComplet: string;
+        authId: string;
         totalAbsences: number;
         absencesJustifiees: number;
     }[]>;
-    marquer(body: any): Promise<{
-        message: string;
-        count: number;
-    }>;
-    modifier(id: number, dto: Partial<CreateAbsenceDto>): Promise<{
+    handleAppel(body: any): Promise<{
         id: number;
+        situation: string;
+        groupe: number;
+        specialite: string | null;
         dateAbsence: Date;
-        authId: string[];
+        absences: string[];
         matiereId: number;
+        presences: string[];
+    }>;
+    getListePourModification(matiereId: string, date: string, niveau: string, specialite: string, groupe: string): Promise<{
+        authId: string;
+        nomComplet: string;
+        status: string;
+    }[]>;
+    handleModifierAppel(body: ModifierAppelDto): Promise<{
+        id: number;
+        situation: string;
+        groupe: number;
+        specialite: string | null;
+        dateAbsence: Date;
+        absences: string[];
+        matiereId: number;
+        presences: string[];
     }>;
 }
