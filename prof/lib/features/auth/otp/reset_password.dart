@@ -24,23 +24,26 @@ class ResetPassword extends StatefulWidget {
   @override
   State<ResetPassword> createState() => _ResetPasswordState();
 }
+
 class _ResetPasswordState extends State<ResetPassword> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
-  TextEditingController();
+      TextEditingController();
   @override
   @override
   void initState() {
     super.initState();
     log("email: ${widget.email}, otp: ${widget.otp}");
   }
+
   @override
   void dispose() {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<OtpCubit, OtpState>(
@@ -51,7 +54,7 @@ class _ResetPasswordState extends State<ResetPassword> {
             message: state.successMessage,
             type: AnimatedSnackBarType.success,
           );
-          context.pushNamed(AppRoutes.login); 
+          context.pushNamed(AppRoutes.login);
         } else if (state is ErrorState) {
           ShowSnackBar.showAnimatedSnackDialog(
             context: context,
@@ -62,7 +65,7 @@ class _ResetPasswordState extends State<ResetPassword> {
       },
       builder: (context, state) {
         if (state is LoadingState) {
-         // return const Loading();
+          // return const Loading();
         }
         return Scaffold(
           body: SafeArea(
@@ -126,9 +129,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                         HeightSpace(180),
                         Bottons(
                           title: "continuer",
-                          textstyle: AppStyles.white24w700.copyWith(
-                            fontSize: 15.sp,
-                          ),
+                          textstyle: AppStyles.white15w700,
                           onPress: () {
                             if (_formKey.currentState!.validate()) {
                               context.read<OtpCubit>().changepassword(

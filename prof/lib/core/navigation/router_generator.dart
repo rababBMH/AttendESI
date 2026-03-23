@@ -3,12 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:prof/core/navigation/app_routes.dart';
 import 'package:prof/core/utils/service_locator.dart';
 import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
+import 'package:prof/features/auth/login/login.dart';
 import 'package:prof/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:prof/features/auth/otp/forget_password.dart';
-import 'package:prof/features/auth/login/login.dart';
 import 'package:prof/features/auth/otp/otp_code.dart';
 import 'package:prof/features/auth/otp/reset_password.dart';
-import 'package:prof/features/home/home.dart';
+import 'package:prof/features/home/profile_screen.dart';
+import 'package:prof/features/main_screen/main_screen.dart';
+import 'package:prof/features/notifications/cubit/notification_cubit.dart';
+import 'package:prof/features/notifications/notification_details.dart';
+import 'package:prof/features/notifications/notifications.dart';
+import 'package:prof/features/settings/change_password.dart';
+import 'package:prof/features/settings/contact_admin.dart';
+import 'package:prof/features/settings/cubit/change_password_cubit.dart';
+import 'package:prof/features/settings/cubit/contact_admin_cubit.dart';
 import 'package:prof/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
@@ -20,8 +28,8 @@ class RouterGenerator {
       //  builders: {
       //   TargetPlatform.android: GoTransitions.fadeUpwards,
       //  TargetPlatform.iOS: GoTransitions.cupertino,
-      // TargetPlatform.macOS: GoTransitions.cupertino,
-      //},
+      //  TargetPlatform.macOS: GoTransitions.cupertino,
+      // },
       // ),
       GoRoute(
         path: AppRoutes.login,
@@ -33,6 +41,7 @@ class RouterGenerator {
           );
         },
       ),
+
       GoRoute(
         path: AppRoutes.forgetpassword,
         name: AppRoutes.forgetpassword,
@@ -43,17 +52,28 @@ class RouterGenerator {
           );
         },
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        name: AppRoutes.home,
-        builder: (context, state) => Home(),
-      ),
+
       GoRoute(
         path: AppRoutes.splashscreen,
         name: AppRoutes.splashscreen,
         builder: (context, state) => SplashScreen(),
       ),
 
+      GoRoute(
+        path: AppRoutes.notificationdetails,
+        name: AppRoutes.notificationdetails,
+        builder: (context, state) {
+          final args = state.extra as Map<String, dynamic>;
+
+          return NotificationDetails(
+            title: args['title'] ?? "Sans titre",
+            from: args['from'] ?? "Inconnu",
+            to: args['to'] ?? "N/A",
+            date: args['date'] ?? "",
+            message: args['message'] ?? "",
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.otpcode,
         name: AppRoutes.otpcode,
@@ -78,7 +98,55 @@ class RouterGenerator {
           );
         },
       ),
+
+      GoRoute(
+        path: AppRoutes.mainScreen,
+        name: AppRoutes.mainScreen,
+        builder: (context, state) => MainScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.profileScreen,
+        name: AppRoutes.profileScreen,
+        builder: (context, state) {
+          final args = state.extra as Map<String, dynamic>;
+          return ProfileScreen(
+            nom: args['nom'],
+            prenom: args['prenom'],
+
+            willayaNaiss: args['willayaNaiss'],
+            dateNaissance: args['dateNaissance'],
+            description: args['description'],
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.notification,
+        name: AppRoutes.notification,
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<NotificationsCubit>(),
+          child: const Notifications(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        name: AppRoutes.changePassword,
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<ChangePasswordCubit>(),
+          child: const ChangePassword(),
+        ),
+      ),
+
+      GoRoute(
+        path: AppRoutes.contactAdmin,
+        name: AppRoutes.contactAdmin,
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<ContactAdminCubit>(),
+          child: const ContactAdmin(),
+        ),
+      ),
     ],
+
     initialLocation: AppRoutes.splashscreen,
   );
 }

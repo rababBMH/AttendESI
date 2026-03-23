@@ -77,7 +77,7 @@ class OtpApi {
       await dioHelper.postrequestwhithtoken(
         endpoints: EndPoints.changepassword,
         data: {"email": email, "otp": otp, "newPassword": newPassword},
-        token: token!,
+
         isTemporary: true,
       );
 

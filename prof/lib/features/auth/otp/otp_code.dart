@@ -148,9 +148,7 @@ class _OtpCodeState extends State<OtpCode> {
                       const HeightSpace(302),
                       Bottons(
                         title: "Vérifier",
-                        textstyle: AppStyles.white24w700.copyWith(
-                          fontSize: 15.sp,
-                        ),
+                        textstyle: AppStyles.white15w700,
                         onPress: () {
                           context.read<OtpCubit>().verifyOtp(
                             widget.email,

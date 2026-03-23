@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:prof/core/navigation/router_generator.dart';
 import 'package:prof/core/networking/dio_helper.dart';
@@ -7,20 +8,43 @@ import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
 import 'package:prof/features/auth/login/repo/auth_api.dart';
 import 'package:prof/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:prof/features/auth/otp/repo/otp_api.dart';
+import 'package:prof/features/home/cubit/profile_cubit.dart';
+import 'package:prof/features/home/repo/home_repo.dart';
+import 'package:prof/features/notifications/cubit/notification_cubit.dart';
+import 'package:prof/features/notifications/repo/notification_repo.dart';
+import 'package:prof/features/settings/cubit/change_password_cubit.dart';
+import 'package:prof/features/settings/cubit/contact_admin_cubit.dart';
+import 'package:prof/features/settings/cubit/logout_cubit.dart';
+import 'package:prof/features/settings/repo/change_password_api.dart';
+import 'package:prof/features/settings/repo/contact_admin_api.dart';
+import 'package:prof/features/settings/repo/logout_api.dart';
 
-GetIt sl = GetIt.instance;
+final sl = GetIt.instance;
 
-void setupServiceLocator() {
+Future<void> setupServiceLocator() async {
   sl.registerSingleton<GoRouter>(RouterGenerator.routes);
   sl.registerSingleton<SecureStorage>(SecureStorage());
   sl.registerSingleton<DioHelper>(DioHelper());
 
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
-  /*
   sl.registerLazySingleton<HomeRepo>(() => HomeRepo(sl<DioHelper>()));
-  sl.registerLazySingleton<CartRepo>(() => CartRepo(sl<DioHelper>()));
-  */
+
+  sl.registerLazySingleton<ChangePasswordApi>(
+    () => ChangePasswordApi(sl<DioHelper>()),
+  );
+  sl.registerFactory<ContactAdminApi>(() => ContactAdminApi(sl<DioHelper>()));
+  sl.registerFactory<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
+  sl.registerLazySingleton<NotificationRepo>(
+    () => NotificationRepo(sl<DioHelper>()),
+  );
+
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
+
+  sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
+  sl.registerFactory<ContactAdminCubit>(() => ContactAdminCubit(sl()));
+  sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
+  sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl()));
+  sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl()));
 }

@@ -5,4 +5,13 @@ class EndPoints {
   static const verifyOtp = "/auth-prof/verify-reset-otp";
   static const changepassword = "/auth-prof/reset-password";
   static const refreshtoken = "/auth-prof/refresh";
+  static const updatePassword = "/auth-prof/update-password";
+  static const contactAdmin = "/contacter-admin/sendProfToAdmin";
+  static const getProfile = "/get-profile/profileProf";
+  static const logout = "/auth-prof/logOut";
+  static const notification = "/notifications/my-inbox";
+  static const stats = "/get-profile/dashboard/prof-stats";
+  // static String mySchedule = "/emploi/my-schedule";
+  // static String myExams = "/emploi/my-exams";
+  // static String myExamsRemplacement = "/emploi/my-exams-remplacement";
 }

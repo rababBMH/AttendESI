@@ -9,6 +9,8 @@ class Fields extends StatefulWidget {
   final String? title;
   final double? width;
   final bool isPassword;
+  final int maxLines;
+  final TextStyle? titleStyle;
   const Fields({
     this.width,
     super.key,
@@ -16,6 +18,8 @@ class Fields extends StatefulWidget {
     required this.isPassword,
     this.controller,
     this.validator,
+    this.maxLines = 1,
+    this.titleStyle,
   });
 
   @override
@@ -48,10 +52,11 @@ class _FieldsState extends State<Fields> {
           validator: widget.validator,
           obscureText: change,
           cursorColor: AppColors.blueColorE,
+          maxLines: widget.maxLines,
           decoration: InputDecoration(
             errorStyle: TextStyle(fontSize: 12.sp),
             hintText: widget.title ?? "",
-            hintStyle: AppStyles.grey20w500,
+            hintStyle: widget.titleStyle ?? AppStyles.grey20w500,
             contentPadding: EdgeInsets.symmetric(horizontal: 15.w),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20.r),
