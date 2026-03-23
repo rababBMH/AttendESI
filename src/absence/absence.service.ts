@@ -208,7 +208,7 @@ export class AbsenceService {
     });
   }
 
-  async enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null) {
+  async enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null,profAuthId:string) {
     const dateAbsence = new Date(dateStr);
 
     const totalAppel = absents.length + presents.length;
@@ -241,6 +241,7 @@ export class AbsenceService {
         situation: niveau,
         groupe: groupe,
         specialite: specialite,
+        profAuthId: profAuthId,
       }
     });
   }

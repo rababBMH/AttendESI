@@ -6,12 +6,12 @@ export declare class NotificationsController {
         title: string;
         id: number;
         content: string;
+        createdAt: Date;
         from: string;
         auth_sender: string;
         targetStudentId: string | null;
         targetGroup: number | null;
         targetSituation: string | null;
         isGlobal: boolean;
-        createdAt: Date;
     }[]>;
 }

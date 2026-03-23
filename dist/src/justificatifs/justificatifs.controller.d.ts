@@ -10,44 +10,44 @@ export declare class JustificatifsController {
     uploadJustificatif(dto: CreateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        createdAt: Date;
     }>;
     update(id: string, dto: UpdateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        createdAt: Date;
     }>;
     remove(id: string, req: any): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        createdAt: Date;
     }>;
     getMyJustificatifs(req: any): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         status: string;
+        createdAt: Date;
     }[]>;
     getModulesBySituation(req: any): Promise<{
         id: number;

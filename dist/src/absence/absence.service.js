@@ -187,7 +187,7 @@ let AbsenceService = class AbsenceService {
             ],
         });
     }
-    async enregistrerAppelGlobal(matiereId, dateStr, absents, presents, groupe, niveau, specialite) {
+    async enregistrerAppelGlobal(matiereId, dateStr, absents, presents, groupe, niveau, specialite, profAuthId) {
         const dateAbsence = new Date(dateStr);
         const totalAppel = absents.length + presents.length;
         const countEtudiantsGroupe = await this.prisma.etudiant.count({
@@ -215,6 +215,7 @@ let AbsenceService = class AbsenceService {
                 situation: niveau,
                 groupe: groupe,
                 specialite: specialite,
+                profAuthId: profAuthId,
             }
         });
     }

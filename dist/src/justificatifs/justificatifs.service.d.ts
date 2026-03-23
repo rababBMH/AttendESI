@@ -12,44 +12,44 @@ export declare class JustificatifsService {
     submitJustificatif(dto: any, fileUrl: string, authId: string): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        createdAt: Date;
     }>;
     updateJustificatif(id: number, dto: any, authId: string, fileUrl: string): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        createdAt: Date;
     }>;
     deleteJustificatif(id: number, authId: string): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        createdAt: Date;
     }>;
     findByStudent(authId: string): Promise<{
         matiere: string;
         id: number;
-        createdAt: Date;
         dateAbsence: Date;
         typeJustification: string;
         raison: string;
         status: string;
+        createdAt: Date;
     }[]>;
     getMatieresBySituation(studentId: string): Promise<{
         id: number;

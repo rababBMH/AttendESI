@@ -35,15 +35,16 @@ export declare class AbsenceService {
         groupe: number;
         specialite: string;
     }[]>;
-    enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null): Promise<{
+    enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null, profAuthId: string): Promise<{
         id: number;
         situation: string;
         groupe: number;
         specialite: string | null;
-        dateAbsence: Date;
         absences: string[];
-        matiereId: number;
+        dateAbsence: Date;
         presences: string[];
+        matiereId: number;
+        profAuthId: string;
     }>;
     getListePourModification(matiereId: number, dateStr: string, niveau: string, specialite: string, groupe: number): Promise<{
         authId: string;
@@ -55,10 +56,11 @@ export declare class AbsenceService {
         situation: string;
         groupe: number;
         specialite: string | null;
-        dateAbsence: Date;
         absences: string[];
-        matiereId: number;
+        dateAbsence: Date;
         presences: string[];
+        matiereId: number;
+        profAuthId: string;
     }>;
     getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number): Promise<{
         nomComplet: string;

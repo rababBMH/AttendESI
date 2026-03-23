@@ -114,17 +114,17 @@ export class AbsenceController {
       niveau: { 
         type: 'string', 
         description: 'Ex: 1 ère année, 2 ème année...', 
-        example: '1 ère année' 
+        example: '2CS' 
       },
       specialite: { 
         type: 'string', 
         description: 'Ex: CP, IASD, ISI...', 
-        example: 'CP' 
+        example: 'ISI' 
       },
       groupe: { 
-        type: 'string', 
+        type: 'number', 
         description: 'Ex: groupe 01, groupe 02...', 
-        example: 'groupe 01' 
+        example: 2 
       },
       absents: { 
         type: 'array', 
@@ -144,9 +144,9 @@ export class AbsenceController {
 })
   @ApiResponse({ status: 201, description: 'Appel enregistré avec succès.' })
   @ApiResponse({ status: 400, description: 'Données invalides pour l\'enregistrement de l\'appel.' })
-  async handleAppel(@Body() body: any) {
+  async handleAppel(@Body() body: any, @Req() req) {
   const { matiereId, date, absents, presents, niveau, specialite, groupe } = body;
-
+  const profAuthId = req.user.id;
   return await this.absenceService.enregistrerAppelGlobal(
     Number(matiereId),
     date,
@@ -154,8 +154,8 @@ export class AbsenceController {
     presents,
     groupe,
     niveau,
-    specialite
-    
+    specialite,
+    profAuthId
   );
 }
 

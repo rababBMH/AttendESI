@@ -41,15 +41,16 @@ export declare class AbsenceController {
         totalAbsences: number;
         absencesJustifiees: number;
     }[]>;
-    handleAppel(body: any): Promise<{
+    handleAppel(body: any, req: any): Promise<{
         id: number;
         situation: string;
         groupe: number;
         specialite: string | null;
-        dateAbsence: Date;
         absences: string[];
-        matiereId: number;
+        dateAbsence: Date;
         presences: string[];
+        matiereId: number;
+        profAuthId: string;
     }>;
     getListePourModification(matiereId: string, date: string, niveau: string, specialite: string, groupe: string): Promise<{
         authId: string;
@@ -61,9 +62,10 @@ export declare class AbsenceController {
         situation: string;
         groupe: number;
         specialite: string | null;
-        dateAbsence: Date;
         absences: string[];
-        matiereId: number;
+        dateAbsence: Date;
         presences: string[];
+        matiereId: number;
+        profAuthId: string;
     }>;
 }

@@ -15,11 +15,12 @@ export declare class GetProfileService {
         date_naissance: Date;
     }>;
     getProfProfile(authId: string): Promise<{
-        description: string;
         nom: string;
         prenom: string;
         photo_url: string;
         willaya_naiss: string;
         date_naissance: Date;
+        description: string;
     }>;
+    getStatsDashboardProf(profAuthId: string): Promise<any[]>;
 }

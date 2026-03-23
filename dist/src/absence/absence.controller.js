@@ -48,9 +48,10 @@ let AbsenceController = class AbsenceController {
         const groupeINT = Number(groupe);
         return this.absenceService.getEtudiantsAvecStatistiques(niveau, specialite, groupeINT, matiereIdNumber);
     }
-    async handleAppel(body) {
+    async handleAppel(body, req) {
         const { matiereId, date, absents, presents, niveau, specialite, groupe } = body;
-        return await this.absenceService.enregistrerAppelGlobal(Number(matiereId), date, absents, presents, groupe, niveau, specialite);
+        const profAuthId = req.user.id;
+        return await this.absenceService.enregistrerAppelGlobal(Number(matiereId), date, absents, presents, groupe, niveau, specialite, profAuthId);
     }
     async getListePourModification(matiereId, date, niveau, specialite, groupe) {
         return await this.absenceService.getListePourModification(Number(matiereId), date, niveau, specialite, Number(groupe));
@@ -160,17 +161,17 @@ __decorate([
                 niveau: {
                     type: 'string',
                     description: 'Ex: 1 ère année, 2 ème année...',
-                    example: '1 ère année'
+                    example: '2CS'
                 },
                 specialite: {
                     type: 'string',
                     description: 'Ex: CP, IASD, ISI...',
-                    example: 'CP'
+                    example: 'ISI'
                 },
                 groupe: {
-                    type: 'string',
+                    type: 'number',
                     description: 'Ex: groupe 01, groupe 02...',
-                    example: 'groupe 01'
+                    example: 2
                 },
                 absents: {
                     type: 'array',
@@ -191,8 +192,9 @@ __decorate([
     (0, swagger_1.ApiResponse)({ status: 201, description: 'Appel enregistré avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 400, description: 'Données invalides pour l\'enregistrement de l\'appel.' }),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "handleAppel", null);
 __decorate([

@@ -9,38 +9,38 @@ export declare class NotificationsService {
         title: string;
         id: number;
         content: string;
+        createdAt: Date;
         from: string;
         auth_sender: string;
         targetStudentId: string | null;
         targetGroup: number | null;
         targetSituation: string | null;
         isGlobal: boolean;
-        createdAt: Date;
     }[]>;
     getNotificationHistory(prof_id: string): Promise<{
         received: {
             title: string;
             id: number;
             content: string;
+            createdAt: Date;
             from: string;
             auth_sender: string;
             targetStudentId: string | null;
             targetGroup: number | null;
             targetSituation: string | null;
             isGlobal: boolean;
-            createdAt: Date;
         }[];
         sent: {
             title: string;
             id: number;
             content: string;
+            createdAt: Date;
             from: string;
             auth_sender: string;
             targetStudentId: string | null;
             targetGroup: number | null;
             targetSituation: string | null;
             isGlobal: boolean;
-            createdAt: Date;
         }[];
     }>;
 }
