@@ -58,20 +58,17 @@ let GetProfileService = class GetProfileService {
     }
     async getStatsDashboardProf(profAuthId) {
         const matieres = await this.prisma.matiere.findMany({
-            where: {
-                professors_auth_ids: { has: profAuthId },
-            },
+            where: { professors_auth_ids: { has: profAuthId } },
             select: { id: true, nom_matiere: true, situation: true, specialite: true },
+        });
+        const validJustificatifs = await this.prisma.justificatif.findMany({
+            where: { status: 'Valide' },
         });
         const statsFinales = [];
         for (const matiere of matieres) {
-            const whereClause = {
-                matiereId: matiere.id,
-                profAuthId: profAuthId,
-            };
             const groupesPresents = await this.prisma.absence.groupBy({
                 by: ['groupe', 'situation', 'specialite'],
-                where: whereClause,
+                where: { matiereId: matiere.id, profAuthId: profAuthId },
             });
             for (const gp of groupesPresents) {
                 const records = await this.prisma.absence.findMany({
@@ -93,14 +90,14 @@ let GetProfileService = class GetProfileService {
                 const totalPossibleAttendance = records.length * studentCount;
                 let totalAbsCount = 0;
                 let justifiedCount = 0;
-                const validJustificatifs = await this.prisma.justificatif.findMany({
-                    where: { status: 'Valide' },
-                });
                 records.forEach(record => {
+                    const dateAbs = new Date(record.dateAbsence);
                     totalAbsCount += record.absences.length;
                     record.absences.forEach(studentId => {
                         const isJustified = validJustificatifs.some(j => j.studentAuthId === studentId &&
-                            j.dateAbsence.toDateString() === record.dateAbsence.toDateString());
+                            j.matiereIds.includes(matiere.id) &&
+                            dateAbs >= new Date(j.dateAbsenceDebut) &&
+                            dateAbs <= new Date(j.dateAbsenceFin));
                         if (isJustified)
                             justifiedCount++;
                     });
@@ -110,8 +107,8 @@ let GetProfileService = class GetProfileService {
                     level: gp.situation,
                     specialite: gp.specialite || 'Général',
                     group: `groupe ${gp.groupe < 10 ? '0' + gp.groupe : gp.groupe}`,
-                    totalAbsence: totalPossibleAttendance > 0 ? (totalAbsCount / totalPossibleAttendance) : 0,
-                    justifiedAbsence: totalPossibleAttendance > 0 ? (justifiedCount / totalPossibleAttendance) : 0,
+                    totalAbsence: totalPossibleAttendance > 0 ? Math.round((totalAbsCount / totalPossibleAttendance) * 100) : 0,
+                    justifiedAbsence: totalPossibleAttendance > 0 ? Math.round((justifiedCount / totalPossibleAttendance) * 100) : 0,
                 });
             }
         }

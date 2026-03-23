@@ -14,11 +14,12 @@ import { ContacterAdminModule } from './contacter-admin/contacter-admin.module';
 import { JustificatifsModule } from './justificatifs/justificatifs.module';
 import { EmploiModule } from './emploi/emploi.module';
 import { AbsenceModule } from './absence/absence.module';
+import { TestModule } from './test/test.module';
 
 @Module({
   imports: [AuthModule, ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule],
+  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule, TestModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService,PrismaService],
 })

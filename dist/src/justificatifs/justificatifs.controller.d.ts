@@ -8,54 +8,61 @@ export declare class JustificatifsController {
     private readonly justificatifsService;
     constructor(supabaseService: SupabaseService, supabaseServiceJ: SupabaseServiceJ, justificatifsService: JustificatifsService);
     uploadJustificatif(dto: CreateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
-        matiere: string;
-        id: number;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        commentaire: string;
         createdAt: Date;
+        id: number;
     }>;
     update(id: string, dto: UpdateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
-        matiere: string;
-        id: number;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        commentaire: string;
         createdAt: Date;
+        id: number;
     }>;
     remove(id: string, req: any): Promise<{
-        matiere: string;
-        id: number;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        commentaire: string;
         createdAt: Date;
+        id: number;
     }>;
     getMyJustificatifs(req: any): Promise<{
-        matiere: string;
-        id: number;
-        dateAbsence: Date;
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         status: string;
+        commentaire: string;
         createdAt: Date;
+        id: number;
     }[]>;
     getModulesBySituation(req: any): Promise<{
         id: number;
-        situation: string;
-        specialite: string[];
         nom_matiere: string;
         coefficient: number;
+        situation: string;
         nombre_exclus: number;
         professors_auth_ids: string[];
+        specialite: string[];
     }[]>;
 }

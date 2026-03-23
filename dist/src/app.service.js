@@ -21,8 +21,6 @@ let AppService = class AppService {
         this.supabase = supabase;
     }
     async onModuleInit() {
-        console.log('🚀 Checking for unsynced users across all tables...');
-        await this.syncAll();
     }
     isValidUUID(uuid) {
         const regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

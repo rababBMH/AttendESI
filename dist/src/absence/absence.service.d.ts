@@ -8,13 +8,11 @@ export declare class AbsenceService {
             nom: string;
             prenom: string;
             groupe: number;
+            specialite: string;
         };
         date_aujourdhui: string;
         taux_absence_par_module: {
             matiere: string;
-            niveau: string;
-            specialite: string;
-            groupe: number;
             total_absences: number;
             absences_justifiees: number;
             taux_total: number;
@@ -67,5 +65,6 @@ export declare class AbsenceService {
         authId: string;
         totalAbsences: number;
         absencesJustifiees: number;
+        absencesNonJustifiees: number;
     }[]>;
 }

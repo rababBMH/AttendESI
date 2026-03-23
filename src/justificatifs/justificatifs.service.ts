@@ -66,8 +66,11 @@ export class JustificatifsService {
   async submitJustificatif(dto: any, fileUrl: string, authId: string) {
     return await this.prisma.justificatif.create({
       data: {
-        matiere: dto.matiere,
-        dateAbsence: new Date(dto.dateAbsence),
+        matiereIds: Array.isArray(dto.matiereIds) 
+        ? dto.matiereIds.map(id => Number(id)) 
+        : [Number(dto.matiereIds)],
+        dateAbsenceDebut: new Date(dto.dateAbsenceDebut),
+        dateAbsenceFin:new Date(dto.dateAbsenceFin),
         typeJustification: dto.typeJustification,
         raison: dto.raison,
         status: "En Attente",
@@ -95,10 +98,13 @@ async updateJustificatif(id: number, dto: any, authId: string,fileUrl: string,) 
   return await this.prisma.justificatif.update({
     where: { id }, 
     data: {
-      matiere: dto.matiere,
+      matiereIds: Array.isArray(dto.matiereIds) 
+        ? dto.matiereIds.map(id => Number(id)) 
+        : [Number(dto.matiereIds)],
       raison: dto.raison,
       typeJustification: dto.typeJustification, 
-      dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+      dateAbsenceDebut: new Date(dto.dateAbsenceDebut),
+      dateAbsenceFin:new Date(dto.dateAbsenceFin),
       status:"En Attente",
       fileUrl:fileUrl
     },
@@ -132,8 +138,9 @@ async findByStudent(authId: string) {
     },
     select: {
       id: true,
-      matiere: true,
-      dateAbsence: true,
+      dateAbsenceDebut: true,
+      dateAbsenceFin: true,
+      commentaire: true,
       typeJustification: true,
       status: true, 
       createdAt: true,

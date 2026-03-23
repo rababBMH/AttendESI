@@ -18,12 +18,14 @@ const absence_service_1 = require("./absence.service");
 const swagger_1 = require("@nestjs/swagger");
 const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
 const create_absence_dto_1 = require("./dto/create-absence.dto");
+const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 let AbsenceController = class AbsenceController {
     absenceService;
     constructor(absenceService) {
         this.absenceService = absenceService;
     }
     async getAccueil(req) {
+        console.log('User from request:', req.user);
         return this.absenceService.getAccueil(req.user.id);
     }
     async getNiveaux(req) {
@@ -62,6 +64,8 @@ let AbsenceController = class AbsenceController {
 };
 exports.AbsenceController = AbsenceController;
 __decorate([
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, common_1.Get)('accueil'),
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer l\'accueil de l\'étudiant' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Accueil récupéré avec succès.' }),
@@ -223,8 +227,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "handleModifierAppel", null);
 exports.AbsenceController = AbsenceController = __decorate([
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, common_1.Controller)('absence'),
     __metadata("design:paramtypes", [absence_service_1.AbsenceService])
 ], AbsenceController);

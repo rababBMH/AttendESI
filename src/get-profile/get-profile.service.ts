@@ -48,77 +48,82 @@ export class GetProfileService {
     return prof;
   }
 
-  async getStatsDashboardProf(profAuthId: string) {
-    const matieres = await this.prisma.matiere.findMany({
-      where: {
-        professors_auth_ids: { has: profAuthId },
-      },
-      select: { id: true, nom_matiere: true, situation: true, specialite: true },
+async getStatsDashboardProf(profAuthId: string) {
+  // 1. جلب المواد التي يدرسها هذا الأستاذ
+  const matieres = await this.prisma.matiere.findMany({
+    where: { professors_auth_ids: { has: profAuthId } },
+    select: { id: true, nom_matiere: true, situation: true, specialite: true },
+  });
+
+  // 2. جلب كل المبررات الصالحة مسبقاً (لتجنب جلبها داخل الحلقات)
+  const validJustificatifs = await this.prisma.justificatif.findMany({
+    where: { status: 'Valide' },
+  });
+
+  const statsFinales = [];
+
+  for (const matiere of matieres) {
+    // 3. تحديد المجموعات التي سجل فيها الأستاذ غيابات لهذه المادة
+    const groupesPresents = await this.prisma.absence.groupBy({
+      by: ['groupe', 'situation', 'specialite'],
+      where: { matiereId: matiere.id, profAuthId: profAuthId },
     });
 
-    const statsFinales = [];
-
-    for (const matiere of matieres) {
-      const whereClause: any = {
-        matiereId: matiere.id,
-        profAuthId: profAuthId,
-      };
-
-      const groupesPresents = await this.prisma.absence.groupBy({
-        by: ['groupe', 'situation', 'specialite'],
-        where: whereClause,
+    for (const gp of groupesPresents) {
+      const records = await this.prisma.absence.findMany({
+        where: {
+          matiereId: matiere.id,
+          groupe: gp.groupe,
+          situation: gp.situation,
+          specialite: gp.specialite,
+          profAuthId: profAuthId,
+        },
       });
 
-      for (const gp of groupesPresents) {
-        const records = await this.prisma.absence.findMany({
-          where: {
-            matiereId: matiere.id,
-            groupe: gp.groupe,
-            situation: gp.situation,
-            specialite: gp.specialite,
-            profAuthId: profAuthId,
-          },
-        });
+      const studentCount = await this.prisma.etudiant.count({
+        where: {
+          groupe: gp.groupe,
+          situation: gp.situation,
+          specialite: gp.specialite,
+        },
+      });
 
-        const studentCount = await this.prisma.etudiant.count({
-          where: {
-            groupe: gp.groupe,
-            situation: gp.situation,
-            specialite: gp.specialite,
-          },
-        });
+      const totalPossibleAttendance = records.length * studentCount;
+      let totalAbsCount = 0;
+      let justifiedCount = 0;
 
-        const totalPossibleAttendance = records.length * studentCount;
-        let totalAbsCount = 0;
-        let justifiedCount = 0;
+      // 4. تحليل السجلات وحساب الغيابات المبررة بناءً على الفترة والمادة
+      records.forEach(record => {
+        const dateAbs = new Date(record.dateAbsence);
+        totalAbsCount += record.absences.length;
 
-        const validJustificatifs = await this.prisma.justificatif.findMany({
-          where: { status: 'Valide' },
+        record.absences.forEach(studentId => {
+          // التحقق من وجود مبرر يغطي هذا الطالب، هذا التاريخ، وهذه المادة
+          const isJustified = validJustificatifs.some(j => 
+            j.studentAuthId === studentId &&
+            j.matiereIds.includes(matiere.id) &&
+            dateAbs >= new Date(j.dateAbsenceDebut) &&
+            dateAbs <= new Date(j.dateAbsenceFin)
+          );
+          
+          if (isJustified) justifiedCount++;
         });
+      });
 
-        records.forEach(record => {
-          totalAbsCount += record.absences.length;
-          record.absences.forEach(studentId => {
-            const isJustified = validJustificatifs.some(j =>
-              j.studentAuthId === studentId &&
-              j.dateAbsence.toDateString() === record.dateAbsence.toDateString()
-            );
-            if (isJustified) justifiedCount++;
-          });
-        });
-
-        statsFinales.push({
-          title: matiere.nom_matiere,
-          level: gp.situation,
-          specialite: gp.specialite || 'Général',
-          group: `groupe ${gp.groupe < 10 ? '0' + gp.groupe : gp.groupe}`,
-          totalAbsence: totalPossibleAttendance > 0 ? (totalAbsCount / totalPossibleAttendance) : 0,
-          justifiedAbsence: totalPossibleAttendance > 0 ? (justifiedCount / totalPossibleAttendance) : 0,
-        });
-      }
+      statsFinales.push({
+        title: matiere.nom_matiere,
+        level: gp.situation,
+        specialite: gp.specialite || 'Général',
+        group: `groupe ${gp.groupe < 10 ? '0' + gp.groupe : gp.groupe}`,
+        // النسبة المئوية للغياب الكلي
+        totalAbsence: totalPossibleAttendance > 0 ? Math.round((totalAbsCount / totalPossibleAttendance) * 100) : 0,
+        // النسبة المئوية للغيابات المبررة من إجمالي الغيابات الممكنة
+        justifiedAbsence: totalPossibleAttendance > 0 ? Math.round((justifiedCount / totalPossibleAttendance) * 100) : 0,
+      });
     }
-
-    return statsFinales;
   }
+
+  return statsFinales;
+}
 }
 

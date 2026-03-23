@@ -45,11 +45,7 @@ let AbsenceService = class AbsenceService {
         });
         const [absences, justificatifs] = await Promise.all([
             this.prisma.absence.findMany({
-                where: {
-                    absences: {
-                        has: authId
-                    }
-                }
+                where: { absences: { has: authId } }
             }),
             this.prisma.justificatif.findMany({
                 where: {
@@ -60,20 +56,24 @@ let AbsenceService = class AbsenceService {
         ]);
         const taux_absence_par_module = allMatieres.map((matiere) => {
             const absencesMatiere = absences.filter((a) => a.matiereId === matiere.id);
-            const justificatifsValides = absencesMatiere.filter(absRecord => {
-                return justificatifs.some(j => j.dateAbsence.toDateString() === absRecord.dateAbsence.toDateString());
+            const absencesJustifieesRecords = absencesMatiere.filter(absRecord => {
+                return justificatifs.some(j => {
+                    const dateAbs = new Date(absRecord.dateAbsence);
+                    const debut = new Date(j.dateAbsenceDebut);
+                    const fin = new Date(j.dateAbsenceFin);
+                    const isWithinRange = dateAbs >= debut && dateAbs <= fin;
+                    const isMatiereIncluded = j.matiereIds.includes(matiere.id);
+                    return isWithinRange && isMatiereIncluded;
+                });
             });
             const totalAbsences = absencesMatiere.length;
-            const absencesJustifiees = justificatifsValides.length;
-            const totalSeancesMatiere = matiere.nombre_exclus || 15;
+            const absencesJustifiees = absencesJustifieesRecords.length;
+            const totalSeancesMatiere = matiere.nombre_exclus || 5;
             return {
                 matiere: matiere.nom_matiere,
-                niveau: student.situation,
-                specialite: student.specialite,
-                groupe: student.groupe,
                 total_absences: totalAbsences,
                 absences_justifiees: absencesJustifiees,
-                taux_total: Math.round((totalAbsences / totalSeancesMatiere) * 100),
+                taux_total: Math.round(((totalAbsences - absencesJustifiees) / totalSeancesMatiere) * 100),
                 taux_justifie: Math.round((absencesJustifiees / totalSeancesMatiere) * 100),
             };
         });
@@ -82,6 +82,7 @@ let AbsenceService = class AbsenceService {
                 nom: student.nom,
                 prenom: student.prenom,
                 groupe: student.groupe,
+                specialite: student.specialite,
             },
             date_aujourdhui: dateFormatted,
             taux_absence_par_module,
@@ -285,28 +286,45 @@ let AbsenceService = class AbsenceService {
     }
     async getEtudiantsAvecStatistiques(niveau, specialite, groupe, matiereId) {
         const etudiants = await this.prisma.etudiant.findMany({
-            where: { groupe: groupe },
+            where: {
+                situation: niveau,
+                specialite: specialite,
+                groupe: groupe
+            },
             select: { auth_id: true, nom: true, prenom: true }
         });
         const allAbsenceRecords = await this.prisma.absence.findMany({
-            where: { matiereId: matiereId, groupe: groupe }
+            where: {
+                matiereId: matiereId,
+                groupe: groupe,
+                situation: niveau,
+                specialite: specialite
+            }
         });
         const validJustificatifs = await this.prisma.justificatif.findMany({
             where: {
-                status: 'Valide'
+                status: 'Valide',
+                matiereIds: { has: matiereId }
             }
         });
         return etudiants.map(student => {
             const sessionsOùIlEstAbsent = allAbsenceRecords.filter(record => record.absences.includes(student.auth_id));
             const absencesJustifieesCount = sessionsOùIlEstAbsent.filter(session => {
-                return validJustificatifs.some(j => j.studentAuthId === student.auth_id &&
-                    j.dateAbsence.toDateString() === session.dateAbsence.toDateString());
+                const dateAbsence = new Date(session.dateAbsence);
+                return validJustificatifs.some(j => {
+                    const debut = new Date(j.dateAbsenceDebut);
+                    const fin = new Date(j.dateAbsenceFin);
+                    return (j.studentAuthId === student.auth_id &&
+                        dateAbsence >= debut &&
+                        dateAbsence <= fin);
+                });
             }).length;
             return {
                 nomComplet: `${student.nom} ${student.prenom}`,
                 authId: student.auth_id,
                 totalAbsences: sessionsOùIlEstAbsent.length,
-                absencesJustifiees: absencesJustifieesCount
+                absencesJustifiees: absencesJustifieesCount,
+                absencesNonJustifiees: sessionsOùIlEstAbsent.length - absencesJustifieesCount
             };
         });
     }

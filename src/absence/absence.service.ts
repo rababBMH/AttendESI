@@ -7,86 +7,87 @@ export class AbsenceService {
   constructor(private prisma: PrismaService) {}
 
   async getAccueil(authId: string) {
-    const student = await this.prisma.etudiant.findUnique({
-      where: { auth_id: authId },
-      select: {
-        nom: true,
-        prenom: true,
-        groupe: true,
-        situation: true,
-        specialite: true,
-      },
-    });
+  const student = await this.prisma.etudiant.findUnique({
+    where: { auth_id: authId },
+    select: {
+      nom: true,
+      prenom: true,
+      groupe: true,
+      situation: true,
+      specialite: true,
+    },
+  });
 
-    if (!student) throw new NotFoundException('Étudiant non trouvé');
+  if (!student) throw new NotFoundException('Étudiant non trouvé');
 
-    const today = new Date();
-    const jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-    const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-    const dateFormatted = `${jours[today.getDay()]}, ${today.getDate()} ${mois[today.getMonth()]}`;
+  const today = new Date();
+  const jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  const dateFormatted = `${jours[today.getDay()]}, ${today.getDate()} ${mois[today.getMonth()]}`;
 
-    const allMatieres = await this.prisma.matiere.findMany({
+  // جلب المواد الخاصة بوضعية وتخصص الطالب
+  const allMatieres = await this.prisma.matiere.findMany({
+    where: {
+      situation: student.situation,
+      OR: [
+        { specialite: { has: student.specialite } },
+        { specialite: { isEmpty: true } }
+      ]
+    }
+  });
+
+  // جلب سجلات الغيابات والمبررات المقبولة (Valide أو EN_COURS حسب منطقك)
+  const [absences, justificatifs] = await Promise.all([
+    this.prisma.absence.findMany({
+      where: { absences: { has: authId } }
+    }),
+    this.prisma.justificatif.findMany({
       where: {
-        situation: student.situation,
-        OR: [
-          { specialite: { has: student.specialite } },
-          { specialite: { isEmpty: true } }
-        ]
+        studentAuthId: authId,
+        status: 'Valide' // تأكدي أن القيمة مطابقة لما في قاعدة البيانات (ربما VALIDE)
       }
-    });
+    })
+  ]);
 
-    const [absences, justificatifs] = await Promise.all([
-      this.prisma.absence.findMany({
-        where: {
-          absences: {
-            has: authId
-          }
-        }
-      }),
-      this.prisma.justificatif.findMany({
-        where: {
-          studentAuthId: authId,
-          status: 'Valide'
-        }
-      })
-    ]);
+  const taux_absence_par_module = allMatieres.map((matiere) => {
+   
+    const absencesMatiere = absences.filter((a) => a.matiereId === matiere.id);
+    const absencesJustifieesRecords = absencesMatiere.filter(absRecord => {
+      return justificatifs.some(j => {
+        const dateAbs = new Date(absRecord.dateAbsence);
+        const debut = new Date(j.dateAbsenceDebut);
+        const fin = new Date(j.dateAbsenceFin);
+        const isWithinRange = dateAbs >= debut && dateAbs <= fin;
+        const isMatiereIncluded = j.matiereIds.includes(matiere.id);
 
-    const taux_absence_par_module = allMatieres.map((matiere) => {
-      const absencesMatiere = absences.filter((a) => a.matiereId === matiere.id);
-
-      const justificatifsValides = absencesMatiere.filter(absRecord => {
-        return justificatifs.some(j =>
-          j.dateAbsence.toDateString() === absRecord.dateAbsence.toDateString()
-        );
+        return isWithinRange && isMatiereIncluded;
       });
-
-      const totalAbsences = absencesMatiere.length;
-      const absencesJustifiees = justificatifsValides.length;
-
-      const totalSeancesMatiere = matiere.nombre_exclus || 15;
-
-      return {
-        matiere: matiere.nom_matiere,
-        niveau: student.situation,
-        specialite: student.specialite,
-        groupe: student.groupe,
-        total_absences: totalAbsences,
-        absences_justifiees: absencesJustifiees,
-        taux_total: Math.round((totalAbsences / totalSeancesMatiere) * 100),
-        taux_justifie: Math.round((absencesJustifiees / totalSeancesMatiere) * 100),
-      };
     });
+
+    const totalAbsences = absencesMatiere.length;
+    const absencesJustifiees = absencesJustifieesRecords.length;
+    const totalSeancesMatiere = matiere.nombre_exclus || 5;
 
     return {
-      etudiant: {
-        nom: student.nom,
-        prenom: student.prenom,
-        groupe: student.groupe,
-      },
-      date_aujourdhui: dateFormatted,
-      taux_absence_par_module,
+      matiere: matiere.nom_matiere,
+      total_absences: totalAbsences,
+      absences_justifiees: absencesJustifiees,
+      taux_total: Math.round(((totalAbsences - absencesJustifiees) / totalSeancesMatiere) * 100),
+      taux_justifie: Math.round((absencesJustifiees / totalSeancesMatiere) * 100),
     };
-  }
+  });
+
+  return {
+    etudiant: {
+      nom: student.nom,
+      prenom: student.prenom,
+      groupe: student.groupe,
+      specialite: student.specialite,
+    },
+    date_aujourdhui: dateFormatted,
+    taux_absence_par_module,
+  };
+}
 
   async getNiveaux(profAuthId: string) {
     const matieres = await this.prisma.matiere.findMany({
@@ -325,40 +326,65 @@ export class AbsenceService {
     });
   }
 
-  async getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number) {
-    const etudiants = await this.prisma.etudiant.findMany({
-      where: { groupe: groupe },
-      select: { auth_id: true, nom: true, prenom: true }
-    });
+ async getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number) {
+  // 1. جلب قائمة الطلاب في هذا القسم
+  const etudiants = await this.prisma.etudiant.findMany({
+    where: { 
+      situation: niveau,
+      specialite: specialite,
+      groupe: groupe 
+    },
+    select: { auth_id: true, nom: true, prenom: true }
+  });
 
-    const allAbsenceRecords = await this.prisma.absence.findMany({
-      where: { matiereId: matiereId, groupe: groupe }
-    });
+  // 2. جلب كل سجلات الغياب لهذه المادة وهذا القسم
+  const allAbsenceRecords = await this.prisma.absence.findMany({
+    where: { 
+      matiereId: matiereId, 
+      groupe: groupe,
+      situation: niveau,
+      specialite: specialite
+    }
+  });
 
-    const validJustificatifs = await this.prisma.justificatif.findMany({
-      where: {
-        status: 'Valide'
-      }
-    });
+  // 3. جلب المبررات المقبولة فقط لهؤلاء الطلاب وفي هذه المادة
+  const validJustificatifs = await this.prisma.justificatif.findMany({
+    where: {
+      status: 'Valide',
+      matiereIds: { has: matiereId } // جلب المبررات التي تشمل هذه المادة فقط
+    }
+  });
 
-    return etudiants.map(student => {
-      const sessionsOùIlEstAbsent = allAbsenceRecords.filter(record =>
-        record.absences.includes(student.auth_id)
-      );
+  // 4. حساب الإحصائيات لكل طالب
+  return etudiants.map(student => {
+    // تحديد الحصص التي تغيب فيها هذا الطالب تحديداً
+    const sessionsOùIlEstAbsent = allAbsenceRecords.filter(record =>
+      record.absences.includes(student.auth_id)
+    );
 
-      const absencesJustifieesCount = sessionsOùIlEstAbsent.filter(session => {
-        return validJustificatifs.some(j =>
-          j.studentAuthId === student.auth_id &&
-          j.dateAbsence.toDateString() === session.dateAbsence.toDateString()
+    // حساب الغيابات المبررة بناءً على الفترة الزمنية والمادة
+    const absencesJustifieesCount = sessionsOùIlEstAbsent.filter(session => {
+      const dateAbsence = new Date(session.dateAbsence);
+
+      return validJustificatifs.some(j => {
+        const debut = new Date(j.dateAbsenceDebut);
+        const fin = new Date(j.dateAbsenceFin);
+
+        return (
+          j.studentAuthId === student.auth_id && // المبرر يخص الطالب
+          dateAbsence >= debut &&                // التاريخ ضمن الفترة
+          dateAbsence <= fin
         );
-      }).length;
+      });
+    }).length;
 
-      return {
-        nomComplet: `${student.nom} ${student.prenom}`,
-        authId: student.auth_id,
-        totalAbsences: sessionsOùIlEstAbsent.length,
-        absencesJustifiees: absencesJustifieesCount
-      };
-    });
-  }
+    return {
+      nomComplet: `${student.nom} ${student.prenom}`,
+      authId: student.auth_id,
+      totalAbsences: sessionsOùIlEstAbsent.length,
+      absencesJustifiees: absencesJustifieesCount,
+      absencesNonJustifiees: sessionsOùIlEstAbsent.length - absencesJustifieesCount
+    };
+  });
+}
 }

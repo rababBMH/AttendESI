@@ -10,45 +10,52 @@ export declare class JustificatifsService {
     constructor(prisma: PrismaService);
     uploadFileToStorage(file: Express.Multer.File, bucket: string): Promise<string>;
     submitJustificatif(dto: any, fileUrl: string, authId: string): Promise<{
-        matiere: string;
         id: number;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        commentaire: string;
         createdAt: Date;
     }>;
     updateJustificatif(id: number, dto: any, authId: string, fileUrl: string): Promise<{
-        matiere: string;
         id: number;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        commentaire: string;
         createdAt: Date;
     }>;
     deleteJustificatif(id: number, authId: string): Promise<{
-        matiere: string;
         id: number;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
+        commentaire: string;
         createdAt: Date;
     }>;
     findByStudent(authId: string): Promise<{
-        matiere: string;
         id: number;
-        dateAbsence: Date;
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         status: string;
+        commentaire: string;
         createdAt: Date;
     }[]>;
     getMatieresBySituation(studentId: string): Promise<{

@@ -62,11 +62,19 @@ __decorate([
     (0, swagger_1.ApiBody)({
         schema: {
             type: 'object',
-            required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+            required: ['file', 'matiereIds', 'dateAbsenceDebut', 'dateAbsenceFin', 'typeJustification', 'raison', 'status'],
             properties: {
                 file: { type: 'string', format: 'binary' },
-                matiere: { type: 'string', example: 'Networking' },
-                dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+                matiereIds: {
+                    type: 'array',
+                    items: {
+                        type: 'integer',
+                    },
+                    example: [1, 2, 3],
+                    description: 'Liste des identifiants des matières'
+                },
+                dateAbsenceDebut: { type: 'string', format: 'date', example: '2026-03-08' },
+                dateAbsenceFin: { type: 'string', format: 'date', example: '2026-03-08' },
                 typeJustification: { type: 'string', example: 'Médical' },
                 raison: { type: 'string', example: 'Grippe sévère' },
             },
@@ -91,10 +99,17 @@ __decorate([
     (0, swagger_1.ApiBody)({
         schema: {
             type: 'object',
-            required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+            required: ['file', 'matiereIds', 'dateAbsence', 'typeJustification', 'raison', 'status'],
             properties: {
                 file: { type: 'string', format: 'binary' },
-                matiere: { type: 'string', example: 'Networking' },
+                matiereIds: {
+                    type: 'array',
+                    items: {
+                        type: 'integer',
+                    },
+                    example: [1, 2, 3],
+                    description: 'Liste des identifiants des matières'
+                },
                 dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
                 typeJustification: { type: 'string', example: 'Médical' },
                 raison: { type: 'string', example: 'Grippe sévère' },

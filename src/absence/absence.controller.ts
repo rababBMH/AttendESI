@@ -3,18 +3,21 @@ import { AbsenceService } from './absence.service';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 import { ModifierAppelDto } from './dto/create-absence.dto';
-@ApiBearerAuth()
-@UseGuards(SupabaseProfGuard)
+import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+
 @Controller('absence')
 export class AbsenceController {
   constructor(private readonly absenceService: AbsenceService) {}
   
   // ════════ ÉTUDIANT ════════
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard)
   @Get('accueil')
   @ApiOperation({ summary: 'Récupérer l\'accueil de l\'étudiant' })
   @ApiResponse({ status: 200, description: 'Accueil récupéré avec succès.' })
   @ApiResponse({ status: 404, description: 'Étudiant non trouvé.' })
   async getAccueil(@Req() req) {
+    console.log('User from request:', req.user);
     return this.absenceService.getAccueil(req.user.id);
   }
 
