@@ -1,0 +1,5 @@
+class EndPoints {
+  static const baseUrl = "https://attendesi.onrender.com";
+  static const login = "/auth-service-de-scolarite/logIn";
+  static const refreshtoken = "/auth-service-de-scolarite/refresh";
+}
