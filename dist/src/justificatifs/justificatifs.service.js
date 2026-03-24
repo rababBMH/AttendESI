@@ -128,25 +128,31 @@ let JustificatifsService = class JustificatifsService {
         });
     }
     async findByStudent(authId) {
-        return await this.prisma.justificatif.findMany({
-            where: {
-                studentAuthId: authId,
-            },
-            orderBy: {
-                createdAt: 'desc',
-            },
-            select: {
-                id: true,
-                matiereIds: true,
-                dateAbsenceDebut: true,
-                dateAbsenceFin: true,
-                commentaire: true,
-                typeJustification: true,
-                status: true,
-                createdAt: true,
-                raison: true,
-            },
+        const justificatifs = await this.prisma.justificatif.findMany({
+            where: { studentAuthId: authId },
+            orderBy: { createdAt: 'desc' },
         });
+        const allMatiereIds = [...new Set(justificatifs.flatMap(j => j.matiereIds))];
+        const matieres = await this.prisma.matiere.findMany({
+            where: { id: { in: allMatiereIds } },
+            select: { id: true, nom_matiere: true }
+        });
+        const matiereMap = new Map(matieres.map(m => [m.id, m.nom_matiere]));
+        return justificatifs.map(j => ({
+            id: j.id,
+            dateAbsenceDebut: j.dateAbsenceDebut,
+            dateAbsenceFin: j.dateAbsenceFin,
+            typeJustification: j.typeJustification,
+            raison: j.raison,
+            status: j.status,
+            createdAt: j.createdAt,
+            commentaire: j.commentaire,
+            fileUrl: j.fileUrl,
+            detailsMatieres: j.matiereIds.map(id => ({
+                id: id,
+                nom: matiereMap.get(id) || `Matière inconnue (${id})`
+            }))
+        }));
     }
     async getMatieresBySituation(studentId) {
         const student = await this.prisma.etudiant.findUnique({

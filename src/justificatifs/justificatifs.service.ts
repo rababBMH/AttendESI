@@ -155,26 +155,41 @@ async deleteJustificatif(id: number, authId: string) {
 // src/justificatifs/justificatifs.service.ts
 
 async findByStudent(authId: string) {
-  return await this.prisma.justificatif.findMany({
-    where: {
-      studentAuthId: authId, 
-    },
-    orderBy: {
-      createdAt: 'desc', 
-    },
-    select: {
-      id: true,
-      matiereIds: true,
-      dateAbsenceDebut: true,
-      dateAbsenceFin: true,
-      commentaire: true,
-      typeJustification: true,
-      status: true, 
-      createdAt: true,
-      raison: true,
-      
-    },
+  // 1. جلب التبريرات الخاصة بالطالب من قاعدة البيانات
+  const justificatifs = await this.prisma.justificatif.findMany({
+    where: { studentAuthId: authId },
+    orderBy: { createdAt: 'desc' },
   });
+
+  // 2. استخراج جميع IDs المواد الفريدة الموجودة في كل التبريرات
+  const allMatiereIds = [...new Set(justificatifs.flatMap(j => j.matiereIds))];
+
+  // 3. جلب بيانات المواد (ID والاسم) من جدول Matiere
+  const matieres = await this.prisma.matiere.findMany({
+    where: { id: { in: allMatiereIds } },
+    select: { id: true, nom_matiere: true }
+  });
+
+  // تحويل المواد إلى Map للوصول السريع إليها باستخدام الـ ID
+  const matiereMap = new Map(matieres.map(m => [m.id, m.nom_matiere]));
+
+  // 4. دمج البيانات وإعادة هيكلتها لتشمل تفاصيل المواد
+  return justificatifs.map(j => ({
+    id: j.id,
+    dateAbsenceDebut: j.dateAbsenceDebut,
+    dateAbsenceFin: j.dateAbsenceFin,
+    typeJustification: j.typeJustification,
+    raison: j.raison,
+    status: j.status,
+    createdAt: j.createdAt,
+    commentaire: j.commentaire,
+    fileUrl: j.fileUrl,
+    // هنا قمنا بإضافة مصفوفة تحتوي على كائنات (Object) تشمل الـ ID والاسم
+    detailsMatieres: j.matiereIds.map(id => ({
+      id: id,
+      nom: matiereMap.get(id) || `Matière inconnue (${id})`
+    }))
+  }));
 }
 
 
