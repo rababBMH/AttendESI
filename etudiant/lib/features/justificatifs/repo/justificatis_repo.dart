@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:etudiant/core/networking/dio_helper.dart';
@@ -29,16 +31,16 @@ class JustificatifsRepo {
     }
   }
 
-  Future<List<String>> getMatieres() async {
+  Future<Map<int, String>> getMatieres() async {
     try {
       final response = await dio.getrequest(endpoints: EndPoints.getmatiers);
       if (response.statusCode == 200) {
         final List data = response.data;
-        return data.map((m) => m['nom_matiere'] as String).toList();
+        return {for (var m in data) m['id'] as int: m['nom_matiere'] as String};
       }
-      return [];
+      return {};
     } catch (e) {
-      return [];
+      return {};
     }
   }
 
@@ -61,8 +63,9 @@ class JustificatifsRepo {
   }
 
   Future<Either<String, String>> uploadJustificatif({
-    required String matiere,
-    required String dateAbsence,
+    required List<int> matiere,
+    required String datedebutAbsence,
+    required String datefinAbsence,
     required String typeJustification,
     required String raison,
     required String filePath,
@@ -70,7 +73,8 @@ class JustificatifsRepo {
     try {
       final FormData data = FormData.fromMap({
         'matiere': matiere,
-        'dateAbsence': dateAbsence,
+        'dateAbsenceDebut': datedebutAbsence,
+        'dateAbsenceFin': datefinAbsence,
         'typeJustification': typeJustification,
         'raison': raison,
         'file': await MultipartFile.fromFile(filePath),

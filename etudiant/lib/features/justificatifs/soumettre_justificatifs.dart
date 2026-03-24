@@ -25,25 +25,31 @@ class SoumettreJustificatifsScreen extends StatefulWidget {
 class _SoumettreJustificatifsScreenState
     extends State<SoumettreJustificatifsScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController dateController = TextEditingController();
+  final TextEditingController datedebutController = TextEditingController();
+  final TextEditingController datefinController = TextEditingController();
   final TextEditingController reasonController = TextEditingController();
-  String? selectedMatiere;
+
+  Map<int, String> matieresMap = {};
+  List<int> selectedMatiereIds = [];
+  bool _formSubmitted = false;
+
   String? selectedType;
   String? selectedFileName;
   String? selectedFilePath;
-  List<String> matieres = [];
 
   @override
   void initState() {
     super.initState();
+
     sl<JustificatifsRepo>().getMatieres().then(
-      (data) => setState(() => matieres = data),
+      (data) => setState(() => matieresMap = data),
     );
   }
 
   @override
   void dispose() {
-    dateController.dispose();
+    datedebutController.dispose();
+    datefinController.dispose();
     reasonController.dispose();
     super.dispose();
   }
@@ -68,7 +74,7 @@ class _SoumettreJustificatifsScreenState
         }
       },
       builder: (context, state) {
-        return (Scaffold(
+        return Scaffold(
           appBar: AppBar(
             title: Text(
               "Suivi des justificatifs",
@@ -89,18 +95,23 @@ class _SoumettreJustificatifsScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     HeightSpace(20),
+
                     _buildLabel("Selectionner une matière:"),
-                    _buildDropdown(
-                      items: matieres,
-                      titre: "--Choisir une matière--",
-                      onChanged: (val) => setState(() => selectedMatiere = val),
-                      validator: (val) => val == null ? "Champ requis" : null,
-                    ),
+                    _buildMultiSelectMatieres(),
+                    if (_formSubmitted && selectedMatiereIds.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: 6.h, left: 12.w),
+                        child: Text(
+                          "Veuillez sélectionner au moins une matière",
+                          style: TextStyle(color: Colors.red, fontSize: 12.sp),
+                        ),
+                      ),
 
                     HeightSpace(18),
-                    _buildLabel("Date de l'Absence:"),
+
+                    _buildLabel("La date de début de l'absence:"),
                     Fields(
-                      controller: dateController,
+                      controller: datedebutController,
                       validator: (val) {
                         if (val == null || val.isEmpty) {
                           return "Veuillez entrer une date";
@@ -123,6 +134,33 @@ class _SoumettreJustificatifsScreenState
                     ),
 
                     HeightSpace(18),
+
+                    _buildLabel("La date de fin de l'absence"),
+                    Fields(
+                      controller: datefinController,
+                      validator: (val) {
+                        if (val == null || val.isEmpty) {
+                          return "Veuillez entrer une date";
+                        }
+                        final dateRegExp = RegExp(
+                          r"^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\d{4}$",
+                        );
+                        if (!dateRegExp.hasMatch(val)) {
+                          return "Format invalide (JJ/mm/aaaa)";
+                        }
+                        return null;
+                      },
+                      isPassword: false,
+                      width: 390.w,
+                      title: "JJ/mm/aaaa",
+                      titleStyle: AppStyles.grey14w600.copyWith(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+
+                    HeightSpace(18),
+
                     _buildLabel("Type de justification:"),
                     _buildDropdown(
                       items: ["Séance normal", "Test", "Examen"],
@@ -132,6 +170,7 @@ class _SoumettreJustificatifsScreenState
                     ),
 
                     HeightSpace(20),
+
                     _buildLabel("Raison de l'Absence:"),
                     Fields(
                       controller: reasonController,
@@ -149,10 +188,12 @@ class _SoumettreJustificatifsScreenState
                     ),
 
                     HeightSpace(18),
+
                     _buildLabel("Télécharger un document:"),
                     _buildUploadBox(),
 
                     HeightSpace(30),
+
                     state is SoumettreLoading
                         ? Bottons(isloading: true, onPress: () {})
                         : Bottons(
@@ -161,7 +202,19 @@ class _SoumettreJustificatifsScreenState
                             ),
                             title: "Soumettre un justificatif",
                             onPress: () {
+                              setState(() => _formSubmitted = true);
+
                               if (_formKey.currentState!.validate()) {
+                                if (selectedMatiereIds.isEmpty) {
+                                  ShowSnackBar.showAnimatedSnackDialog(
+                                    context: context,
+                                    message:
+                                        "Veuillez sélectionner au moins une matière",
+                                    type: AnimatedSnackBarType.error,
+                                  );
+                                  return;
+                                }
+
                                 if (selectedFilePath == null) {
                                   ShowSnackBar.showAnimatedSnackDialog(
                                     context: context,
@@ -171,11 +224,14 @@ class _SoumettreJustificatifsScreenState
                                   );
                                   return;
                                 }
+
                                 context
                                     .read<SoumettreCubit>()
                                     .uploadJustification(
-                                      matiere: selectedMatiere!,
-                                      dateAbsence: dateController.text,
+                                      matiere: selectedMatiereIds,
+                                      datedebutAbsence:
+                                          datedebutController.text,
+                                      datefinAbsence: datefinController.text,
                                       typeJustification: selectedType!,
                                       raison: reasonController.text,
                                       filePath: selectedFilePath!,
@@ -183,13 +239,14 @@ class _SoumettreJustificatifsScreenState
                               }
                             },
                           ),
+
                     HeightSpace(20),
                   ],
                 ),
               ),
             ),
           ),
-        ));
+        );
       },
     );
   }
@@ -198,6 +255,85 @@ class _SoumettreJustificatifsScreenState
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h),
       child: Text(text, style: AppStyles.blueA15w500),
+    );
+  }
+
+  Widget _buildMultiSelectMatieres() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.greyColor,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(
+          color: _formSubmitted && selectedMatiereIds.isEmpty
+              ? Colors.red
+              : Colors.transparent,
+          width: 1.2,
+        ),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      child: matieresMap.isEmpty
+          ? Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: Text(
+                "Chargement des matières...",
+                style: AppStyles.grey14w600.copyWith(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14.sp,
+                ),
+              ),
+            )
+          : SizedBox(
+              height: 200.h,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (selectedMatiereIds.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: 4.h, bottom: 4.h),
+                        child: Text(
+                          "--Choisir une ou plusieurs matières--",
+                          style: AppStyles.grey14w600.copyWith(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ),
+                    ...matieresMap.entries.map((entry) {
+                      final isSelected = selectedMatiereIds.contains(entry.key);
+                      return CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(
+                          entry.value,
+                          style: AppStyles.grey14w600.copyWith(
+                            color: AppColors.blackColor,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                        value: isSelected,
+                        activeColor: AppColors.blueColorA,
+                        checkColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                        onChanged: (checked) {
+                          setState(() {
+                            if (checked == true) {
+                              selectedMatiereIds.add(entry.key);
+                            } else {
+                              selectedMatiereIds.remove(entry.key);
+                            }
+                          });
+                        },
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 
@@ -251,6 +387,7 @@ class _SoumettreJustificatifsScreenState
     );
   }
 
+  // ─── Upload box ──────────────────────────────────────────────────────────────
   Widget _buildUploadBox() {
     return GestureDetector(
       onTap: () async {

@@ -320,9 +320,6 @@ class _JustificatifsState extends State<Justificatifs> {
                               "Vous serez informé dès qu'un changement survient.",
                         );
                       }
-
-                      // ✅ CustomScrollView: button sticks to bottom when few items,
-                      // scrolls with content when many items
                       return RefreshIndicator(
                         backgroundColor: AppColors.whiteColor,
                         color: AppColors.blueColorE,
