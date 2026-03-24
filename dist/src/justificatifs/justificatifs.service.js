@@ -61,11 +61,26 @@ let JustificatifsService = class JustificatifsService {
         return urlData.publicUrl;
     }
     async submitJustificatif(dto, fileUrl, authId) {
+        let finalMatiereIds = [];
+        if (dto.matiereIds) {
+            if (Array.isArray(dto.matiereIds)) {
+                finalMatiereIds = dto.matiereIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id));
+            }
+            else if (typeof dto.matiereIds === 'string') {
+                finalMatiereIds = dto.matiereIds.split(',').map(id => parseInt(id.trim(), 10)).filter(id => !isNaN(id));
+            }
+            else {
+                const singleId = parseInt(dto.matiereIds, 10);
+                if (!isNaN(singleId))
+                    finalMatiereIds = [singleId];
+            }
+        }
+        if (finalMatiereIds.length === 0) {
+            throw new Error("Aucun identifiant de matière valide n'a été fourni (matiereIds est vide ou NaN).");
+        }
         return await this.prisma.justificatif.create({
             data: {
-                matiereIds: Array.isArray(dto.matiereIds)
-                    ? dto.matiereIds.map(id => Number(id))
-                    : [Number(dto.matiereIds)],
+                matiereIds: finalMatiereIds,
                 dateAbsenceDebut: new Date(dto.dateAbsenceDebut),
                 dateAbsenceFin: new Date(dto.dateAbsenceFin),
                 typeJustification: dto.typeJustification,
@@ -81,18 +96,21 @@ let JustificatifsService = class JustificatifsService {
             where: { id, studentAuthId: authId },
         });
         if (!justificatif) {
-            throw new Error('Justificatif non trouvé ou accès non autorisé');
+            throw new common_1.NotFoundException('Justificatif non trouvé ou accès non autorisé');
+        }
+        let finalIds = [];
+        if (dto.matiereIds) {
+            const rawIds = Array.isArray(dto.matiereIds) ? dto.matiereIds : [dto.matiereIds];
+            finalIds = rawIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id));
         }
         return await this.prisma.justificatif.update({
             where: { id },
             data: {
-                matiereIds: Array.isArray(dto.matiereIds)
-                    ? dto.matiereIds.map(id => Number(id))
-                    : [Number(dto.matiereIds)],
+                matiereIds: finalIds.length > 0 ? finalIds : justificatif.matiereIds,
                 raison: dto.raison,
                 typeJustification: dto.typeJustification,
-                dateAbsenceDebut: new Date(dto.dateAbsenceDebut),
-                dateAbsenceFin: new Date(dto.dateAbsenceFin),
+                dateAbsenceDebut: dto.dateAbsenceDebut ? new Date(dto.dateAbsenceDebut) : justificatif.dateAbsenceDebut,
+                dateAbsenceFin: dto.dateAbsenceFin ? new Date(dto.dateAbsenceFin) : justificatif.dateAbsenceFin,
                 status: "En Attente",
                 fileUrl: fileUrl
             },
@@ -119,6 +137,7 @@ let JustificatifsService = class JustificatifsService {
             },
             select: {
                 id: true,
+                matiereIds: true,
                 dateAbsenceDebut: true,
                 dateAbsenceFin: true,
                 commentaire: true,
