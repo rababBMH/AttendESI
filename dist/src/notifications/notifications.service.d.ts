@@ -6,41 +6,15 @@ export declare class NotificationsService {
     constructor(prisma: PrismaService, supabase: SupabaseService);
     getSenderName(authId: string): Promise<string>;
     getHistory(studentAuthId: string): Promise<{
-        title: string;
         id: number;
+        title: string;
         content: string;
-        createdAt: Date;
         from: string;
         auth_sender: string;
-        targetStudentId: string | null;
-        targetGroup: number | null;
+        targetStudentId: string[];
+        targetGroup: number[];
         targetSituation: string | null;
         isGlobal: boolean;
+        createdAt: Date;
     }[]>;
-    getNotificationHistory(prof_id: string): Promise<{
-        received: {
-            title: string;
-            id: number;
-            content: string;
-            createdAt: Date;
-            from: string;
-            auth_sender: string;
-            targetStudentId: string | null;
-            targetGroup: number | null;
-            targetSituation: string | null;
-            isGlobal: boolean;
-        }[];
-        sent: {
-            title: string;
-            id: number;
-            content: string;
-            createdAt: Date;
-            from: string;
-            auth_sender: string;
-            targetStudentId: string | null;
-            targetGroup: number | null;
-            targetSituation: string | null;
-            isGlobal: boolean;
-        }[];
-    }>;
 }

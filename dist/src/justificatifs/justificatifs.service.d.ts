@@ -10,6 +10,7 @@ export declare class JustificatifsService {
     constructor(prisma: PrismaService);
     uploadFileToStorage(file: Express.Multer.File, bucket: string): Promise<string>;
     submitJustificatif(dto: any, fileUrl: string, authId: string): Promise<{
+        id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -20,9 +21,9 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        id: number;
     }>;
     updateJustificatif(id: number, dto: any, authId: string, fileUrl: string): Promise<{
+        id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -33,9 +34,9 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        id: number;
     }>;
     deleteJustificatif(id: number, authId: string): Promise<{
+        id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -46,7 +47,6 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        id: number;
     }>;
     findByStudent(authId: string): Promise<{
         id: number;
@@ -65,11 +65,11 @@ export declare class JustificatifsService {
     }[]>;
     getMatieresBySituation(studentId: string): Promise<{
         id: number;
+        situation: string;
+        specialite: string[];
         nom_matiere: string;
         coefficient: number;
-        situation: string;
         nombre_exclus: number;
         professors_auth_ids: string[];
-        specialite: string[];
     }[]>;
 }

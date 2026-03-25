@@ -3,50 +3,62 @@ import { CreateTestDto } from './dto/create-test.dto';
 export declare class TestService {
     private prisma;
     constructor(prisma: PrismaService);
-    create(createTestDto: CreateTestDto): Promise<{
-        matiere: {
-            id: number;
-            situation: string;
-            specialite: string[];
-            nom_matiere: string;
-            coefficient: number;
-            nombre_exclus: number;
-            professors_auth_ids: string[];
-        };
-    } & {
-        id: number;
-        groupe: number | null;
+    private cleanTopic;
+    create(createTestDto: CreateTestDto, profAuthId: string): Promise<{
+        titre: string;
+        niveau: string;
         specialite: string | null;
-        createdAt: Date;
-        matiereId: number;
+        groupe: number[];
+        targetStudentIds: string[];
+        type: string;
+        salle: string | null;
         date: Date;
         heureDebut: string;
         heureFin: string;
-        niveau: string;
-        titre: string;
         profId: string;
+        createdAt: Date;
+        id: number;
+        matiereId: number;
     }>;
-    findAll(): Promise<({
-        matiere: {
-            id: number;
-            situation: string;
-            specialite: string[];
-            nom_matiere: string;
-            coefficient: number;
-            nombre_exclus: number;
-            professors_auth_ids: string[];
-        };
-    } & {
-        id: number;
-        groupe: number | null;
+    getEligibleAbsentsForRemplacement(matiereId: number, dateAbsence: string, niveau: string, specialite: string, groupIds: number[]): Promise<{
         specialite: string | null;
-        createdAt: Date;
-        matiereId: number;
+        groupe: number;
+        id: number;
+        email: string;
+        auth_id: string | null;
+        role: string;
+        nom: string;
+        prenom: string;
+        photo_url: string | null;
+        etablissement: string;
+        situation: string;
+        ca_abond: string | null;
+        date_retraite: Date | null;
+        obs: string | null;
+        willaya_naiss: string;
+        commune: string;
+        wilaya_bac: string;
+        postal: number | null;
+        groupe_sanguin: string | null;
+        sexe: string;
+        moy_bac: number;
+        serie_bac: string;
+        date_naissance: Date;
+    }[]>;
+    createRemplacement(dto: any, profAuthId: string): Promise<{
+        titre: string;
+        niveau: string;
+        specialite: string | null;
+        groupe: number[];
+        targetStudentIds: string[];
+        type: string;
+        salle: string | null;
         date: Date;
         heureDebut: string;
         heureFin: string;
-        niveau: string;
-        titre: string;
         profId: string;
-    })[]>;
+        createdAt: Date;
+        id: number;
+        matiereId: number;
+    }>;
 }

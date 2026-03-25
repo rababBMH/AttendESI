@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsArray, IsInt, IsOptional, IsString } from 'class-validator';
 
 export class CreateTestDto {
   @ApiProperty({ example: 'Test TP Machine Learning' })
@@ -10,8 +11,22 @@ export class CreateTestDto {
   @ApiProperty({ example: 'IASD', required: false })
   specialite?: string;
 
-  @ApiProperty({ example: 1, required: false })
-  groupe?: number;
+  @ApiProperty({ 
+    example:[1,2], // مثال يوضح مصفوفة في Swagger
+    required: false, 
+    type: [Number], // تحديد النوع كمصفوفة أرقام للتوثيق
+    description: 'Liste des IDs des groupes concernés' 
+  })
+  @IsOptional()
+  @IsArray() // التأكد من أن القيمة القادمة مصفوفة
+  @IsInt({ each: true }) // التأكد من أن كل عنصر داخل المصفوفة هو رقم صحيح
+  groupe: number[]; // تغيير النوع من number إلى number[]
+   
+  @IsOptional()
+  @IsArray() // التأكد من أن القيمة القادمة مصفوفة
+  @IsString({ each: true }) // التأكد من أن كل عنصر داخل المصفوفة هو رقم صحيح
+  targetStudentIds: string[]; // تغيير النوع من number إلى number[]
+
 
   @ApiProperty({ example: 1 })
   matiereId: number;
@@ -25,6 +40,9 @@ export class CreateTestDto {
   @ApiProperty({ example: '10:30' })
   heureFin: string;
 
-  @ApiProperty({ example: 'prof_auth_id_123' })
-  profId: string;
+  @ApiProperty({ example:"Test Normale" })
+  type: string;
+
+  @ApiProperty({example:"TP08"})
+  salle: string;
 }

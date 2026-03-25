@@ -6,6 +6,7 @@ export declare class JustificatifsController {
     private readonly justificatifsService;
     constructor(supabaseService: SupabaseService, supabaseServiceJ: SupabaseServiceJ, justificatifsService: JustificatifsService);
     uploadJustificatif(file: Express.Multer.File, body: any, req: any): Promise<{
+        id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -16,9 +17,9 @@ export declare class JustificatifsController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        id: number;
     }>;
     update(id: string, dto: any, file: Express.Multer.File, req: any): Promise<{
+        id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -29,9 +30,9 @@ export declare class JustificatifsController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        id: number;
     }>;
     remove(id: string, req: any): Promise<{
+        id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -42,7 +43,6 @@ export declare class JustificatifsController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        id: number;
     }>;
     getMyJustificatifs(req: any): Promise<{
         id: number;
@@ -61,11 +61,11 @@ export declare class JustificatifsController {
     }[]>;
     getModulesBySituation(req: any): Promise<{
         id: number;
+        situation: string;
+        specialite: string[];
         nom_matiere: string;
         coefficient: number;
-        situation: string;
         nombre_exclus: number;
         professors_auth_ids: string[];
-        specialite: string[];
     }[]>;
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 import { PrismaService } from '../prisma.service'
@@ -34,51 +34,45 @@ async getSenderName(authId: string): Promise<string> {
   return admin?.nom || "Administration ESI-SBA";
 }
 
-// notifications.service.ts
 async getHistory(studentAuthId: string) {
-
+  // 1. جلب بيانات الطالب الحالية (المستوى والمجموعة)
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentAuthId },
-    select: { situation: true, groupe: true }
+    select: { 
+      situation: true, 
+      groupe: true // تأكدي من استخدام معرف المجموعة (ID)
+    }
   });
 
-  // 2. جلب الإشعارات التي تنطبق على هذا الطالب
+  if (!student) throw new NotFoundException("Étudiant non trouvé");
+
+  // 2. جلب الإشعارات المتعددة الأبعاد (Global, Level, Group, Individual)
   return await this.prisma.notification.findMany({
     where: {
       OR: [
-        { isGlobal: true }, // الإشعارات العامة (Global)
-        { targetStudentId: studentAuthId },  // الإشعارات الفردية الموجهة له بالاسم
-        { 
-          // الإشعارات الموجهة لمستواه ومجموعته
+        // أ. الإشعارات العامة لكل مستخدمي التطبيق
+        { isGlobal: true }, 
+
+        // ب. إشعارات التعويض الموجهة لشخصه (عن طريق مصفوفة الطلاب)
+        { targetStudentId: { has: studentAuthId } },
+
+        // ج. الإشعارات الموجهة للمستوى الدراسي الخاص به
+        {
           AND: [
-            { targetSituation: student?.situation || undefined },
-            { 
+            { targetSituation: student.situation },
+            {
               OR: [
-                { targetGroup: student?.groupe || undefined },
-                { targetGroup: null } // إذا كان الإشعار للمستوى كله بدون تحديد مجموعة
+                // إذا كانت مجموعة الطالب موجودة ضمن مصفوفة المجموعات المستهدفة
+                { targetGroup: { has: student.groupe } },
+                // إذا كان التنبيه للمستوى كاملاً (بدون تحديد مجموعات)
+                { targetGroup: { isEmpty: true } }
               ]
             }
           ]
         }
       ]
     },
-    orderBy: { createdAt: 'desc' } // الأحدث أولاً
+    orderBy: { createdAt: 'desc' }
   });
-}
-
-async getNotificationHistory(prof_id: string) {
-  // جلب الإشعارات المستلمة
-  const received = await this.prisma.notification.findMany({
-    where: { auth_sender: prof_id },
-    orderBy: { createdAt: 'desc' },
-  });
-
-  
-  const sent = await this.prisma.notification.findMany({
-    where: { auth_sender: prof_id }, 
-    orderBy: { createdAt: 'desc' },
-  });
-
-  return { received, sent };
 }
 }

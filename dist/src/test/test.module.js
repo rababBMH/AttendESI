@@ -11,13 +11,14 @@ const common_1 = require("@nestjs/common");
 const test_service_1 = require("./test.service");
 const test_controller_1 = require("./test.controller");
 const prisma_service_1 = require("../prisma.service");
+const supabase_service_1 = require("../auth-student/auth/supabase/supabase.service");
 let TestModule = class TestModule {
 };
 exports.TestModule = TestModule;
 exports.TestModule = TestModule = __decorate([
     (0, common_1.Module)({
         controllers: [test_controller_1.TestController],
-        providers: [test_service_1.TestService, prisma_service_1.PrismaService],
+        providers: [test_service_1.TestService, prisma_service_1.PrismaService, supabase_service_1.SupabaseService],
     })
 ], TestModule);
 //# sourceMappingURL=test.module.js.map
