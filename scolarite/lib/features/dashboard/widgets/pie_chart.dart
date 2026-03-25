@@ -4,22 +4,22 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 
-class PieData {
-  final String label;
-  final double value;
-  final Color color;
-
-  PieData({required this.label, required this.value, required this.color});
-}
-
 class AbsencePieChart extends StatelessWidget {
-  final List<PieData> data;
+  final List<String> labels;
+  final List<double> values;
+  final List<Color> colors;
 
-  const AbsencePieChart({super.key, required this.data});
+  const AbsencePieChart({
+    super.key,
+    required this.labels,
+    required this.values,
+    required this.colors,
+  }) : assert(labels.length == values.length && values.length == colors.length,
+             "Labels, values et colors doivent avoir la même longueur");
 
   @override
   Widget build(BuildContext context) {
-    final total = data.fold<double>(0, (sum, e) => sum + e.value);
+    final total = values.fold<double>(0, (sum, e) => sum + e);
 
     return Container(
       height: 500.h,
@@ -32,11 +32,8 @@ class AbsencePieChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// titre + dropdown
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Text("ABSENCE PAR TYPE", style: AppStyles.grey13w700)],
-          ),
+          /// titre
+          Text("ABSENCE PAR TYPE", style: AppStyles.grey13w700),
 
           HeightSpace(80),
 
@@ -47,23 +44,23 @@ class AbsencePieChart extends StatelessWidget {
               width: 200.w,
               child: PieChart(
                 PieChartData(
-                   startDegreeOffset: -90, //  division verticale
+                  startDegreeOffset: -90,
                   sectionsSpace: 0,
                   centerSpaceRadius: 0,
-                  sections: data.map((e) {
-                    final percent = total == 0 ? 0 : (e.value / total) * 100;
+                  sections: List.generate(values.length, (index) {
+                    final percent = total == 0 ? 0 : (values[index] / total) * 100;
                     return PieChartSectionData(
-                      value: e.value,
-                      color: e.color,
+                      value: values[index],
+                      color: colors[index],
                       radius: 120,
                       title: "${percent.toStringAsFixed(0)}%",
                       titleStyle: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black, 
+                        color: Colors.black,
                       ),
                     );
-                  }).toList(),
+                  }),
                 ),
               ),
             ),
@@ -71,10 +68,10 @@ class AbsencePieChart extends StatelessWidget {
 
           HeightSpace(80),
 
-          /// LEGEND 
+          /// LEGEND
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: data.map((e) {
+            children: List.generate(labels.length, (index) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
@@ -84,20 +81,20 @@ class AbsencePieChart extends StatelessWidget {
                       width: 15.w,
                       height: 15.h,
                       decoration: BoxDecoration(
-                        color: e.color,
+                        color: colors[index],
                         shape: BoxShape.circle,
                       ),
                     ),
                     WidthSpace(6),
                     Text(
-                      e.label,
+                      labels[index],
                       style: TextStyle(fontSize: 11.sp, color: Colors.black54),
                     ),
                     WidthSpace(40),
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ),
         ],
       ),

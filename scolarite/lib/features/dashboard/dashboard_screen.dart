@@ -16,8 +16,34 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  // Informations utilisateur
   String firstName = "Djamel";
   String lastName = "Bensaber";
+
+  // Dashboard Cards
+  String valueAbsence = "24";
+  String subtitleAbsence = "↑ 12% vs hier";
+  String valueJustificatif = "12";
+  String subtitleJustificatif = "À traiter";
+  String valueTaux = "6.2%";
+  String subtitleTaux = "↓ 0.8% vs mois dernier";
+
+  // Bar Chart
+  List<String> levels = ["1CS", "2CS"];
+  List<List<String>> modulesPerLevel = [
+    ["BDD", "Anum", "RES", "SE", "IGL", "ENG", "THL", "Math"], // 1CS
+    ["IA", "BDD", "Anum", "RES", "SE", "IGL", "ENG", "THL"], // 2CS
+  ];
+  List<List<double>> valuesPerLevel = [
+    [70, 40, 20, 50, 70, 40, 90, 30], // 1CS
+    [80, 40, 20, 50, 70, 40, 90, 30], // 2CS
+  ];
+
+  // Pie Chart
+  List<String> pieLabels = ["Justifiée", "Non justifiée"];
+  List<double> pieValues = [60, 40];
+  List<Color> pieColors = [Color(0xff0969BB), Color(0xffBDD7F7)];
+
   String getFormattedDate() {
     final now = DateTime.now();
     return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
@@ -54,12 +80,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Padding(
                           padding: EdgeInsets.all(20.sp),
                           child: Text(
-                            '$firstName '
-                            ' $lastName',
+                            '$firstName $lastName',
                             style: AppStyles.blueDBw800,
                           ),
                         ),
-                    
                         WidthSpace(4),
                         Container(
                           decoration: BoxDecoration(
@@ -88,62 +112,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
                 HeightSpace(60),
+
                 /// DASHBOARD CARDS
                 Padding(
-                  padding:  EdgeInsets.only(left: 30.w,right: 30.w),
+                  padding: EdgeInsets.only(left: 30.w, right: 30.w),
                   child: DashboardCards(
-                    data: [
-                      {"value": "24", "subtitle": "↑ 12% vs hier"},
-                      {"value": "12", "subtitle": "À traiter"},
-                      {"value": "6.2%", "subtitle": "↓ 0.8% vs mois dernier"},
-                    ],
+                    valueAbsence: valueAbsence,
+                    subtitleAbsence: subtitleAbsence,
+                    valueJustificatif: valueJustificatif,
+                    subtitleJustificatif: subtitleJustificatif,
+                    valueTaux: valueTaux,
+                    subtitleTaux: subtitleTaux,
                   ),
                 ),
                 HeightSpace(60),
+
+                /// GRAPHS
                 Padding(
-                  padding:  EdgeInsets.only(left: 20.w,right: 20.w),
+                  padding: EdgeInsets.only(left: 20.w, right: 20.w),
                   child: Row(
                     children: [
                       Expanded(
                         child: AbsenceBarChart(
-                          levels: [
-                            LevelData(
-                              id: "1CS",
-                              label: "1CS",
-                              modules: [
-                                ModuleAbsence(module: "BDD", value: 70),
-                                ModuleAbsence(module: "Anum", value: 40),
-                                ModuleAbsence(module: "RES", value: 20),
-                                ModuleAbsence(module: "SE", value: 50),
-                                ModuleAbsence(module: "IGL", value: 70),
-                                ModuleAbsence(module: "ENG", value: 40),
-                                ModuleAbsence(module: "THL", value: 90),
-                                ModuleAbsence(module: "Math", value: 30),
-                              ],
-                            ),
-                            LevelData(
-                              id: "2CS",
-                              label: "2CS",
-                              modules: [ModuleAbsence(module: "IA", value: 80)],
-                            ),
-                          ],
+                          levels: levels,
+                          modulesPerLevel: modulesPerLevel,
+                          valuesPerLevel: valuesPerLevel,
                         ),
                       ),
                       WidthSpace(60),
                       Expanded(
                         child: AbsencePieChart(
-                          data: [
-                            PieData(
-                              label: "Justifiée",
-                              value: 60,
-                              color: Color(0xff0969BB),
-                            ),
-                            PieData(
-                              label: "Non justifiée",
-                              value: 40,
-                              color: Color(0xffBDD7F7),
-                            ),
-                          ],
+                          labels: pieLabels,
+                          values: pieValues,
+                          colors: pieColors,
                         ),
                       ),
                     ],

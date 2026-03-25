@@ -3,7 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scolarite/core/styling/app_colors.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
+import 'package:scolarite/features/contact_admin/contact_admin_screen.dart';
 import 'package:scolarite/features/dashboard/dashboard_screen.dart';
+import 'package:scolarite/features/justificatifs/justicatifs_screen.dart';
+import 'package:scolarite/features/planning/planning_sceen.dart';
 import 'package:scolarite/features/profile/profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -20,7 +23,7 @@ class _MainScreenState extends State<MainScreen> {
     "Tableau de Bord",
     "Justificatifs",
     "Planning",
-    "Profile",
+    "Profil",
     "Contacter Admin",
   ];
 
@@ -37,13 +40,13 @@ class _MainScreenState extends State<MainScreen> {
       case 0:
         return DashboardScreen();
       case 1:
-        return const Center(child: Text("Justificatifs"));
+        return JusticatifsScreen();
       case 2:
-        return const Center(child: Text("Planning"));
+        return PlanningSceen();
       case 3:
         return ProfileScreen();
       case 4:
-        return const Center(child: Text("Contacter Admin"));
+        return ContactAdminScreen();
       default:
         return const Center(child: Text("Page"));
     }

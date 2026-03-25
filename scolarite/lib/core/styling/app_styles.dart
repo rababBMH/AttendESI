@@ -85,4 +85,18 @@ class AppStyles {
       fontWeight: FontWeight.bold,
     ),
   );
+  static TextStyle black45Bold = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 17.sp,
+      color: Color(0xFF454545),
+      fontWeight: FontWeight.bold,
+    ),
+  );
+  static TextStyle black3ASemiBold = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 16.sp,
+      color: Color(0xFF3A3A3A),
+      fontWeight: FontWeight.w600,
+    ),
+  );
 }
