@@ -20,5 +20,14 @@ export declare class GetProfileController {
         willaya_naiss: string;
         date_naissance: Date;
     }>;
+    getScolariteProfile(req: any): Promise<{
+        nom_complet: string;
+        email: string;
+        role: string;
+        etablissement: string;
+        statut: string;
+        niveaux_autorises: string[];
+        cycle_responsable: string;
+    }>;
     handleGetProfStats(req: any): Promise<any[]>;
 }

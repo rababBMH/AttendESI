@@ -18,6 +18,7 @@ const emploi_service_1 = require("./emploi.service");
 const swagger_1 = require("@nestjs/swagger");
 const platform_express_1 = require("@nestjs/platform-express");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
+const service_supabase_guard_1 = require("../auth-service_de_scolarite/auth/service-supabase.guard");
 let EmploiController = class EmploiController {
     emploiService;
     constructor(emploiService) {
@@ -44,6 +45,12 @@ let EmploiController = class EmploiController {
     }
     async getProfessorSchedule(req) {
         return this.emploiService.getProfessorSchedule(req.user.id);
+    }
+    async getAllPlanning(req) {
+        return this.emploiService.getAllPlanning(req.user.id);
+    }
+    async getPlanning(req, niveau, type = 'emploi_du_temps') {
+        return this.emploiService.getPlanningByNiveau(req.user.id, niveau, type);
     }
 };
 exports.EmploiController = EmploiController;
@@ -153,6 +160,30 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], EmploiController.prototype, "getProfessorSchedule", null);
+__decorate([
+    (0, common_1.Get)('scolarite/planning/all'),
+    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : tout le planning de son cycle' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "getAllPlanning", null);
+__decorate([
+    (0, common_1.Get)('scolarite/planning'),
+    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : planning par niveau' }),
+    (0, swagger_1.ApiQuery)({ name: 'niveau', required: false }),
+    (0, swagger_1.ApiQuery)({ name: 'type', required: false, enum: ['emploi_du_temps', 'examen'] }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('niveau')),
+    __param(2, (0, common_1.Query)('type')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "getPlanning", null);
 exports.EmploiController = EmploiController = __decorate([
     (0, swagger_1.ApiTags)('Emploi du Temps'),
     (0, common_1.Controller)('emploi'),

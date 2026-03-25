@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const absence_service_1 = require("./absence.service");
 const swagger_1 = require("@nestjs/swagger");
 const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
+const service_supabase_guard_1 = require("../auth-service_de_scolarite/auth/service-supabase.guard");
 const create_absence_dto_1 = require("./dto/create-absence.dto");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 let AbsenceController = class AbsenceController {
@@ -60,6 +61,12 @@ let AbsenceController = class AbsenceController {
     }
     async handleModifierAppel(body) {
         return await this.absenceService.ModifierAppel(body);
+    }
+    async getAbsencesDashboard(req) {
+        return this.absenceService.getAbsencesDashboard(req.user.id);
+    }
+    async getGraphiqueAbsences(req, niveau) {
+        return this.absenceService.getGraphiqueAbsences(req.user.id, niveau);
     }
 };
 exports.AbsenceController = AbsenceController;
@@ -225,6 +232,42 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_absence_dto_1.ModifierAppelDto]),
     __metadata("design:returntype", Promise)
+
+], AbsenceController.prototype, "marquer", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Prof : modifier une absence' }),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "modifier", null);
+__decorate([
+    (0, common_1.Get)('scolarite/dashboard'),
+    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : dashboard principal' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "getAbsencesDashboard", null);
+__decorate([
+    (0, common_1.Get)('scolarite/dashboard/graphique-absences'),
+    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : graphique absences par module' }),
+    (0, swagger_1.ApiQuery)({ name: 'niveau', required: false, description: '1CS | 2CS | 3CS | 1CPI | 2CPI' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('niveau')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "getGraphiqueAbsences", null);
+
 ], AbsenceController.prototype, "handleModifierAppel", null);
 exports.AbsenceController = AbsenceController = __decorate([
     (0, common_1.Controller)('absence'),

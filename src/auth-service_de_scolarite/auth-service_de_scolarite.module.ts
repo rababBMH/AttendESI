@@ -5,9 +5,10 @@ import { SupabaseService } from '../auth-student/auth/supabase/supabase.service'
 import { PrismaService } from '../prisma.service';
 import { EnseignantService } from '../auth-prof/auth-prof.service';
 import { AuthService } from '../auth-student/auth.service';
+import { SupabaseScolariteGuard } from './auth/service-supabase.guard';
 
 @Module({
   controllers: [AuthServiceDeScolariteController],
-  providers: [AuthServiceDeScolariteService,SupabaseService, PrismaService, EnseignantService, AuthService],
+  providers: [AuthServiceDeScolariteService,SupabaseService,SupabaseScolariteGuard, PrismaService, EnseignantService, AuthService],
 })
 export class AuthServiceDeScolariteModule {}
