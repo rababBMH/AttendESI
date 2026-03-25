@@ -1,0 +1,64 @@
+import { TestService } from './test.service';
+import { CreateTestDto } from './dto/create-test.dto';
+export declare class TestController {
+    private readonly testService;
+    absenceService: any;
+    constructor(testService: TestService);
+    create(createTestDto: CreateTestDto, req: any): Promise<{
+        titre: string;
+        niveau: string;
+        specialite: string | null;
+        groupe: number[];
+        targetStudentIds: string[];
+        type: string;
+        salle: string | null;
+        date: Date;
+        heureDebut: string;
+        heureFin: string;
+        profId: string;
+        createdAt: Date;
+        id: number;
+        matiereId: number;
+    }>;
+    getEligible(matiereId: string, dateAbsence: string, niveau: string, specialite: string, groupIds: number[]): Promise<{
+        specialite: string | null;
+        groupe: number;
+        id: number;
+        email: string;
+        auth_id: string | null;
+        role: string;
+        nom: string;
+        prenom: string;
+        photo_url: string | null;
+        etablissement: string;
+        situation: string;
+        ca_abond: string | null;
+        date_retraite: Date | null;
+        obs: string | null;
+        willaya_naiss: string;
+        commune: string;
+        wilaya_bac: string;
+        postal: number | null;
+        groupe_sanguin: string | null;
+        sexe: string;
+        moy_bac: number;
+        serie_bac: string;
+        date_naissance: Date;
+    }[]>;
+    createRemplacement(dto: any, req: any): Promise<{
+        titre: string;
+        niveau: string;
+        specialite: string | null;
+        groupe: number[];
+        targetStudentIds: string[];
+        type: string;
+        salle: string | null;
+        date: Date;
+        heureDebut: string;
+        heureFin: string;
+        profId: string;
+        createdAt: Date;
+        id: number;
+        matiereId: number;
+    }>;
+}

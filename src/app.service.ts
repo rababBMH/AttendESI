@@ -10,8 +10,8 @@ export class AppService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    console.log('🚀 Checking for unsynced users across all tables...');
-    await this.syncAll();
+    // console.log('🚀 Checking for unsynced users across all tables...');
+    // await this.syncAll();
   }
 
   private isValidUUID(uuid: string): boolean {

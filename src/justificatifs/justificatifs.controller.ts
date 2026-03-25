@@ -20,36 +20,42 @@ export class JustificatifsController {
 
   @Post('upload')
   @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth() // تأكدي من وجود هذا السطر إذا كان هناك قفل في Swagger
   @UseInterceptors(FileInterceptor('file'))
-  @ApiConsumes('multipart/form-data') 
-  @ApiOperation({ summary: 'Soumettre un justificatif d\'absence' })
-  @ApiResponse({ status: 201, description: 'Justificatif soumis avec succès.' })
-  @ApiResponse({ status: 400, description: 'Requête invalide.' })
-  @ApiResponse({ status: 401, description: 'Non autorisé.' })
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Soumettre un justificatif' })
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+      required: ['file', 'matiereIds', 'dateAbsenceDebut', 'dateAbsenceFin', 'typeJustification', 'raison'],
       properties: {
-        file: { type: 'string', format: 'binary' }, 
-        matiere: { type: 'string', example: 'Networking' },
-        dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+        file: { 
+          type: 'string', 
+          format: 'binary' 
+        },
+        matiereIds: { 
+          type: 'array', 
+          items: { type: 'integer' },
+          // بدلاً من collectionFormat، نستخدم الوصف لتوضيح التنسيق
+          description: 'Envoi multiple d\'identifiants de matières',
+          example: [1, 2, 3]
+        },
+        dateAbsenceDebut: { type: 'string', format: 'date', example: '2026-03-08' },
+        dateAbsenceFin: { type: 'string', format: 'date', example: '2026-03-08' },
         typeJustification: { type: 'string', example: 'Médical' },
-        raison: { type: 'string', example: 'Grippe sévère' },
-        //status: { type: 'string', example: 'EN_ATTENTE' }
+        raison: { type: 'string', example: 'Grippe' },
       },
     },
   })
   async uploadJustificatif(
-    @Body() dto: CreateJustificatifDto, 
     @UploadedFile() file: Express.Multer.File,
+    @Body() body: any, // استخدمي body: any بدلاً من DTO هنا
     @Req() req: any
   ) {
     const authId = req.user.id || req.user.sub;
     const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
-    return this.justificatifsService.submitJustificatif(dto, fileUrl, authId);
+    return this.justificatifsService.submitJustificatif(body, fileUrl, authId);
   }
-
   // src/justificatifs/justificatifs.controller.ts
 
 @Patch(':id')
@@ -58,31 +64,39 @@ export class JustificatifsController {
 @UseInterceptors(FileInterceptor('file'))
 @ApiConsumes('multipart/form-data') 
 @ApiOperation({ summary: 'Modifier un justificatif' })
-@ApiResponse({ status: 200, description: 'Justificatif modifié avec succès.' })
-@ApiResponse({ status: 401, description: 'Non autorisé.' })
 @ApiBody({
     schema: {
       type: 'object',
-      required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+      // تأكدي من تطابق هذه الحقول مع ما يرسله الطالب
+      required: ['file', 'matiereIds', 'dateAbsenceDebut', 'dateAbsenceFin', 'typeJustification', 'raison'],
       properties: {
-        file: { type: 'string', format: 'binary' }, 
-        matiere: { type: 'string', example: 'Networking' },
-        dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+        file: { type: 'string', format: 'binary', description: 'Nouveau fichier justificatif' }, 
+        matiereIds: {
+          type: 'array',
+          items: { type: 'integer' },
+          example: [1, 2, 3]
+        },
+        dateAbsenceDebut: { type: 'string', format: 'date', example: '2026-03-08' },
+        dateAbsenceFin: { type: 'string', format: 'date', example: '2026-03-09' },
         typeJustification: { type: 'string', example: 'Médical' },
         raison: { type: 'string', example: 'Grippe sévère' },
-        //status: { type: 'string', example: 'EN_ATTENTE' }
       },
     },
   })
 async update(
   @Param('id') id: string,
-  @Body() dto: UpdateJustificatifDto,
+  @Body() dto: any, // استخدام any لفك التعارض
   @UploadedFile() file: Express.Multer.File,
   @Req() req: any
-  
 ) {
-   const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
-  return this.justificatifsService.updateJustificatif(+id, dto, req.user.id,fileUrl);
+  // استخراج authId بشكل آمن
+  const authId = req.user.id || req.user.sub;
+  
+  // رفع الملف الجديد
+  const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
+  
+  // إرسال البيانات للتحديث
+  return this.justificatifsService.updateJustificatif(+id, dto, authId, fileUrl);
 }
 
 @Delete(':id')

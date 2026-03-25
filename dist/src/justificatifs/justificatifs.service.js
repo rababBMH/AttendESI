@@ -61,10 +61,28 @@ let JustificatifsService = class JustificatifsService {
         return urlData.publicUrl;
     }
     async submitJustificatif(dto, fileUrl, authId) {
+        let finalMatiereIds = [];
+        if (dto.matiereIds) {
+            if (Array.isArray(dto.matiereIds)) {
+                finalMatiereIds = dto.matiereIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id));
+            }
+            else if (typeof dto.matiereIds === 'string') {
+                finalMatiereIds = dto.matiereIds.split(',').map(id => parseInt(id.trim(), 10)).filter(id => !isNaN(id));
+            }
+            else {
+                const singleId = parseInt(dto.matiereIds, 10);
+                if (!isNaN(singleId))
+                    finalMatiereIds = [singleId];
+            }
+        }
+        if (finalMatiereIds.length === 0) {
+            throw new Error("Aucun identifiant de matière valide n'a été fourni (matiereIds est vide ou NaN).");
+        }
         return await this.prisma.justificatif.create({
             data: {
-                matiere: dto.matiere,
-                dateAbsence: new Date(dto.dateAbsence),
+                matiereIds: finalMatiereIds,
+                dateAbsenceDebut: new Date(dto.dateAbsenceDebut),
+                dateAbsenceFin: new Date(dto.dateAbsenceFin),
                 typeJustification: dto.typeJustification,
                 raison: dto.raison,
                 status: "En Attente",
@@ -78,15 +96,21 @@ let JustificatifsService = class JustificatifsService {
             where: { id, studentAuthId: authId },
         });
         if (!justificatif) {
-            throw new Error('Justificatif non trouvé ou accès non autorisé');
+            throw new common_1.NotFoundException('Justificatif non trouvé ou accès non autorisé');
+        }
+        let finalIds = [];
+        if (dto.matiereIds) {
+            const rawIds = Array.isArray(dto.matiereIds) ? dto.matiereIds : [dto.matiereIds];
+            finalIds = rawIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id));
         }
         return await this.prisma.justificatif.update({
             where: { id },
             data: {
-                matiere: dto.matiere,
+                matiereIds: finalIds.length > 0 ? finalIds : justificatif.matiereIds,
                 raison: dto.raison,
                 typeJustification: dto.typeJustification,
-                dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : undefined,
+                dateAbsenceDebut: dto.dateAbsenceDebut ? new Date(dto.dateAbsenceDebut) : justificatif.dateAbsenceDebut,
+                dateAbsenceFin: dto.dateAbsenceFin ? new Date(dto.dateAbsenceFin) : justificatif.dateAbsenceFin,
                 status: "En Attente",
                 fileUrl: fileUrl
             },
@@ -104,23 +128,31 @@ let JustificatifsService = class JustificatifsService {
         });
     }
     async findByStudent(authId) {
-        return await this.prisma.justificatif.findMany({
-            where: {
-                studentAuthId: authId,
-            },
-            orderBy: {
-                createdAt: 'desc',
-            },
-            select: {
-                id: true,
-                matiere: true,
-                dateAbsence: true,
-                typeJustification: true,
-                status: true,
-                createdAt: true,
-                raison: true,
-            },
+        const justificatifs = await this.prisma.justificatif.findMany({
+            where: { studentAuthId: authId },
+            orderBy: { createdAt: 'desc' },
         });
+        const allMatiereIds = [...new Set(justificatifs.flatMap(j => j.matiereIds))];
+        const matieres = await this.prisma.matiere.findMany({
+            where: { id: { in: allMatiereIds } },
+            select: { id: true, nom_matiere: true }
+        });
+        const matiereMap = new Map(matieres.map(m => [m.id, m.nom_matiere]));
+        return justificatifs.map(j => ({
+            id: j.id,
+            dateAbsenceDebut: j.dateAbsenceDebut,
+            dateAbsenceFin: j.dateAbsenceFin,
+            typeJustification: j.typeJustification,
+            raison: j.raison,
+            status: j.status,
+            createdAt: j.createdAt,
+            commentaire: j.commentaire,
+            fileUrl: j.fileUrl,
+            detailsMatieres: j.matiereIds.map(id => ({
+                id: id,
+                nom: matiereMap.get(id) || `Matière inconnue (${id})`
+            }))
+        }));
     }
     async getMatieresBySituation(studentId) {
         const student = await this.prisma.etudiant.findUnique({

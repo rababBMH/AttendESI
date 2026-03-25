@@ -33,6 +33,9 @@ let GetProfileController = class GetProfileController {
     }
     async getScolariteProfile(req) {
         return this.getProfileService.getScolariteProfile(req.user.id);
+    async handleGetProfStats(req) {
+        const profAuthId = req.user.id;
+        return await this.getProfileService.getStatsDashboardProf(profAuthId);
     }
 };
 exports.GetProfileController = GetProfileController;
@@ -42,7 +45,7 @@ __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Profil récupéré avec succès' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Obtenir mon profil personnel (via Token)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Obtenir mon profil personnel via le jeton' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -54,7 +57,7 @@ __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Profil récupéré avec succès' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
-    (0, swagger_1.ApiOperation)({ summary: 'Obtenir mon profil personnel (via Token)' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Obtenir le profil du professeur via le jeton' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -65,11 +68,17 @@ __decorate([
     (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : profil' }),
+
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.Get)('dashboard/prof-stats'),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer les statistiques d\'absence par matière et groupe pour le professeur' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], GetProfileController.prototype, "getScolariteProfile", null);
+], GetProfileController.prototype, "handleGetProfStats", null);
 exports.GetProfileController = GetProfileController = __decorate([
     (0, common_1.Controller)('get-profile'),
     __metadata("design:paramtypes", [get_profile_service_1.GetProfileService])

@@ -14,7 +14,8 @@ const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateJustificatifDto {
     matiere;
-    dateAbsence;
+    date_AbsenceDebut;
+    date_AbsenceFin;
     typeJustification;
     raison;
 }
@@ -26,11 +27,17 @@ __decorate([
     __metadata("design:type", String)
 ], CreateJustificatifDto.prototype, "matiere", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: '2026-03-08', description: 'La date de l\'absence' }),
+    (0, swagger_1.ApiProperty)({ example: '2026-03-08', description: 'La date debut de l\'absence' }),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.IsDateString)(),
     __metadata("design:type", String)
-], CreateJustificatifDto.prototype, "dateAbsence", void 0);
+], CreateJustificatifDto.prototype, "date_AbsenceDebut", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '2026-03-08', description: 'La date finale de l\'absence' }),
+    (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsDateString)(),
+    __metadata("design:type", String)
+], CreateJustificatifDto.prototype, "date_AbsenceFin", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         example: 'Médical',

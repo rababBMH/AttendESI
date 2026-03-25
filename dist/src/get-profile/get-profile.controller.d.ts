@@ -29,4 +29,5 @@ export declare class GetProfileController {
         niveaux_autorises: string[];
         cycle_responsable: string;
     }>;
+    handleGetProfStats(req: any): Promise<any[]>;
 }

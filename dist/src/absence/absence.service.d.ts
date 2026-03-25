@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma.service';
-import { CreateAbsenceDto } from './dto/create-absence.dto';
+import { ModifierAppelDto } from './dto/create-absence.dto';
 export declare class AbsenceService {
     private prisma;
     constructor(prisma: PrismaService);
@@ -8,6 +8,7 @@ export declare class AbsenceService {
             nom: string;
             prenom: string;
             groupe: number;
+            specialite: string;
         };
         date_aujourdhui: string;
         taux_absence_par_module: {
@@ -16,7 +17,6 @@ export declare class AbsenceService {
             absences_justifiees: number;
             taux_total: number;
             taux_justifie: number;
-            critique: boolean;
         }[];
     }>;
     getNiveaux(profAuthId: string): Promise<string[]>;
@@ -26,7 +26,6 @@ export declare class AbsenceService {
         nom_matiere: string;
     }[]>;
     getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number): Promise<{
-        id: number;
         auth_id: string;
         nom: string;
         prenom: string;
@@ -34,12 +33,39 @@ export declare class AbsenceService {
         groupe: number;
         specialite: string;
     }[]>;
-    marquerAbsences(matiereId: number, dateStr: string, absentsAuthIds: string[]): Promise<import(".prisma/client").Prisma.BatchPayload>;
-    getEtudiantsAvecStatistiques(niveau: string, specialite: string | null, groupe: number, matiereId: number): Promise<{
-        auth_id: string;
-        nom_complet: string;
+    enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null, profAuthId: string): Promise<{
+        id: number;
+        situation: string;
+        groupe: number;
+        specialite: string | null;
+        absences: string[];
+        dateAbsence: Date;
+        presences: string[];
+        matiereId: number;
+        profAuthId: string;
+    }>;
+    getListePourModification(matiereId: number, dateStr: string, niveau: string, specialite: string, groupe: number): Promise<{
+        authId: string;
+        nomComplet: string;
+        status: string;
+    }[]>;
+    ModifierAppel(dto: ModifierAppelDto): Promise<{
+        id: number;
+        situation: string;
+        groupe: number;
+        specialite: string | null;
+        absences: string[];
+        dateAbsence: Date;
+        presences: string[];
+        matiereId: number;
+        profAuthId: string;
+    }>;
+    getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number): Promise<{
+        nomComplet: string;
+        authId: string;
         totalAbsences: number;
         absencesJustifiees: number;
+        absencesNonJustifiees: number;
     }[]>;
     modifierAbsence(id: number, dto: Partial<CreateAbsenceDto>): Promise<{
         id: number;

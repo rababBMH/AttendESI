@@ -7,10 +7,16 @@ export class CreateJustificatifDto {
   @IsString()
   matiere: string;
 
-  @ApiProperty({ example: '2026-03-08', description: 'La date de l\'absence' })
+  @ApiProperty({ example: '2026-03-08', description: 'La date debut de l\'absence' })
   @IsNotEmpty()
   @IsDateString()
-  dateAbsence: string;
+  date_AbsenceDebut: string;
+
+  @ApiProperty({ example: '2026-03-08', description: 'La date finale de l\'absence' })
+  @IsNotEmpty()
+  @IsDateString()
+  date_AbsenceFin: string;
+
 
   @ApiProperty({ 
     example: 'Médical', 
@@ -26,13 +32,6 @@ export class CreateJustificatifDto {
   @IsString()
   raison: string;
 
-  // @ApiProperty({ 
-  //   example: 'EN_ATTENTE', 
-  //   default: 'EN_ATTENTE',
-  //   description: 'Le statut initial du justificatif' 
-  // })
-  // @IsNotEmpty()
-  // @IsString()
-  // status: string;
+  
 }
 export class UpdateJustificatifDto extends (CreateJustificatifDto) {}

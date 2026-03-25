@@ -41,20 +41,25 @@ let NotificationsService = class NotificationsService {
     async getHistory(studentAuthId) {
         const student = await this.prisma.etudiant.findUnique({
             where: { auth_id: studentAuthId },
-            select: { situation: true, groupe: true }
+            select: {
+                situation: true,
+                groupe: true
+            }
         });
+        if (!student)
+            throw new common_1.NotFoundException("Étudiant non trouvé");
         return await this.prisma.notification.findMany({
             where: {
                 OR: [
                     { isGlobal: true },
-                    { targetStudentId: studentAuthId },
+                    { targetStudentId: { has: studentAuthId } },
                     {
                         AND: [
-                            { targetSituation: student?.situation || undefined },
+                            { targetSituation: student.situation },
                             {
                                 OR: [
-                                    { targetGroup: student?.groupe || undefined },
-                                    { targetGroup: null }
+                                    { targetGroup: { has: student.groupe } },
+                                    { targetGroup: { isEmpty: true } }
                                 ]
                             }
                         ]
@@ -63,17 +68,6 @@ let NotificationsService = class NotificationsService {
             },
             orderBy: { createdAt: 'desc' }
         });
-    }
-    async getNotificationHistory(prof_id) {
-        const received = await this.prisma.notification.findMany({
-            where: { auth_sender: prof_id },
-            orderBy: { createdAt: 'desc' },
-        });
-        const sent = await this.prisma.notification.findMany({
-            where: { auth_sender: prof_id },
-            orderBy: { createdAt: 'desc' },
-        });
-        return { received, sent };
     }
 };
 exports.NotificationsService = NotificationsService;

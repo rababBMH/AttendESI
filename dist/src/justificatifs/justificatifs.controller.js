@@ -15,8 +15,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.JustificatifsController = void 0;
 const common_1 = require("@nestjs/common");
 const justificatifs_service_1 = require("./justificatifs.service");
-const create_justificatif_dto_1 = require("./dto/create-justificatif.dto");
-const update_justificatif_dto_1 = require("./dto/update-justificatif.dto");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
@@ -31,14 +29,15 @@ let JustificatifsController = class JustificatifsController {
         this.supabaseServiceJ = supabaseServiceJ;
         this.justificatifsService = justificatifsService;
     }
-    async uploadJustificatif(dto, file, req) {
+    async uploadJustificatif(file, body, req) {
         const authId = req.user.id || req.user.sub;
         const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
-        return this.justificatifsService.submitJustificatif(dto, fileUrl, authId);
+        return this.justificatifsService.submitJustificatif(body, fileUrl, authId);
     }
     async update(id, dto, file, req) {
+        const authId = req.user.id || req.user.sub;
         const fileUrl = await this.supabaseServiceJ.uploadFile(file, 'AttendESIfiles');
-        return this.justificatifsService.updateJustificatif(+id, dto, req.user.id, fileUrl);
+        return this.justificatifsService.updateJustificatif(+id, dto, authId, fileUrl);
     }
     async remove(id, req) {
         return this.justificatifsService.deleteJustificatif(+id, req.user.id);
@@ -69,30 +68,37 @@ exports.JustificatifsController = JustificatifsController;
 __decorate([
     (0, common_1.Post)('upload'),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
     (0, swagger_1.ApiConsumes)('multipart/form-data'),
-    (0, swagger_1.ApiOperation)({ summary: 'Soumettre un justificatif d\'absence' }),
-    (0, swagger_1.ApiResponse)({ status: 201, description: 'Justificatif soumis avec succès.' }),
-    (0, swagger_1.ApiResponse)({ status: 400, description: 'Requête invalide.' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Soumettre un justificatif' }),
     (0, swagger_1.ApiBody)({
         schema: {
             type: 'object',
-            required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+            required: ['file', 'matiereIds', 'dateAbsenceDebut', 'dateAbsenceFin', 'typeJustification', 'raison'],
             properties: {
-                file: { type: 'string', format: 'binary' },
-                matiere: { type: 'string', example: 'Networking' },
-                dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+                file: {
+                    type: 'string',
+                    format: 'binary'
+                },
+                matiereIds: {
+                    type: 'array',
+                    items: { type: 'integer' },
+                    description: 'Envoi multiple d\'identifiants de matières',
+                    example: [1, 2, 3]
+                },
+                dateAbsenceDebut: { type: 'string', format: 'date', example: '2026-03-08' },
+                dateAbsenceFin: { type: 'string', format: 'date', example: '2026-03-08' },
                 typeJustification: { type: 'string', example: 'Médical' },
-                raison: { type: 'string', example: 'Grippe sévère' },
+                raison: { type: 'string', example: 'Grippe' },
             },
         },
     }),
-    __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.UploadedFile)()),
+    __param(0, (0, common_1.UploadedFile)()),
+    __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_justificatif_dto_1.CreateJustificatifDto, Object, Object]),
+    __metadata("design:paramtypes", [Object, Object, Object]),
     __metadata("design:returntype", Promise)
 ], JustificatifsController.prototype, "uploadJustificatif", null);
 __decorate([
@@ -102,16 +108,19 @@ __decorate([
     (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
     (0, swagger_1.ApiConsumes)('multipart/form-data'),
     (0, swagger_1.ApiOperation)({ summary: 'Modifier un justificatif' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Justificatif modifié avec succès.' }),
-    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
     (0, swagger_1.ApiBody)({
         schema: {
             type: 'object',
-            required: ['file', 'matiere', 'dateAbsence', 'typeJustification', 'raison', 'status'],
+            required: ['file', 'matiereIds', 'dateAbsenceDebut', 'dateAbsenceFin', 'typeJustification', 'raison'],
             properties: {
-                file: { type: 'string', format: 'binary' },
-                matiere: { type: 'string', example: 'Networking' },
-                dateAbsence: { type: 'string', format: 'date', example: '2026-03-08' },
+                file: { type: 'string', format: 'binary', description: 'Nouveau fichier justificatif' },
+                matiereIds: {
+                    type: 'array',
+                    items: { type: 'integer' },
+                    example: [1, 2, 3]
+                },
+                dateAbsenceDebut: { type: 'string', format: 'date', example: '2026-03-08' },
+                dateAbsenceFin: { type: 'string', format: 'date', example: '2026-03-09' },
                 typeJustification: { type: 'string', example: 'Médical' },
                 raison: { type: 'string', example: 'Grippe sévère' },
             },
@@ -122,7 +131,7 @@ __decorate([
     __param(2, (0, common_1.UploadedFile)()),
     __param(3, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, update_justificatif_dto_1.UpdateJustificatifDto, Object, Object]),
+    __metadata("design:paramtypes", [String, Object, Object, Object]),
     __metadata("design:returntype", Promise)
 ], JustificatifsController.prototype, "update", null);
 __decorate([

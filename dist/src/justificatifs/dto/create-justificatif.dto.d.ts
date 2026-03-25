@@ -1,6 +1,7 @@
 export declare class CreateJustificatifDto {
     matiere: string;
-    dateAbsence: string;
+    date_AbsenceDebut: string;
+    date_AbsenceFin: string;
     typeJustification: string;
     raison: string;
 }

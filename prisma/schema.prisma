@@ -41,7 +41,7 @@ model etudiant {
   moy_bac Float
   serie_bac String
   date_naissance DateTime
-  absences   absence[]
+ 
 }
 
 
@@ -90,6 +90,7 @@ model Matiere {
   emploisDuTemps  emploi_du_temps[]
   examens Examen[]
   absences   absence[]
+  tests test[]
   @@map("matiere")
 }
 
@@ -99,8 +100,8 @@ model Notification {
   content           String
   from              String   @map("sender_name")
   auth_sender       String   @map("auth_sender")
-  targetStudentId   String?  @map("target_student_id")
-  targetGroup       Int?     @map("target_group")
+  targetStudentId   String[]  @map("target_student_id")
+  targetGroup       Int[]     @map("target_group")
   targetSituation   String?  @map("target_situation")
   
   isGlobal          Boolean  @default(false) @map("is_global")
@@ -125,12 +126,16 @@ model Justificatif {
   id                Int      @id @default(autoincrement())
   matiere           String   @map("matiereIds")
   dateAbsence       DateTime @map("date_absence")
+  matiereIds        Int[]
+  dateAbsenceDebut  DateTime 
+  dateAbsenceFin    DateTime 
   typeJustification String   @map("type_justification")
   raison            String   @db.Text
   fileUrl           String   @map("file_url")
   status            String   @default("EN_ATTENTE")
   commentaire       String?  @db.Text  // ✅ NOUVEAU
   studentAuthId     String   @map("auth_id")
+  commentaire       String   @default("")
   createdAt         DateTime @default(now()) 
 
   @@map("justificatif")
@@ -172,11 +177,32 @@ model Examen {
 model absence {
   id           Int      @id @default(autoincrement())
   dateAbsence  DateTime @default(now()) @map("date_absence")
-  authId       String[]  @map("auth_id")
-  etudiant     etudiant @relation(fields: [authId], references: [auth_id], onDelete: Cascade)
+  absences     String[] 
+  presences    String[]
   matiereId    Int      @map("matiere_id")
+  situation    String
+  groupe       Int
+  specialite   String?
+  profAuthId   String
   matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
-
+  @@unique([matiereId, dateAbsence, groupe, situation, specialite])
   @@map("absence")
 }
 
+model test {
+  id          Int      @id @default(autoincrement())
+  titre       String
+  niveau      String
+  specialite  String?
+  groupe      Int[]
+  targetStudentIds  String[]
+  type              String   
+  salle             String?
+  matiereId   Int
+  matiere     Matiere  @relation(fields: [matiereId], references: [id])
+  date        DateTime
+  heureDebut  String
+  heureFin    String
+  profId      String
+  createdAt   DateTime @default(now())
+}

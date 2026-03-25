@@ -1,56 +1,66 @@
 import { SupabaseServiceJ, JustificatifsService } from './justificatifs.service';
-import { CreateJustificatifDto } from './dto/create-justificatif.dto';
-import { UpdateJustificatifDto } from './dto/update-justificatif.dto';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 export declare class JustificatifsController {
     private readonly supabaseService;
     private readonly supabaseServiceJ;
     private readonly justificatifsService;
     constructor(supabaseService: SupabaseService, supabaseServiceJ: SupabaseServiceJ, justificatifsService: JustificatifsService);
-    uploadJustificatif(dto: CreateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
-        matiere: string;
+    uploadJustificatif(file: Express.Multer.File, body: any, req: any): Promise<{
         id: number;
-        createdAt: Date;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         commentaire: string | null;
         studentAuthId: string;
+        commentaire: string;
+        createdAt: Date;
     }>;
-    update(id: string, dto: UpdateJustificatifDto, file: Express.Multer.File, req: any): Promise<{
-        matiere: string;
+    update(id: string, dto: any, file: Express.Multer.File, req: any): Promise<{
         id: number;
-        createdAt: Date;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         commentaire: string | null;
         studentAuthId: string;
+        commentaire: string;
+        createdAt: Date;
     }>;
     remove(id: string, req: any): Promise<{
-        matiere: string;
         id: number;
-        createdAt: Date;
-        dateAbsence: Date;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         commentaire: string | null;
         studentAuthId: string;
+        commentaire: string;
+        createdAt: Date;
     }>;
     getMyJustificatifs(req: any): Promise<{
-        matiere: string;
         id: number;
-        createdAt: Date;
-        dateAbsence: Date;
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
         typeJustification: string;
         raison: string;
         status: string;
+        createdAt: Date;
+        commentaire: string;
+        fileUrl: string;
+        detailsMatieres: {
+            id: number;
+            nom: string;
+        }[];
     }[]>;
     getModulesBySituation(req: any): Promise<{
         id: number;
