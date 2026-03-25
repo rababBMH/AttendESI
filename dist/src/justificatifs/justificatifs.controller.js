@@ -19,7 +19,6 @@ const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard")
 const platform_express_1 = require("@nestjs/platform-express");
 const swagger_1 = require("@nestjs/swagger");
 const supabase_service_1 = require("../auth-student/auth/supabase/supabase.service");
-const service_supabase_guard_1 = require("../auth-service_de_scolarite/auth/service-supabase.guard");
 let JustificatifsController = class JustificatifsController {
     supabaseService;
     supabaseServiceJ;
@@ -47,21 +46,6 @@ let JustificatifsController = class JustificatifsController {
     }
     async getModulesBySituation(req) {
         return this.justificatifsService.getMatieresBySituation(req.user.id);
-    }
-    async getGraphiqueJustification(req, typeSeance) {
-        return this.justificatifsService.getGraphiqueJustification(req.user.id, typeSeance);
-    }
-    async getAllJustificatifs(req, search, date) {
-        return this.justificatifsService.getAllJustificatifs(req.user.id, search, date);
-    }
-    async valider(id, commentaire) {
-        return this.justificatifsService.validerJustificatif(id, commentaire);
-    }
-    async refuser(id, commentaire) {
-        return this.justificatifsService.refuserJustificatif(id, commentaire);
-    }
-    async getDetails(req, id) {
-        return this.justificatifsService.getJustificatifDetails(req.user.id, id);
     }
 };
 exports.JustificatifsController = JustificatifsController;
@@ -171,65 +155,6 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], JustificatifsController.prototype, "getModulesBySituation", null);
-__decorate([
-    (0, common_1.Get)('scolarite/dashboard/graphique-justification'),
-    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : graphique justification' }),
-    (0, swagger_1.ApiQuery)({ name: 'typeSeance', required: false, description: 'EXAMEN | SEANCE_NORMALE' }),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Query)('typeSeance')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
-    __metadata("design:returntype", Promise)
-], JustificatifsController.prototype, "getGraphiqueJustification", null);
-__decorate([
-    (0, common_1.Get)('scolarite/all'),
-    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : liste justificatifs' }),
-    (0, swagger_1.ApiQuery)({ name: 'search', required: false }),
-    (0, swagger_1.ApiQuery)({ name: 'date', required: false }),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Query)('search')),
-    __param(2, (0, common_1.Query)('date')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, String]),
-    __metadata("design:returntype", Promise)
-], JustificatifsController.prototype, "getAllJustificatifs", null);
-__decorate([
-    (0, common_1.Patch)('scolarite/:id/valider'),
-    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : valider justificatif' }),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Body)('commentaire')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, String]),
-    __metadata("design:returntype", Promise)
-], JustificatifsController.prototype, "valider", null);
-__decorate([
-    (0, common_1.Patch)('scolarite/:id/refuser'),
-    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : refuser justificatif' }),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __param(1, (0, common_1.Body)('commentaire')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, String]),
-    __metadata("design:returntype", Promise)
-], JustificatifsController.prototype, "refuser", null);
-__decorate([
-    (0, common_1.Get)('scolarite/:id'),
-    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : détails justificatif' }),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Number]),
-    __metadata("design:returntype", Promise)
-], JustificatifsController.prototype, "getDetails", null);
 exports.JustificatifsController = JustificatifsController = __decorate([
     (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiBearerAuth)(),
