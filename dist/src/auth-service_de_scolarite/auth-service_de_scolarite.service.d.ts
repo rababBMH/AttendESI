@@ -23,6 +23,8 @@ export declare class AuthServiceDeScolariteService {
                 prenom: string;
                 niveaux_autorises: string[];
                 cycle_responsable: string | null;
+                nom: string;
+                prenom: string;
             };
             id: string;
             app_metadata: import("@supabase/auth-js").UserAppMetadata;

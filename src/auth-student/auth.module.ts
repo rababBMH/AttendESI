@@ -9,5 +9,6 @@ import { EnseignantService } from '../auth-prof/auth-prof.service';
 @Module({
   controllers: [AuthController],
   providers: [AuthService, SupabaseService, PrismaService, EnseignantService],
+  exports:[SupabaseService]
 })
 export class AuthModule {}

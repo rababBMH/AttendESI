@@ -40,8 +40,8 @@ model etudiant {
   sexe String
   moy_bac Float
   serie_bac String
-  date_naissance DateTime
- 
+  justificatifs Justificatif[]
+  contactsAdmin ContactAdmin[]
 }
 
 
@@ -58,6 +58,7 @@ model professeur {
   date_naissance DateTime
   matieres     Matiere[] 
   emploisDuTemps   emploi_du_temps[]
+  emplois      EmploiDuTemps[]
 }
 
 model ServiceScolarite {
@@ -70,6 +71,7 @@ model ServiceScolarite {
   niveaux_autorises String[] @default([]) // ✅ ex: ["1CS","2CS","3CS"]
   cycle_responsable String?  // ✅ NOUVEAU : 'SUPERIEUR' | 'PREPARATOIRE' | null
 }
+
 model Admin {
   id     String @id @default(uuid())
   auth_id   String?  @unique
@@ -78,6 +80,7 @@ model Admin {
   email  String @unique
   role   String @default("admin")
 }
+
 model Matiere {
   id          Int      @id @default(autoincrement())
   nom_matiere String
@@ -121,11 +124,8 @@ model contact_admin {
 
 }
 
-// schema.prisma
 model Justificatif {
   id                Int      @id @default(autoincrement())
-  matiere           String   @map("matiereIds")
-  dateAbsence       DateTime @map("date_absence")
   matiereIds        Int[]
   dateAbsenceDebut  DateTime 
   dateAbsenceFin    DateTime 
@@ -133,7 +133,6 @@ model Justificatif {
   raison            String   @db.Text
   fileUrl           String   @map("file_url")
   status            String   @default("EN_ATTENTE")
-  commentaire       String?  @db.Text  // ✅ NOUVEAU
   studentAuthId     String   @map("auth_id")
   commentaire       String   @default("")
   createdAt         DateTime @default(now()) 
@@ -155,8 +154,6 @@ model emploi_du_temps {
   professeurId Int?    @map("id_prof") 
   professeur   professeur? @relation(fields: [professeurId], references: [id_prof])
   updatedAt   DateTime @updatedAt
-
-  
 }
 
 model Examen {
@@ -205,4 +202,25 @@ model test {
   heureFin    String
   profId      String
   createdAt   DateTime @default(now())
+  justificatifs Justificatif[]
+  emplois       EmploiDuTemps[]
 }
+
+model EmploiDuTemps {
+  id          Int    @id @default(autoincrement())
+  jour        String
+  heure_debut String
+  heure_fin   String
+  id_matiere  Int
+  id_prof     Int
+  salle       String
+  type_seance String
+  groupe      Int
+
+  matiere    Matiere    @relation(fields: [id_matiere], references: [id])
+  professeur professeur @relation(fields: [id_prof], references: [id_prof])
+
+  @@map("emploi_du_temps")
+}
+
+

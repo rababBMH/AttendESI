@@ -14,7 +14,10 @@ export declare class AuthAdminController {
                 email: string;
                 role: string;
                 id: string;
+<<<<<<< Updated upstream
                 auth_id: string | null;
+=======
+>>>>>>> Stashed changes
                 nom: string;
                 prenom: string;
             };

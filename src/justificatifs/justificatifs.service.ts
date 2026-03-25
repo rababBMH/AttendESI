@@ -214,50 +214,6 @@ async getMatieresBySituation(studentId: string) {
 }
 
 
-// ════════════════════════════════════════════
-// SCOLARITÉ — DASHBOARD JUSTIFICATIFS
-// ════════════════════════════════════════════
-
-// ─── 3. GRAPHIQUE CERCLE ──────────────────────────────────────────────────
-async getGraphiqueJustification(authId: string, typeSeance?: string) {
-  const niveauxVisibles = await this.getNiveauxVisibles(authId);
-
-  const authIdsVisibles = await this.prisma.etudiant
-    .findMany({
-      where: { situation: { in: niveauxVisibles } },
-      select: { auth_id: true },
-    })
-    .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id));
-
-  const whereBase: any = {
-    studentAuthId: { in: authIdsVisibles },
-    ...(typeSeance ? { typeJustification: typeSeance } : {}),
-  };
-
-  const [totalJustifies, totalEnAttente, totalRejetes] = await Promise.all([
-    this.prisma.justificatif.count({ where: { ...whereBase, status: 'VALIDE' } }),
-    this.prisma.justificatif.count({ where: { ...whereBase, status: 'EN_ATTENTE' } }),
-    this.prisma.justificatif.count({ where: { ...whereBase, status: 'REJETE' } }),
-  ]);
-
-  const total = totalJustifies + totalEnAttente + totalRejetes;
-  const pct = (val: number) =>
-    total > 0 ? Math.round((val / total) * 100) : 0;
-
-  return {
-    type_seance_filtre:      typeSeance ?? 'Tous',
-    types_disponibles:       ['EXAMEN', 'SEANCE_NORMALE'],
-    total_justificatifs:     total,
-    graphique_justification: {
-      justifie:    pct(totalJustifies),
-      non_justifie: 100 - pct(totalJustifies),
-    },
-  };
-}
-
-// ════════════════════════════════════════════
-// SCOLARITÉ — LISTE JUSTIFICATIFS
-// ════════════════════════════════════════════
 // ─── Helper privé ─────────────────────────────────────────────────────────
 private async getNiveauxVisibles(authId: string): Promise<string[]> {
   const scolarite = await this.prisma.serviceScolarite.findFirst({
@@ -278,7 +234,6 @@ private async getNiveauxVisibles(authId: string): Promise<string[]> {
           .then((e) => e.map((x) => x.situation as string));
 
   const cycleResponsable = scolarite.cycle_responsable;
-
   const cycleSuperieur = niveauxAutorises.filter((n) =>
     n.toLowerCase().includes('cs'),
   );
@@ -293,13 +248,58 @@ private async getNiveauxVisibles(authId: string): Promise<string[]> {
     : niveauxAutorises;
 }
 
-// ─── Planning ─────────────────────────────────────────────────────────────
+// ─── Graphique cercle ─────────────────────────────────────────────────────
+async getGraphiqueJustification(authId: string, typeSeance?: string) {
+  const niveauxVisibles = await this.getNiveauxVisibles(authId);
+
+  const authIdsVisibles = await this.prisma.etudiant
+    .findMany({
+      where: { situation: { in: niveauxVisibles } },
+      select: { auth_id: true },
+    })
+    .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id));
+
+  // ✅ typeSeance n'existe plus dans Justificatif — filtrer sur typeJustification
+  const whereBase: any = {
+    studentAuthId: { in: authIdsVisibles },
+    ...(typeSeance ? { typeJustification: typeSeance } : {}),
+  };
+
+  const [totalJustifies, totalEnAttente, totalRejetes] = await Promise.all([
+    this.prisma.justificatif.count({ where: { ...whereBase, status: 'VALIDE' } }),
+    this.prisma.justificatif.count({ where: { ...whereBase, status: 'EN_ATTENTE' } }),
+    this.prisma.justificatif.count({ where: { ...whereBase, status: 'REJETE' } }),
+  ]);
+
+  const total = totalJustifies + totalEnAttente + totalRejetes;
+  const pct = (val: number) => total > 0 ? Math.round((val / total) * 100) : 0;
+
+  return {
+    type_seance_filtre:      typeSeance ?? 'Tous',
+    types_disponibles:       ['EXAMEN', 'SEANCE_NORMALE'],
+    total_justificatifs:     total,
+    graphique_justification: {
+      justifie:     pct(totalJustifies),
+      en_attente:   pct(totalEnAttente),
+      rejete:       pct(totalRejetes),
+      non_justifie: 100 - pct(totalJustifies),
+    },
+  };
+}
+
+// ─── Liste justificatifs ──────────────────────────────────────────────────
 async getAllJustificatifs(authId: string, search?: string, date?: string) {
   const niveauxVisibles = await this.getNiveauxVisibles(authId);
 
   const etudiants = await this.prisma.etudiant.findMany({
     where: { situation: { in: niveauxVisibles } },
-    select: { auth_id: true, nom: true, prenom: true, situation: true, email: true },
+    select: {
+      auth_id:   true,
+      nom:       true,
+      prenom:    true,
+      situation: true,
+      email:     true,
+    },
   });
 
   const authIdsAutorises = etudiants
@@ -309,8 +309,9 @@ async getAllJustificatifs(authId: string, search?: string, date?: string) {
   const justificatifs = await this.prisma.justificatif.findMany({
     where: {
       studentAuthId: { in: authIdsAutorises },
+      // ✅ filtrer sur dateAbsenceDebut (plus de dateAbsence)
       ...(date && {
-        dateAbsence: {
+        dateAbsenceDebut: {
           gte: new Date(date),
           lt:  new Date(new Date(date).setDate(new Date(date).getDate() + 1)),
         },
@@ -319,29 +320,42 @@ async getAllJustificatifs(authId: string, search?: string, date?: string) {
     orderBy: { createdAt: 'desc' },
   });
 
+  // ✅ Récupérer les noms des matières selon matiereIds (Int[])
+  const allMatiereIds = [...new Set(justificatifs.flatMap((j) => j.matiereIds))];
+  const matieres = await this.prisma.matiere.findMany({
+    where: { id: { in: allMatiereIds } },
+    select: { id: true, nom_matiere: true },
+  });
+  const matiereMap = new Map(matieres.map((m) => [m.id, m.nom_matiere]));
+
   const result: any[] = [];
   for (const j of justificatifs) {
     const etudiant = etudiants.find((e) => e.auth_id === j.studentAuthId);
+
     if (search && etudiant) {
       const fullName = `${etudiant.nom} ${etudiant.prenom}`.toLowerCase();
       if (!fullName.includes(search.toLowerCase())) continue;
     }
+
     result.push({
-      id:              j.id,
-      nom_etudiant:    etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
-      email:           etudiant?.email ?? null,
-      niveau:          etudiant?.situation ?? null,
-      module:          j.matiere,    // ✅ corrigé
-      date_absence:    j.dateAbsence,
-      date_soumission: j.createdAt,
-      type:            j.typeJustification,
-      status:          j.status,
-      commentaire:     j.commentaire ?? null,
+      id:                j.id,
+      nom_etudiant:      etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
+      email:             etudiant?.email ?? null,
+      niveau:            etudiant?.situation ?? null,
+      // ✅ matiereIds → noms des matières
+      modules:           j.matiereIds.map((id) => matiereMap.get(id) ?? `Matière #${id}`),
+      date_absence_debut: j.dateAbsenceDebut,
+      date_absence_fin:   j.dateAbsenceFin,
+      date_soumission:   j.createdAt,
+      type:              j.typeJustification,
+      status:            j.status,
+      commentaire:       j.commentaire ?? null,
     });
   }
   return result;
 }
 
+// ─── Détail justificatif ──────────────────────────────────────────────────
 async getJustificatifDetails(authId: string, id: number) {
   const niveauxVisibles = await this.getNiveauxVisibles(authId);
 
@@ -357,6 +371,13 @@ async getJustificatifDetails(authId: string, id: number) {
     throw new NotFoundException('Accès refusé pour ce justificatif');
   }
 
+  // ✅ Récupérer noms des matières
+  const matieres = await this.prisma.matiere.findMany({
+    where: { id: { in: j.matiereIds } },
+    select: { id: true, nom_matiere: true },
+  });
+  const nomsModules = matieres.map((m) => m.nom_matiere);
+
   return {
     id: j.id,
     etudiant: {
@@ -365,10 +386,11 @@ async getJustificatifDetails(authId: string, id: number) {
       niveau:      etudiant?.situation ?? null,
     },
     absence: {
-      module:          j.matiere,    // ✅ corrigé
-      type:            j.typeJustification,
-      date_absence:    j.dateAbsence,
-      date_soumission: j.createdAt,
+      modules:            nomsModules,           // ✅ tableau de noms
+      type:               j.typeJustification,
+      date_absence_debut: j.dateAbsenceDebut,    // ✅ corrigé
+      date_absence_fin:   j.dateAbsenceFin,      // ✅ corrigé
+      date_soumission:    j.createdAt,
     },
     description:  j.raison,
     document_url: j.fileUrl,
@@ -377,21 +399,29 @@ async getJustificatifDetails(authId: string, id: number) {
   };
 }
 
+// ─── Valider ──────────────────────────────────────────────────────────────
 async validerJustificatif(id: number, commentaire?: string) {
   const j = await this.prisma.justificatif.findUnique({ where: { id } });
   if (!j) throw new NotFoundException('Justificatif introuvable');
   return this.prisma.justificatif.update({
     where: { id },
-    data: { status: 'VALIDE', ...(commentaire !== undefined && { commentaire }) },
+    data: {
+      status: 'VALIDE',
+      ...(commentaire !== undefined && { commentaire }),
+    },
   });
 }
 
+// ─── Refuser ──────────────────────────────────────────────────────────────
 async refuserJustificatif(id: number, commentaire?: string) {
   const j = await this.prisma.justificatif.findUnique({ where: { id } });
   if (!j) throw new NotFoundException('Justificatif introuvable');
   return this.prisma.justificatif.update({
     where: { id },
-    data: { status: 'REJETE', ...(commentaire !== undefined && { commentaire }) },
+    data: {
+      status: 'REJETE',
+      ...(commentaire !== undefined && { commentaire }),
+    },
   });
 }
 }

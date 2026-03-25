@@ -1,8 +1,10 @@
 import { PrismaService } from '../prisma.service';
-import { ModifierAppelDto } from './dto/create-absence.dto';
+import { CreateAbsenceDto, ModifierAppelDto } from './dto/create-absence.dto';
+
 export declare class AbsenceService {
     private prisma;
     constructor(prisma: PrismaService);
+
     getAccueil(authId: string): Promise<{
         etudiant: {
             nom: string;
@@ -76,6 +78,7 @@ export declare class AbsenceService {
     private getNiveauxVisibles;
     private getMatiereIds;
     private countAbsences;
+    
     getAbsencesDashboard(authId: string): Promise<{
         utilisateur: {
             nom: string;
