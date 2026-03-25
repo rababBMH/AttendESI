@@ -142,9 +142,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       WidthSpace(60),
                       Expanded(
                         child: AbsencePieChart(
-                          labels: pieLabels,
-                          values: pieValues,
-                          colors: pieColors,
+                          sessions: ["Normale", "Examen"],
+                          labelsPerSession: [
+                            ["Justifiée", "Non justifiée"],
+                            ["Justifiée", "Non justifiée"],
+                          ],
+                          valuesPerSession: [
+                            [30, 70], // Normale
+                            [20, 80], // Examen
+                          ],
+                          colorsPerSession: [
+                            [Color(0xff0969BB), Color(0xffBDD7F7)],
+                            [Color(0xff0969BB), Color(0xffBDD7F7)],
+                          ],
                         ),
                       ),
                     ],
