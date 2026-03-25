@@ -144,7 +144,7 @@ model emploi_du_temps {
   salle       String   
   situation   String   
   specialite  String?  
-  groupe     String?  
+  groupe    String[]  
   matiereId   Int      @map("matiere_id")
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
   professeurId Int?    @map("id_prof") 
