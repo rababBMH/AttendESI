@@ -15,14 +15,10 @@ export declare class AuthServiceDeScolariteService {
         role: string;
         user: {
             info: {
-                email: string;
-                role: string;
                 id: string;
+                email: string;
                 auth_id: string | null;
-                nom: string;
-                prenom: string;
-                niveaux_autorises: string[];
-                cycle_responsable: string | null;
+                role: string;
                 nom: string;
                 prenom: string;
             };

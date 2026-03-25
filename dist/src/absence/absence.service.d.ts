@@ -1,10 +1,8 @@
 import { PrismaService } from '../prisma.service';
-import { CreateAbsenceDto, ModifierAppelDto } from './dto/create-absence.dto';
-
+import { ModifierAppelDto } from './dto/create-absence.dto';
 export declare class AbsenceService {
     private prisma;
     constructor(prisma: PrismaService);
-
     getAccueil(authId: string): Promise<{
         etudiant: {
             nom: string;
@@ -69,59 +67,4 @@ export declare class AbsenceService {
         absencesJustifiees: number;
         absencesNonJustifiees: number;
     }[]>;
-    modifierAbsence(id: number, dto: Partial<CreateAbsenceDto>): Promise<{
-        id: number;
-        authId: string[];
-        dateAbsence: Date;
-        matiereId: number;
-    }>;
-    private getNiveauxVisibles;
-    private getMatiereIds;
-    private countAbsences;
-    
-    getAbsencesDashboard(authId: string): Promise<{
-        utilisateur: {
-            nom: string;
-            prenom: string;
-        };
-        cycle_responsable: string;
-        niveaux_autorises: string[];
-        niveaux_superieur: string[];
-        niveaux_preparatoire: string[];
-        absences_aujourdhui: number;
-        variation_hier: string;
-        taux_absence_global: string;
-        variation_mois: string;
-        justificatifs_en_attente: number;
-        cycle_superieur: {
-            niveaux: string[];
-            nb_etudiants: number;
-            total_absences: number;
-            absences_aujourdhui: number;
-            taux_absence: string;
-            justificatifs_valides: number;
-            justificatifs_en_attente: number;
-            detail_par_niveau: any[];
-        };
-        cycle_preparatoire: {
-            niveaux: string[];
-            nb_etudiants: number;
-            total_absences: number;
-            absences_aujourdhui: number;
-            taux_absence: string;
-            justificatifs_valides: number;
-            justificatifs_en_attente: number;
-            detail_par_niveau: any[];
-        };
-    }>;
-    getGraphiqueAbsences(authId: string, niveau?: string): Promise<{
-        niveau_filtre: string;
-        niveaux_disponibles: string[];
-        total_absences: number;
-        graphique_absences: {
-            matiere: string;
-            count: number;
-            pourcentage: string;
-        }[];
-    }>;
 }

@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards, Req, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, UseGuards, Req } from '@nestjs/common';
 import { EmploiService } from './emploi.service';
 import { CreateEmploiDto } from './dto/create-emploi.dto';
 import { UpdateEmploiDto } from './dto/update-emploi.dto';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
-import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/service-supabase.guard';
 @ApiTags('Emploi du Temps')
 @Controller('emploi')
 export class EmploiController {
@@ -103,29 +102,6 @@ export class EmploiController {
   async getProfessorSchedule(@Req() req) {
   return this.emploiService.getProfessorSchedule(req.user.id);
 }
-// scolarite
-@Get('scolarite/planning/all')
-@UseGuards(SupabaseScolariteGuard)
-@ApiBearerAuth()
-@ApiOperation({ summary: 'Scolarité : tout le planning de son cycle' })
-async getAllPlanning(@Req() req) {
-  return this.emploiService.getAllPlanning(req.user.id);
-}
-
-@Get('scolarite/planning')
-@UseGuards(SupabaseScolariteGuard)
-@ApiBearerAuth()
-@ApiOperation({ summary: 'Scolarité : planning par niveau' })
-@ApiQuery({ name: 'niveau', required: false })
-@ApiQuery({ name: 'type',   required: false, enum: ['emploi_du_temps', 'examen'] })
-async getPlanning(
-  @Req() req,
-  @Query('niveau') niveau?: string,
-  @Query('type')   type: 'emploi_du_temps' | 'examen' = 'emploi_du_temps',
-) {
-  return this.emploiService.getPlanningByNiveau(req.user.id, niveau, type);
-}
-
 }
 
 

@@ -184,7 +184,6 @@ async findByStudent(authId: string) {
     createdAt: j.createdAt,
     commentaire: j.commentaire,
     fileUrl: j.fileUrl,
-    // هنا قمنا بإضافة مصفوفة تحتوي على كائنات (Object) تشمل الـ ID والاسم
     detailsMatieres: j.matiereIds.map(id => ({
       id: id,
       nom: matiereMap.get(id) || `Matière inconnue (${id})`

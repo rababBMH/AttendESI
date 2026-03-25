@@ -17,7 +17,6 @@ const common_1 = require("@nestjs/common");
 const get_profile_service_1 = require("./get-profile.service");
 const swagger_1 = require("@nestjs/swagger");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
-const service_supabase_guard_1 = require("../auth-service_de_scolarite/auth/service-supabase.guard");
 let GetProfileController = class GetProfileController {
     getProfileService;
     constructor(getProfileService) {
@@ -31,8 +30,6 @@ let GetProfileController = class GetProfileController {
         const authId = req.user.id;
         return this.getProfileService.getProfProfile(authId);
     }
-    async getScolariteProfile(req) {
-        return this.getProfileService.getScolariteProfile(req.user.id);
     async handleGetProfStats(req) {
         const profAuthId = req.user.id;
         return await this.getProfileService.getStatsDashboardProf(profAuthId);
@@ -64,11 +61,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], GetProfileController.prototype, "getProfProfile", null);
 __decorate([
-    (0, common_1.Get)('scolarite'),
-    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : profil' }),
-
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, common_1.Get)('dashboard/prof-stats'),
@@ -77,7 +69,6 @@ __decorate([
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], GetProfileController.prototype, "getScolariteProfile", null);
 ], GetProfileController.prototype, "handleGetProfStats", null);
 exports.GetProfileController = GetProfileController = __decorate([
     (0, common_1.Controller)('get-profile'),

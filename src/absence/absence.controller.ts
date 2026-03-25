@@ -1,11 +1,5 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, ParseIntPipe, Query, BadRequestException, InternalServerErrorException, Put } from '@nestjs/common';
 import { AbsenceService } from './absence.service';
-import { CreateAbsenceDto, FiltreAbsenceDto, MarquerAbsencesBody } from './dto/create-absence.dto';
-import { UpdateAbsenceDto } from './dto/update-absence.dto';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
-import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
-import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
-import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/service-supabase.guard';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 import { ModifierAppelDto } from './dto/create-absence.dto';
@@ -188,28 +182,6 @@ export class AbsenceController {
     );
   }
 // src/absence/absence.controller.ts
-
-// ─── CONTROLLER ───────────────────────────────────────────────────────────
-
-@Get('scolarite/dashboard')
-@UseGuards(SupabaseScolariteGuard)
-@ApiBearerAuth()
-@ApiOperation({ summary: 'Scolarité : dashboard principal' })
-async getAbsencesDashboard(@Req() req) {
-  return this.absenceService.getAbsencesDashboard(req.user.id);
-}
-
-@Get('scolarite/dashboard/graphique-absences')
-@UseGuards(SupabaseScolariteGuard)
-@ApiBearerAuth()
-@ApiOperation({ summary: 'Scolarité : graphique absences par module' })
-@ApiQuery({ name: 'niveau', required: false, description: '1CS | 2CS | 3CS | 1CPI | 2CPI' })
-async getGraphiqueAbsences(
-  @Req() req,
-  @Query('niveau') niveau?: string,
-) {
-  return this.absenceService.getGraphiqueAbsences(req.user.id, niveau);
-}
 
 @Put('modifier')
   @ApiOperation({ summary: 'Modifier la feuille d\'absence d\'une séance existante' })
