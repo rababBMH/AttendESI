@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:scolarite/core/styling/app_colors.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/dashboard/dashboard_screen.dart';
+import 'package:scolarite/features/profile/profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -40,7 +41,7 @@ class _MainScreenState extends State<MainScreen> {
       case 2:
         return const Center(child: Text("Planning"));
       case 3:
-        return const Center(child: Text("Profile"));
+        return ProfileScreen();
       case 4:
         return const Center(child: Text("Contacter Admin"));
       default:

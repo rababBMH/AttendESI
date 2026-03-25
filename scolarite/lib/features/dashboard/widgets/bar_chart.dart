@@ -55,7 +55,6 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text("ABSENCE PAR MODULE", style: AppStyles.grey13w700),
-
               /// DROPDOWN
               DropdownButton<LevelData>(
                 value: selectedLevel,
@@ -72,7 +71,7 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
                 items: widget.levels.map((level) {
                   return DropdownMenuItem(
                     value: level,
-                    child: Text(level.label), // 👈 label dynamique
+                    child: Text(level.label), 
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -83,9 +82,7 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
               ),
             ],
           ),
-
           HeightSpace(20),
-
           /// CHART
           SizedBox(
             height: 300.h,
@@ -107,7 +104,6 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
                     bottom: BorderSide(color: Color(0xff386BBC), width: 1.w),
                   ),
                 ),
-
                 titlesData: FlTitlesData(
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(

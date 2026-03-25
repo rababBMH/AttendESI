@@ -16,7 +16,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  // 🔹 Variables dynamiques
   String firstName = "Djamel";
   String lastName = "Bensaber";
   String getFormattedDate() {
@@ -38,7 +37,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    /// 🔵 LEFT SIDE (Titre + Date)
+                    /// Titre + Date
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -48,53 +47,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
 
-                    /// 🔵 RIGHT SIDE (Nom + Avatar)
-                    InkWell(
-                      onTap: () {
-                        // action profile
-                      },
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.all(20.sp),
-                            child: Text(
-                              '$firstName '
-                              ' $lastName',
-                              style: AppStyles.blueDBw800,
-                            ),
+                    /// Nom + Avatar
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.all(20.sp),
+                          child: Text(
+                            '$firstName '
+                            ' $lastName',
+                            style: AppStyles.blueDBw800,
                           ),
-
-                          WidthSpace(4),
-                          Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 2,
-                                  offset: Offset(1, 3),
-                                ),
-                              ],
-                            ),
-                            child: CircleAvatar(
-                              radius: 35.r,
-                              backgroundColor: const Color(0xFFDDE6F5),
-                              child: ClipOval(
-                                child: Image.asset(
-                                  Images.profile,
-                                  fit: BoxFit.cover,
-                                ),
+                        ),
+                    
+                        WidthSpace(4),
+                        Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 2,
+                                offset: Offset(1, 3),
+                              ),
+                            ],
+                          ),
+                          child: CircleAvatar(
+                            radius: 35.r,
+                            backgroundColor: const Color(0xFFDDE6F5),
+                            child: ClipOval(
+                              child: Image.asset(
+                                Images.profile,
+                                fit: BoxFit.cover,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    ), // espace entre le header et les cartes
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-                HeightSpace(60), // espace entre le header et les cartes
-                /// 🔵 DASHBOARD CARDS
+                HeightSpace(60),
+                /// DASHBOARD CARDS
                 Padding(
                   padding:  EdgeInsets.only(left: 30.w,right: 30.w),
                   child: DashboardCards(

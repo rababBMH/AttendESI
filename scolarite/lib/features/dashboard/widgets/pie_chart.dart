@@ -32,7 +32,7 @@ class AbsencePieChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// 🔹 HEADER (titre + dropdown)
+          /// titre + dropdown
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [Text("ABSENCE PAR TYPE", style: AppStyles.grey13w700)],
@@ -40,16 +40,16 @@ class AbsencePieChart extends StatelessWidget {
 
           HeightSpace(80),
 
-          /// 🔹 PIE CHART
+          /// PIE CHART
           Center(
             child: SizedBox(
               height: 200.h,
               width: 200.w,
               child: PieChart(
                 PieChartData(
-                   startDegreeOffset: -90, // ✅ division verticale
+                   startDegreeOffset: -90, //  division verticale
                   sectionsSpace: 0,
-                  centerSpaceRadius: 0, // ✅ plein (pas donut)
+                  centerSpaceRadius: 0,
                   sections: data.map((e) {
                     final percent = total == 0 ? 0 : (e.value / total) * 100;
                     return PieChartSectionData(
@@ -60,7 +60,7 @@ class AbsencePieChart extends StatelessWidget {
                       titleStyle: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black, // ✅ noir
+                        color: Colors.black, 
                       ),
                     );
                   }).toList(),
@@ -71,7 +71,7 @@ class AbsencePieChart extends StatelessWidget {
 
           HeightSpace(80),
 
-          /// 🔹 LEGEND (centrée comme image)
+          /// LEGEND 
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: data.map((e) {

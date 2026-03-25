@@ -21,14 +21,14 @@ class DashboardCards extends StatelessWidget {
     ];
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween, // 🔥 plus collé
+      mainAxisAlignment: MainAxisAlignment.spaceBetween, 
       children: List.generate(3, (index) {
         final card = fixedCards[index];
         final value = data[index]['value'] ?? '';
         final subtitle = data[index]['subtitle'] ?? '';
 
         return Container(
-          width: 210.w, // 🔥 légèrement réduit
+          width: 210.w,
           height: 145.h,
           padding: EdgeInsets.only(left: 14.w, top: 14.h, right: 20.w),
           decoration: BoxDecoration(
@@ -58,7 +58,7 @@ class DashboardCards extends StatelessWidget {
                   ),
                   Image.asset(
                     card['image'],
-                    width: 38.w, // 🔥 plus petit
+                    width: 38.w, 
                     height: 40.h,
                     fit: BoxFit.contain,
                   ),
