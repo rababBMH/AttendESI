@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -47,6 +46,43 @@ class AppStyles {
       fontSize: 20.sp,
       color: Color(0xFF828282),
       fontWeight: FontWeight.w500,
+    ),
+  );
+  /////////////////////////////////////////////////////
+  static TextStyle blueBBw800 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 21.sp,
+      color: Color(0xff0969BB),
+      fontWeight: FontWeight.w800,
+    ),
+  );
+  static TextStyle blueDBw800 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 17.sp,
+      color: Color(0xff4B82DB),
+      fontWeight: FontWeight.w800,
+    ),
+  );
+  static TextStyle grey13w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 13.sp,
+      color: Color(0xFF828282),
+      fontWeight: FontWeight.w700,
+    ),
+  );
+
+  static TextStyle black16wBold = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 15.sp,
+      color: Color(0xFF4C4C4D),
+      fontWeight: FontWeight.bold,
+    ),
+  );
+  static TextStyle grey13Bold = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 12.sp,
+      color: Color(0xFF828282),
+      fontWeight: FontWeight.bold,
     ),
   );
 }

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scolarite/core/styling/app_colors.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
+import 'package:scolarite/features/dashboard/dashboard_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -33,7 +34,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget getPage() {
     switch (selectedIndex) {
       case 0:
-        return const Center(child: Text("Tableau de Bord"));
+        return DashboardScreen();
       case 1:
         return const Center(child: Text("Justificatifs"));
       case 2:
@@ -56,8 +57,8 @@ class _MainScreenState extends State<MainScreen> {
           // SIDEBAR
           Container(
             width: 220.w,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
                 colors: [Color(0xFFDCE8F7), Color(0xFFBFD4F2)],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
@@ -105,8 +106,9 @@ class _MainScreenState extends State<MainScreen> {
                             });
                           },
                           child: Container(
+                            width: 290.w,
                             padding: EdgeInsets.symmetric(
-                              horizontal: 12.w,
+                              horizontal: 30.w,
                               vertical: 18.h,
                             ),
                             decoration: BoxDecoration(
@@ -114,10 +116,8 @@ class _MainScreenState extends State<MainScreen> {
                                   ? Color(0xffFAFCFE)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(20.r),
-                                topRight: Radius.circular(0.r),
-                                bottomLeft: Radius.circular(5.r),
-                                bottomRight: Radius.circular(15.r),
+                                topLeft: Radius.circular(50.r),
+                                bottomLeft: Radius.circular(50.r),
                               ),
                             ),
                             child: Row(
@@ -126,9 +126,7 @@ class _MainScreenState extends State<MainScreen> {
                                   menuImages[index],
                                   width: 22.w,
                                   height: 22.h,
-                                  color: isSelected
-                                      ? Colors.blue
-                                      : AppColors.black45,
+                                  color: AppColors.black45,
                                 ),
                                 WidthSpace(12),
                                 Text(
@@ -136,9 +134,7 @@ class _MainScreenState extends State<MainScreen> {
                                   style: GoogleFonts.poppins(
                                     fontSize: 12.sp,
                                     fontWeight: FontWeight.w700,
-                                    color: isSelected
-                                        ? Colors.blue
-                                        : AppColors.black45,
+                                    color: AppColors.black45,
                                   ),
                                 ),
                               ],
@@ -179,12 +175,7 @@ class _MainScreenState extends State<MainScreen> {
           ),
 
           // CONTENT AREA
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              child: getPage(),
-            ),
-          ),
+          Expanded(child: Container(child: getPage())),
         ],
       ),
     );

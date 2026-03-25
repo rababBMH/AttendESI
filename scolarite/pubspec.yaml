@@ -47,6 +47,8 @@ dependencies:
   dartz: ^0.10.1
   pinput: ^6.0.2
   sidebarx: ^0.17.2
+  intl: ^0.20.2
+  fl_chart: ^1.2.0
 
 dev_dependencies:
   flutter_test:

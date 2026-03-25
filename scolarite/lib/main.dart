@@ -1,12 +1,15 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:scolarite/core/navigation/router_generator.dart';
 import 'package:scolarite/core/styling/app_colors.dart';
 import 'package:scolarite/core/utils/service_locator.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+   await initializeDateFormatting('fr_FR', null);
+  Intl.defaultLocale = 'fr_FR';
   setupServiceLocator();
   runApp(const MyApp());
 }
