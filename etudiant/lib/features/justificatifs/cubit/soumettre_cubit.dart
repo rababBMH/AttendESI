@@ -12,9 +12,9 @@ class SoumettreCubit extends Cubit<SoumettreState> {
   final JustificatifsRepo justificatifsRepo;
 
   Future<void> uploadJustification({
-    required List<int> matiere,
-    required String datedebutAbsence,
-    required String datefinAbsence,
+    required List<int> matiereIds,
+    required String dateAbsenceDebut,
+    required String dateAbsenceFin,
     required String typeJustification,
     required String raison,
     required String filePath,
@@ -22,17 +22,16 @@ class SoumettreCubit extends Cubit<SoumettreState> {
     emit(SoumettreLoading());
     final Either<String, String> res = await justificatifsRepo
         .uploadJustificatif(
-          matiere: matiere,
-
-          datedebutAbsence: datedebutAbsence,
-          datefinAbsence: datefinAbsence,
+          matiereIds: matiereIds,
+          dateAbsenceDebut: dateAbsenceDebut,
+          dateAbsenceFin: dateAbsenceFin,
           typeJustification: typeJustification,
           raison: raison,
           filePath: filePath,
         );
     res.fold(
       (left) {
-        emit(SoumettreError(left));
+        emit(SoumettreError(left)); // Make sure to include the parameter name
       },
       (right) {
         emit(SoumettreSuccess(right));

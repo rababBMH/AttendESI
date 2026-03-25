@@ -161,10 +161,11 @@ class RouterGenerator {
             create: (context) => sl<UpdateCubit>(),
             child: ModifierJustificatifScreen(
               id: args['id']!.toString(),
-              matiere: args['matiere']!,
-              dateAbsence: args['dateAbsence']!,
-              typeJustification: args['typeJustification']!,
-              raisonAbsence: args['raisonAbsence']!,
+              matiereIds: (args['matiereIds'] as List<int>?) ?? [],
+              datedebutAbsence: args['datedebutAbsence']!.toString(),
+              datefinAbsence: args['datefinAbsence']!.toString(),
+              typeJustification: args['typeJustification']!.toString(),
+              raisonAbsence: args['raisonAbsence']!.toString(),
             ),
           );
         },

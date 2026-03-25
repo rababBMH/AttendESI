@@ -30,6 +30,11 @@ class _JustificatifsState extends State<Justificatifs> {
     context.read<JustificatifsCubit>().fetchjustificatifs();
   }
 
+  // Helper method to format date
+  String _formatDate(DateTime date) {
+    return "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
+  }
+
   void _showDeleteDialog(BuildContext context, String id) {
     showDialog(
       context: context,
@@ -69,7 +74,7 @@ class _JustificatifsState extends State<Justificatifs> {
                         width: 72.w,
                         height: 72.w,
                         decoration: BoxDecoration(
-                          color: Color(0xFFF0B9B3).withOpacity(0.6),
+                          color: const Color(0xFFF0B9B3).withOpacity(0.6),
                           shape: BoxShape.circle,
                         ),
                         child: Center(
@@ -340,24 +345,33 @@ class _JustificatifsState extends State<Justificatifs> {
                                 return Padding(
                                   padding: EdgeInsets.only(bottom: 16.h),
                                   child: JustificationCard(
-                                    title: item.matiere,
+                                    // Pass matieres as list of names
+                                    matieres: item.detailsMatieres
+                                        .map((m) => m.nom)
+                                        .toList(),
                                     date:
-                                        "${item.dateAbsence.day.toString().padLeft(2, '0')}/${item.dateAbsence.month.toString().padLeft(2, '0')}/${item.dateAbsence.year}",
+                                        "${_formatDate(item.dateAbsenceDebut)} - ${_formatDate(item.dateAbsenceFin)}",
                                     type: item.typeJustification,
                                     status: item.status,
-                                    submissionDate:
-                                        "${item.createdAt.day.toString().padLeft(2, '0')}/${item.createdAt.month.toString().padLeft(2, '0')}/${item.createdAt.year}",
+                                    submissionDate: _formatDate(item.createdAt),
+                                    commentaire: item.commentaire,
+                                    showAdminComment: true,
                                     onPressmodifier: () {
                                       context.pushNamed(
                                         AppRoutes.editjustification,
                                         extra: {
-                                          'id': item.id,
-                                          'matiere': item.matiere,
-                                          'dateAbsence':
-                                              "${item.dateAbsence.day.toString().padLeft(2, '0')}/${item.dateAbsence.month.toString().padLeft(2, '0')}/${item.dateAbsence.year}",
+                                          'id': item.id.toString(),
+                                          'matiereIds': item.matiereIds,
+                                          'datedebutAbsence': _formatDate(
+                                            item.dateAbsenceDebut,
+                                          ),
+                                          'datefinAbsence': _formatDate(
+                                            item.dateAbsenceFin,
+                                          ),
                                           'typeJustification':
                                               item.typeJustification,
                                           'raisonAbsence': item.raison,
+                                          'existingFilePath': item.fileUrl,
                                         },
                                       );
                                     },
@@ -369,8 +383,7 @@ class _JustificatifsState extends State<Justificatifs> {
                                 );
                               }, childCount: justificatifsData.length),
                             ),
-
-                            // ✅ This sliver fills remaining space and pushes
+                            // This sliver fills remaining space and pushes
                             // the button to the bottom when content is short
                             SliverFillRemaining(
                               hasScrollBody: false,

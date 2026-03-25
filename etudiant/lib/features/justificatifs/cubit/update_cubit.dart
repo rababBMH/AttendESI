@@ -13,8 +13,9 @@ class UpdateCubit extends Cubit<UpdateState> {
 
   Future<void> updateJustification({
     required String id,
-    required String matiere,
-    required String dateAbsence,
+    required List<int> matiere,
+    required String datedebutAbsence,
+    required String datefinAbsence,
     required String typeJustification,
     required String raison,
     required String filePath,
@@ -24,7 +25,9 @@ class UpdateCubit extends Cubit<UpdateState> {
         .updatejustification(
           id,
           matiere: matiere,
-          dateAbsence: dateAbsence,
+
+          datedebutAbsence: datedebutAbsence,
+          datefinAbsence: datefinAbsence,
           typeJustification: typeJustification,
           raison: raison,
           filePath: filePath,

@@ -16,18 +16,22 @@ import 'package:file_picker/file_picker.dart';
 
 class ModifierJustificatifScreen extends StatefulWidget {
   final String id;
-  final String matiere;
-  final String dateAbsence;
+  final List<int> matiereIds;
+  final String datedebutAbsence;
+  final String datefinAbsence;
   final String typeJustification;
   final String raisonAbsence;
+  final String? existingFilePath;
 
   const ModifierJustificatifScreen({
     super.key,
     required this.id,
-    required this.matiere,
-    required this.dateAbsence,
+    required this.matiereIds,
+    required this.datedebutAbsence,
+    required this.datefinAbsence,
     required this.typeJustification,
     required this.raisonAbsence,
+    this.existingFilePath,
   });
 
   @override
@@ -38,32 +42,65 @@ class ModifierJustificatifScreen extends StatefulWidget {
 class _ModifierJustificatifScreenState
     extends State<ModifierJustificatifScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController dateController = TextEditingController();
+  final TextEditingController datedebutController = TextEditingController();
+  final TextEditingController datefinController = TextEditingController();
   final TextEditingController reasonController = TextEditingController();
-  String? selectedMatiere;
+
+  Map<int, String> matieresMap = {};
+  List<int> selectedMatiereIds = [];
+  bool _formSubmitted = false;
+
   String? selectedType;
   String? selectedFileName;
   String? selectedFilePath;
-  List<String> matieres = [];
+  bool isFileChanged = false;
+
+  // Helper method to convert date format
+  String _convertToApiDateFormat(String dateStr) {
+    // Convert from DD/MM/YYYY to YYYY-MM-DD
+    final parts = dateStr.split('/');
+    if (parts.length != 3) return dateStr;
+    return "${parts[2]}-${parts[1]}-${parts[0]}";
+  }
 
   @override
   void initState() {
     super.initState();
-    dateController.text = widget.dateAbsence;
-    reasonController.text = widget.raisonAbsence;
-    selectedMatiere = widget.matiere;
-    selectedType = widget.typeJustification;
 
-    // sl<JustificatifsRepo>().getMatieres().then(
-    // (data) => setState(() => matieres = data),
-    //);
+    // Initialize controllers with existing values
+    datedebutController.text = widget.datedebutAbsence;
+    datefinController.text = widget.datefinAbsence;
+    reasonController.text = widget.raisonAbsence;
+    selectedType = widget.typeJustification;
+    selectedMatiereIds = List.from(
+      widget.matiereIds,
+    ); // This stores the current selections
+
+    // Load matieres
+    sl<JustificatifsRepo>().getMatieres().then(
+      (data) => setState(() => matieresMap = data),
+    );
   }
 
   @override
   void dispose() {
-    dateController.dispose();
+    datedebutController.dispose();
+    datefinController.dispose();
     reasonController.dispose();
     super.dispose();
+  }
+
+  DateTime? _parseDate(String input) {
+    try {
+      final parts = input.split('/');
+      return DateTime(
+        int.parse(parts[2]), // year
+        int.parse(parts[1]), // month
+        int.parse(parts[0]), // day
+      );
+    } catch (e) {
+      return null;
+    }
   }
 
   @override
@@ -86,20 +123,20 @@ class _ModifierJustificatifScreenState
         }
       },
       builder: (context, state) {
-        return SafeArea(
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(
-                "Modifier le justificatif",
-                style: AppStyles.blueA20w700,
-              ),
-              centerTitle: true,
-              backgroundColor: AppColors.greyColor,
-              elevation: 0,
-              toolbarHeight: 80.h,
-              automaticallyImplyLeading: true,
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              "Modifier le justificatif",
+              style: AppStyles.blueA20w700,
             ),
-            body: SingleChildScrollView(
+            centerTitle: true,
+            backgroundColor: AppColors.greyColor,
+            elevation: 0,
+            toolbarHeight: 80.h,
+            automaticallyImplyLeading: true,
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 25.w),
               child: Form(
                 key: _formKey,
@@ -107,19 +144,23 @@ class _ModifierJustificatifScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     HeightSpace(20),
+
                     _buildLabel("Selectionner une matière:"),
-                    _buildDropdown(
-                      items: matieres,
-                      titre: "--Choisir une matière--",
-                      value: selectedMatiere,
-                      onChanged: (val) => setState(() => selectedMatiere = val),
-                      validator: (val) => val == null ? "Champ requis" : null,
-                    ),
+                    _buildMultiSelectMatieres(),
+                    if (_formSubmitted && selectedMatiereIds.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: 6.h, left: 12.w),
+                        child: Text(
+                          "Veuillez sélectionner au moins une matière",
+                          style: TextStyle(color: Colors.red, fontSize: 12.sp),
+                        ),
+                      ),
 
                     HeightSpace(18),
-                    _buildLabel("Date de l'Absence:"),
+
+                    _buildLabel("La date de début de l'absence:"),
                     Fields(
-                      controller: dateController,
+                      controller: datedebutController,
                       validator: (val) {
                         if (val == null || val.isEmpty) {
                           return "Veuillez entrer une date";
@@ -142,6 +183,45 @@ class _ModifierJustificatifScreenState
                     ),
 
                     HeightSpace(18),
+
+                    _buildLabel("La date de fin de l'absence"),
+                    Fields(
+                      controller: datefinController,
+                      validator: (val) {
+                        if (val == null || val.isEmpty) {
+                          return "Veuillez entrer une date";
+                        }
+
+                        final dateRegExp = RegExp(
+                          r"^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\d{4}$",
+                        );
+
+                        if (!dateRegExp.hasMatch(val)) {
+                          return "Format invalide (JJ/mm/aaaa)";
+                        }
+
+                        final debut = _parseDate(datedebutController.text);
+                        final fin = _parseDate(val);
+
+                        if (debut != null && fin != null) {
+                          if (!fin.isAfter(debut)) {
+                            return "La date de fin doit être après la date de début";
+                          }
+                        }
+
+                        return null;
+                      },
+                      isPassword: false,
+                      width: 390.w,
+                      title: "JJ/mm/aaaa",
+                      titleStyle: AppStyles.grey14w600.copyWith(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+
+                    HeightSpace(18),
+
                     _buildLabel("Type de justification:"),
                     _buildDropdown(
                       items: ["Séance normal", "Test", "Examen"],
@@ -152,6 +232,7 @@ class _ModifierJustificatifScreenState
                     ),
 
                     HeightSpace(20),
+
                     _buildLabel("Raison de l'Absence:"),
                     Fields(
                       controller: reasonController,
@@ -169,10 +250,12 @@ class _ModifierJustificatifScreenState
                     ),
 
                     HeightSpace(18),
+
                     _buildLabel("Télécharger un document:"),
                     _buildUploadBox(),
 
                     HeightSpace(30),
+
                     state is UpdateLoadingState
                         ? Bottons(isloading: true, onPress: () {})
                         : Bottons(
@@ -181,8 +264,22 @@ class _ModifierJustificatifScreenState
                             ),
                             title: "Modifier le justificatif",
                             onPress: () {
+                              setState(() => _formSubmitted = true);
+
                               if (_formKey.currentState!.validate()) {
-                                if (selectedFilePath == null) {
+                                if (selectedMatiereIds.isEmpty) {
+                                  ShowSnackBar.showAnimatedSnackDialog(
+                                    context: context,
+                                    message:
+                                        "Veuillez sélectionner au moins une matière",
+                                    type: AnimatedSnackBarType.error,
+                                  );
+                                  return;
+                                }
+
+                                if (selectedFilePath == null &&
+                                    !isFileChanged &&
+                                    widget.existingFilePath == null) {
                                   ShowSnackBar.showAnimatedSnackDialog(
                                     context: context,
                                     message:
@@ -191,10 +288,16 @@ class _ModifierJustificatifScreenState
                                   );
                                   return;
                                 }
+
                                 context.read<UpdateCubit>().updateJustification(
                                   id: widget.id,
-                                  matiere: selectedMatiere!,
-                                  dateAbsence: dateController.text,
+                                  matiere: selectedMatiereIds,
+                                  datedebutAbsence: _convertToApiDateFormat(
+                                    datedebutController.text,
+                                  ),
+                                  datefinAbsence: _convertToApiDateFormat(
+                                    datefinController.text,
+                                  ),
                                   typeJustification: selectedType!,
                                   raison: reasonController.text,
                                   filePath: selectedFilePath!,
@@ -202,6 +305,7 @@ class _ModifierJustificatifScreenState
                               }
                             },
                           ),
+
                     HeightSpace(20),
                   ],
                 ),
@@ -217,6 +321,85 @@ class _ModifierJustificatifScreenState
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h),
       child: Text(text, style: AppStyles.blueA15w500),
+    );
+  }
+
+  Widget _buildMultiSelectMatieres() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.greyColor,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(
+          color: _formSubmitted && selectedMatiereIds.isEmpty
+              ? Colors.red
+              : Colors.transparent,
+          width: 1.2,
+        ),
+      ),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      child: matieresMap.isEmpty
+          ? Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: Text(
+                "Chargement des matières...",
+                style: AppStyles.grey14w600.copyWith(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14.sp,
+                ),
+              ),
+            )
+          : SizedBox(
+              height: 200.h,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (selectedMatiereIds.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: 4.h, bottom: 4.h),
+                        child: Text(
+                          "--Choisir une ou plusieurs matières--",
+                          style: AppStyles.grey14w600.copyWith(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ),
+                    ...matieresMap.entries.map((entry) {
+                      final isSelected = selectedMatiereIds.contains(entry.key);
+                      return CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(
+                          entry.value,
+                          style: AppStyles.grey14w600.copyWith(
+                            color: AppColors.blackColor,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                        value: isSelected,
+                        activeColor: AppColors.blueColorA,
+                        checkColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                        onChanged: (checked) {
+                          setState(() {
+                            if (checked == true) {
+                              selectedMatiereIds.add(entry.key);
+                            } else {
+                              selectedMatiereIds.remove(entry.key);
+                            }
+                          });
+                        },
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
     );
   }
 
@@ -282,6 +465,7 @@ class _ModifierJustificatifScreenState
           setState(() {
             selectedFileName = result.files.single.name;
             selectedFilePath = result.files.single.path;
+            isFileChanged = true;
           });
         }
       },
@@ -292,7 +476,7 @@ class _ModifierJustificatifScreenState
           color: AppColors.greyColor,
           borderRadius: BorderRadius.circular(15.r),
           border: Border.all(
-            color: selectedFileName != null
+            color: (selectedFileName != null || widget.existingFilePath != null)
                 ? AppColors.blueColorA
                 : Colors.transparent,
             width: 1.5,
@@ -307,7 +491,10 @@ class _ModifierJustificatifScreenState
             ),
             HeightSpace(8),
             Text(
-              selectedFileName ?? "Cliquer pour télécharger",
+              selectedFileName ??
+                  (widget.existingFilePath != null
+                      ? "Fichier existant (cliquer pour modifier)"
+                      : "Cliquer pour télécharger"),
               style: AppStyles.blueA15w500,
               textAlign: TextAlign.center,
             ),

@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:etudiant/core/networking/dio_helper.dart';
@@ -24,7 +22,7 @@ class JustificatifsRepo {
       return Left("Une erreur inattendue est survenue");
     } on DioException catch (e) {
       final serverMessage =
-          e.response?.data['message'] ?? "probleme de connexion de serveur";
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
       return Left(serverMessage);
     } catch (e) {
       return Left("Une erreur inattendue est survenue");
@@ -63,22 +61,23 @@ class JustificatifsRepo {
   }
 
   Future<Either<String, String>> uploadJustificatif({
-    required List<int> matiere,
-    required String datedebutAbsence,
-    required String datefinAbsence,
+    required List<int> matiereIds,
+    required String dateAbsenceDebut,
+    required String dateAbsenceFin,
     required String typeJustification,
     required String raison,
     required String filePath,
   }) async {
     try {
       final FormData data = FormData.fromMap({
-        'matiere': matiere,
-        'dateAbsenceDebut': datedebutAbsence,
-        'dateAbsenceFin': datefinAbsence,
+        'matiereIds': matiereIds, // Changed key name
+        'dateAbsenceDebut': dateAbsenceDebut, // Changed key name
+        'dateAbsenceFin': dateAbsenceFin, // Changed key name
         'typeJustification': typeJustification,
         'raison': raison,
         'file': await MultipartFile.fromFile(filePath),
       });
+
       final response = await dio.postrequestwhithtoken(
         endpoints: EndPoints.uploadjustificatifs,
         data: data,
@@ -90,6 +89,7 @@ class JustificatifsRepo {
       }
       return Left("Une erreur inattendue est survenue");
     } on DioException catch (e) {
+      print("Upload error: ${e.response?.data}");
       return Left(e.response?.data['message'] ?? "Problème de connexion");
     } catch (e) {
       return Left("Une erreur inattendue est survenue");
@@ -98,16 +98,18 @@ class JustificatifsRepo {
 
   Future<Either<String, String>> updatejustification(
     String id, {
-    required String matiere,
-    required String dateAbsence,
+    required List<int> matiere,
+    required String datedebutAbsence,
+    required String datefinAbsence,
     required String typeJustification,
     required String raison,
     required String filePath,
   }) async {
     try {
       final FormData data = FormData.fromMap({
-        'matiere': matiere,
-        'dateAbsence': dateAbsence,
+        'matiereIds': matiere,
+        'dateAbsenceDebut': datedebutAbsence,
+        'dateAbsenceFin': datefinAbsence,
         'typeJustification': typeJustification,
         'raison': raison,
         'file': await MultipartFile.fromFile(filePath),

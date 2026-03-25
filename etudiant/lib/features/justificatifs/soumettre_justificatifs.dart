@@ -54,6 +54,19 @@ class _SoumettreJustificatifsScreenState
     super.dispose();
   }
 
+  DateTime? _parseDate(String input) {
+    try {
+      final parts = input.split('/');
+      return DateTime(
+        int.parse(parts[2]), // year
+        int.parse(parts[1]), // month
+        int.parse(parts[0]), // day
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SoumettreCubit, SoumettreState>(
@@ -142,12 +155,24 @@ class _SoumettreJustificatifsScreenState
                         if (val == null || val.isEmpty) {
                           return "Veuillez entrer une date";
                         }
+
                         final dateRegExp = RegExp(
                           r"^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/\d{4}$",
                         );
+
                         if (!dateRegExp.hasMatch(val)) {
                           return "Format invalide (JJ/mm/aaaa)";
                         }
+
+                        final debut = _parseDate(datedebutController.text);
+                        final fin = _parseDate(val);
+
+                        if (debut != null && fin != null) {
+                          if (!fin.isAfter(debut)) {
+                            return "La date de fin doit être après la date de début";
+                          }
+                        }
+
                         return null;
                       },
                       isPassword: false,
@@ -228,10 +253,10 @@ class _SoumettreJustificatifsScreenState
                                 context
                                     .read<SoumettreCubit>()
                                     .uploadJustification(
-                                      matiere: selectedMatiereIds,
-                                      datedebutAbsence:
+                                      matiereIds: selectedMatiereIds,
+                                      dateAbsenceDebut:
                                           datedebutController.text,
-                                      datefinAbsence: datefinController.text,
+                                      dateAbsenceFin: datefinController.text,
                                       typeJustification: selectedType!,
                                       raison: reasonController.text,
                                       filePath: selectedFilePath!,
