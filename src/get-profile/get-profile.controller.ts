@@ -2,8 +2,9 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntP
 import { GetProfileService } from './get-profile.service';
 import { CreateGetProfileDto } from './dto/create-get-profile.dto';
 import { UpdateGetProfileDto } from './dto/update-get-profile.dto';
-import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/service-supabase.guard';
 
 @Controller('get-profile')
 export class GetProfileController {
@@ -29,4 +30,13 @@ async getProfProfile(@Req() req) {
   const authId = req.user.id;
   return this.getProfileService.getProfProfile(authId);
 }
+
+  @Get('scolarite')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Scolarité : profil' })
+async getScolariteProfile(@Req() req) {
+  return this.getProfileService.getScolariteProfile(req.user.id);
+}
+
 }

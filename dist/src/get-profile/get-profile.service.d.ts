@@ -22,4 +22,13 @@ export declare class GetProfileService {
         willaya_naiss: string;
         date_naissance: Date;
     }>;
+    getScolariteProfile(authId: string): Promise<{
+        nom_complet: string;
+        email: string;
+        role: string;
+        etablissement: string;
+        statut: string;
+        niveaux_autorises: string[];
+        cycle_responsable: string;
+    }>;
 }

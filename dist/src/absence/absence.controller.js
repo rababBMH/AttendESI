@@ -18,6 +18,7 @@ const absence_service_1 = require("./absence.service");
 const swagger_1 = require("@nestjs/swagger");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
+const service_supabase_guard_1 = require("../auth-service_de_scolarite/auth/service-supabase.guard");
 let AbsenceController = class AbsenceController {
     absenceService;
     constructor(absenceService) {
@@ -66,6 +67,12 @@ let AbsenceController = class AbsenceController {
     }
     async modifier(id, dto) {
         return this.absenceService.modifierAbsence(id, dto);
+    }
+    async getAbsencesDashboard(req) {
+        return this.absenceService.getAbsencesDashboard(req.user.id);
+    }
+    async getGraphiqueAbsences(req, niveau) {
+        return this.absenceService.getGraphiqueAbsences(req.user.id, niveau);
     }
 };
 exports.AbsenceController = AbsenceController;
@@ -171,6 +178,28 @@ __decorate([
     __metadata("design:paramtypes", [Number, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "modifier", null);
+__decorate([
+    (0, common_1.Get)('scolarite/dashboard'),
+    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : dashboard principal' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "getAbsencesDashboard", null);
+__decorate([
+    (0, common_1.Get)('scolarite/dashboard/graphique-absences'),
+    (0, common_1.UseGuards)(service_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : graphique absences par module' }),
+    (0, swagger_1.ApiQuery)({ name: 'niveau', required: false, description: '1CS | 2CS | 3CS | 1CPI | 2CPI' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('niveau')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "getGraphiqueAbsences", null);
 exports.AbsenceController = AbsenceController = __decorate([
     (0, common_1.Controller)('absence'),
     __metadata("design:paramtypes", [absence_service_1.AbsenceService])

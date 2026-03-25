@@ -46,8 +46,53 @@ export declare class AbsenceController {
     }>;
     modifier(id: number, dto: Partial<CreateAbsenceDto>): Promise<{
         id: number;
-        dateAbsence: Date;
         authId: string[];
+        dateAbsence: Date;
         matiereId: number;
+    }>;
+    getAbsencesDashboard(req: any): Promise<{
+        utilisateur: {
+            nom: string;
+            prenom: string;
+        };
+        cycle_responsable: string;
+        niveaux_autorises: string[];
+        niveaux_superieur: string[];
+        niveaux_preparatoire: string[];
+        absences_aujourdhui: number;
+        variation_hier: string;
+        taux_absence_global: string;
+        variation_mois: string;
+        justificatifs_en_attente: number;
+        cycle_superieur: {
+            niveaux: string[];
+            nb_etudiants: number;
+            total_absences: number;
+            absences_aujourdhui: number;
+            taux_absence: string;
+            justificatifs_valides: number;
+            justificatifs_en_attente: number;
+            detail_par_niveau: any[];
+        };
+        cycle_preparatoire: {
+            niveaux: string[];
+            nb_etudiants: number;
+            total_absences: number;
+            absences_aujourdhui: number;
+            taux_absence: string;
+            justificatifs_valides: number;
+            justificatifs_en_attente: number;
+            detail_par_niveau: any[];
+        };
+    }>;
+    getGraphiqueAbsences(req: any, niveau?: string): Promise<{
+        niveau_filtre: string;
+        niveaux_disponibles: string[];
+        total_absences: number;
+        graphique_absences: {
+            matiere: string;
+            count: number;
+            pourcentage: string;
+        }[];
     }>;
 }

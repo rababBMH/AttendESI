@@ -14,13 +14,14 @@ const supabase_service_1 = require("../auth-student/auth/supabase/supabase.servi
 const prisma_service_1 = require("../prisma.service");
 const auth_prof_service_1 = require("../auth-prof/auth-prof.service");
 const auth_service_1 = require("../auth-student/auth.service");
+const service_supabase_guard_1 = require("./auth/service-supabase.guard");
 let AuthServiceDeScolariteModule = class AuthServiceDeScolariteModule {
 };
 exports.AuthServiceDeScolariteModule = AuthServiceDeScolariteModule;
 exports.AuthServiceDeScolariteModule = AuthServiceDeScolariteModule = __decorate([
     (0, common_1.Module)({
         controllers: [auth_service_de_scolarite_controller_1.AuthServiceDeScolariteController],
-        providers: [auth_service_de_scolarite_service_1.AuthServiceDeScolariteService, supabase_service_1.SupabaseService, prisma_service_1.PrismaService, auth_prof_service_1.EnseignantService, auth_service_1.AuthService],
+        providers: [auth_service_de_scolarite_service_1.AuthServiceDeScolariteService, supabase_service_1.SupabaseService, service_supabase_guard_1.SupabaseScolariteGuard, prisma_service_1.PrismaService, auth_prof_service_1.EnseignantService, auth_service_1.AuthService],
     })
 ], AuthServiceDeScolariteModule);
 //# sourceMappingURL=auth-service_de_scolarite.module.js.map
