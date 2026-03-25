@@ -168,8 +168,8 @@ class _SoumettreJustificatifsScreenState
                         final fin = _parseDate(val);
 
                         if (debut != null && fin != null) {
-                          if (!fin.isAfter(debut)) {
-                            return "La date de fin doit être après la date de début";
+                          if (fin.isBefore(debut)) {
+                            return "La date de fin ne peut pas être avant la date de début";
                           }
                         }
 
