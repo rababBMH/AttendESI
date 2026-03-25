@@ -14,6 +14,7 @@ export declare class JustificatifsController {
         raison: string;
         fileUrl: string;
         status: string;
+        commentaire: string | null;
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
@@ -27,6 +28,7 @@ export declare class JustificatifsController {
         raison: string;
         fileUrl: string;
         status: string;
+        commentaire: string | null;
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
@@ -40,6 +42,7 @@ export declare class JustificatifsController {
         raison: string;
         fileUrl: string;
         status: string;
+        commentaire: string | null;
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
@@ -68,4 +71,56 @@ export declare class JustificatifsController {
         nombre_exclus: number;
         professors_auth_ids: string[];
     }[]>;
+    getGraphiqueJustification(req: any, typeSeance?: string): Promise<{
+        type_seance_filtre: string;
+        types_disponibles: string[];
+        total_justificatifs: number;
+        graphique_justification: {
+            justifie: number;
+            non_justifie: number;
+        };
+    }>;
+    getAllJustificatifs(req: any, search?: string, date?: string): Promise<any[]>;
+    valider(id: number, commentaire?: string): Promise<{
+        matiere: string;
+        id: number;
+        createdAt: Date;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        fileUrl: string;
+        status: string;
+        commentaire: string | null;
+        studentAuthId: string;
+    }>;
+    refuser(id: number, commentaire?: string): Promise<{
+        matiere: string;
+        id: number;
+        createdAt: Date;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        fileUrl: string;
+        status: string;
+        commentaire: string | null;
+        studentAuthId: string;
+    }>;
+    getDetails(req: any, id: number): Promise<{
+        id: number;
+        etudiant: {
+            nom_complet: string;
+            email: string;
+            niveau: string;
+        };
+        absence: {
+            module: string;
+            type: string;
+            date_absence: Date;
+            date_soumission: Date;
+        };
+        description: string;
+        document_url: string;
+        status: string;
+        commentaire: string;
+    }>;
 }

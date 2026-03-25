@@ -67,7 +67,9 @@ model ServiceScolarite {
   prenom    String
   email     String   @unique
   role      String   @default("admin_scolarite")
-} 
+  niveaux_autorises String[] @default([]) // ✅ ex: ["1CS","2CS","3CS"]
+  cycle_responsable String?  // ✅ NOUVEAU : 'SUPERIEUR' | 'PREPARATOIRE' | null
+}
 model Admin {
   id     String @id @default(uuid())
   auth_id   String?  @unique
@@ -122,6 +124,8 @@ model contact_admin {
 // schema.prisma
 model Justificatif {
   id                Int      @id @default(autoincrement())
+  matiere           String   @map("matiereIds")
+  dateAbsence       DateTime @map("date_absence")
   matiereIds        Int[]
   dateAbsenceDebut  DateTime 
   dateAbsenceFin    DateTime 
@@ -129,6 +133,7 @@ model Justificatif {
   raison            String   @db.Text
   fileUrl           String   @map("file_url")
   status            String   @default("EN_ATTENTE")
+  commentaire       String?  @db.Text  // ✅ NOUVEAU
   studentAuthId     String   @map("auth_id")
   commentaire       String   @default("")
   createdAt         DateTime @default(now()) 

@@ -18,6 +18,7 @@ export declare class JustificatifsService {
         raison: string;
         fileUrl: string;
         status: string;
+        commentaire: string | null;
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
@@ -31,6 +32,7 @@ export declare class JustificatifsService {
         raison: string;
         fileUrl: string;
         status: string;
+        commentaire: string | null;
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
@@ -44,6 +46,7 @@ export declare class JustificatifsService {
         raison: string;
         fileUrl: string;
         status: string;
+        commentaire: string | null;
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
@@ -72,4 +75,57 @@ export declare class JustificatifsService {
         nombre_exclus: number;
         professors_auth_ids: string[];
     }[]>;
+    getGraphiqueJustification(authId: string, typeSeance?: string): Promise<{
+        type_seance_filtre: string;
+        types_disponibles: string[];
+        total_justificatifs: number;
+        graphique_justification: {
+            justifie: number;
+            non_justifie: number;
+        };
+    }>;
+    private getNiveauxVisibles;
+    getAllJustificatifs(authId: string, search?: string, date?: string): Promise<any[]>;
+    getJustificatifDetails(authId: string, id: number): Promise<{
+        id: number;
+        etudiant: {
+            nom_complet: string;
+            email: string;
+            niveau: string;
+        };
+        absence: {
+            module: string;
+            type: string;
+            date_absence: Date;
+            date_soumission: Date;
+        };
+        description: string;
+        document_url: string;
+        status: string;
+        commentaire: string;
+    }>;
+    validerJustificatif(id: number, commentaire?: string): Promise<{
+        matiere: string;
+        id: number;
+        createdAt: Date;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        fileUrl: string;
+        status: string;
+        commentaire: string | null;
+        studentAuthId: string;
+    }>;
+    refuserJustificatif(id: number, commentaire?: string): Promise<{
+        matiere: string;
+        id: number;
+        createdAt: Date;
+        dateAbsence: Date;
+        typeJustification: string;
+        raison: string;
+        fileUrl: string;
+        status: string;
+        commentaire: string | null;
+        studentAuthId: string;
+    }>;
 }
