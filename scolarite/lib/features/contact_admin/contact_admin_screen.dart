@@ -23,7 +23,7 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
 
   /// ================= PICK FILE (WEB READY) =================
   Future<void> pickFile() async {
-  //  print('🔥 pickFile() called'); // Debug
+    //  print('🔥 pickFile() called'); // Debug
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         allowMultiple: true,
@@ -31,18 +31,18 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
         type: FileType.custom,
         allowedExtensions: ['pdf', 'jpg', 'png'],
       );
-    //  print('✅ FilePicker result: $result');
+      //  print('✅ FilePicker result: $result');
 
       if (result != null) {
         setState(() {
           files.addAll(result.files);
         });
-      //  print('📁 Added ${result.files.length} files');
+        //  print('📁 Added ${result.files.length} files');
       } else {
-       // print('❌ No files selected');
+        // print('❌ No files selected');
       }
     } catch (e) {
-    //  print('💥 FilePicker ERROR: $e');
+      //  print('💥 FilePicker ERROR: $e');
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -69,11 +69,9 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                
                 Text("Contacter Admin", style: AppStyles.blueBBw800),
                 HeightSpace(100),
 
-                
                 Expanded(
                   child: Center(
                     child: Container(
@@ -154,7 +152,7 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                                   onDeleteFile: removeFile,
                                 ),
 
-                                HeightSpace(30),
+                                HeightSpace(20),
 
                                 Row(
                                   mainAxisAlignment:
@@ -173,8 +171,8 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                                     CustomButton(
                                       text: "Envoyer",
                                       onPressed: () {
-                                        if (_formKey.currentState!.validate()) {
-                                        }
+                                        if (_formKey.currentState!
+                                            .validate()) {}
                                       },
                                       backgroundColor: Color(0xFF1E3A8A),
                                       textColor: Colors.white,

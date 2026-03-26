@@ -133,6 +133,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Row(
                     children: [
                       Expanded(
+                        flex: 4,
                         child: AbsenceBarChart(
                           levels: levels,
                           modulesPerLevel: modulesPerLevel,
@@ -141,6 +142,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       WidthSpace(60),
                       Expanded(
+                        flex: 3,
                         child: AbsencePieChart(
                           sessions: ["Normale", "Examen"],
                           labelsPerSession: [
@@ -149,7 +151,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ],
                           valuesPerSession: [
                             [30, 70], // Normale
-                            [20, 80], // Examen
+                            [90, 10], // Examen
                           ],
                           colorsPerSession: [
                             [Color(0xff0969BB), Color(0xffBDD7F7)],

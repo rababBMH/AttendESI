@@ -11,7 +11,7 @@ class ProfileScreen extends StatefulWidget {
 
   const ProfileScreen({
     super.key,
-    this.cycle = "Supérieur",
+    this.cycle = "Superieur",
     this.firstName = "Djamel",
     this.lastName = "Bensaber",
   });
@@ -92,7 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         HeightSpace(40),
                         Text(
-                          "École Supérieure d'Informatique – ESI",
+                          "École Superieure d'Informatique – ESI",
                           style: AppStyles.black45Bold,
                         ),
                         HeightSpace(40),

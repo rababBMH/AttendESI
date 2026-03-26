@@ -99,4 +99,11 @@ class AppStyles {
       fontWeight: FontWeight.w600,
     ),
   );
+   static TextStyle grey400w600 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 16.sp,
+      color: Color(0xFF3A3A3A),
+      fontWeight: FontWeight.w600,
+    ),
+  );
 }

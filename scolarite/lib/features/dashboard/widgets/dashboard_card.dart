@@ -23,7 +23,7 @@ class DashboardCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 210.w,
-      height: 145.h,
+      height: 160.h,
       padding: EdgeInsets.only(left: 14.w, top: 14.h, right: 20.w),
       decoration: BoxDecoration(
         color: const Color(0xffEFF3F8),
@@ -59,10 +59,7 @@ class DashboardCard extends StatelessWidget {
             ],
           ),
           HeightSpace(8),
-          Text(
-            value,
-            style: AppStyles.black16wBold.copyWith(fontSize: 16.sp),
-          ),
+          Text(value, style: AppStyles.black16wBold.copyWith(fontSize: 16.sp)),
           HeightSpace(8),
           Text(subtitle, style: AppStyles.grey13Bold),
         ],

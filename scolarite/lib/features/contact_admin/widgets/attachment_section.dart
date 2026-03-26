@@ -1,5 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:scolarite/core/widgets/spacing.dart';
 
 class AttachmentSection extends StatelessWidget {
   final List<String> files;
@@ -22,15 +24,15 @@ class AttachmentSection extends StatelessWidget {
           onTap: onPickFile,
           child: DottedBorder(
             borderType: BorderType.RRect,
-            radius: const Radius.circular(16),
+            radius: Radius.circular(16.r),
             dashPattern: const [6, 4],
             color: const Color(0xFFB8C2CC),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 28),
+              padding: EdgeInsets.symmetric(vertical: 20.h),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF1FB),
-                borderRadius: BorderRadius.circular(16),
+                color: const Color(0xFFF0F7FE),
+                borderRadius: BorderRadius.circular(16.r),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.05),
@@ -44,10 +46,10 @@ class AttachmentSection extends StatelessWidget {
                   InkWell(
                     onTap: onPickFile,
                     child: Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: EdgeInsets.all(12.sp),
                       decoration: BoxDecoration(
                         color: const Color(0xFFD6E4F7),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: const Icon(
                         Icons.file_upload_outlined,
@@ -55,15 +57,15 @@ class AttachmentSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Text(
+                  HeightSpace(12),
+                  Text(
                     "Cliquez ici pour importer un fichier",
-                    style: TextStyle(fontSize: 13, color: Colors.black54),
+                    style: TextStyle(fontSize: 13.sp, color: Colors.black54),
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
+                  HeightSpace(6),
+                  Text(
                     "PDF, JPG ou PNG",
-                    style: TextStyle(fontSize: 11, color: Colors.black38),
+                    style: TextStyle(fontSize: 11.sp, color: Colors.black38),
                   ),
                 ],
               ),
@@ -71,7 +73,7 @@ class AttachmentSection extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 10),
+        HeightSpace(10),
 
         /// -------- FILE LIST ----------
         ...List.generate(files.length, (index) {
@@ -99,13 +101,13 @@ class AttachmentSection extends StatelessWidget {
                       color: const Color(0xFFD6E4F7),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.insert_drive_file_outlined,
-                      size: 18,
+                      size: 18.sp,
                       color: Color(0xFF3A6EA5),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  WidthSpace(10),
                   Expanded(
                     child: Text(files[index], overflow: TextOverflow.ellipsis),
                   ),
@@ -117,11 +119,7 @@ class AttachmentSection extends StatelessWidget {
                         color: Colors.red.withOpacity(0.08),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.close,
-                        size: 16,
-                        color: Colors.red,
-                      ),
+                      child: Icon(Icons.close, size: 16.sp, color: Colors.red),
                     ),
                   ),
                 ],

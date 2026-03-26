@@ -17,11 +17,11 @@ class AbsencePieChart extends StatefulWidget {
     required this.valuesPerSession,
     required this.colorsPerSession,
   }) : assert(
-          sessions.length == labelsPerSession.length &&
-              sessions.length == valuesPerSession.length &&
-              sessions.length == colorsPerSession.length,
-          "Tous les tableaux doivent avoir la même longueur",
-        );
+         sessions.length == labelsPerSession.length &&
+             sessions.length == valuesPerSession.length &&
+             sessions.length == colorsPerSession.length,
+         "Tous les tableaux doivent avoir la même longueur",
+       );
 
   @override
   State<AbsencePieChart> createState() => _AbsencePieChartState();
@@ -44,15 +44,15 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
     final total = values.fold<double>(0, (sum, e) => sum + e);
 
     return Container(
-      height: 500.h,
-      width: 100.w,
+      height: 450.h,
+      width: 50.w,
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: const Color(0xff386BBC)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           /// HEADER + DROPDOWN
           Row(
@@ -91,42 +91,41 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
           HeightSpace(40),
 
           /// PIE CHART
-          Center(
-            child: SizedBox(
-              height: 200.h,
-              width: 200.w,
-              child: PieChart(
-                PieChartData(
-                  startDegreeOffset: -90,
-                  sectionsSpace: 0,
-                  centerSpaceRadius: 0,
-                  sections: List.generate(values.length, (index) {
-                    final percent =
-                        total == 0 ? 0 : (values[index] / total) * 100;
+          SizedBox(
+            height: 200.h,
+            width: 200.w,
+            child: PieChart(
+              PieChartData(
+                startDegreeOffset: -90,
+                sectionsSpace: 0,
+                centerSpaceRadius: 0,
+                sections: List.generate(values.length, (index) {
+                  final percent = total == 0
+                      ? 0
+                      : (values[index] / total) * 100;
 
-                    return PieChartSectionData(
-                      value: values[index],
-                      color: colors[index],
-                      radius: 100,
-                      title: "${percent.toStringAsFixed(0)}%",
-                      titleStyle: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    );
-                  }),
-                ),
+                  return PieChartSectionData(
+                    value: values[index],
+                    color: colors[index],
+                    radius: 100,
+                    title: "${percent.toStringAsFixed(0)}%",
+                    titleStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  );
+                }),
               ),
             ),
           ),
 
-          HeightSpace(40),
+          HeightSpace(70),
 
           /// LEGEND
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 20,
+            spacing: 50,
             children: List.generate(labels.length, (index) {
               return Row(
                 mainAxisSize: MainAxisSize.min,
@@ -142,10 +141,7 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
                   WidthSpace(6),
                   Text(
                     labels[index],
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 11.sp, color: Colors.black54),
                   ),
                 ],
               );
