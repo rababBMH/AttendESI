@@ -23,10 +23,11 @@ const formattedData = rawData.map((row: any) => ({
   heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
   heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
   salle: row.Salle.toString(),
+  section: row.Section ? String(row.Section).trim() : null,
   situation: row.Situation.toString(),
   specialite: row.Specialite || null,
   matiereId: parseInt(row.MatiereId),
-  professeurId: row.Id_Prof ? parseInt(row.Id_Prof) : null, 
+  professeurId: row.Id_Prof ? String(row.Id_Prof).trim() : null,
   typeSeance: row.Type ? String(row.Type) : 'Cours',
 }));
 
@@ -46,7 +47,7 @@ return await this.prisma.emploi_du_temps.createMany({
 async getStudentSchedule(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentId },
-    select: { situation: true, specialite: true, groupe: true }
+    select: { situation: true, specialite: true, groupe: true ,section: true }
   });
 
   if (!student) throw new NotFoundException('Étudiant non trouvé');
@@ -54,27 +55,37 @@ async getStudentSchedule(studentId: string) {
   const schedule = await this.prisma.emploi_du_temps.findMany({
     where: {
       situation: student.situation,
-      OR: [
-        { specialite: student.specialite },
-        { specialite: null }
-      ],
-     
-    },
-    include: {
-      matiere: {
-        select: {
-          nom_matiere: true,
-        }
+      
+      AND: [
+      {
+        // شرط القسم (القسم الخاص بالطالب أو حصة عامة لجميع الأقسام)
+        OR: [
+          { section: student.section },
+          { section: null }
+        ]
       },
-      professeur: {
-        select: {
-          nom: true,
-          prenom: true,
+      {
+        // شرط التخصص (تخصص الطالب أو جذع مشترك null)
+        OR: [
+          { specialite: student.specialite },
+          { specialite: null }
+        ]
+      },
+      {
+        // شرط المجموعة (يجب أن يكون رقم مجموعة الطالب موجوداً في المصفوفة)
+        groupe: {
+          has: String(student.groupe) 
         }
       }
+    ]
+    },
+    include: {
+      matiere: { select: { nom_matiere: true } },
+      professeur: { select: { nom: true, prenom: true } }
     },
     orderBy: { heureDebut: 'asc' }
   });
+
   return schedule.map(item => ({
     id: item.id,
     jour: item.jour,
@@ -84,9 +95,8 @@ async getStudentSchedule(studentId: string) {
     typeSeance: item.typeSeance,
     nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
     nomProfesseur: item.professeur 
-      ? `${item.professeur.nom} ${item.professeur.prenom}`.trim() 
+      ? `M. ${item.professeur.nom} ${item.professeur.prenom}`.trim() 
       : 'Enseignant non assigné'
-    
   }));
 }
 ////////////emploi examen//////////////
@@ -296,7 +306,7 @@ async getProfessorSchedule(authId: string) {
 
   const professor = await this.prisma.professeur.findUnique({
     where: { auth_id: authId },
-    select: { id_prof: true, nom: true, prenom: true }
+    select: { nom: true, prenom: true }
   });
 
   if (!professor) {
@@ -306,7 +316,7 @@ async getProfessorSchedule(authId: string) {
  
   const schedule = await this.prisma.emploi_du_temps.findMany({
     where: {
-      professeurId: professor.id_prof
+      professeurId: authId,
     },
     include: {
       matiere: {
@@ -326,16 +336,122 @@ async getProfessorSchedule(authId: string) {
 
   return schedule.map(item => ({
     id: item.id,
-    jourNom: dayNames[item.jour] || 'Inconnu',
-    jourIndex: item.jour,
+    jourNom: item.jour,
     heureDebut: item.heureDebut,
     heureFin: item.heureFin,
     salle: item.salle,
     typeSeance: item.typeSeance,
     situation: item.situation,
     specialite: item.specialite,
+    section: item.section,
     nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
     nomCompletProf: `${professor.nom} ${professor.prenom}`
+  }));
+}
+
+async getProfessorExams(authId: string) {
+  // 1. جلب الامتحانات المرتبطة بالأستاذ أولاً
+  const exams = await this.prisma.examen.findMany({
+    where: {
+      AND : [
+        {type:"EMD"},
+      {OR: [
+        { responsables: { has: authId } },
+        { surveillances: { has: authId } }
+      ]}],
+      
+    },
+    include: {
+      matiere: { select: { nom_matiere: true } }
+    },
+    orderBy: { date: 'asc' }
+  });
+
+  // 2. استخراج كافة الـ UUIDs الفريدة لكل الأسماء المشاركة في هذه الامتحانات
+  // لتقليل عدد الطلبات لقاعدة البيانات (Optimization)
+  const allInvolvedIds = [...new Set(
+    exams.flatMap(e => [...e.responsables, ...e.surveillances])
+  )];
+
+  // 3. جلب أسماء الأسماء دفعة واحدة من جدول الأستاذ
+  const profNamesMap = await this.prisma.professeur.findMany({
+    where: { auth_id: { in: allInvolvedIds } },
+    select: { auth_id: true, nom: true, prenom: true }
+  });
+
+  // تحويل النتيجة لـ Map ليسهل الوصول للاسم عبر الـ ID
+  const namesDict = Object.fromEntries(
+    profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`])
+  );
+
+  // 4. تنسيق النتيجة النهائية مع الأسماء بدلاً من الـ IDs
+  return exams.map(exam => ({
+    id: exam.id,
+    date: exam.date,
+    heureDebut: exam.heureDebut,
+    heureFin: exam.heureFin,
+    matiere: exam.matiere.nom_matiere,
+    salle: exam.salle,
+    promo: exam.situation,
+    specialite: exam.specialite,
+    // تحديد دور الأستاذ الحالي
+    role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+    // تحويل مصفوفة المعرفات إلى مصفوفة أسماء مقروءة
+    tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
+    tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
+  }));
+}
+
+async getProfessorRemplacements(authId: string) {
+  // 1. جلب الامتحانات المرتبطة بالأستاذ أولاً
+  const exams = await this.prisma.examen.findMany({
+    where: {
+      AND : [
+        {type:"REMPLACEMENT"},
+      {OR: [
+        { responsables: { has: authId } },
+        { surveillances: { has: authId } }
+      ]}],
+      
+    },
+    include: {
+      matiere: { select: { nom_matiere: true } }
+    },
+    orderBy: { date: 'asc' }
+  });
+
+  // 2. استخراج كافة الـ UUIDs الفريدة لكل الأسماء المشاركة في هذه الامتحانات
+  // لتقليل عدد الطلبات لقاعدة البيانات (Optimization)
+  const allInvolvedIds = [...new Set(
+    exams.flatMap(e => [...e.responsables, ...e.surveillances])
+  )];
+
+  // 3. جلب أسماء الأسماء دفعة واحدة من جدول الأستاذ
+  const profNamesMap = await this.prisma.professeur.findMany({
+    where: { auth_id: { in: allInvolvedIds } },
+    select: { auth_id: true, nom: true, prenom: true }
+  });
+
+  // تحويل النتيجة لـ Map ليسهل الوصول للاسم عبر الـ ID
+  const namesDict = Object.fromEntries(
+    profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`])
+  );
+
+  // 4. تنسيق النتيجة النهائية مع الأسماء بدلاً من الـ IDs
+  return exams.map(exam => ({
+    id: exam.id,
+    date: exam.date,
+    heureDebut: exam.heureDebut,
+    heureFin: exam.heureFin,
+    matiere: exam.matiere.nom_matiere,
+    salle: exam.salle,
+    promo: exam.situation,
+    specialite: exam.specialite,
+    // تحديد دور الأستاذ الحالي
+    role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+    // تحويل مصفوفة المعرفات إلى مصفوفة أسماء مقروءة
+    tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
+    tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
   }));
 }
 }

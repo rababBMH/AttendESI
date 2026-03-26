@@ -64,10 +64,11 @@ let EmploiService = class EmploiService {
             heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
             heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
             salle: row.Salle.toString(),
+            section: row.Section ? String(row.Section).trim() : null,
             situation: row.Situation.toString(),
             specialite: row.Specialite || null,
             matiereId: parseInt(row.MatiereId),
-            professeurId: row.Id_Prof ? parseInt(row.Id_Prof) : null,
+            professeurId: row.Id_Prof ? String(row.Id_Prof).trim() : null,
             typeSeance: row.Type ? String(row.Type) : 'Cours',
         }));
         return await this.prisma.emploi_du_temps.createMany({
@@ -82,30 +83,36 @@ let EmploiService = class EmploiService {
     async getStudentSchedule(studentId) {
         const student = await this.prisma.etudiant.findUnique({
             where: { auth_id: studentId },
-            select: { situation: true, specialite: true, groupe: true }
+            select: { situation: true, specialite: true, groupe: true, section: true }
         });
         if (!student)
             throw new common_1.NotFoundException('Étudiant non trouvé');
         const schedule = await this.prisma.emploi_du_temps.findMany({
             where: {
                 situation: student.situation,
-                OR: [
-                    { specialite: student.specialite },
-                    { specialite: null }
-                ],
+                AND: [
+                    {
+                        OR: [
+                            { section: student.section },
+                            { section: null }
+                        ]
+                    },
+                    {
+                        OR: [
+                            { specialite: student.specialite },
+                            { specialite: null }
+                        ]
+                    },
+                    {
+                        groupe: {
+                            has: String(student.groupe)
+                        }
+                    }
+                ]
             },
             include: {
-                matiere: {
-                    select: {
-                        nom_matiere: true,
-                    }
-                },
-                professeur: {
-                    select: {
-                        nom: true,
-                        prenom: true,
-                    }
-                }
+                matiere: { select: { nom_matiere: true } },
+                professeur: { select: { nom: true, prenom: true } }
             },
             orderBy: { heureDebut: 'asc' }
         });
@@ -118,7 +125,7 @@ let EmploiService = class EmploiService {
             typeSeance: item.typeSeance,
             nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
             nomProfesseur: item.professeur
-                ? `${item.professeur.nom} ${item.professeur.prenom}`.trim()
+                ? `M. ${item.professeur.nom} ${item.professeur.prenom}`.trim()
                 : 'Enseignant non assigné'
         }));
     }
@@ -292,14 +299,14 @@ let EmploiService = class EmploiService {
     async getProfessorSchedule(authId) {
         const professor = await this.prisma.professeur.findUnique({
             where: { auth_id: authId },
-            select: { id_prof: true, nom: true, prenom: true }
+            select: { nom: true, prenom: true }
         });
         if (!professor) {
             throw new common_1.NotFoundException("Enseignant non trouvé pour cet identifiant.");
         }
         const schedule = await this.prisma.emploi_du_temps.findMany({
             where: {
-                professeurId: professor.id_prof
+                professeurId: authId,
             },
             include: {
                 matiere: {
@@ -316,16 +323,88 @@ let EmploiService = class EmploiService {
         const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
         return schedule.map(item => ({
             id: item.id,
-            jourNom: dayNames[item.jour] || 'Inconnu',
-            jourIndex: item.jour,
+            jourNom: item.jour,
             heureDebut: item.heureDebut,
             heureFin: item.heureFin,
             salle: item.salle,
             typeSeance: item.typeSeance,
             situation: item.situation,
             specialite: item.specialite,
+            section: item.section,
             nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
             nomCompletProf: `${professor.nom} ${professor.prenom}`
+        }));
+    }
+    async getProfessorExams(authId) {
+        const exams = await this.prisma.examen.findMany({
+            where: {
+                AND: [
+                    { type: "EMD" },
+                    { OR: [
+                            { responsables: { has: authId } },
+                            { surveillances: { has: authId } }
+                        ] }
+                ],
+            },
+            include: {
+                matiere: { select: { nom_matiere: true } }
+            },
+            orderBy: { date: 'asc' }
+        });
+        const allInvolvedIds = [...new Set(exams.flatMap(e => [...e.responsables, ...e.surveillances]))];
+        const profNamesMap = await this.prisma.professeur.findMany({
+            where: { auth_id: { in: allInvolvedIds } },
+            select: { auth_id: true, nom: true, prenom: true }
+        });
+        const namesDict = Object.fromEntries(profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`]));
+        return exams.map(exam => ({
+            id: exam.id,
+            date: exam.date,
+            heureDebut: exam.heureDebut,
+            heureFin: exam.heureFin,
+            matiere: exam.matiere.nom_matiere,
+            salle: exam.salle,
+            promo: exam.situation,
+            specialite: exam.specialite,
+            role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+            tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
+            tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
+        }));
+    }
+    async getProfessorRemplacements(authId) {
+        const exams = await this.prisma.examen.findMany({
+            where: {
+                AND: [
+                    { type: "REMPLACEMENT" },
+                    { OR: [
+                            { responsables: { has: authId } },
+                            { surveillances: { has: authId } }
+                        ] }
+                ],
+            },
+            include: {
+                matiere: { select: { nom_matiere: true } }
+            },
+            orderBy: { date: 'asc' }
+        });
+        const allInvolvedIds = [...new Set(exams.flatMap(e => [...e.responsables, ...e.surveillances]))];
+        const profNamesMap = await this.prisma.professeur.findMany({
+            where: { auth_id: { in: allInvolvedIds } },
+            select: { auth_id: true, nom: true, prenom: true }
+        });
+        const namesDict = Object.fromEntries(profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`]));
+        return exams.map(exam => ({
+            id: exam.id,
+            date: exam.date,
+            heureDebut: exam.heureDebut,
+            heureFin: exam.heureFin,
+            matiere: exam.matiere.nom_matiere,
+            salle: exam.salle,
+            promo: exam.situation,
+            specialite: exam.specialite,
+            role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+            tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
+            tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
         }));
     }
 };

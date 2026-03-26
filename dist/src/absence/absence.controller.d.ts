@@ -1,5 +1,6 @@
 import { AbsenceService } from './absence.service';
 import { ModifierAppelDto } from './dto/create-absence.dto';
+import type { Response } from 'express';
 export declare class AbsenceController {
     private readonly absenceService;
     constructor(absenceService: AbsenceService);
@@ -20,7 +21,7 @@ export declare class AbsenceController {
         }[];
     }>;
     getNiveaux(req: any): Promise<string[]>;
-    getGroupes(niveau: string, specialite?: string): Promise<number[]>;
+    getGroupes(niveau: string, req: any, specialite?: string): Promise<number[]>;
     getMatieres(niveau: string, specialite: string, groupe: string, req: any): Promise<{
         id: number;
         nom_matiere: string;
@@ -36,7 +37,9 @@ export declare class AbsenceController {
     getListe(niveau: string, specialite: string, groupe: number, matiereId: string): Promise<{
         nomComplet: string;
         authId: string;
+        maladeCr: boolean;
         totalAbsences: number;
+        totalPresences: number;
         absencesJustifiees: number;
         absencesNonJustifiees: number;
     }[]>;
@@ -67,4 +70,5 @@ export declare class AbsenceController {
         matiereId: number;
         profAuthId: string;
     }>;
+    downloadExcel(niveau: string, specialite: string, groupe: number, matiereId: number, res: Response): Promise<void>;
 }

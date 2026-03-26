@@ -16,6 +16,7 @@ export declare class TestService {
         etablissement: string;
         situation: string;
         groupe: number;
+        section: string;
         ca_abond: string | null;
         date_retraite: Date | null;
         specialite: string | null;
@@ -29,6 +30,7 @@ export declare class TestService {
         moy_bac: number;
         serie_bac: string;
         date_naissance: Date;
+        maladeCr: boolean;
     }[]>;
     createRemplacement(dto: any, profAuthId: string): Promise<any>;
 }

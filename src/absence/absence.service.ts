@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { ModifierAppelDto } from './dto/create-absence.dto';
-
+import * as ExcelJS from 'exceljs';
+import { Response } from 'express';
 @Injectable()
 export class AbsenceService {
   constructor(private prisma: PrismaService) {}
@@ -115,36 +116,43 @@ export class AbsenceService {
     return result;
   }
 
-  async getGroupesByNiveau(niveau: string, specialite: string | null) {
-    const niveauDecoded = decodeURIComponent(niveau).trim();
-    const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
+  async getGroupesByNiveau(niveau: string, profAuthId: string,specialite: string | null ) {
+  const niveauDecoded = decodeURIComponent(niveau).trim();
+  const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
 
-    console.log(`Recherche groupes pour Niveau: ${niveauDecoded}, Spécialité: ${specialiteDecoded}`);
-
-    const groupes = await this.prisma.etudiant.findMany({
-      where: {
-        situation: {
-          equals: niveauDecoded,
-          mode: 'insensitive',
-        },
-        specialite: specialiteDecoded
-          ? { equals: specialiteDecoded, mode: 'insensitive' }
-          : { equals: null },
+  // 1. البحث في جدول التوقيت عن الحصص التابعة لهذا الأستاذ في هذا المستوى والتخصص
+  const emploiRecords = await this.prisma.emploi_du_temps.findMany({
+    where: {
+      professeur: {
+        auth_id: profAuthId // الربط عبر الـ UUID الخاص بالأستاذ
       },
-      select: {
-        groupe: true,
+      situation: {
+        equals: niveauDecoded,
+        mode: 'insensitive',
       },
-      distinct: ['groupe'],
-      orderBy: {
-        groupe: 'asc',
-      },
-    });
+      specialite: specialiteDecoded
+        ? { equals: specialiteDecoded, mode: 'insensitive' }
+        : { equals: null },
+    },
+    select: {
+      groupe: true, // هذا الحقل عبارة عن String[] مثل ["1", "2"]
+    },
+  });
 
-    const result = groupes.map((e) => e.groupe).filter((g) => g !== null);
+  // 2. استخراج المجموعات الفريدة وتحويلها إلى أرقام
+  // استخدام Set لضمان عدم التكرار و flatMap لدمج المصفوفات
+  const uniqueGroupes = [
+    ...new Set(
+      emploiRecords.flatMap((record) => record.groupe)
+    ),
+  ]
+  .map(g => Number(g)) // تحويل من String إلى Number
+  .filter(g => !isNaN(g)) // التأكد من أنها أرقام صالحة
+  .sort((a, b) => a - b); // ترتيب تصاعدي
 
-    console.log('Groupes uniques trouvés :', result);
-    return result;
-  }
+  console.log(`Groupes trouvés pour le prof ${profAuthId}:`, uniqueGroupes);
+  return uniqueGroupes;
+}
 
   async getMatieresByNiveauGroupAndProf(
     niveau: string,
@@ -327,14 +335,16 @@ export class AbsenceService {
   }
 
  async getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number) {
-  // 1. جلب قائمة الطلاب في هذا القسم
+ const groupeInt = Number(groupe);
+  const matiereIdInt = Number(matiereId);
+
   const etudiants = await this.prisma.etudiant.findMany({
     where: { 
       situation: niveau,
       specialite: specialite,
-      groupe: groupe 
+      groupe: groupeInt
     },
-    select: { auth_id: true, nom: true, prenom: true }
+    select: { auth_id: true, nom: true, prenom: true ,maladeCr:true}
   });
 
   // 2. جلب كل سجلات الغياب لهذه المادة وهذا القسم
@@ -346,7 +356,7 @@ export class AbsenceService {
       specialite: specialite
     }
   });
-
+const totalSessionsCount = allAbsenceRecords.length;
   // 3. جلب المبررات المقبولة فقط لهؤلاء الطلاب وفي هذه المادة
   const validJustificatifs = await this.prisma.justificatif.findMany({
     where: {
@@ -381,10 +391,53 @@ export class AbsenceService {
     return {
       nomComplet: `${student.nom} ${student.prenom}`,
       authId: student.auth_id,
+      maladeCr:student.maladeCr,
       totalAbsences: sessionsOùIlEstAbsent.length,
+      totalPresences:totalSessionsCount - sessionsOùIlEstAbsent.length,
       absencesJustifiees: absencesJustifieesCount,
       absencesNonJustifiees: sessionsOùIlEstAbsent.length - absencesJustifieesCount
     };
   });
+}
+
+async exportStatsToExcel(niveau: string, specialite: string, groupe: any, matiereId: any, res: Response) {
+  // 1. تحويل المعاملات القادمة من الـ Controller إلى أرقام فوراً
+  const groupeInt = Number(groupe);
+  const matiereIdInt = Number(matiereId);
+
+  // 2. تمرير الأرقام للدالة الحسابية (لتجنب خطأ Prisma بالداخل)
+  const data = await this.getEtudiantsAvecStatistiques(niveau, specialite, groupeInt, matiereIdInt);
+  
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet('Statistiques Présence');
+
+  // إعداد العناوين
+  worksheet.columns = [
+    { header: 'ID Auth', key: 'authId', width: 25 },
+    { header: 'Nom Complet', key: 'nomComplet', width: 30 },
+    { header: 'avoirMaladieCronique',key:'maladeCr',width:20},
+    { header: 'Présences', key: 'totalPresences', width: 12 },
+    { header: 'Absences Total', key: 'totalAbsences', width: 15 },
+    { header: 'Justifiées', key: 'absencesJustifiees', width: 15 },
+    { header: 'Non Justifiées', key: 'absencesNonJustifiees', width: 15 },
+  ];
+
+  // إضافة البيانات المحسوبة
+  worksheet.addRows(data);
+
+  // تنسيق جمالي للجدول
+  worksheet.getRow(1).font = { bold: true };
+  worksheet.getRow(1).fill = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: 'FFD3D3D3' } // لون رمادي فاتح للعناوين
+  };
+
+  // إرسال الملف
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition', `attachment; filename=Stats_${niveau}_G${groupeInt}.xlsx`);
+
+  await workbook.xlsx.write(res);
+  res.end();
 }
 }

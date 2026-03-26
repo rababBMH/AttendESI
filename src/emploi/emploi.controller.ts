@@ -99,9 +99,33 @@ export class EmploiController {
   @ApiOperation({ summary: 'Récupérer l\'emploi du temps de l\'enseignant connecté' })
   @ApiResponse({ status: 200, description: 'Emploi du temps récupéré avec succès.' })
   @ApiResponse({ status: 404, description: 'Enseignant non trouvé.' })
+  @ApiResponse({status:401 , description: 'Non autorisé.'})
   async getProfessorSchedule(@Req() req) {
   return this.emploiService.getProfessorSchedule(req.user.id);
 }
+
+  @Get('enseignant/mes-examens')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Récupérer les examens (Responsable/Surveillant) de l\'enseignant' })
+  @ApiResponse({ status: 200, description: 'Liste des examens récupérée avec les noms des collègues.' })
+  @ApiResponse({ status: 404, description: 'Enseignant non trouvé.' })
+  @ApiResponse({status:401 , description: 'Non autorisé.'})
+  async getProfessorExams(@Req() req: any) {
+    return await this.emploiService.getProfessorExams(req.user.id);
+  }
+
+  @Get('enseignant/mes-examens')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  @ApiOperation({ summary: 'Récupérer les remplacements (Responsable/Surveillant) de l\'enseignant' })
+  @ApiResponse({ status: 200, description: 'Liste des remplacements récupérée avec les noms des collègues.' })
+  @ApiResponse({ status: 404, description: 'Enseignant non trouvé.' })
+  @ApiResponse({status:401 , description: 'Non autorisé.'})
+  async getProfessorRemplacements(@Req() req: any) {
+    return await this.emploiService.getProfessorRemplacements(req.user.id);
+  }
+
 }
 
 

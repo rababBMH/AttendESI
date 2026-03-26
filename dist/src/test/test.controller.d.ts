@@ -16,6 +16,7 @@ export declare class TestController {
         etablissement: string;
         situation: string;
         groupe: number;
+        section: string;
         ca_abond: string | null;
         date_retraite: Date | null;
         specialite: string | null;
@@ -29,6 +30,7 @@ export declare class TestController {
         moy_bac: number;
         serie_bac: string;
         date_naissance: Date;
+        maladeCr: boolean;
     }[]>;
     createRemplacement(dto: any, req: any): Promise<any>;
 }

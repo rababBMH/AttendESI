@@ -31,5 +31,9 @@ export declare class GetProfileService {
         statut: string;
         niveaux_autorises: any;
         cycle_responsable: any;
+    getStatsDashboardProf(profAuthId: string): Promise<{
+        professorName: string;
+        todayDate: string;
+        statistics: any[];
     }>;
 }
