@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:prof/core/styling/app_colors.dart';
 import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/utils/service_locator.dart';
+import 'package:prof/features/etudiant/etudiant.dart';
 import 'package:prof/features/home/cubit/profile_cubit.dart';
 import 'package:prof/features/home/home.dart';
 import 'package:prof/features/settings/cubit/logout_cubit.dart';
@@ -29,7 +30,7 @@ class _MainScreenState extends State<MainScreen> {
         create: (context) => sl<ProfileCubit>(),
         child: const Home(),
       ),
-      Container(color: Colors.red),
+      Etudiant(),
       Container(color: Colors.blueAccent),
 
       //BlocProvider(
