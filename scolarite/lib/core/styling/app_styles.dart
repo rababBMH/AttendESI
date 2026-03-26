@@ -99,11 +99,25 @@ class AppStyles {
       fontWeight: FontWeight.w600,
     ),
   );
-   static TextStyle grey400w600 = GoogleFonts.poppins(
+  static TextStyle grey67Bold = GoogleFonts.poppins(
     textStyle: TextStyle(
       fontSize: 16.sp,
-      color: Color(0xFF3A3A3A),
-      fontWeight: FontWeight.w600,
+      color: Color(0xFF676767),
+      fontWeight: FontWeight.bold,
+    ),
+  );
+  static TextStyle grey82Bold = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 14.sp,
+      color: Color(0xFF828282),
+      fontWeight: FontWeight.bold,
+    ),
+  );
+  static TextStyle blackpetit = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 10.sp,
+      color: Color(0xFF454545),
+      fontWeight: FontWeight.bold,
     ),
   );
 }

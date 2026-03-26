@@ -42,7 +42,7 @@ class _MainScreenState extends State<MainScreen> {
       case 1:
         return JusticatifsScreen();
       case 2:
-        return PlanningSceen();
+        return PlanningScreen();
       case 3:
         return ProfileScreen();
       case 4:
