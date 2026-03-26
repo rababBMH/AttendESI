@@ -42,7 +42,7 @@ model etudiant {
   moy_bac Float
   serie_bac String
   date_naissance DateTime
- 
+  maladeCr  Boolean @default(false)
 }
 
 
@@ -167,6 +167,8 @@ model Examen {
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
   situation   String   // 1CP, 2CS...
   specialite  String?
+  responsables String[]
+  surveillances  String[]
 
   @@map("examen")
 }

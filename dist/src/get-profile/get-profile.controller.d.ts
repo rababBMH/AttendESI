@@ -20,5 +20,9 @@ export declare class GetProfileController {
         willaya_naiss: string;
         date_naissance: Date;
     }>;
-    handleGetProfStats(req: any): Promise<any[]>;
+    handleGetProfStats(req: any): Promise<{
+        professorName: string;
+        todayDate: string;
+        statistics: any[];
+    }>;
 }

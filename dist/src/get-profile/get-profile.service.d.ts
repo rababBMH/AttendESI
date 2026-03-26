@@ -22,5 +22,9 @@ export declare class GetProfileService {
         willaya_naiss: string;
         date_naissance: Date;
     }>;
-    getStatsDashboardProf(profAuthId: string): Promise<any[]>;
+    getStatsDashboardProf(profAuthId: string): Promise<{
+        professorName: string;
+        todayDate: string;
+        statistics: any[];
+    }>;
 }

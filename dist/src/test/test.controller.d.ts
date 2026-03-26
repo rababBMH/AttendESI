@@ -45,6 +45,7 @@ export declare class TestController {
         moy_bac: number;
         serie_bac: string;
         date_naissance: Date;
+        maladeCr: boolean;
     }[]>;
     createRemplacement(dto: any, req: any): Promise<{
         type: string;

@@ -49,6 +49,14 @@ export class GetProfileService {
   }
 
 async getStatsDashboardProf(profAuthId: string) {
+  const professor = await this.prisma.professeur.findUnique({
+    where: { auth_id: profAuthId },
+    select: { nom: true, prenom: true }
+  });
+  if (!professor) throw new NotFoundException("Enseignant non trouvé");
+  const today = new Date().toLocaleDateString('fr-FR', {
+    day: 'numeric', month: 'long', year: 'numeric'
+  });
   // 1. جلب المواد التي يدرسها هذا الأستاذ
   const matieres = await this.prisma.matiere.findMany({
     where: { professors_auth_ids: { has: profAuthId } },
@@ -123,7 +131,11 @@ async getStatsDashboardProf(profAuthId: string) {
     }
   }
 
-  return statsFinales;
+  return {
+    professorName: `M. ${professor.nom} ${professor.prenom}`,
+    todayDate: today,
+    statistics: statsFinales
+  };
 }
 }
 

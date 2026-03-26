@@ -32,8 +32,8 @@ let AbsenceController = class AbsenceController {
         const authId = req.user.id;
         return this.absenceService.getNiveaux(authId);
     }
-    async getGroupes(niveau, specialite) {
-        return this.absenceService.getGroupesByNiveau(niveau, specialite || null);
+    async getGroupes(niveau, req, specialite) {
+        return this.absenceService.getGroupesByNiveau(req.user.id, niveau, specialite || null);
     }
     async getMatieres(niveau, specialite, groupe, req) {
         return this.absenceService.getMatieresByNiveauGroupAndProf(niveau, specialite, groupe, req.user.id);
@@ -60,6 +60,9 @@ let AbsenceController = class AbsenceController {
     }
     async handleModifierAppel(body) {
         return await this.absenceService.ModifierAppel(body);
+    }
+    async downloadExcel(niveau, specialite, groupe, matiereId, res) {
+        return await this.absenceService.exportStatsToExcel(niveau, specialite, groupe, matiereId, res);
     }
 };
 exports.AbsenceController = AbsenceController;
@@ -95,9 +98,10 @@ __decorate([
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Groupes récupérés avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun groupe trouvé pour le niveau fourni.' }),
     __param(0, (0, common_1.Param)('niveau')),
-    __param(1, (0, common_1.Query)('specialite')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Query)('specialite')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "getGroupes", null);
 __decorate([
@@ -226,6 +230,18 @@ __decorate([
     __metadata("design:paramtypes", [create_absence_dto_1.ModifierAppelDto]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "handleModifierAppel", null);
+__decorate([
+    (0, common_1.Get)('export-excel/:niveau/:specialite/:groupe/:matiereId'),
+    (0, swagger_1.ApiOperation)({ summary: 'Télécharger les statistiques sous format Excel' }),
+    __param(0, (0, common_1.Param)('niveau')),
+    __param(1, (0, common_1.Param)('specialite')),
+    __param(2, (0, common_1.Param)('groupe')),
+    __param(3, (0, common_1.Param)('matiereId')),
+    __param(4, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Number, Number, Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "downloadExcel", null);
 exports.AbsenceController = AbsenceController = __decorate([
     (0, common_1.Controller)('absence'),
     __metadata("design:paramtypes", [absence_service_1.AbsenceService])

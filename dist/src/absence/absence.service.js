@@ -1,10 +1,43 @@
 "use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
@@ -12,6 +45,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AbsenceService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma.service");
+const ExcelJS = __importStar(require("exceljs"));
 let AbsenceService = class AbsenceService {
     prisma;
     constructor(prisma) {
@@ -109,12 +143,14 @@ let AbsenceService = class AbsenceService {
         console.log('Liste des niveaux (Situations) pour le prof:', result);
         return result;
     }
-    async getGroupesByNiveau(niveau, specialite) {
+    async getGroupesByNiveau(niveau, profAuthId, specialite) {
         const niveauDecoded = decodeURIComponent(niveau).trim();
         const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
-        console.log(`Recherche groupes pour Niveau: ${niveauDecoded}, Spécialité: ${specialiteDecoded}`);
-        const groupes = await this.prisma.etudiant.findMany({
+        const emploiRecords = await this.prisma.emploi_du_temps.findMany({
             where: {
+                professeur: {
+                    auth_id: profAuthId
+                },
                 situation: {
                     equals: niveauDecoded,
                     mode: 'insensitive',
@@ -126,14 +162,15 @@ let AbsenceService = class AbsenceService {
             select: {
                 groupe: true,
             },
-            distinct: ['groupe'],
-            orderBy: {
-                groupe: 'asc',
-            },
         });
-        const result = groupes.map((e) => e.groupe).filter((g) => g !== null);
-        console.log('Groupes uniques trouvés :', result);
-        return result;
+        const uniqueGroupes = [
+            ...new Set(emploiRecords.flatMap((record) => record.groupe)),
+        ]
+            .map(g => Number(g))
+            .filter(g => !isNaN(g))
+            .sort((a, b) => a - b);
+        console.log(`Groupes trouvés pour le prof ${profAuthId}:`, uniqueGroupes);
+        return uniqueGroupes;
     }
     async getMatieresByNiveauGroupAndProf(niveau, specialite, groupe, profAuthId) {
         const niveauDecoded = decodeURIComponent(niveau).trim();
@@ -285,13 +322,15 @@ let AbsenceService = class AbsenceService {
         });
     }
     async getEtudiantsAvecStatistiques(niveau, specialite, groupe, matiereId) {
+        const groupeInt = Number(groupe);
+        const matiereIdInt = Number(matiereId);
         const etudiants = await this.prisma.etudiant.findMany({
             where: {
                 situation: niveau,
                 specialite: specialite,
-                groupe: groupe
+                groupe: groupeInt
             },
-            select: { auth_id: true, nom: true, prenom: true }
+            select: { auth_id: true, nom: true, prenom: true, maladeCr: true }
         });
         const allAbsenceRecords = await this.prisma.absence.findMany({
             where: {
@@ -301,6 +340,7 @@ let AbsenceService = class AbsenceService {
                 specialite: specialite
             }
         });
+        const totalSessionsCount = allAbsenceRecords.length;
         const validJustificatifs = await this.prisma.justificatif.findMany({
             where: {
                 status: 'Valide',
@@ -322,11 +362,40 @@ let AbsenceService = class AbsenceService {
             return {
                 nomComplet: `${student.nom} ${student.prenom}`,
                 authId: student.auth_id,
+                maladeCr: student.maladeCr,
                 totalAbsences: sessionsOùIlEstAbsent.length,
+                totalPresences: totalSessionsCount - sessionsOùIlEstAbsent.length,
                 absencesJustifiees: absencesJustifieesCount,
                 absencesNonJustifiees: sessionsOùIlEstAbsent.length - absencesJustifieesCount
             };
         });
+    }
+    async exportStatsToExcel(niveau, specialite, groupe, matiereId, res) {
+        const groupeInt = Number(groupe);
+        const matiereIdInt = Number(matiereId);
+        const data = await this.getEtudiantsAvecStatistiques(niveau, specialite, groupeInt, matiereIdInt);
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Statistiques Présence');
+        worksheet.columns = [
+            { header: 'ID Auth', key: 'authId', width: 25 },
+            { header: 'Nom Complet', key: 'nomComplet', width: 30 },
+            { header: 'avoirMaladieCronique', key: 'maladeCr', width: 20 },
+            { header: 'Présences', key: 'totalPresences', width: 12 },
+            { header: 'Absences Total', key: 'totalAbsences', width: 15 },
+            { header: 'Justifiées', key: 'absencesJustifiees', width: 15 },
+            { header: 'Non Justifiées', key: 'absencesNonJustifiees', width: 15 },
+        ];
+        worksheet.addRows(data);
+        worksheet.getRow(1).font = { bold: true };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFD3D3D3' }
+        };
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename=Stats_${niveau}_G${groupeInt}.xlsx`);
+        await workbook.xlsx.write(res);
+        res.end();
     }
 };
 exports.AbsenceService = AbsenceService;

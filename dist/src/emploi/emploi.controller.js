@@ -45,6 +45,12 @@ let EmploiController = class EmploiController {
     async getProfessorSchedule(req) {
         return this.emploiService.getProfessorSchedule(req.user.id);
     }
+    async getProfessorExams(req) {
+        return await this.emploiService.getProfessorExams(req.user.id);
+    }
+    async getProfessorRemplacements(req) {
+        return await this.emploiService.getProfessorRemplacements(req.user.id);
+    }
 };
 exports.EmploiController = EmploiController;
 __decorate([
@@ -148,11 +154,38 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer l\'emploi du temps de l\'enseignant connecté' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Emploi du temps récupéré avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Enseignant non trouvé.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], EmploiController.prototype, "getProfessorSchedule", null);
+__decorate([
+    (0, common_1.Get)('enseignant/mes-examens'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer les examens (Responsable/Surveillant) de l\'enseignant' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des examens récupérée avec les noms des collègues.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Enseignant non trouvé.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "getProfessorExams", null);
+__decorate([
+    (0, common_1.Get)('enseignant/mes-examens'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer les remplacements (Responsable/Surveillant) de l\'enseignant' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des remplacements récupérée avec les noms des collègues.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Enseignant non trouvé.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], EmploiController.prototype, "getProfessorRemplacements", null);
 exports.EmploiController = EmploiController = __decorate([
     (0, swagger_1.ApiTags)('Emploi du Temps'),
     (0, common_1.Controller)('emploi'),

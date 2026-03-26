@@ -1,10 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, ParseIntPipe, Query, BadRequestException, InternalServerErrorException, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, ParseIntPipe, Query, BadRequestException, InternalServerErrorException, Put, Res } from '@nestjs/common';
 import { AbsenceService } from './absence.service';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 import { ModifierAppelDto } from './dto/create-absence.dto';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
-
+import type { Response } from 'express';
 @Controller('absence')
 export class AbsenceController {
   constructor(private readonly absenceService: AbsenceService) {}
@@ -42,8 +42,8 @@ export class AbsenceController {
   @ApiOperation({ summary: 'Prof : groupes par niveau' })
   @ApiResponse({ status: 200, description: 'Groupes récupérés avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucun groupe trouvé pour le niveau fourni.' })
-  async getGroupes(@Param('niveau') niveau: string,@Query('specialite') specialite?: string,) {
-    return this.absenceService.getGroupesByNiveau(niveau,specialite || null);
+  async getGroupes(@Param('niveau') niveau: string,@Req() req: any,@Query('specialite') specialite?: string) {
+    return this.absenceService.getGroupesByNiveau(req.user.id,niveau,specialite || null);
   }
 
   @Get('matieres/:groupe')
@@ -191,4 +191,16 @@ export class AbsenceController {
   async handleModifierAppel(@Body() body: ModifierAppelDto) {
     return await this.absenceService.ModifierAppel(body);
   }
+
+  @Get('export-excel/:niveau/:specialite/:groupe/:matiereId')
+  @ApiOperation({ summary: 'Télécharger les statistiques sous format Excel' })
+  async downloadExcel(
+  @Param('niveau') niveau: string,
+  @Param('specialite') specialite: string,
+  @Param('groupe') groupe: number,
+  @Param('matiereId') matiereId: number,
+  @Res() res: Response // استيراد Response من express
+) {
+  return await this.absenceService.exportStatsToExcel(niveau, specialite, groupe, matiereId, res);
+}
 }

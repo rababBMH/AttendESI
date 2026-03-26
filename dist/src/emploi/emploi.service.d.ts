@@ -52,4 +52,30 @@ export declare class EmploiService {
         nomMatiere: string;
         nomCompletProf: string;
     }[]>;
+    getProfessorExams(authId: string): Promise<{
+        id: number;
+        date: Date;
+        heureDebut: Date;
+        heureFin: Date;
+        matiere: string;
+        salle: string;
+        promo: string;
+        specialite: string;
+        role: string;
+        tousResponsables: string[];
+        tousSurveillants: string[];
+    }[]>;
+    getProfessorRemplacements(authId: string): Promise<{
+        id: number;
+        date: Date;
+        heureDebut: Date;
+        heureFin: Date;
+        matiere: string;
+        salle: string;
+        promo: string;
+        specialite: string;
+        role: string;
+        tousResponsables: string[];
+        tousSurveillants: string[];
+    }[]>;
 }

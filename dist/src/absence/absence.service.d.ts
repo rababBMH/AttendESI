@@ -1,5 +1,6 @@
 import { PrismaService } from '../prisma.service';
 import { ModifierAppelDto } from './dto/create-absence.dto';
+import { Response } from 'express';
 export declare class AbsenceService {
     private prisma;
     constructor(prisma: PrismaService);
@@ -20,7 +21,7 @@ export declare class AbsenceService {
         }[];
     }>;
     getNiveaux(profAuthId: string): Promise<string[]>;
-    getGroupesByNiveau(niveau: string, specialite: string | null): Promise<number[]>;
+    getGroupesByNiveau(niveau: string, profAuthId: string, specialite: string | null): Promise<number[]>;
     getMatieresByNiveauGroupAndProf(niveau: string, specialite: string | null, groupe: string, profAuthId: string): Promise<{
         id: number;
         nom_matiere: string;
@@ -63,8 +64,11 @@ export declare class AbsenceService {
     getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number): Promise<{
         nomComplet: string;
         authId: string;
+        maladeCr: boolean;
         totalAbsences: number;
+        totalPresences: number;
         absencesJustifiees: number;
         absencesNonJustifiees: number;
     }[]>;
+    exportStatsToExcel(niveau: string, specialite: string, groupe: any, matiereId: any, res: Response): Promise<void>;
 }

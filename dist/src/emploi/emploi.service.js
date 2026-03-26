@@ -335,6 +335,78 @@ let EmploiService = class EmploiService {
             nomCompletProf: `${professor.nom} ${professor.prenom}`
         }));
     }
+    async getProfessorExams(authId) {
+        const exams = await this.prisma.examen.findMany({
+            where: {
+                AND: [
+                    { type: "EMD" },
+                    { OR: [
+                            { responsables: { has: authId } },
+                            { surveillances: { has: authId } }
+                        ] }
+                ],
+            },
+            include: {
+                matiere: { select: { nom_matiere: true } }
+            },
+            orderBy: { date: 'asc' }
+        });
+        const allInvolvedIds = [...new Set(exams.flatMap(e => [...e.responsables, ...e.surveillances]))];
+        const profNamesMap = await this.prisma.professeur.findMany({
+            where: { auth_id: { in: allInvolvedIds } },
+            select: { auth_id: true, nom: true, prenom: true }
+        });
+        const namesDict = Object.fromEntries(profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`]));
+        return exams.map(exam => ({
+            id: exam.id,
+            date: exam.date,
+            heureDebut: exam.heureDebut,
+            heureFin: exam.heureFin,
+            matiere: exam.matiere.nom_matiere,
+            salle: exam.salle,
+            promo: exam.situation,
+            specialite: exam.specialite,
+            role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+            tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
+            tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
+        }));
+    }
+    async getProfessorRemplacements(authId) {
+        const exams = await this.prisma.examen.findMany({
+            where: {
+                AND: [
+                    { type: "REMPLACEMENT" },
+                    { OR: [
+                            { responsables: { has: authId } },
+                            { surveillances: { has: authId } }
+                        ] }
+                ],
+            },
+            include: {
+                matiere: { select: { nom_matiere: true } }
+            },
+            orderBy: { date: 'asc' }
+        });
+        const allInvolvedIds = [...new Set(exams.flatMap(e => [...e.responsables, ...e.surveillances]))];
+        const profNamesMap = await this.prisma.professeur.findMany({
+            where: { auth_id: { in: allInvolvedIds } },
+            select: { auth_id: true, nom: true, prenom: true }
+        });
+        const namesDict = Object.fromEntries(profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`]));
+        return exams.map(exam => ({
+            id: exam.id,
+            date: exam.date,
+            heureDebut: exam.heureDebut,
+            heureFin: exam.heureFin,
+            matiere: exam.matiere.nom_matiere,
+            salle: exam.salle,
+            promo: exam.situation,
+            specialite: exam.specialite,
+            role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+            tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
+            tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
+        }));
+    }
 };
 exports.EmploiService = EmploiService;
 exports.EmploiService = EmploiService = __decorate([

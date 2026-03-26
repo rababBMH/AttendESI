@@ -57,6 +57,15 @@ let GetProfileService = class GetProfileService {
         return prof;
     }
     async getStatsDashboardProf(profAuthId) {
+        const professor = await this.prisma.professeur.findUnique({
+            where: { auth_id: profAuthId },
+            select: { nom: true, prenom: true }
+        });
+        if (!professor)
+            throw new common_1.NotFoundException("Enseignant non trouvé");
+        const today = new Date().toLocaleDateString('fr-FR', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
         const matieres = await this.prisma.matiere.findMany({
             where: { professors_auth_ids: { has: profAuthId } },
             select: { id: true, nom_matiere: true, situation: true, specialite: true },
@@ -112,7 +121,11 @@ let GetProfileService = class GetProfileService {
                 });
             }
         }
-        return statsFinales;
+        return {
+            professorName: `M. ${professor.nom} ${professor.prenom}`,
+            todayDate: today,
+            statistics: statsFinales
+        };
     }
 };
 exports.GetProfileService = GetProfileService;
