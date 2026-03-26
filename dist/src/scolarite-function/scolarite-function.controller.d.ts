@@ -1,0 +1,176 @@
+import { ScolariteFunctionService } from './scolarite-function.service';
+import { CreateContactAdminScolariteDto } from '../contacter-admin/dto/create-contacter-admin.dto';
+import { FilterPlanningDto } from '../emploi/dto/update-emploi.dto';
+export declare class ScolariteFunctionController {
+    private readonly scolariteFunctionService;
+    constructor(scolariteFunctionService: ScolariteFunctionService);
+    getAbsencesDashboard(req: any): Promise<{
+        utilisateur: {
+            nom: string;
+            prenom: string;
+        };
+        cycle_responsable: any;
+        niveaux_autorises: string[];
+        niveaux_superieur: any;
+        niveaux_preparatoire: any;
+        absences_aujourdhui: number;
+        variation_hier: string;
+        taux_absence_global: string;
+        variation_mois: string;
+        justificatifs_en_attente: number;
+        cycle_superieur: {
+            niveaux: string[];
+            nb_etudiants: number;
+            total_absences: number;
+            absences_aujourdhui: number;
+            taux_absence: string;
+            justificatifs_valides: number;
+            justificatifs_en_attente: number;
+            detail_par_niveau: any[];
+        };
+        cycle_preparatoire: {
+            niveaux: string[];
+            nb_etudiants: number;
+            total_absences: number;
+            absences_aujourdhui: number;
+            taux_absence: string;
+            justificatifs_valides: number;
+            justificatifs_en_attente: number;
+            detail_par_niveau: any[];
+        };
+    }>;
+    getGraphiqueAbsences(req: any, niveau?: string): Promise<{
+        niveau_filtre: string;
+        niveaux_disponibles: string[];
+        total_absences: number;
+        graphique_absences: {
+            matiere: string;
+            count: number;
+            pourcentage: string;
+        }[];
+    }>;
+    getScolariteProfile(req: any): Promise<{
+        nom_complet: string;
+        email: string;
+        role: string;
+        etablissement: string;
+        statut: string;
+        niveaux_autorises: any;
+        cycle_responsable: any;
+    }>;
+    uploadFiles(files: Express.Multer.File[]): Promise<import("../common/interfaces/uploaded-file.interface").UploadedFileInfo[]>;
+    deleteTempFile(filename: string): Promise<{
+        message: string;
+    }>;
+    createContact(dto: CreateContactAdminScolariteDto, req: any): Promise<any>;
+    getGraphiqueJustification(req: any, typeSeance?: string): Promise<{
+        type_seance_filtre: string;
+        types_disponibles: string[];
+        total_justificatifs: number;
+        graphique_justification: {
+            justifie: number;
+            en_attente: number;
+            rejete: number;
+            non_justifie: number;
+        };
+    }>;
+    getAllJustificatifs(req: any): Promise<{
+        id: number;
+        nom_etudiant: string;
+        email: string;
+        niveau: string;
+        modules: string[];
+        date_absence_debut: Date;
+        date_absence_fin: Date;
+        date_soumission: Date;
+        type: string;
+        status: string;
+        commentaire: string;
+    }[]>;
+    getJustificatifs(req: any, search?: string, date?: string): Promise<{
+        id: number;
+        nom_etudiant: string;
+        email: string;
+        niveau: string;
+        modules: string[];
+        date_absence_debut: Date;
+        date_absence_fin: Date;
+        date_soumission: Date;
+        type: string;
+        status: string;
+        commentaire: string;
+    }[]>;
+    valider(id: number, commentaire?: string): Promise<{
+        id: number;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
+        typeJustification: string;
+        raison: string;
+        fileUrl: string;
+        status: string;
+        studentAuthId: string;
+        commentaire: string;
+        createdAt: Date;
+    }>;
+    refuser(id: number, commentaire?: string): Promise<{
+        id: number;
+        matiereIds: number[];
+        dateAbsenceDebut: Date;
+        dateAbsenceFin: Date;
+        typeJustification: string;
+        raison: string;
+        fileUrl: string;
+        status: string;
+        studentAuthId: string;
+        commentaire: string;
+        createdAt: Date;
+    }>;
+    getDetails(req: any, id: number): Promise<{
+        id: number;
+        etudiant: {
+            nom_complet: string;
+            email: string;
+            niveau: string;
+        };
+        absence: {
+            modules: string[];
+            type: string;
+            date_absence_debut: Date;
+            date_absence_fin: Date;
+            date_soumission: Date;
+        };
+        description: string;
+        document_url: string;
+        status: string;
+        commentaire: string;
+    }>;
+    getAllPlanning(req: any): Promise<{
+        agent: {
+            nom: string;
+            prenom: string;
+            niveaux_autorises: any;
+            cycle_responsable: any;
+        };
+        planning: Record<string, any>;
+    }>;
+    getPlanning(req: any, filters?: FilterPlanningDto): Promise<{
+        agent: {
+            nom: string;
+            prenom: string;
+            niveaux_autorises: any;
+            cycle_responsable: any;
+        };
+        filters_applied: {
+            niveau: any;
+            type: any;
+            specialite: any;
+            semestre: any;
+        };
+        planning: Record<string, any>;
+    }>;
+    getNiveaux(req: any): Promise<{
+        niveaux_autorises: string[];
+    }>;
+    getSpecialites(req: any): Promise<Record<string, string[]>>;
+}

@@ -13,13 +13,10 @@ export declare class AuthAdminService {
         role: string;
         user: {
             info: {
-                email: string;
-                role: string;
                 id: string;
-<<<<<<< Updated upstream
+                email: string;
                 auth_id: string | null;
-=======
->>>>>>> Stashed changes
+                role: string;
                 nom: string;
                 prenom: string;
             };

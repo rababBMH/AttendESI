@@ -2,7 +2,7 @@ import { EmploiService } from './emploi.service';
 export declare class EmploiController {
     private readonly emploiService;
     constructor(emploiService: EmploiService);
-    uploadFile(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
+    uploadFile(file: Express.Multer.File): Promise<import(".prisma/client").BatchPayload>;
     getMySchedule(req: any): Promise<{
         id: number;
         jour: string;
@@ -13,7 +13,7 @@ export declare class EmploiController {
         nomMatiere: string;
         nomProfesseur: string;
     }[]>;
-    uploadExams(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
+    uploadExams(file: Express.Multer.File): Promise<import(".prisma/client").BatchPayload>;
     getMyExams(req: any): Promise<{
         id: number;
         jour: string;
@@ -24,7 +24,7 @@ export declare class EmploiController {
         type: string;
         nomMatiere: string;
     }[]>;
-    uploadExamsRemplacement(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
+    uploadExamsRemplacement(file: Express.Multer.File): Promise<import(".prisma/client").BatchPayload>;
     getMyExamsRemplacement(req: any): Promise<{
         id: number;
         jour: string;

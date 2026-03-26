@@ -1,0 +1,5 @@
+import { CreateScolariteFunctionDto } from './create-scolarite-function.dto';
+declare const UpdateScolariteFunctionDto_base: import("@nestjs/common").Type<Partial<CreateScolariteFunctionDto>>;
+export declare class UpdateScolariteFunctionDto extends UpdateScolariteFunctionDto_base {
+}
+export {};

@@ -1,6 +1,5 @@
 import { AbsenceService } from './absence.service';
 import { ModifierAppelDto } from './dto/create-absence.dto';
-
 export declare class AbsenceController {
     private readonly absenceService;
     constructor(absenceService: AbsenceService);
