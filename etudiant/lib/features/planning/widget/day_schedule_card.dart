@@ -14,7 +14,7 @@ class DayScheduleCard extends StatelessWidget {
     required this.jour,
     required this.matieres,
   });
- 
+
   @override
   Widget build(BuildContext context) {
     if (matieres.isEmpty) return SizedBox.shrink();
@@ -48,10 +48,10 @@ class DayScheduleCard extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             child: Column(
               children: List.generate(
-               matieres.length,
+                matieres.length,
                 (i) => Column(
                   children: [
-                     MatiereItem(matiere: matieres[i]),
+                    MatiereItem(matiere: matieres[i]),
                     if (i < matieres.length - 1)
                       Divider(color: AppColors.whiteColor, height: 12.h),
                   ],
@@ -69,9 +69,10 @@ class MatiereItem extends StatelessWidget {
   final PlanningModel matiere;
 
   const MatiereItem({super.key, required this.matiere});
-   String formatTime(DateTime time) {
+  String formatTime(DateTime time) {
     return "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}";
   }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -86,12 +87,14 @@ class MatiereItem extends StatelessWidget {
               children: [
                 /// NOM
                 Text(
-                  matiere.nomMatiere!,
+                  (matiere.typeSeance?.isNotEmpty == true)
+                      ? '${matiere.typeSeance} ${matiere.nomMatiere ?? ''}'
+                      : (matiere.nomMatiere ?? ''),
                   style: AppStyles.black15w700.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                HeightSpace(4),
+                HeightSpace(10),
 
                 /// HEURE + SALLE
                 Row(

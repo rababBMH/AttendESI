@@ -45,11 +45,19 @@ class _PlanningScreenState extends State<PlanningScreen>
     return grouped;
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Image.asset(Images.emptyState, width: 400.w, height: 300.h),
-    );
-  }
+ Widget _buildEmptyState() {
+  return ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    children: [
+      SizedBox(
+        height: 400.h,
+        child: Center(
+          child: Image.asset(Images.emptyState, width: 400.w, height: 300.h),
+        ),
+      ),
+    ],
+  );
+}
 
   Widget _buildShimmerList() {
     return ListView.builder(
