@@ -37,14 +37,14 @@ export declare class EmploiController {
     }[]>;
     getProfessorSchedule(req: any): Promise<{
         id: number;
-        jourNom: any;
-        jourIndex: string;
+        jourNom: string;
         heureDebut: Date;
         heureFin: Date;
         salle: string;
         typeSeance: string;
         situation: string;
         specialite: string;
+        section: string;
         nomMatiere: string;
         nomCompletProf: string;
     }[]>;

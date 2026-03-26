@@ -31,6 +31,7 @@ export declare class TestController {
         etablissement: string;
         situation: string;
         groupe: number;
+        section: string;
         ca_abond: string | null;
         date_retraite: Date | null;
         specialite: string | null;

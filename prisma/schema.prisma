@@ -28,6 +28,7 @@ model etudiant {
   etablissement String @default("ESI-SBA")
   situation    String
   groupe       Int
+  section     String
   ca_abond     String? 
   date_retraite DateTime?
   specialite   String? 
@@ -144,11 +145,12 @@ model emploi_du_temps {
   salle       String   
   situation   String   
   specialite  String?  
-  groupe    String[]  
+  groupe    String[]
+  section   String?
   matiereId   Int      @map("matiere_id")
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
-  professeurId Int?    @map("id_prof") 
-  professeur   professeur? @relation(fields: [professeurId], references: [id_prof])
+  professeurId String?    @map("auth_prof") 
+  professeur   professeur? @relation(fields: [professeurId], references: [auth_id])
   updatedAt   DateTime @updatedAt
 
   
