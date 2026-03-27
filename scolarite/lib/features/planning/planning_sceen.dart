@@ -79,7 +79,7 @@ class _PlanningSceenState extends State<PlanningScreen> {
         children: [
           Positioned.fill(child: Image.asset(Images.group, fit: BoxFit.fill)),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 0.h),
+            padding: EdgeInsets.only(top: 26.h, right: 50.w, left: 50.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -136,7 +136,7 @@ class _PlanningSceenState extends State<PlanningScreen> {
                     ),
                   ],
                 ),
-                HeightSpace(20),
+                HeightSpace(30),
                 //time table
                 Expanded(
                   child: SingleChildScrollView(

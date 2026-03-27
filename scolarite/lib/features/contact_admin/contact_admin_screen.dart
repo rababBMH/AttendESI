@@ -113,7 +113,7 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                                   },
                                 ),
 
-                                HeightSpace(10),
+                                HeightSpace(20),
 
                                 CustomTextField(
                                   label: "Message",

@@ -115,7 +115,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 /// DASHBOARD CARDS
                 Padding(
-                  padding: EdgeInsets.only(left: 30.w, right: 30.w),
+                  padding: EdgeInsets.only(left: 60.w, right: 60.w),
                   child: DashboardCards(
                     valueAbsence: valueAbsence,
                     subtitleAbsence: subtitleAbsence,
@@ -129,7 +129,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 /// GRAPHS
                 Padding(
-                  padding: EdgeInsets.only(left: 20.w, right: 20.w),
+                  padding: EdgeInsets.only(left: 30.w, right: 30.w),
                   child: Row(
                     children: [
                       Expanded(
