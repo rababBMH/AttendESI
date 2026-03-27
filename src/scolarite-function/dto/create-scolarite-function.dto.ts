@@ -1,8 +1,8 @@
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional, PartialType } from "@nestjs/swagger";
 import { IsArray, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class CreateScolariteFunctionDto {}
-export class CreateContactAdminScolariteDto {
+export class CreateContactAdminScolariteDto extends PartialType(CreateScolariteFunctionDto) {
   @ApiProperty({ example: 'Impossible de modifier mon emploi du temps' })
   @IsString()
   @IsNotEmpty()

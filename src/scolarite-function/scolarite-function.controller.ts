@@ -11,7 +11,7 @@ import { multerContactConfig } from '../common/config/multer.config';
 import * as fs from 'fs';
 import * as path from 'path';
 import { diskStorage } from 'multer';
-import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import * as fileType from 'file-type'; // npm install file-type
 import { v4 as uuidv4 } from 'uuid';
 
 // ─── Configuration Multer ──────────────────────────────────────────────────────
@@ -23,28 +23,59 @@ const multerConfig = diskStorage({
   },
 });
 
-const fileFilter = (req: any, file: Express.Multer.File, cb: any) => {
-  const allowedMimes = [
-    'image/jpeg',
-    'image/jpg',        // ← ajouté : certains clients (Windows/mobile) envoient ça
-    'image/png',
-    'application/pdf',
-    'application/octet-stream', // ← ajouté : fallback pour PDF mal typés
-  ];
 
+
+const fileFilter = async (req: any, file: Express.Multer.File, cb: any) => {
+  
+  // ─── 1. Extensions autorisées ──────────────────────────────────────────
   const allowedExts = ['.jpg', '.jpeg', '.png', '.pdf'];
   const ext = path.extname(file.originalname).toLowerCase();
 
-  if (allowedMimes.includes(file.mimetype) || allowedExts.includes(ext)) {
-    cb(null, true);
-  } else {
-    cb(
-      new BadRequestException('Type de fichier non autorisé (PDF, JPG, PNG uniquement)'),
+  if (!allowedExts.includes(ext)) {
+    return cb(
+      new BadRequestException('Extension non autorisée (PDF, JPG, PNG uniquement)'),
       false,
     );
   }
-};
 
+  // ─── 2. MIME types autorisés (envoyé par le client) ───────────────────
+  const allowedMimes = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'application/pdf',
+    'application/octet-stream', // fallback PDF mal typés
+  ];
+
+  if (!allowedMimes.includes(file.mimetype)) {
+    return cb(
+      new BadRequestException('Type MIME non autorisé (PDF, JPG, PNG uniquement)'),
+      false,
+    );
+  }
+
+  // ─── 3. Vérification du Magic Number (contenu réel du fichier) ────────
+  // Lit les premiers octets pour détecter le vrai type du fichier
+  const chunks: Buffer[] = [];
+  
+  file.stream.on('data', (chunk: Buffer) => chunks.push(chunk));
+  file.stream.once('data', async (chunk: Buffer) => {
+    const detected = await fileType.fromBuffer(chunk);
+
+    const allowedRealTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+
+    if (!detected || !allowedRealTypes.includes(detected.mime)) {
+      return cb(
+        new BadRequestException(
+          `Fichier invalide : le contenu réel est "${detected?.mime ?? 'inconnu'}", attendu PDF/JPG/PNG`,
+        ),
+        false,
+      );
+    }
+
+    cb(null, true);
+  });
+};
 @ApiTags('Scolarité-function')      
 @Controller()
 export class ScolariteFunctionController {
@@ -101,6 +132,15 @@ async getScolariteProfile(@Req() req) {
   async uploadFiles(@UploadedFiles() files: Express.Multer.File[]) {
     return this.scolariteFunctionService.uploadTempFiles(files);
   }
+  // ─── GET /contacter-admin/scolarite/upload ────────────────────────────────
+// ⚠️ DOIT être AVANT le DELETE /:filename pour ne pas être capturé
+@Get('contacter-admin/scolarite/upload')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Lister les fichiers temporaires en attente' })
+async listTempFiles() {
+  return this.scolariteFunctionService.listTempFiles();
+}
  
   // ─── DELETE /Contacter-Admin/scolarite/upload/:filename ───────────────────
   // ⚠️ DOIT être AVANT le DELETE /:id pour ne pas être capturé par lui

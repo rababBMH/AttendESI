@@ -55,6 +55,7 @@ const scolarite_supabase_guard_1 = require("../auth-service_de_scolarite/auth/sc
 const platform_express_1 = require("@nestjs/platform-express");
 const path = __importStar(require("path"));
 const multer_1 = require("multer");
+const fileType = __importStar(require("file-type"));
 const uuid_1 = require("uuid");
 const multerConfig = (0, multer_1.diskStorage)({
     destination: './uploads/contact/temp',
@@ -63,7 +64,12 @@ const multerConfig = (0, multer_1.diskStorage)({
         cb(null, uniqueName);
     },
 });
-const fileFilter = (req, file, cb) => {
+const fileFilter = async (req, file, cb) => {
+    const allowedExts = ['.jpg', '.jpeg', '.png', '.pdf'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!allowedExts.includes(ext)) {
+        return cb(new common_1.BadRequestException('Extension non autorisée (PDF, JPG, PNG uniquement)'), false);
+    }
     const allowedMimes = [
         'image/jpeg',
         'image/jpg',
@@ -71,14 +77,19 @@ const fileFilter = (req, file, cb) => {
         'application/pdf',
         'application/octet-stream',
     ];
-    const allowedExts = ['.jpg', '.jpeg', '.png', '.pdf'];
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (allowedMimes.includes(file.mimetype) || allowedExts.includes(ext)) {
+    if (!allowedMimes.includes(file.mimetype)) {
+        return cb(new common_1.BadRequestException('Type MIME non autorisé (PDF, JPG, PNG uniquement)'), false);
+    }
+    const chunks = [];
+    file.stream.on('data', (chunk) => chunks.push(chunk));
+    file.stream.once('data', async (chunk) => {
+        const detected = await fileType.fromBuffer(chunk);
+        const allowedRealTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+        if (!detected || !allowedRealTypes.includes(detected.mime)) {
+            return cb(new common_1.BadRequestException(`Fichier invalide : le contenu réel est "${detected?.mime ?? 'inconnu'}", attendu PDF/JPG/PNG`), false);
+        }
         cb(null, true);
-    }
-    else {
-        cb(new common_1.BadRequestException('Type de fichier non autorisé (PDF, JPG, PNG uniquement)'), false);
-    }
+    });
 };
 let ScolariteFunctionController = class ScolariteFunctionController {
     scolariteFunctionService;
@@ -96,6 +107,9 @@ let ScolariteFunctionController = class ScolariteFunctionController {
     }
     async uploadFiles(files) {
         return this.scolariteFunctionService.uploadTempFiles(files);
+    }
+    async listTempFiles() {
+        return this.scolariteFunctionService.listTempFiles();
     }
     async deleteTempFile(filename) {
         return this.scolariteFunctionService.deleteTempFile(filename);
@@ -188,6 +202,15 @@ __decorate([
     __metadata("design:paramtypes", [Array]),
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "uploadFiles", null);
+__decorate([
+    (0, common_1.Get)('contacter-admin/scolarite/upload'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Lister les fichiers temporaires en attente' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "listTempFiles", null);
 __decorate([
     (0, common_1.Delete)('contacter-admin/scolarite/upload/:filename'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),

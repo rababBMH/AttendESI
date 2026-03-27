@@ -15,7 +15,7 @@ const class_validator_1 = require("class-validator");
 class CreateScolariteFunctionDto {
 }
 exports.CreateScolariteFunctionDto = CreateScolariteFunctionDto;
-class CreateContactAdminScolariteDto {
+class CreateContactAdminScolariteDto extends (0, swagger_1.PartialType)(CreateScolariteFunctionDto) {
     sujet;
     description;
     fileUrls;

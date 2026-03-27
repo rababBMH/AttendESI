@@ -425,6 +425,31 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         }
         throw new common_1.NotFoundException('Utilisateur (ServiceScolarite) introuvable');
     }
+    async listTempFiles() {
+        const tempDir = './uploads/contact/temp';
+        if (!fs.existsSync(tempDir)) {
+            return [];
+        }
+        const files = fs.readdirSync(tempDir);
+        return files.map((filename) => {
+            const filePath = path.join(tempDir, filename);
+            const stats = fs.statSync(filePath);
+            const ext = path.extname(filename).toLowerCase();
+            const mimeMap = {
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.png': 'image/png',
+                '.pdf': 'application/pdf',
+            };
+            return {
+                filename,
+                originalName: filename,
+                url: `/uploads/contact/temp/${filename}`,
+                size: stats.size,
+                mimetype: mimeMap[ext] ?? 'application/octet-stream',
+            };
+        });
+    }
     async getGraphiqueJustification(authId, typeSeance) {
         const niveauxVisibles = await this.getNiveauxVisibles(authId);
         const authIdsVisibles = await this.prisma.etudiant

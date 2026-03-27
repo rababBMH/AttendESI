@@ -59,6 +59,7 @@ export declare class ScolariteFunctionController {
         cycle_responsable: string;
     }>;
     uploadFiles(files: Express.Multer.File[]): Promise<import("../common/interfaces/uploaded-file.interface").UploadedFileInfo[]>;
+    listTempFiles(): Promise<import("../common/interfaces/uploaded-file.interface").UploadedFileInfo[]>;
     deleteTempFile(filename: string): Promise<{
         message: string;
     }>;
@@ -102,30 +103,30 @@ export declare class ScolariteFunctionController {
     }[]>;
     valider(id: number, commentaire?: string): Promise<{
         id: number;
+        createdAt: Date;
+        typeJustification: string;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
-        typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
         commentaire: string;
-        createdAt: Date;
         testId: number | null;
     }>;
     refuser(id: number, commentaire?: string): Promise<{
         id: number;
+        createdAt: Date;
+        typeJustification: string;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
-        typeJustification: string;
         raison: string;
         fileUrl: string;
         status: string;
         studentAuthId: string;
         commentaire: string;
-        createdAt: Date;
         testId: number | null;
     }>;
     getDetails(req: any, id: number): Promise<{

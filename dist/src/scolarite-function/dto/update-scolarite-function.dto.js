@@ -16,7 +16,7 @@ const class_validator_1 = require("class-validator");
 class UpdateScolariteFunctionDto extends (0, swagger_1.PartialType)(create_scolarite_function_dto_1.CreateScolariteFunctionDto) {
 }
 exports.UpdateScolariteFunctionDto = UpdateScolariteFunctionDto;
-class FilterPlanningDto {
+class FilterPlanningDto extends (0, swagger_1.PartialType)(create_scolarite_function_dto_1.CreateScolariteFunctionDto) {
     niveau;
     type;
     specialite;

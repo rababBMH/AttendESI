@@ -496,7 +496,39 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
     throw new NotFoundException('Utilisateur (ServiceScolarite) introuvable');
   }
 
+// ─── 4. Lister les fichiers temporaires ───────────────────────────────────
+async listTempFiles(): Promise<UploadedFileInfo[]> {
+  const tempDir = './uploads/contact/temp';
 
+  // Si le dossier n'existe pas encore, retourner liste vide
+  if (!fs.existsSync(tempDir)) {
+    return [];
+  }
+
+  const files = fs.readdirSync(tempDir);
+
+  return files.map((filename) => {
+    const filePath = path.join(tempDir, filename);
+    const stats = fs.statSync(filePath);
+    const ext = path.extname(filename).toLowerCase();
+
+    // Deviner le mimetype depuis l'extension
+    const mimeMap: Record<string, string> = {
+      '.jpg':  'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png':  'image/png',
+      '.pdf':  'application/pdf',
+    };
+
+    return {
+      filename,
+      originalName: filename,           // nom UUID (on n'a plus le nom original)
+      url: `/uploads/contact/temp/${filename}`,
+      size: stats.size,
+      mimetype: mimeMap[ext] ?? 'application/octet-stream',
+    };
+  });
+}
   // ─── Graphique cercle ─────────────────────────────────────────────────────
 
 async getGraphiqueJustification(authId: string, typeSeance?: string) {

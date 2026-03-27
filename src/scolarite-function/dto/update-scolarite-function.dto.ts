@@ -3,7 +3,7 @@ import { CreateScolariteFunctionDto } from './create-scolarite-function.dto';
 import { IsIn, IsOptional, IsString } from 'class-validator';
 
 export class UpdateScolariteFunctionDto extends PartialType(CreateScolariteFunctionDto) {}
-export class FilterPlanningDto {
+export class FilterPlanningDto extends PartialType(CreateScolariteFunctionDto){
   @IsOptional()
   @IsString()
   niveau?: string; // ex: "1CS", "2CS", "3CS"
