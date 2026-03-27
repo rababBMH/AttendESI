@@ -8,4 +8,5 @@ class Images {
   static const String bleu = 'assets/images/bleu.png';
   static const String vert = 'assets/images/vert.png';
   static const String jaune = 'assets/images/jaune.png';
+  static const String malade = 'assets/icons/malade.png';
 }

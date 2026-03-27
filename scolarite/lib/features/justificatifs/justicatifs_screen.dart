@@ -1,8 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
+import 'package:scolarite/features/justificatifs/justificatif_detail.dart';
 
 class Justificatif {
   final String nom;
@@ -11,6 +14,11 @@ class Justificatif {
   final String dateAbs;
   final String dateSub;
   final String type;
+  final String email;
+  final String description;
+  final bool malade;
+  final String fileUrl;  
+  final String fileName;
 
   Justificatif({
     required this.nom,
@@ -19,6 +27,11 @@ class Justificatif {
     required this.dateAbs,
     required this.dateSub,
     required this.type,
+    required this.description,
+    required this.email, 
+    required this.malade, 
+    required this.fileUrl, 
+    required this.fileName,
   });
 }
 
@@ -32,7 +45,35 @@ class JusticatifsScreen extends StatefulWidget {
 class _JusticatifsScreenState extends State<JusticatifsScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  /// ✅ DATA (test)
+  void _showJustificatifDetails(
+    BuildContext context,
+    Justificatif justificatif,
+  ) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: "Details",
+      barrierColor: Colors.black.withOpacity(0.3),
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+          child: Center(child: JustificatifDetail(justificatif: justificatif)),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  /// DATA (test)
   List<Justificatif> data = [
     Justificatif(
       nom: "Amina El Mansouri",
@@ -41,6 +82,11 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
       dateAbs: "10/03/2026",
       dateSub: "11/03/2026",
       type: "Séance Normale",
+      email: "s.limam@esi-sba.dz",
+      description: " Certificat médical joint suite à une grippe sévère ",
+      malade: true,
+       fileUrl: "https://example.com/files/justificatif.pdf",
+  fileName: "justificatif.pdf",
     ),
     Justificatif(
       nom: "Youssef Benali",
@@ -49,6 +95,11 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
       dateAbs: "10/03/2026",
       dateSub: "12/03/2026",
       type: "Test",
+      email: "s.limam@es-sba.dz",
+      description: "",
+       malade: true,
+        fileUrl: "https://example.com/files/justificatif.pdf",
+  fileName: "justificatif.pdf",
     ),
     Justificatif(
       nom: "Youssef Benali",
@@ -57,70 +108,11 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
       dateAbs: "10/03/2026",
       dateSub: "12/03/2026",
       type: "Test",
-    ),
-    Justificatif(
-      nom: "Youssef Benali",
-      niveau: "2CS",
-      module: "Machine Learning",
-      dateAbs: "10/03/2026",
-      dateSub: "12/03/2026",
-      type: "Test",
-    ),
-    Justificatif(
-      nom: "Laila Chraibi",
-      niveau: "1CS",
-      module: "Analyse Numérique",
-      dateAbs: "09/03/2026",
-      dateSub: "10/03/2026",
-      type: "Examen",
-    ),
-    Justificatif(
-      nom: "Amina El Mansouri",
-      niveau: "1CS",
-      module: "Bases de données",
-      dateAbs: "10/03/2026",
-      dateSub: "11/03/2026",
-      type: "Séance Normale",
-    ),
-    Justificatif(
-      nom: "Mohammed Kazi",
-      niveau: "1CS",
-      module: "Analyse Numérique",
-      dateAbs: "09/03/2026",
-      dateSub: "10/03/2026",
-      type: "Examen",
-    ),
-    Justificatif(
-      nom: "Amina El Mansouri",
-      niveau: "1CS",
-      module: "Bases de données",
-      dateAbs: "10/03/2026",
-      dateSub: "11/03/2026",
-      type: "Séance Normale",
-    ),
-    Justificatif(
-      nom: "Laila Chraibi",
-      niveau: "1CS",
-      module: "Analyse Numérique",
-      dateAbs: "09/03/2026",
-      dateSub: "10/03/2026",
-      type: "Examen",
-    ),
-    Justificatif(
-      nom: "Amina El Mansouri",
-      niveau: "1CS",
-      module: "Bases de données",
-      dateAbs: "10/03/2026",
-      dateSub: "11/03/2026",
-      type: "Séance Normale",
-    ),
-    Justificatif(
-      nom: "Laila Chraibi",
-      niveau: "1CS",
-      module: "Analyse Numérique",
-      dateAbs: "09/03/2026",
-      dateSub: "10/03/2026",
-      type: "Examen",
+      email: "s.limam@es-sba.dz",
+      description: "",
+       malade: false,
+        fileUrl: "https://example.com/files/justificatif.pdf",
+  fileName: "justificatif.pdf",
     ),
   ];
 
@@ -132,7 +124,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
     filteredData = data;
   }
 
-  /// 🔍 SEARCH
+  /// SEARCH
   void _onSearch(String value) {
     setState(() {
       filteredData = data.where((e) {
@@ -141,7 +133,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
     });
   }
 
-  /// 🎨 TYPE COLOR
+  /// TYPE COLOR
   Color getTypeColor(String type) {
     switch (type) {
       case "Séance Normale":
@@ -161,7 +153,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
     );
   }
 
-  /// 📄 ROW
+  /// ROW
   Widget buildRow(Justificatif e) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -185,7 +177,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
           ),
           IconButton(
             onPressed: () {
-              // navigation vers page détails
+              _showJustificatifDetails(context, e);
             },
             icon: const Icon(Icons.arrow_forward, color: Color(0xff0B68FC)),
           ),
@@ -242,7 +234,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
 
                 HeightSpace(45),
 
-                /// 📊 TABLE
+                /// TABLE
                 Expanded(
                   child: Container(
                     padding: EdgeInsets.only(
