@@ -11,10 +11,10 @@ export declare class AuthServiceDeScolariteController {
         role: string;
         user: {
             info: {
-                email: string;
-                role: string;
                 id: string;
+                email: string;
                 auth_id: string | null;
+                role: string;
                 nom: string;
                 prenom: string;
                 niveaux_autorises: string[];

@@ -3,10 +3,10 @@ export declare class NotificationsController {
     private readonly notificationsService;
     constructor(notificationsService: NotificationsService);
     findAll(req: any): Promise<{
-        title: string;
         id: number;
-        content: string;
+        title: string;
         createdAt: Date;
+        content: string;
         from: string;
         auth_sender: string;
         targetStudentId: string[];
