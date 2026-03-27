@@ -17,6 +17,7 @@ export declare class JustificatifsController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
+        testId: number | null;
     }>;
     update(id: string, dto: any, file: Express.Multer.File, req: any): Promise<{
         id: number;
@@ -30,6 +31,7 @@ export declare class JustificatifsController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
+        testId: number | null;
     }>;
     remove(id: string, req: any): Promise<{
         id: number;
@@ -43,6 +45,7 @@ export declare class JustificatifsController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
+        testId: number | null;
     }>;
     getMyJustificatifs(req: any): Promise<{
         id: number;

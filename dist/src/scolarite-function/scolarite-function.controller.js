@@ -44,19 +44,18 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ScolariteFunctionController = void 0;
 const common_1 = require("@nestjs/common");
 const scolarite_function_service_1 = require("./scolarite-function.service");
+const create_scolarite_function_dto_1 = require("./dto/create-scolarite-function.dto");
+const update_scolarite_function_dto_1 = require("./dto/update-scolarite-function.dto");
 const swagger_1 = require("@nestjs/swagger");
 const scolarite_supabase_guard_1 = require("../auth-service_de_scolarite/auth/scolarite-supabase.guard");
 const platform_express_1 = require("@nestjs/platform-express");
-const create_contacter_admin_dto_1 = require("../contacter-admin/dto/create-contacter-admin.dto");
 const path = __importStar(require("path"));
 const multer_1 = require("multer");
 const uuid_1 = require("uuid");
-const update_emploi_dto_1 = require("../emploi/dto/update-emploi.dto");
 const multerConfig = (0, multer_1.diskStorage)({
     destination: './uploads/contact/temp',
     filename: (req, file, cb) => {
@@ -208,7 +207,7 @@ __decorate([
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [typeof (_a = typeof create_contacter_admin_dto_1.CreateContactAdminScolariteDto !== "undefined" && create_contacter_admin_dto_1.CreateContactAdminScolariteDto) === "function" ? _a : Object, Object]),
+    __metadata("design:paramtypes", [create_scolarite_function_dto_1.CreateContactAdminScolariteDto, Object]),
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "createContact", null);
 __decorate([
@@ -311,7 +310,7 @@ __decorate([
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, typeof (_b = typeof update_emploi_dto_1.FilterPlanningDto !== "undefined" && update_emploi_dto_1.FilterPlanningDto) === "function" ? _b : Object]),
+    __metadata("design:paramtypes", [Object, update_scolarite_function_dto_1.FilterPlanningDto]),
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getPlanning", null);
 __decorate([
@@ -337,6 +336,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getSpecialites", null);
 exports.ScolariteFunctionController = ScolariteFunctionController = __decorate([
+    (0, swagger_1.ApiTags)('Scolarité-function'),
     (0, common_1.Controller)(),
     __metadata("design:paramtypes", [scolarite_function_service_1.ScolariteFunctionService])
 ], ScolariteFunctionController);

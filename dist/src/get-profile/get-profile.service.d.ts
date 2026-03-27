@@ -15,25 +15,25 @@ export declare class GetProfileService {
         date_naissance: Date;
     }>;
     getProfProfile(authId: string): Promise<{
+        description: string;
         nom: string;
         prenom: string;
         photo_url: string;
         willaya_naiss: string;
         date_naissance: Date;
-        description: string;
     }>;
-    getStatsDashboardProf(profAuthId: string): Promise<any[]>;
+    getStatsDashboardProf(profAuthId: string): Promise<{
+        professorName: string;
+        todayDate: string;
+        statistics: any[];
+    }>;
     getScolariteProfile(authId: string): Promise<{
         nom_complet: string;
         email: string;
         role: string;
         etablissement: string;
         statut: string;
-        niveaux_autorises: any;
-        cycle_responsable: any;
-    getStatsDashboardProf(profAuthId: string): Promise<{
-        professorName: string;
-        todayDate: string;
-        statistics: any[];
+        niveaux_autorises: string[];
+        cycle_responsable: string;
     }>;
 }

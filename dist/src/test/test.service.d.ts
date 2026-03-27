@@ -4,12 +4,27 @@ export declare class TestService {
     private prisma;
     constructor(prisma: PrismaService);
     private cleanTopic;
-    create(createTestDto: CreateTestDto, profAuthId: string): Promise<any>;
-    getEligibleAbsentsForRemplacement(matiereId: number, dateAbsence: string, niveau: string, specialite: string, groupIds: number[]): Promise<{
+    create(createTestDto: CreateTestDto, profAuthId: string): Promise<{
+        type: string;
         id: number;
+        groupe: number[];
+        specialite: string | null;
+        createdAt: Date;
+        matiereId: number;
+        date: Date;
+        heureDebut: string;
+        heureFin: string;
+        salle: string | null;
+        niveau: string;
+        titre: string;
+        targetStudentIds: string[];
+        profId: string;
+    }>;
+    getEligibleAbsentsForRemplacement(matiereId: number, dateAbsence: string, niveau: string, specialite: string, groupIds: number[]): Promise<{
         email: string;
-        auth_id: string | null;
         role: string;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         photo_url: string | null;
@@ -32,5 +47,20 @@ export declare class TestService {
         date_naissance: Date;
         maladeCr: boolean;
     }[]>;
-    createRemplacement(dto: any, profAuthId: string): Promise<any>;
+    createRemplacement(dto: any, profAuthId: string): Promise<{
+        type: string;
+        id: number;
+        groupe: number[];
+        specialite: string | null;
+        createdAt: Date;
+        matiereId: number;
+        date: Date;
+        heureDebut: string;
+        heureFin: string;
+        salle: string | null;
+        niveau: string;
+        titre: string;
+        targetStudentIds: string[];
+        profId: string;
+    }>;
 }

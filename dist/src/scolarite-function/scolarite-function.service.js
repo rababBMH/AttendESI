@@ -669,8 +669,10 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                     type: true,
                     situation: true,
                     specialite: true,
+                    responsables: true,
+                    surveillances: true,
                     matiere: {
-                        select: { nom_matiere: true, coefficient: true },
+                        select: { id: true, nom_matiere: true, coefficient: true },
                     },
                 },
                 orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
@@ -734,8 +736,9 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 if (filters?.specialite)
                     examenWhere.specialite = filters.specialite;
                 const examens = await this.prisma.examen.findMany({
-                    where: examenWhere,
+                    where: { situation: niveau },
                     select: {
+                        id: true,
                         date: true,
                         heureDebut: true,
                         heureFin: true,
@@ -743,8 +746,10 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                         type: true,
                         situation: true,
                         specialite: true,
+                        responsables: true,
+                        surveillances: true,
                         matiere: {
-                            select: { nom_matiere: true, coefficient: true },
+                            select: { id: true, nom_matiere: true, coefficient: true },
                         },
                     },
                     orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],

@@ -1,6 +1,6 @@
 import { ScolariteFunctionService } from './scolarite-function.service';
-import { CreateContactAdminScolariteDto } from '../contacter-admin/dto/create-contacter-admin.dto';
-import { FilterPlanningDto } from '../emploi/dto/update-emploi.dto';
+import { CreateContactAdminScolariteDto } from './dto/create-scolarite-function.dto';
+import { FilterPlanningDto } from './dto/update-scolarite-function.dto';
 export declare class ScolariteFunctionController {
     private readonly scolariteFunctionService;
     constructor(scolariteFunctionService: ScolariteFunctionService);
@@ -9,10 +9,10 @@ export declare class ScolariteFunctionController {
             nom: string;
             prenom: string;
         };
-        cycle_responsable: any;
+        cycle_responsable: string;
         niveaux_autorises: string[];
-        niveaux_superieur: any;
-        niveaux_preparatoire: any;
+        niveaux_superieur: string[];
+        niveaux_preparatoire: string[];
         absences_aujourdhui: number;
         variation_hier: string;
         taux_absence_global: string;
@@ -55,8 +55,8 @@ export declare class ScolariteFunctionController {
         role: string;
         etablissement: string;
         statut: string;
-        niveaux_autorises: any;
-        cycle_responsable: any;
+        niveaux_autorises: string[];
+        cycle_responsable: string;
     }>;
     uploadFiles(files: Express.Multer.File[]): Promise<import("../common/interfaces/uploaded-file.interface").UploadedFileInfo[]>;
     deleteTempFile(filename: string): Promise<{
@@ -112,6 +112,7 @@ export declare class ScolariteFunctionController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
+        testId: number | null;
     }>;
     refuser(id: number, commentaire?: string): Promise<{
         id: number;
@@ -125,6 +126,7 @@ export declare class ScolariteFunctionController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
+        testId: number | null;
     }>;
     getDetails(req: any, id: number): Promise<{
         id: number;
@@ -149,8 +151,8 @@ export declare class ScolariteFunctionController {
         agent: {
             nom: string;
             prenom: string;
-            niveaux_autorises: any;
-            cycle_responsable: any;
+            niveaux_autorises: string[];
+            cycle_responsable: string;
         };
         planning: Record<string, any>;
     }>;
@@ -158,14 +160,14 @@ export declare class ScolariteFunctionController {
         agent: {
             nom: string;
             prenom: string;
-            niveaux_autorises: any;
-            cycle_responsable: any;
+            niveaux_autorises: string[];
+            cycle_responsable: string;
         };
         filters_applied: {
-            niveau: any;
-            type: any;
-            specialite: any;
-            semestre: any;
+            niveau: string;
+            type: "emploi_du_temps" | "examen" | "all";
+            specialite: string;
+            semestre: string;
         };
         planning: Record<string, any>;
     }>;

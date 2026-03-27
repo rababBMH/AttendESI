@@ -9,21 +9,17 @@ import { AuthServiceDeScolariteModule } from './auth-service_de_scolarite/auth-s
 import { AuthAdminModule } from './auth-admin/auth-admin.module';
 import { PrismaService } from './prisma.service';
 import { GetProfileModule } from './get-profile/get-profile.module';
-<<<<<<< Updated upstream
 import { NotificationsModule } from './notifications/notifications.module';
 import { ContacterAdminModule } from './contacter-admin/contacter-admin.module';
 import { JustificatifsModule } from './justificatifs/justificatifs.module';
 import { EmploiModule } from './emploi/emploi.module';
 import { AbsenceModule } from './absence/absence.module';
 import { TestModule } from './test/test.module';
-
-=======
-import { ContactModule } from './ContactAdmin/contact.module';
->>>>>>> Stashed changes
+import { ScolariteFunctionModule } from './scolarite-function/scolarite-function.module';
 @Module({
-  imports: [AuthModule,ContactModule, ConfigModule.forRoot({
+  imports: [AuthModule,ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule, TestModule],
+  }), AuthProfModule,ScolariteFunctionModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule, TestModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService,PrismaService],
 })

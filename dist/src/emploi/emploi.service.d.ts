@@ -4,7 +4,7 @@ export declare class EmploiService {
     private prisma;
     private supabase;
     constructor(prisma: PrismaService, supabase: SupabaseService);
-    importFromExcel(file: Express.Multer.File): Promise<import(".prisma/client").BatchPayload>;
+    importFromExcel(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
     private mapDayToNumber;
     getStudentSchedule(studentId: string): Promise<{
         id: number;
@@ -18,7 +18,7 @@ export declare class EmploiService {
     }[]>;
     private parseTime;
     private convertTimeToDate;
-    importExamsFromExcel(file: Express.Multer.File): Promise<import(".prisma/client").BatchPayload>;
+    importExamsFromExcel(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
     getStudentExams(studentId: string): Promise<{
         id: number;
         jour: string;

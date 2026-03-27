@@ -6,21 +6,23 @@ export declare class ContacterAdminService {
     private supabase;
     constructor(prisma: PrismaService, supabase: SupabaseService);
     createRequest(dto: CreateContacterAdminDto, authId: string): Promise<{
-        id: number;
         role: string;
         description: string;
+        id: number;
         createdAt: Date;
         sujet: string;
         senderName: string;
         authId: string;
+        fileUrls: string[];
     }>;
     createProfRequest(dto: CreateContacterAdminDto, authId: string): Promise<{
-        id: number;
         role: string;
         description: string;
+        id: number;
         createdAt: Date;
         sujet: string;
         senderName: string;
         authId: string;
+        fileUrls: string[];
     }>;
 }

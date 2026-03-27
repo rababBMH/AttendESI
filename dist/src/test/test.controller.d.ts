@@ -4,12 +4,27 @@ export declare class TestController {
     private readonly testService;
     absenceService: any;
     constructor(testService: TestService);
-    create(createTestDto: CreateTestDto, req: any): Promise<any>;
-    getEligible(matiereId: string, dateAbsence: string, niveau: string, specialite: string, groupIds: number[]): Promise<{
+    create(createTestDto: CreateTestDto, req: any): Promise<{
+        type: string;
         id: number;
+        groupe: number[];
+        specialite: string | null;
+        createdAt: Date;
+        matiereId: number;
+        date: Date;
+        heureDebut: string;
+        heureFin: string;
+        salle: string | null;
+        niveau: string;
+        titre: string;
+        targetStudentIds: string[];
+        profId: string;
+    }>;
+    getEligible(matiereId: string, dateAbsence: string, niveau: string, specialite: string, groupIds: number[]): Promise<{
         email: string;
-        auth_id: string | null;
         role: string;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         photo_url: string | null;
@@ -32,5 +47,20 @@ export declare class TestController {
         date_naissance: Date;
         maladeCr: boolean;
     }[]>;
-    createRemplacement(dto: any, req: any): Promise<any>;
+    createRemplacement(dto: any, req: any): Promise<{
+        type: string;
+        id: number;
+        groupe: number[];
+        specialite: string | null;
+        createdAt: Date;
+        matiereId: number;
+        date: Date;
+        heureDebut: string;
+        heureFin: string;
+        salle: string | null;
+        niveau: string;
+        titre: string;
+        targetStudentIds: string[];
+        profId: string;
+    }>;
 }

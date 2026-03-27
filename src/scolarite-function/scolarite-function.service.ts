@@ -1,14 +1,12 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
-import { UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
+import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
+import { FilterPlanningDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
-import { CreateContactAdminScolariteDto } from '../contacter-admin/dto/create-contacter-admin.dto';
 import { UploadedFileInfo } from '../common/interfaces/uploaded-file.interface';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { FilterPlanningDto } from '../emploi/dto/update-emploi.dto';
 
 @Injectable()
 export class ScolariteFunctionService {
@@ -789,22 +787,23 @@ async getAllPlanning(authId: string) {
     });
 
     const examens = await this.prisma.examen.findMany({
-      where: { situation: niveau },
-      select: {
-        date:       true,
-        heureDebut: true,
-        heureFin:   true,
-        salle:      true,
-        type:       true,
-        situation:  true,
-        specialite: true,
-        matiere: {
-          select: { nom_matiere: true, coefficient: true },
-        },
-      },
-      orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
-    });
-
+  where: { situation: niveau },  // ✅ correction
+  select: {
+    date:          true,
+    heureDebut:    true,
+    heureFin:      true,
+    salle:         true,
+    type:          true,
+    situation:     true,
+    specialite:    true,
+    responsables:  true,
+    surveillances: true,
+    matiere: {
+      select: { id: true, nom_matiere: true, coefficient: true },
+    },
+  },
+  orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+});
     result[niveau] = {
       emploi_du_temps: this.groupEmploiBySpecAndDay(emplois),
       examens:         this.groupExamenBySpec(examens),
@@ -873,23 +872,25 @@ async getPlanning(authId: string, filters?: FilterPlanningDto) {
       const examenWhere: any = { situation: niveau };
       if (filters?.specialite) examenWhere.specialite = filters.specialite;
 
-      const examens = await this.prisma.examen.findMany({
-        where: examenWhere,
-        select: {
-          date:       true,
-          heureDebut: true,
-          heureFin:   true,
-          salle:      true,
-          type:       true,
-          situation:  true,
-          specialite: true,
-          matiere: {
-            select: {  nom_matiere: true, coefficient: true },
-          },
-        },
-        orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
-      });
-
+     const examens = await this.prisma.examen.findMany({
+  where: { situation: niveau },  // ✅ correction
+  select: {
+    id:            true,
+    date:          true,
+    heureDebut:    true,
+    heureFin:      true,
+    salle:         true,
+    type:          true,
+    situation:     true,
+    specialite:    true,
+    responsables:  true,
+    surveillances: true,
+    matiere: {
+      select: { id: true, nom_matiere: true, coefficient: true },
+    },
+  },
+  orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+});
       result[niveau]['examens'] = this.groupExamenBySpec(examens);
     }
   }

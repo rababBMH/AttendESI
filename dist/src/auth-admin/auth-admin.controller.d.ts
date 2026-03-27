@@ -11,10 +11,10 @@ export declare class AuthAdminController {
         role: string;
         user: {
             info: {
-                id: string;
                 email: string;
-                auth_id: string | null;
                 role: string;
+                id: string;
+                auth_id: string | null;
                 nom: string;
                 prenom: string;
             };

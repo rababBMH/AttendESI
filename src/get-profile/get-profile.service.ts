@@ -169,5 +169,5 @@ async getStatsDashboardProf(profAuthId: string) {
     };
   }
 }
-}
+
 

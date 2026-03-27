@@ -1,20 +1,18 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query, Put, UseInterceptors, UploadedFiles, ParseIntPipe, BadRequestException } from '@nestjs/common';
 import { ScolariteFunctionService } from './scolarite-function.service';
-import { CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
-import { UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
+import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
+import { FilterPlanningDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/scolarite-supabase.guard';
 import { ModifierAppelDto } from '../absence/dto/create-absence.dto';
 import { ContacterAdminService } from '../contacter-admin/contacter-admin.service';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { multerContactConfig } from '../common/config/multer.config';
-import { CreateContactAdminScolariteDto } from '../contacter-admin/dto/create-contacter-admin.dto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { diskStorage } from 'multer';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { v4 as uuidv4 } from 'uuid';
-import { FilterPlanningDto } from '../emploi/dto/update-emploi.dto';
 
 // ─── Configuration Multer ──────────────────────────────────────────────────────
 const multerConfig = diskStorage({
@@ -47,6 +45,7 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: any) => {
   }
 };
 
+@ApiTags('Scolarité-function')      
 @Controller()
 export class ScolariteFunctionController {
   constructor(
