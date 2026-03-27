@@ -43,6 +43,7 @@ model etudiant {
   serie_bac String
   date_naissance DateTime
   maladeCr  Boolean @default(false)
+  justificatifs  Justificatif[] @relation("JustificatifEtudiant")
 }
 
 
@@ -59,6 +60,7 @@ model professeur {
   date_naissance DateTime
   matieres     Matiere[] 
   emploisDuTemps   emploi_du_temps[]
+  emplois      EmploiDuTemps[]
 }
 
 model ServiceScolarite {
@@ -68,7 +70,10 @@ model ServiceScolarite {
   prenom    String
   email     String   @unique
   role      String   @default("admin_scolarite")
-} 
+  niveaux_autorises String[] @default([]) // ✅ ex: ["1CS","2CS","3CS"]
+  cycle_responsable String?  // ✅ NOUVEAU : 'SUPERIEUR' | 'PREPARATOIRE' | null
+}
+
 model Admin {
   id     String @id @default(uuid())
   auth_id   String?  @unique
@@ -77,6 +82,7 @@ model Admin {
   email  String @unique
   role   String @default("admin")
 }
+
 model Matiere {
   id          Int      @id @default(autoincrement())
   nom_matiere String
@@ -90,6 +96,8 @@ model Matiere {
   examens Examen[]
   absences   absence[]
   tests test[]
+
+  emplois             EmploiDuTemps[]
   @@map("matiere")
 }
 
@@ -116,11 +124,11 @@ model contact_admin {
   senderName   String
   authId String  @map("auth_id")
   role String
+   fileUrls  String[]  @map("file_urls")  // ✅ stockage des fichiers
   createdAt    DateTime @default(now())
 
 }
 
-// schema.prisma
 model Justificatif {
   id                Int      @id @default(autoincrement())
   matiereIds        Int[]
@@ -133,7 +141,12 @@ model Justificatif {
   studentAuthId     String   @map("auth_id")
   commentaire       String   @default("")
   createdAt         DateTime @default(now()) 
+  
+  etudiant          etudiant? @relation("JustificatifEtudiant", fields: [studentAuthId], references: [auth_id])
 
+  // ✅ CORRECTION : back-relation vers test
+  testId            Int?
+  test              test?     @relation("JustificatifTest", fields: [testId], references: [id])
   @@map("justificatif")
 }
 model emploi_du_temps {
@@ -152,8 +165,6 @@ model emploi_du_temps {
   professeurId String?    @map("auth_prof") 
   professeur   professeur? @relation(fields: [professeurId], references: [auth_id])
   updatedAt   DateTime @updatedAt
-
-  
 }
 
 model Examen {
@@ -204,4 +215,26 @@ model test {
   heureFin    String
   profId      String
   createdAt   DateTime @default(now())
+  justificatifs    Justificatif[]  @relation("JustificatifTest")
+  emplois          EmploiDuTemps[] @relation("EmploiDuTempsTest")
+}
+
+model EmploiDuTemps {
+  id          Int    @id @default(autoincrement())
+  jour        String
+  heure_debut String
+  heure_fin   String
+  id_matiere  Int
+  id_prof     Int
+  salle       String
+  type_seance String
+  groupe      Int
+
+  matiere    Matiere    @relation(fields: [id_matiere], references: [id])
+  professeur professeur @relation(fields: [id_prof], references: [id_prof])
+  testId     Int?
+  test       test?      @relation("EmploiDuTempsTest", fields: [testId], references: [id])
+
+  // ✅ Table DB différente de emploi_du_temps
+  @@map("emploi_du_temps_new")
 }

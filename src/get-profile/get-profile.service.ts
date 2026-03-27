@@ -1,3 +1,4 @@
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
@@ -137,5 +138,36 @@ async getStatsDashboardProf(profAuthId: string) {
     statistics: statsFinales
   };
 }
+
+ // ════════════════════════════════════════════
+  // SCOLARITÉ — PROFIL
+  // ════════════════════════════════════════════
+ 
+  async getScolariteProfile(authId: string) {
+    const scolarite = await this.prisma.serviceScolarite.findFirst({
+      where: { auth_id: authId },
+      select: {
+        nom: true,
+        prenom: true,
+        email: true,
+        role: true,
+        niveaux_autorises: true,
+        cycle_responsable: true,
+      },
+    });
+ 
+    if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
+ 
+    return {
+      nom_complet: `${scolarite.nom} ${scolarite.prenom}`,
+      email: scolarite.email,
+      role: 'Service de scolarité',
+      etablissement: "École Supérieure d'Informatique – ESI",
+      statut: 'Actif',
+      niveaux_autorises: scolarite.niveaux_autorises,
+      cycle_responsable: scolarite.cycle_responsable ?? 'TOUS',
+    };
+  }
 }
+
 

@@ -15,11 +15,11 @@ import { JustificatifsModule } from './justificatifs/justificatifs.module';
 import { EmploiModule } from './emploi/emploi.module';
 import { AbsenceModule } from './absence/absence.module';
 import { TestModule } from './test/test.module';
-
+import { ScolariteFunctionModule } from './scolarite-function/scolarite-function.module';
 @Module({
-  imports: [AuthModule, ConfigModule.forRoot({
+  imports: [AuthModule,ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule, TestModule],
+  }), AuthProfModule,ScolariteFunctionModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule, TestModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService,PrismaService],
 })

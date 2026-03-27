@@ -12,10 +12,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SupabaseAuthGuard = void 0;
 const common_1 = require("@nestjs/common");
 const supabase_service_1 = require("./supabase.service");
+const prisma_service_1 = require("../../../prisma.service");
 let SupabaseAuthGuard = class SupabaseAuthGuard {
     supabaseService;
-    constructor(supabaseService) {
+    prisma;
+    constructor(supabaseService, prisma) {
         this.supabaseService = supabaseService;
+        this.prisma = prisma;
     }
     async canActivate(context) {
         const request = context.switchToHttp().getRequest();
@@ -30,6 +33,21 @@ let SupabaseAuthGuard = class SupabaseAuthGuard {
             console.log('Supabase Auth Error:', error?.message);
             throw new common_1.UnauthorizedException('Le token est invalide ou a expiré');
         }
+        const student = await this.prisma.etudiant.findFirst({
+            where: { auth_id: user.id },
+            select: { id: true, groupe: true, nom: true, prenom: true, email: true, role: true },
+        });
+        if (!student) {
+            throw new common_1.UnauthorizedException('Étudiant introuvable');
+        }
+        request.user = {
+            ...user,
+            studentId: student.id,
+            groupe: student.groupe,
+            nom: student.nom,
+            prenom: student.prenom,
+            role: student.role,
+        };
         request.user = user;
         return true;
     }
@@ -37,6 +55,7 @@ let SupabaseAuthGuard = class SupabaseAuthGuard {
 exports.SupabaseAuthGuard = SupabaseAuthGuard;
 exports.SupabaseAuthGuard = SupabaseAuthGuard = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [supabase_service_1.SupabaseService])
+    __metadata("design:paramtypes", [supabase_service_1.SupabaseService,
+        prisma_service_1.PrismaService])
 ], SupabaseAuthGuard);
 //# sourceMappingURL=supabase.guard.js.map

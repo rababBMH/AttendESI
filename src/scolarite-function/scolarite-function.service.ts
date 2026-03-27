@@ -1,0 +1,1003 @@
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
+import { FilterPlanningDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
+import { PrismaService } from '../prisma.service';
+import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
+import { UploadedFileInfo } from '../common/interfaces/uploaded-file.interface';
+import * as fs from 'fs';
+import * as path from 'path';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+
+@Injectable()
+export class ScolariteFunctionService {
+  supabasec: SupabaseClient
+  constructor(private prisma: PrismaService, private supabase: SupabaseService) {
+      this.supabasec = createClient(
+      process.env.SUPABASE_URL,
+      process.env.SUPABASE_KEY
+    );}
+
+  // ─── 1. DASHBOARD PRINCIPAL (chargement initial) ──────────────────────────
+private async getNiveauxVisibles(authId: string): Promise<string[]> {
+  const scolarite = await this.prisma.serviceScolarite.findFirst({
+    where: { auth_id: authId },
+    select: { niveaux_autorises: true, cycle_responsable: true },
+  });
+  if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
+
+  const niveauxAutorises =
+    scolarite.niveaux_autorises.length > 0
+      ? scolarite.niveaux_autorises
+      : await this.prisma.etudiant
+          .findMany({
+            select: { situation: true },
+            distinct: ['situation'],
+            where: { situation: { not: null } },
+          })
+          .then((e) => e.map((x) => x.situation as string));
+
+  const cycleResponsable = scolarite.cycle_responsable;
+  const cycleSuperieur = niveauxAutorises.filter((n) =>
+    n.toLowerCase().includes('cs'),
+  );
+  const cyclePreparatoire = niveauxAutorises.filter(
+    (n) => n.toLowerCase().includes('cpi') || n.toLowerCase().includes('cp'),
+  );
+
+  return cycleResponsable === 'SUPERIEUR'
+    ? cycleSuperieur
+    : cycleResponsable === 'PREPARATOIRE'
+    ? cyclePreparatoire
+    : niveauxAutorises;
+}
+
+private async getMatiereIds(situations: string[]): Promise<number[]> {
+  if (situations.length === 0) return [];
+  return this.prisma.matiere
+    .findMany({
+      where: { situation: { in: situations } },
+      select: { id: true },
+    })
+    .then((m) => m.map((x) => x.id));
+}
+
+private async countAbsences(
+  matiereIds: number[],
+  dateGte?: Date,
+  dateLt?: Date,
+): Promise<number> {
+  if (matiereIds.length === 0) return 0;
+  return this.prisma.absence.count({
+    where: {
+      matiereId: { in: matiereIds },
+      ...(dateGte || dateLt
+        ? {
+            dateAbsence: {
+              ...(dateGte && { gte: dateGte }),
+              ...(dateLt && { lt: dateLt }),
+            },
+          }
+        : {}),
+    },
+  });
+}
+
+// ─── 1. DASHBOARD PRINCIPAL ───────────────────────────────────────────────
+async getAbsencesDashboard(authId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const lastMonth = new Date(today);
+  lastMonth.setMonth(lastMonth.getMonth() - 1);
+
+  const scolarite = await this.prisma.serviceScolarite.findFirst({
+    where: { auth_id: authId },
+    select: {
+      niveaux_autorises: true,
+      nom: true,
+      prenom: true,
+      cycle_responsable: true,
+    },
+  });
+  if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
+
+  const niveauxAutorises =
+    scolarite.niveaux_autorises.length > 0
+      ? scolarite.niveaux_autorises
+      : await this.prisma.etudiant
+          .findMany({
+            select: { situation: true },
+            distinct: ['situation'],
+            where: { situation: { not: null } },
+          })
+          .then((e) => e.map((x) => x.situation as string));
+
+  const cycleResponsable = scolarite.cycle_responsable;
+  const cycleSuperieur = niveauxAutorises.filter((n) =>
+    n.toLowerCase().includes('cs'),
+  );
+  const cyclePreparatoire = niveauxAutorises.filter(
+    (n) => n.toLowerCase().includes('cpi') || n.toLowerCase().includes('cp'),
+  );
+  const niveauxVisibles: string[] =
+    cycleResponsable === 'SUPERIEUR'
+      ? cycleSuperieur
+      : cycleResponsable === 'PREPARATOIRE'
+      ? cyclePreparatoire
+      : niveauxAutorises;
+
+  const [authIdsVisibles, matiereIdsVisibles] = await Promise.all([
+    this.prisma.etudiant
+      .findMany({
+        where: { situation: { in: niveauxVisibles } },
+        select: { auth_id: true },
+      })
+      .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id)),
+    this.getMatiereIds(niveauxVisibles),
+  ]);
+
+  const [
+    absencesAujourdhui,
+    absencesHier,
+    totalAbsences,
+    absencesMoisDernier,
+    totalEtudiants,
+    matieres,
+    justificatifsEnAttente,
+  ] = await Promise.all([
+    this.countAbsences(matiereIdsVisibles, today),
+    this.countAbsences(matiereIdsVisibles, yesterday, today),
+    this.countAbsences(matiereIdsVisibles),
+    this.countAbsences(matiereIdsVisibles, lastMonth, today),
+    this.prisma.etudiant.count({
+      where: { situation: { in: niveauxVisibles } },
+    }),
+    this.prisma.matiere.findMany({
+      where: { situation: { in: niveauxVisibles } },
+      select: { nombre_exclus: true },
+    }),
+    this.prisma.justificatif.count({
+      where: { studentAuthId: { in: authIdsVisibles }, status: 'EN_ATTENTE' },
+    }),
+  ]);
+
+  const totalNombreExclus = matieres.reduce(
+    (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
+  );
+  const capaciteMax = totalEtudiants * totalNombreExclus;
+  const tauxAbsenceGlobal =
+    capaciteMax > 0
+      ? ((totalAbsences / capaciteMax) * 100).toFixed(1)
+      : '0.0';
+
+  const variationHier =
+    absencesHier > 0
+      ? Math.round(((absencesAujourdhui - absencesHier) / absencesHier) * 100)
+      : 0;
+  const variationMois =
+    absencesMoisDernier > 0
+      ? (((totalAbsences - absencesMoisDernier) / absencesMoisDernier) * 100).toFixed(1)
+      : '0.0';
+
+  // ─── Stats par cycle ───────────────────────────────────────────────────
+  const getStatsCycle = async (niveauxCycle: string[]) => {
+    if (niveauxCycle.length === 0) return null;
+
+    const [etudiantsCycle, matiereIdsCycle] = await Promise.all([
+      this.prisma.etudiant.findMany({
+        where: { situation: { in: niveauxCycle } },
+        select: { auth_id: true, situation: true },
+      }),
+      this.getMatiereIds(niveauxCycle),
+    ]);
+
+    const authIdsOnly = etudiantsCycle
+      .map((x) => x.auth_id)
+      .filter((id): id is string => !!id);
+    if (authIdsOnly.length === 0) return null;
+
+    const [totalCycle, aujourdhuiCycle, justifValides, justifEnAttente, matieresCycle] =
+      await Promise.all([
+        this.countAbsences(matiereIdsCycle),
+        this.countAbsences(matiereIdsCycle, today),
+        this.prisma.justificatif.count({
+          where: { studentAuthId: { in: authIdsOnly }, status: 'VALIDE' },
+        }),
+        this.prisma.justificatif.count({
+          where: { studentAuthId: { in: authIdsOnly }, status: 'EN_ATTENTE' },
+        }),
+        this.prisma.matiere.findMany({
+          where: { situation: { in: niveauxCycle } },
+          select: { nombre_exclus: true },
+        }),
+      ]);
+
+    const totalExclusCycle = matieresCycle.reduce(
+      (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
+    );
+    const capaciteMaxCycle = authIdsOnly.length * totalExclusCycle;
+    const tauxCycle =
+      capaciteMaxCycle > 0
+        ? ((totalCycle / capaciteMaxCycle) * 100).toFixed(1)
+        : '0.0';
+
+    const detailParNiveau: any[] = [];
+    for (const niv of niveauxCycle) {
+      const authIdsNiv = etudiantsCycle
+        .filter((x) => x.situation === niv)
+        .map((x) => x.auth_id as string);
+      if (authIdsNiv.length === 0) continue;
+
+      const matiereIdsNiv = await this.getMatiereIds([niv]);
+      if (matiereIdsNiv.length === 0) continue;
+
+      const [totalNiv, aujourdhuiNiv, justifNiv, matieresNiv] =
+        await Promise.all([
+          this.countAbsences(matiereIdsNiv),
+          this.countAbsences(matiereIdsNiv, today),
+          this.prisma.justificatif.count({
+            where: { studentAuthId: { in: authIdsNiv }, status: 'EN_ATTENTE' },
+          }),
+          this.prisma.matiere.findMany({
+            where: { situation: niv },
+            select: { nombre_exclus: true },
+          }),
+        ]);
+
+      const totalExclusNiv = matieresNiv.reduce(
+        (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
+      );
+      const capaciteNiv = authIdsNiv.length * totalExclusNiv;
+      const tauxNiv =
+        capaciteNiv > 0
+          ? ((totalNiv / capaciteNiv) * 100).toFixed(1)
+          : '0.0';
+
+      detailParNiveau.push({
+        niveau:                   niv,
+        nb_etudiants:             authIdsNiv.length,
+        total_absences:           totalNiv,
+        absences_aujourdhui:      aujourdhuiNiv,
+        taux_absence:             `${tauxNiv}%`,
+        justificatifs_en_attente: justifNiv,
+      });
+    }
+
+    return {
+      niveaux:                  niveauxCycle,
+      nb_etudiants:             authIdsOnly.length,
+      total_absences:           totalCycle,
+      absences_aujourdhui:      aujourdhuiCycle,
+      taux_absence:             `${tauxCycle}%`,
+      justificatifs_valides:    justifValides,
+      justificatifs_en_attente: justifEnAttente,
+      detail_par_niveau:        detailParNiveau,
+    };
+  };
+
+  const statsSup =
+    cycleResponsable === 'SUPERIEUR' || cycleResponsable === null
+      ? await getStatsCycle(cycleSuperieur)
+      : null;
+
+  const statsPrepa =
+    cycleResponsable === 'PREPARATOIRE' || cycleResponsable === null
+      ? await getStatsCycle(cyclePreparatoire)
+      : null;
+
+  return {
+    utilisateur:          { nom: scolarite.nom, prenom: scolarite.prenom },
+    cycle_responsable:    cycleResponsable ?? 'TOUS',
+    niveaux_autorises:    niveauxVisibles,
+    niveaux_superieur:    cycleSuperieur,
+    niveaux_preparatoire: cyclePreparatoire,
+    absences_aujourdhui:  absencesAujourdhui,
+    variation_hier:       `${variationHier >= 0 ? '+' : ''}${variationHier}% vs hier`,
+    taux_absence_global:  `${tauxAbsenceGlobal}%`,
+    variation_mois:       `${Number(variationMois) >= 0 ? '+' : ''}${variationMois}% vs mois dernier`,
+    justificatifs_en_attente: justificatifsEnAttente,
+    cycle_superieur:      statsSup,
+    cycle_preparatoire:   statsPrepa,
+  };
+}
+
+// ─── 2. GRAPHIQUE BARRES ──────────────────────────────────────────────────
+async getGraphiqueAbsences(authId: string, niveau?: string) {
+  const niveauxVisibles = await this.getNiveauxVisibles(authId);
+
+  const niveauxGraphique =
+    niveau && niveauxVisibles.includes(niveau) ? [niveau] : niveauxVisibles;
+
+  const matiereIdsGraphique = await this.getMatiereIds(niveauxGraphique);
+
+  if (matiereIdsGraphique.length === 0) {
+    return {
+      niveau_filtre:       niveau ?? 'Tous',
+      niveaux_disponibles: niveauxVisibles,
+      total_absences:      0,
+      graphique_absences:  [],
+    };
+  }
+
+  const absencesGroupees = await this.prisma.absence.groupBy({
+    by: ['matiereId'],
+    where: { matiereId: { in: matiereIdsGraphique } },
+    _count: { _all: true },
+    orderBy: { _count: { matiereId: 'desc' } },
+  });
+
+  const totalAbsencesGraphique = absencesGroupees.reduce(
+    (s, a) => s + a._count._all, 0,
+  );
+
+  const graphiqueAbsences: { matiere: string; count: number; pourcentage: string }[] = [];
+
+  for (const a of absencesGroupees) {
+    const matiere = await this.prisma.matiere.findUnique({
+      where: { id: a.matiereId },
+      select: { nom_matiere: true },
+    });
+    const pct =
+      totalAbsencesGraphique > 0
+        ? ((a._count._all / totalAbsencesGraphique) * 100).toFixed(1)
+        : '0.0';
+    graphiqueAbsences.push({
+      matiere:     matiere?.nom_matiere ?? 'Inconnue',
+      count:       a._count._all,
+      pourcentage: `${pct}%`,
+    });
+  }
+
+  return {
+    niveau_filtre:       niveau ?? 'Tous',
+    niveaux_disponibles: niveauxVisibles,
+    total_absences:      totalAbsencesGraphique,
+    graphique_absences:  graphiqueAbsences,
+  };
+}
+
+  async getScolariteProfile(authId: string) {
+  const scolarite = await this.prisma.serviceScolarite.findFirst({
+    where: { auth_id: authId },
+    select: {
+      nom: true,
+      prenom: true,
+      email: true,
+      role: true,
+      niveaux_autorises: true,
+      cycle_responsable: true,
+    },
+  });
+
+  if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
+
+  const cycleLabel = scolarite.cycle_responsable
+    ? scolarite.cycle_responsable.charAt(0).toUpperCase() +
+      scolarite.cycle_responsable.slice(1).toLowerCase()
+    : 'Tous';
+
+  return {
+    nom_complet: `${scolarite.prenom} ${scolarite.nom}`,
+    email: scolarite.email,
+    role: `Service de scolarité - Cycle ${cycleLabel}`,
+    etablissement: "École Supérieure d'Informatique – ESI",
+    statut: 'Actif',
+    niveaux_autorises: scolarite.niveaux_autorises,
+    cycle_responsable: scolarite.cycle_responsable ?? 'TOUS',
+  };
+}
+
+// ─── 1. Upload temporaire (un ou plusieurs fichiers) ──────────────────────
+  async uploadTempFiles(
+    files: Express.Multer.File[],
+  ): Promise<UploadedFileInfo[]> {
+    if (!files || files.length === 0) {
+      throw new BadRequestException('Aucun fichier fourni');
+    }
+ 
+    return files.map((file) => {
+      // Corriger l'encodage du nom original (latin1 → utf8 via Multer)
+      const originalName = Buffer.from(file.originalname, 'latin1').toString(
+        'utf8',
+      );
+      return {
+        filename: file.filename,         // nom UUID sur le disque
+        originalName,                    // nom affiché à l'utilisateur
+        url: `/uploads/contact/temp/${file.filename}`,
+        size: file.size,
+        mimetype: file.mimetype,
+      };
+    });
+  }
+ 
+  // ─── 2. Supprimer un fichier temporaire (avant envoi) ─────────────────────
+  async deleteTempFile(filename: string): Promise<{ message: string }> {
+    // Sécurité : interdire path traversal
+    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      throw new BadRequestException('Nom de fichier invalide');
+    }
+ 
+    const filePath = path.join('./uploads/contact/temp', filename);
+ 
+    if (!fs.existsSync(filePath)) {
+      throw new NotFoundException('Fichier temporaire introuvable');
+    }
+ 
+    fs.unlinkSync(filePath);
+    return { message: 'Fichier supprimé avec succès' };
+  }
+ 
+  // ─── 3. Créer le contact (déplacer temp → final + sauvegarder en BDD) ─────
+  async createContact(
+    dto: CreateContactAdminScolariteDto,
+    authId: string,
+  ): Promise<any> {
+    const { senderName, role } = await this.getSenderInfo(authId);
+ 
+    const finalFileUrls: string[] = [];
+ 
+    if (dto.fileUrls && dto.fileUrls.length > 0) {
+      const finalDir = './uploads/contact/final';
+ 
+      // Créer le dossier final s'il n'existe pas
+      if (!fs.existsSync(finalDir)) {
+        fs.mkdirSync(finalDir, { recursive: true });
+      }
+ 
+      for (const tempUrl of dto.fileUrls) {
+        const filename = path.basename(tempUrl);
+ 
+        // Sécurité
+        if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+          throw new BadRequestException(`Nom de fichier invalide : ${filename}`);
+        }
+ 
+        const tempPath = path.join('./uploads/contact/temp', filename);
+        const finalPath = path.join(finalDir, filename);
+ 
+        if (fs.existsSync(tempPath)) {
+          fs.renameSync(tempPath, finalPath);
+          finalFileUrls.push(`/uploads/contact/final/${filename}`);
+        }
+        // Si le fichier temp n'existe plus (déjà déplacé ou supprimé), on l'ignore
+      }
+    }
+ 
+    const contact = await this.prisma.contact_admin.create({
+      data: {
+        sujet: dto.sujet,
+        description: dto.description,
+        senderName,
+        authId,
+        role,
+        fileUrls: finalFileUrls,
+      },
+    });
+ 
+    return {
+      message: "Message envoyé avec succès à l'admin",
+      contact,
+    };
+  }
+ // ─── Helper : récupérer nom + rôle de l'expéditeur ────────────────────────
+  private async getSenderInfo(authId: string) {
+    const scolarite = await this.prisma.serviceScolarite.findFirst({
+      where: { auth_id: authId },
+    });
+ 
+    if (scolarite) {
+      return {
+        senderName: `${scolarite.prenom} ${scolarite.nom}`,
+        role: scolarite.role,
+      };
+    }
+ 
+    throw new NotFoundException('Utilisateur (ServiceScolarite) introuvable');
+  }
+
+// ─── 4. Lister les fichiers temporaires ───────────────────────────────────
+async listTempFiles(): Promise<UploadedFileInfo[]> {
+  const tempDir = './uploads/contact/temp';
+
+  // Si le dossier n'existe pas encore, retourner liste vide
+  if (!fs.existsSync(tempDir)) {
+    return [];
+  }
+
+  const files = fs.readdirSync(tempDir);
+
+  return files.map((filename) => {
+    const filePath = path.join(tempDir, filename);
+    const stats = fs.statSync(filePath);
+    const ext = path.extname(filename).toLowerCase();
+
+    // Deviner le mimetype depuis l'extension
+    const mimeMap: Record<string, string> = {
+      '.jpg':  'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png':  'image/png',
+      '.pdf':  'application/pdf',
+    };
+
+    return {
+      filename,
+      originalName: filename,           // nom UUID (on n'a plus le nom original)
+      url: `/uploads/contact/temp/${filename}`,
+      size: stats.size,
+      mimetype: mimeMap[ext] ?? 'application/octet-stream',
+    };
+  });
+}
+  // ─── Graphique cercle ─────────────────────────────────────────────────────
+
+async getGraphiqueJustification(authId: string, typeSeance?: string) {
+  const niveauxVisibles = await this.getNiveauxVisibles(authId);
+
+  const authIdsVisibles = await this.prisma.etudiant
+    .findMany({
+      where: { situation: { in: niveauxVisibles } },
+      select: { auth_id: true },
+    })
+    .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id));
+
+  // ✅ typeSeance n'existe plus dans Justificatif — filtrer sur typeJustification
+  const whereBase: any = {
+    studentAuthId: { in: authIdsVisibles },
+    ...(typeSeance ? { typeJustification: typeSeance } : {}),
+  };
+
+  const [totalJustifies, totalEnAttente, totalRejetes] = await Promise.all([
+    this.prisma.justificatif.count({ where: { ...whereBase, status: 'VALIDE' } }),
+    this.prisma.justificatif.count({ where: { ...whereBase, status: 'EN_ATTENTE' } }),
+    this.prisma.justificatif.count({ where: { ...whereBase, status: 'REJETE' } }),
+  ]);
+
+  const total = totalJustifies + totalEnAttente + totalRejetes;
+  const pct = (val: number) => total > 0 ? Math.round((val / total) * 100) : 0;
+
+  return {
+    type_seance_filtre:      typeSeance ?? 'Tous',
+    types_disponibles:       ['EXAMEN', 'SEANCE_NORMALE'],
+    total_justificatifs:     total,
+    graphique_justification: {
+      justifie:     pct(totalJustifies),
+      en_attente:   pct(totalEnAttente),
+      rejete:       pct(totalRejetes),
+      non_justifie: 100 - pct(totalJustifies),
+    },
+  };
+}
+
+// ─── Tous les justificatifs (sans filtre) ────────────────────────────────
+async getAllJustificatifs(authId: string) {
+  const niveauxVisibles = await this.getNiveauxVisibles(authId);
+
+  const etudiants = await this.prisma.etudiant.findMany({
+    where: { situation: { in: niveauxVisibles } },
+    select: {
+      auth_id:   true,
+      nom:       true,
+      prenom:    true,
+      situation: true,
+      email:     true,
+    },
+  });
+
+  const authIdsAutorises = etudiants
+    .map((e) => e.auth_id)
+    .filter((id): id is string => !!id);
+
+  if (authIdsAutorises.length === 0) return [];
+
+  const justificatifs = await this.prisma.justificatif.findMany({
+    where: { studentAuthId: { in: authIdsAutorises } },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const allMatiereIds = [...new Set(justificatifs.flatMap((j) => j.matiereIds))];
+  const matieres = await this.prisma.matiere.findMany({
+    where: { id: { in: allMatiereIds } },
+    select: { id: true, nom_matiere: true },
+  });
+  const matiereMap = new Map(matieres.map((m) => [m.id, m.nom_matiere]));
+
+  return justificatifs.map((j) => {
+    const etudiant = etudiants.find((e) => e.auth_id === j.studentAuthId);
+    return {
+      id:                 j.id,
+      nom_etudiant:       etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
+      email:              etudiant?.email ?? null,
+      niveau:             etudiant?.situation ?? null,
+      modules:            j.matiereIds.map((id) => matiereMap.get(id) ?? `Matière #${id}`),
+      date_absence_debut: j.dateAbsenceDebut,
+      date_absence_fin:   j.dateAbsenceFin,
+      date_soumission:    j.createdAt,
+      type:               j.typeJustification,
+      status:             j.status,
+      commentaire:        j.commentaire ?? null,
+    };
+  });
+}
+
+// ─── Justificatifs avec recherche + filtre date ───────────────────────────
+async getJustificatifs(authId: string, search?: string, date?: string) {
+  const niveauxVisibles = await this.getNiveauxVisibles(authId);
+
+  const etudiants = await this.prisma.etudiant.findMany({
+    where: {
+      situation: { in: niveauxVisibles },
+      ...(search && {
+        OR: [
+          { nom:    { contains: search, mode: 'insensitive' } },
+          { prenom: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+    },
+    select: {
+      auth_id:   true,
+      nom:       true,
+      prenom:    true,
+      situation: true,
+      email:     true,
+    },
+  });
+
+  const authIdsAutorises = etudiants
+    .map((e) => e.auth_id)
+    .filter((id): id is string => !!id);
+
+  if (authIdsAutorises.length === 0) return [];
+
+  const justificatifs = await this.prisma.justificatif.findMany({
+    where: {
+      studentAuthId: { in: authIdsAutorises },
+      ...(date && {
+        dateAbsenceDebut: {
+          gte: new Date(date),
+          lt:  new Date(new Date(date).setDate(new Date(date).getDate() + 1)),
+        },
+      }),
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const allMatiereIds = [...new Set(justificatifs.flatMap((j) => j.matiereIds))];
+  const matieres = await this.prisma.matiere.findMany({
+    where: { id: { in: allMatiereIds } },
+    select: { id: true, nom_matiere: true },
+  });
+  const matiereMap = new Map(matieres.map((m) => [m.id, m.nom_matiere]));
+
+  return justificatifs.map((j) => {
+    const etudiant = etudiants.find((e) => e.auth_id === j.studentAuthId);
+    return {
+      id:                 j.id,
+      nom_etudiant:       etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
+      email:              etudiant?.email ?? null,
+      niveau:             etudiant?.situation ?? null,
+      modules:            j.matiereIds.map((id) => matiereMap.get(id) ?? `Matière #${id}`),
+      date_absence_debut: j.dateAbsenceDebut,
+      date_absence_fin:   j.dateAbsenceFin,
+      date_soumission:    j.createdAt,
+      type:               j.typeJustification,
+      status:             j.status,
+      commentaire:        j.commentaire ?? null,
+    };
+  });
+}
+
+// ─── Détail justificatif ──────────────────────────────────────────────────
+async getJustificatifDetails(authId: string, id: number) {
+  const niveauxVisibles = await this.getNiveauxVisibles(authId);
+
+  const j = await this.prisma.justificatif.findUnique({ where: { id } });
+  if (!j) throw new NotFoundException('Justificatif introuvable');
+
+  const etudiant = await this.prisma.etudiant.findFirst({
+    where: { auth_id: j.studentAuthId },
+    select: { nom: true, prenom: true, email: true, situation: true },
+  });
+
+  if (etudiant?.situation && !niveauxVisibles.includes(etudiant.situation)) {
+    throw new NotFoundException('Accès refusé pour ce justificatif');
+  }
+
+  // ✅ Récupérer noms des matières
+  const matieres = await this.prisma.matiere.findMany({
+    where: { id: { in: j.matiereIds } },
+    select: { id: true, nom_matiere: true },
+  });
+  const nomsModules = matieres.map((m) => m.nom_matiere);
+
+  return {
+    id: j.id,
+    etudiant: {
+      nom_complet: etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
+      email:       etudiant?.email ?? null,
+      niveau:      etudiant?.situation ?? null,
+    },
+    absence: {
+      modules:            nomsModules,           // ✅ tableau de noms
+      type:               j.typeJustification,
+      date_absence_debut: j.dateAbsenceDebut,    // ✅ corrigé
+      date_absence_fin:   j.dateAbsenceFin,      // ✅ corrigé
+      date_soumission:    j.createdAt,
+    },
+    description:  j.raison,
+    document_url: j.fileUrl,
+    status:       j.status,
+    commentaire:  j.commentaire ?? null,
+  };
+}
+
+// ─── Valider ──────────────────────────────────────────────────────────────
+async validerJustificatif(id: number, commentaire?: string) {
+  const j = await this.prisma.justificatif.findUnique({ where: { id } });
+  if (!j) throw new NotFoundException('Justificatif introuvable');
+  return this.prisma.justificatif.update({
+    where: { id },
+    data: {
+      status: 'Valide',
+      ...(commentaire !== undefined && { commentaire }),
+    },
+  });
+}
+
+// ─── Refuser ──────────────────────────────────────────────────────────────
+async refuserJustificatif(id: number, commentaire?: string) {
+  const j = await this.prisma.justificatif.findUnique({ where: { id } });
+  if (!j) throw new NotFoundException('Justificatif introuvable');
+  return this.prisma.justificatif.update({
+    where: { id },
+    data: {
+      status: 'Refuse',
+      ...(commentaire !== undefined && { commentaire }),
+    },
+  });
+}
+
+
+/**
+   * Récupère le ServiceScolarite par son auth_id
+   * et vérifie ses niveaux autorisés
+   */
+  private async getScolariteAgent(authId: string) {
+    const agent = await this.prisma.serviceScolarite.findUnique({
+      where: { auth_id: authId },
+    });
+
+    if (!agent) {
+      throw new NotFoundException('Agent scolarité introuvable.');
+    }
+
+    if (!agent.niveaux_autorises || agent.niveaux_autorises.length === 0) {
+      throw new ForbiddenException(
+        "Aucun niveau autorisé pour cet agent scolarité.",
+      );
+    }
+
+    return agent;
+  }
+
+  /**
+   * Retourne les niveaux autorisés de l'agent scolarité
+   */
+  async getNiveauxAutorises(authId: string): Promise<string[]> {
+    const agent = await this.getScolariteAgent(authId);
+    return agent.niveaux_autorises;
+  }
+
+  /**
+   * Retourne le planning (emploi du temps + examens) filtré
+   * selon les droits de l'agent scolarité et les filtres optionnels
+   */
+  // ─── Tous les plannings (sans filtre) ────────────────────────────────────
+async getAllPlanning(authId: string) {
+  const agent = await this.getScolariteAgent(authId);
+  const niveauxAutorises = agent.niveaux_autorises;
+  const result: Record<string, any> = {};
+
+  for (const niveau of niveauxAutorises) {
+    const emplois = await this.prisma.emploi_du_temps.findMany({
+      where: { situation: niveau },
+      select: {
+        jour:       true,
+        heureDebut: true,
+        heureFin:   true,
+        typeSeance: true,
+        salle:      true,
+        situation:  true,
+        specialite: true,
+        groupe:     true,
+        matiere: {
+          select: { id: true, nom_matiere: true, coefficient: true },
+        },
+        // ✅ pas de professeur ici
+      },
+      orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
+    });
+
+    const examens = await this.prisma.examen.findMany({
+  where: { situation: niveau },  // ✅ correction
+  select: {
+    date:          true,
+    heureDebut:    true,
+    heureFin:      true,
+    salle:         true,
+    type:          true,
+    situation:     true,
+    specialite:    true,
+    responsables:  true,
+    surveillances: true,
+    matiere: {
+      select: { id: true, nom_matiere: true, coefficient: true },
+    },
+  },
+  orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+});
+    result[niveau] = {
+      emploi_du_temps: this.groupEmploiBySpecAndDay(emplois),
+      examens:         this.groupExamenBySpec(examens),
+    };
+  }
+
+  return {
+    agent: {
+      nom:               agent.nom,
+      prenom:            agent.prenom,
+      niveaux_autorises: niveauxAutorises,
+      cycle_responsable: agent.cycle_responsable,
+    },
+    planning: result,
+  };
+}
+
+async getPlanning(authId: string, filters?: FilterPlanningDto) {
+  const agent = await this.getScolariteAgent(authId);
+  const niveauxAutorises = agent.niveaux_autorises;
+
+  if (filters?.niveau && !niveauxAutorises.includes(filters.niveau)) {
+    throw new ForbiddenException(
+      `Vous n'êtes pas autorisé à accéder au niveau ${filters.niveau}.`,
+    );
+  }
+
+  const niveauxCibles = filters?.niveau ? [filters.niveau] : niveauxAutorises;
+  const type          = filters?.type ?? 'all';
+  const result: Record<string, any> = {};
+
+  for (const niveau of niveauxCibles) {
+    result[niveau] = {};
+
+    if (type === 'emploi_du_temps' || type === 'all') {
+      const emploiWhere: any = { situation: niveau };
+      if (filters?.specialite) emploiWhere.specialite = filters.specialite;
+      if (filters?.semestre)   emploiWhere.typeSeance  = {
+        contains: filters.semestre,
+        mode: 'insensitive',
+      };
+
+      const emplois = await this.prisma.emploi_du_temps.findMany({
+        where: emploiWhere,
+        select: {
+          jour:       true,
+          heureDebut: true,
+          heureFin:   true,
+          typeSeance: true,
+          salle:      true,
+          situation:  true,
+          specialite: true,
+          groupe:     true,
+          matiere: {
+            select: { id: true, nom_matiere: true, coefficient: true },
+          },
+          // ✅ pas de professeur
+        },
+        orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
+      });
+
+      result[niveau]['emploi_du_temps'] = this.groupEmploiBySpecAndDay(emplois);
+    }
+
+    if (type === 'examen' || type === 'all') {
+      const examenWhere: any = { situation: niveau };
+      if (filters?.specialite) examenWhere.specialite = filters.specialite;
+
+     const examens = await this.prisma.examen.findMany({
+  where: { situation: niveau },  // ✅ correction
+  select: {
+    id:            true,
+    date:          true,
+    heureDebut:    true,
+    heureFin:      true,
+    salle:         true,
+    type:          true,
+    situation:     true,
+    specialite:    true,
+    responsables:  true,
+    surveillances: true,
+    matiere: {
+      select: { id: true, nom_matiere: true, coefficient: true },
+    },
+  },
+  orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+});
+      result[niveau]['examens'] = this.groupExamenBySpec(examens);
+    }
+  }
+
+  return {
+    agent: {
+      nom:               agent.nom,
+      prenom:            agent.prenom,
+      niveaux_autorises: niveauxAutorises,
+      cycle_responsable: agent.cycle_responsable,
+    },
+    filters_applied: {
+      niveau:     filters?.niveau     ?? 'tous',
+      type,
+      specialite: filters?.specialite ?? 'toutes',
+      semestre:   filters?.semestre   ?? 'tous',
+    },
+    planning: result,
+  };
+}
+  /**
+   * Groupe les emplois du temps par spécialité puis par jour
+   */
+  private groupEmploiBySpecAndDay(emplois: any[]) {
+    const grouped: Record<string, Record<string, any[]>> = {};
+
+    for (const emploi of emplois) {
+      const spec = emploi.specialite ?? 'COMMUN';
+      const jour = emploi.jour;
+
+      if (!grouped[spec]) grouped[spec] = {};
+      if (!grouped[spec][jour]) grouped[spec][jour] = [];
+
+      grouped[spec][jour].push(emploi);
+    }
+
+    return grouped;
+  }
+
+  /**
+   * Groupe les examens par spécialité
+   */
+  private groupExamenBySpec(examens: any[]) {
+    const grouped: Record<string, any[]> = {};
+
+    for (const examen of examens) {
+      const spec = examen.specialite ?? 'COMMUN';
+      if (!grouped[spec]) grouped[spec] = [];
+      grouped[spec].push(examen);
+    }
+
+    return grouped;
+  }
+
+  /**
+   * Retourne uniquement les spécialités disponibles
+   * pour les niveaux autorisés de l'agent
+   */
+  async getSpecialitesDisponibles(authId: string): Promise<Record<string, string[]>> {
+    const agent = await this.getScolariteAgent(authId);
+    const niveaux = agent.niveaux_autorises;
+    const result: Record<string, string[]> = {};
+
+    for (const niveau of niveaux) {
+      const emplois = await this.prisma.emploi_du_temps.findMany({
+        where: { situation: niveau, NOT: { specialite: null } },
+        select: { specialite: true },
+        distinct: ['specialite'],
+      });
+
+      result[niveau] = emplois
+        .map((e) => e.specialite)
+        .filter(Boolean) as string[];
+    }
+
+    return result;
+  }
+}
