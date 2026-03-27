@@ -13,13 +13,12 @@ class MyStepper extends StatelessWidget {
     ('1', 'Niveau et\nspécialité'),
     ('2', 'Groupe'),
     ('3', 'Module'),
-    ('4', 'Liste des\nétudiants'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 10.h),
       child: Row(
         children: List.generate(steps.length * 2 - 1, (index) {
           if (index.isOdd) {

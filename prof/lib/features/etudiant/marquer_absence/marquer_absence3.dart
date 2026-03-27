@@ -1,23 +1,25 @@
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:prof/core/navigation/app_routes.dart';
 import 'package:prof/core/styling/app_colors.dart';
 import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/utils/snack_bar.dart';
 import 'package:prof/core/widgets/Bottons.dart';
 import 'package:prof/core/widgets/spacing.dart';
-import 'package:prof/features/etudiant/marquer_absence.dart/widgets/my_stepper.dart';
+import 'package:prof/features/etudiant/marquer_absence/widgets/my_stepper.dart';
 
-class MarquerAbsence2 extends StatefulWidget {
-  const MarquerAbsence2({super.key});
+class MarquerAbsence3 extends StatefulWidget {
+  const MarquerAbsence3({super.key});
 
   @override
-  State<MarquerAbsence2> createState() => _MarquerAbsence2State();
+  State<MarquerAbsence3> createState() => _MarquerAbsence3State();
 }
 
-class _MarquerAbsence2State extends State<MarquerAbsence2> {
-  List<String> groupe = ['1', '2', '3'];
-  String? selectedgroupe;
+class _MarquerAbsence3State extends State<MarquerAbsence3> {
+  List<String> groupe = ['BDD', 'Networking', 'Syteme dexploitation'];
+  String? selectedmodule;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class _MarquerAbsence2State extends State<MarquerAbsence2> {
           preferredSize: Size.fromHeight(0),
           child: Padding(
             padding: EdgeInsets.only(bottom: 16.h),
-            child: MyStepper(currentStep: 2),
+            child: MyStepper(currentStep: 3),
           ),
         ),
       ),
@@ -48,7 +50,7 @@ class _MarquerAbsence2State extends State<MarquerAbsence2> {
                   children: [
                     HeightSpace(30),
                     Text(
-                      "Groupe",
+                      "Module:",
                       style: AppStyles.blueA15w500.copyWith(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
@@ -74,13 +76,13 @@ class _MarquerAbsence2State extends State<MarquerAbsence2> {
                           ),
                           child: CheckboxListTile(
                             title: Text(item, style: AppStyles.black15w600),
-                            value: selectedgroupe == item,
+                            value: selectedmodule == item,
                             onChanged: (bool? value) {
                               setState(() {
                                 if (value == true) {
-                                  selectedgroupe = item;
+                                  selectedmodule = item;
                                 } else {
-                                  selectedgroupe = null;
+                                  selectedmodule = null;
                                 }
                               });
                             },
@@ -103,7 +105,7 @@ class _MarquerAbsence2State extends State<MarquerAbsence2> {
               padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 16.h),
               child: Bottons(
                 onPress: () {
-                  if (selectedgroupe == null) {
+                  if (selectedmodule == null) {
                     ShowSnackBar.showAnimatedSnackDialog(
                       context: context,
                       message:
@@ -112,9 +114,7 @@ class _MarquerAbsence2State extends State<MarquerAbsence2> {
                     );
                     return;
                   }
-
-                  // Navigate or do something with selectedgroupe
-                  print("Selected groupe: $selectedgroupe");
+                  context.pushNamed(AppRoutes.listeetudiant);
                 },
                 title: "Suivant",
                 textstyle: AppStyles.white15w700,

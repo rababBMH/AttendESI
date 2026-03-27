@@ -8,9 +8,11 @@ import 'package:prof/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:prof/features/auth/otp/forget_password.dart';
 import 'package:prof/features/auth/otp/otp_code.dart';
 import 'package:prof/features/auth/otp/reset_password.dart';
+import 'package:prof/features/etudiant/marquer_absence/liste_etudiant.dart';
 
-import 'package:prof/features/etudiant/marquer_absence.dart/marquer_absence1.dart';
-import 'package:prof/features/etudiant/marquer_absence.dart/marquer_absence2.dart';
+import 'package:prof/features/etudiant/marquer_absence/marquer_absence1.dart';
+import 'package:prof/features/etudiant/marquer_absence/marquer_absence2.dart';
+import 'package:prof/features/etudiant/marquer_absence/marquer_absence3.dart';
 import 'package:prof/features/home/profile_screen.dart';
 import 'package:prof/features/main_screen/main_screen.dart';
 import 'package:prof/features/notifications/cubit/notification_cubit.dart';
@@ -116,6 +118,16 @@ class RouterGenerator {
         path: AppRoutes.marquerabsence2,
         name: AppRoutes.marquerabsence2,
         builder: (context, state) => MarquerAbsence2(),
+      ),
+      GoRoute(
+        path: AppRoutes.marquerabsence3,
+        name: AppRoutes.marquerabsence3,
+        builder: (context, state) => MarquerAbsence3(),
+      ),
+      GoRoute(
+        path: AppRoutes.listeetudiant,
+        name: AppRoutes.listeetudiant,
+        builder: (context, state) => ListeEtudiant(),
       ),
 
       GoRoute(

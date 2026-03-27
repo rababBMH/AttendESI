@@ -294,32 +294,3 @@ class _ShimmerBox extends StatelessWidget {
     );
   }
 }
-
-class _LegendItem extends StatelessWidget {
-  final Color color;
-  final String label;
-
-  const _LegendItem({required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 14.w,
-          height: 8.h,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3.r),
-          ),
-        ),
-        WidthSpace(8),
-        Text(
-          label,
-          style: TextStyle(fontSize: 11.sp, color: Colors.black87),
-        ),
-      ],
-    );
-  }
-}

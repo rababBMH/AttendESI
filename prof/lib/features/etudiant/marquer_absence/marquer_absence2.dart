@@ -8,21 +8,18 @@ import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/utils/snack_bar.dart';
 import 'package:prof/core/widgets/Bottons.dart';
 import 'package:prof/core/widgets/spacing.dart';
-import 'package:prof/features/etudiant/marquer_absence.dart/widgets/my_stepper.dart';
+import 'package:prof/features/etudiant/marquer_absence/widgets/my_stepper.dart';
 
-class MarquerAbsence1 extends StatefulWidget {
-  const MarquerAbsence1({super.key});
+class MarquerAbsence2 extends StatefulWidget {
+  const MarquerAbsence2({super.key});
 
   @override
-  State<MarquerAbsence1> createState() => _MarquerAbsence1State();
+  State<MarquerAbsence2> createState() => _MarquerAbsence2State();
 }
 
-class _MarquerAbsence1State extends State<MarquerAbsence1> {
-  List<String> niveaux = ['L1', 'L2', 'L3'];
-  List<String> specialites = ["Informatique", "SI", "IA"];
-
-  String? selectedNiveau;
-  String? selectedSpecialite;
+class _MarquerAbsence2State extends State<MarquerAbsence2> {
+  List<String> groupe = ['1', '2', '3'];
+  String? selectedgroupe;
 
   @override
   Widget build(BuildContext context) {
@@ -38,14 +35,13 @@ class _MarquerAbsence1State extends State<MarquerAbsence1> {
           preferredSize: Size.fromHeight(0),
           child: Padding(
             padding: EdgeInsets.only(bottom: 16.h),
-            child: MyStepper(currentStep: 1),
+            child: MyStepper(currentStep: 2),
           ),
         ),
       ),
       body: SafeArea(
         child: Column(
           children: [
-            // Scrollable lists
             Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: 25.w),
@@ -54,7 +50,7 @@ class _MarquerAbsence1State extends State<MarquerAbsence1> {
                   children: [
                     HeightSpace(30),
                     Text(
-                      "Niveau",
+                      "Groupe",
                       style: AppStyles.blueA15w500.copyWith(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
@@ -63,7 +59,7 @@ class _MarquerAbsence1State extends State<MarquerAbsence1> {
                     HeightSpace(10),
 
                     Column(
-                      children: niveaux.map((item) {
+                      children: groupe.map((item) {
                         return Container(
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           margin: EdgeInsets.symmetric(vertical: 8.h),
@@ -80,13 +76,13 @@ class _MarquerAbsence1State extends State<MarquerAbsence1> {
                           ),
                           child: CheckboxListTile(
                             title: Text(item, style: AppStyles.black15w600),
-                            value: selectedNiveau == item,
+                            value: selectedgroupe == item,
                             onChanged: (bool? value) {
                               setState(() {
                                 if (value == true) {
-                                  selectedNiveau = item;
+                                  selectedgroupe = item;
                                 } else {
-                                  selectedNiveau = null;
+                                  selectedgroupe = null;
                                 }
                               });
                             },
@@ -99,76 +95,27 @@ class _MarquerAbsence1State extends State<MarquerAbsence1> {
                       }).toList(),
                     ),
 
-                    HeightSpace(24),
-                    Text(
-                      "Spécialité:",
-                      style: AppStyles.blueA15w500.copyWith(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    HeightSpace(10),
-
-                    Column(
-                      children: specialites.map((item) {
-                        return Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          margin: EdgeInsets.symmetric(vertical: 8.h),
-                          decoration: BoxDecoration(
-                            color: Color(0xFFE4EEFA),
-                            borderRadius: BorderRadius.circular(20.r),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.3),
-                                blurRadius: 4,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: CheckboxListTile(
-                            title: Text(item, style: AppStyles.black15w600),
-                            value: selectedSpecialite == item,
-                            onChanged: (bool? value) {
-                              setState(() {
-                                if (value == true) {
-                                  selectedSpecialite = item;
-                                } else {
-                                  selectedSpecialite = null;
-                                }
-                              });
-                            },
-                            activeColor: AppColors.blueColorA,
-                            checkColor: Colors.white,
-                            controlAffinity: ListTileControlAffinity.trailing,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-
-                    HeightSpace(30), // space above button
+                    HeightSpace(30),
                   ],
                 ),
               ),
             ),
 
-            // Button always at bottom
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 16.h),
               child: Bottons(
                 onPress: () {
-                  if (selectedNiveau == null || selectedSpecialite == null) {
+                  if (selectedgroupe == null) {
                     ShowSnackBar.showAnimatedSnackDialog(
                       context: context,
                       message:
-                          "Veuillez sélectionner un élément dans chaque liste.",
+                          "Veuillez sélectionner un élément dans la liste.",
                       type: AnimatedSnackBarType.error,
                     );
                     return;
                   }
 
-                  // Navigate to next page
-                  context.pushNamed(AppRoutes.marquerabsence2);
+                  context.pushNamed(AppRoutes.marquerabsence3);
                 },
                 title: "Suivant",
                 textstyle: AppStyles.white15w700,
