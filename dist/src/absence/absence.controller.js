@@ -32,6 +32,10 @@ let AbsenceController = class AbsenceController {
         const authId = req.user.id;
         return this.absenceService.getNiveaux(authId);
     }
+    async getSpecs(niveau, req) {
+        const profAuthId = req.user.id;
+        return await this.absenceService.getSpecialitesByProfAndNiveau(profAuthId, niveau);
+    }
     async getGroupes(niveau, req, specialite) {
         return this.absenceService.getGroupesByNiveau(req.user.id, niveau, specialite || null);
     }
@@ -90,6 +94,17 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "getNiveaux", null);
+__decorate([
+    (0, common_1.Get)('specialites/:niveau'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer les spécialités par niveau pour le prof connecté' }),
+    __param(0, (0, common_1.Param)('niveau')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "getSpecs", null);
 __decorate([
     (0, common_1.Get)('groupes/:niveau'),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
