@@ -138,7 +138,7 @@ let ScolariteFunctionController = class ScolariteFunctionController {
 };
 exports.ScolariteFunctionController = ScolariteFunctionController;
 __decorate([
-    (0, common_1.Get)('absence/scolarite/dashboard'),
+    (0, common_1.Get)('absence/dashboard'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : dashboard principal' }),
@@ -148,7 +148,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getAbsencesDashboard", null);
 __decorate([
-    (0, common_1.Get)('absence/scolarite/dashboard/graphique-absences'),
+    (0, common_1.Get)('absence/dashboard/graphique-absences'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : graphique absences par module' }),
@@ -170,7 +170,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getScolariteProfile", null);
 __decorate([
-    (0, common_1.Post)('contacter-admin/scolarite/upload'),
+    (0, common_1.Post)('contacter-admin/upload'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Upload temporaire (PDF/JPG/PNG — max 5 Mo, max 5 fichiers)' }),
@@ -193,7 +193,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "uploadFiles", null);
 __decorate([
-    (0, common_1.Get)('contacter-admin/scolarite/upload'),
+    (0, common_1.Get)('contacter-admin/upload'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Lister les fichiers temporaires en attente' }),
@@ -202,7 +202,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "listTempFiles", null);
 __decorate([
-    (0, common_1.Delete)('contacter-admin/scolarite/upload/:filename'),
+    (0, common_1.Delete)('contacter-admin/upload/:filename'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Supprimer un fichier temporaire avant envoi' }),
@@ -213,7 +213,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "deleteTempFile", null);
 __decorate([
-    (0, common_1.Post)('contacter-admin/scolarite/send'),
+    (0, common_1.Post)('contacter-admin/send'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: '✅ Upload + envoi en une seule requête (recommandé)' }),
@@ -243,9 +243,8 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "sendContact", null);
 __decorate([
-    (0, common_1.Get)('justificatifs/scolarite/dashboard/graphique-justification'),
+    (0, common_1.Get)('justificatifs/dashboard/graphique-justification'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
-    (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : graphique justification' }),
     (0, swagger_1.ApiQuery)({ name: 'typeSeance', required: false, description: 'EXAMEN | SEANCE_NORMALE' }),
@@ -256,10 +255,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getGraphiqueJustification", null);
 __decorate([
-    (0, common_1.Get)('justificatifs/scolarite/all'),
+    (0, common_1.Get)('justificatifs/all'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : tous les justificatifs sans filtre' }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -267,10 +265,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getAllJustificatifs", null);
 __decorate([
-    (0, common_1.Get)('justificatifs/scolarite/search'),
+    (0, common_1.Get)('justificatifs/search'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : justificatifs filtrés (nom étudiant + date)' }),
     (0, swagger_1.ApiQuery)({ name: 'search', required: false, description: 'Nom ou prénom étudiant' }),
     (0, swagger_1.ApiQuery)({ name: 'date', required: false, description: 'Date absence (YYYY-MM-DD)' }),
@@ -282,10 +279,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getJustificatifs", null);
 __decorate([
-    (0, common_1.Patch)('justificatifs/scolarite/:id/valider'),
+    (0, common_1.Patch)('justificatifs/:id/valider'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : valider justificatif' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)('commentaire')),
@@ -294,10 +290,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "valider", null);
 __decorate([
-    (0, common_1.Patch)('justificatifs/scolarite/:id/refuser'),
+    (0, common_1.Patch)('justificatifs/:id/refuser'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : refuser justificatif' }),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)('commentaire')),
@@ -306,11 +301,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "refuser", null);
 __decorate([
-    (0, common_1.Get)('justificatifs/scolarite/:id'),
+    (0, common_1.Get)('justificatifs/:id'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Planning'),
-    (0, swagger_1.ApiTags)('Justificatifs'),
     (0, swagger_1.ApiOperation)({ summary: 'Scolarité : détails justificatif' }),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Param)('id', common_1.ParseIntPipe)),
@@ -319,10 +312,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getDetails", null);
 __decorate([
-    (0, common_1.Get)('emploi/scolarite/planning/all'),
+    (0, common_1.Get)('emploi/planning/all'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Planning'),
     (0, swagger_1.ApiOperation)({ summary: `Scolarité : tous les plannings (niveaux autorisés)` }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -330,10 +322,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getAllPlanning", null);
 __decorate([
-    (0, common_1.Get)('emploi/scolarite/planning'),
+    (0, common_1.Get)('emploi/planning'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Planning'),
     (0, swagger_1.ApiOperation)({ summary: `Scolarité : planning filtré par niveau et/ou type` }),
     (0, swagger_1.ApiQuery)({ name: 'niveau', required: false, description: `Ex: 1CS, 2CS, 3CS` }),
     (0, swagger_1.ApiQuery)({ name: 'type', required: false, description: `emploi_du_temps | examen | all` }),
@@ -346,10 +337,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getPlanning", null);
 __decorate([
-    (0, common_1.Get)('emploi/scolarite/niveaux'),
+    (0, common_1.Get)('emploi/niveaux'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Planning'),
     (0, swagger_1.ApiOperation)({ summary: `Scolarité : niveaux autorisés de l'agent connecté` }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -357,10 +347,9 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getNiveaux", null);
 __decorate([
-    (0, common_1.Get)('emploi/scolarite/specialites'),
+    (0, common_1.Get)('emploi/specialites'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiTags)('Planning'),
     (0, swagger_1.ApiOperation)({ summary: `Scolarité : spécialités disponibles par niveau autorisé` }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -369,7 +358,7 @@ __decorate([
 ], ScolariteFunctionController.prototype, "getSpecialites", null);
 exports.ScolariteFunctionController = ScolariteFunctionController = __decorate([
     (0, swagger_1.ApiTags)('Scolarité-function'),
-    (0, common_1.Controller)(),
+    (0, common_1.Controller)('scolarite'),
     __metadata("design:paramtypes", [scolarite_function_service_1.ScolariteFunctionService])
 ], ScolariteFunctionController);
 //# sourceMappingURL=scolarite-function.controller.js.map

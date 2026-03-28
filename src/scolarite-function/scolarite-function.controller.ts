@@ -38,14 +38,15 @@ const multerMemoryConfig = {
   },
 };
 
-@ApiTags('Scolarité-function')      
-@Controller()
+@ApiTags('Scolarité-function')   
+@Controller('scolarite')
 export class ScolariteFunctionController {
   constructor(
     private readonly scolariteFunctionService: ScolariteFunctionService,
+    
   ) {}
 
-  @Get('absence/scolarite/dashboard')
+  @Get('absence/dashboard')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
 @ApiOperation({ summary: 'Scolarité : dashboard principal' })
@@ -53,7 +54,7 @@ async getAbsencesDashboard(@Req() req) {
   return this.scolariteFunctionService.getAbsencesDashboard(req.user.id);
 }
 
-@Get('absence/scolarite/dashboard/graphique-absences')
+@Get('absence/dashboard/graphique-absences')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
 @ApiOperation({ summary: 'Scolarité : graphique absences par module' })
@@ -73,7 +74,7 @@ async getScolariteProfile(@Req() req) {
   return this.scolariteFunctionService.getScolariteProfile(req.user.id);
 }
 
-// ─── POST /Contacter-Admin/scolarite/upload ────────────────────────────────
+// ─── POST /Contacter-Admin/upload ────────────────────────────────
   // Sélection multiple : le frontend envoie tous les fichiers d'un coup
   // ou peut appeler cet endpoint plusieurs fois (un fichier à la fois).
   // Retourne la liste des infos de chaque fichier uploadé.
@@ -82,7 +83,7 @@ async getScolariteProfile(@Req() req) {
   // ════════════════════════════════════════════════════════════════
 
   // ─── 1. Upload temporaire ──────────────────────────────────────
-  @Post('contacter-admin/scolarite/upload')
+  @Post('contacter-admin/upload')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Upload temporaire (PDF/JPG/PNG — max 5 Mo, max 5 fichiers)' })
@@ -105,7 +106,7 @@ async getScolariteProfile(@Req() req) {
 
   // ─── 2. Lister fichiers temporaires ───────────────────────────
   // ⚠️ AVANT le DELETE /:filename
-  @Get('contacter-admin/scolarite/upload')
+  @Get('contacter-admin/upload')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Lister les fichiers temporaires en attente' })
@@ -114,7 +115,7 @@ async getScolariteProfile(@Req() req) {
   }
 
   // ─── 3. Supprimer un fichier temporaire ───────────────────────
-  @Delete('contacter-admin/scolarite/upload/:filename')
+  @Delete('contacter-admin/upload/:filename')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Supprimer un fichier temporaire avant envoi' })
@@ -125,7 +126,7 @@ async getScolariteProfile(@Req() req) {
 
   
   // ─── 4. ✅ TOUT EN UN — Upload + Create (recommandé) ──────────
-  @Post('contacter-admin/scolarite/send')
+  @Post('contacter-admin/send')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: '✅ Upload + envoi en une seule requête (recommandé)' })
@@ -158,9 +159,8 @@ async getScolariteProfile(@Req() req) {
     return this.scolariteFunctionService.sendContact(files, sujet, description, req.user.id);
   }
 
-  @Get('justificatifs/scolarite/dashboard/graphique-justification')
+  @Get('justificatifs/dashboard/graphique-justification')
 @UseGuards(SupabaseScolariteGuard)
-@ApiTags('Justificatifs')
 @ApiBearerAuth()
 @ApiOperation({ summary: 'Scolarité : graphique justification' })
 @ApiQuery({ name: 'typeSeance', required: false, description: 'EXAMEN | SEANCE_NORMALE' })
@@ -172,20 +172,18 @@ async getGraphiqueJustification(
 }
 
 // ─── Tous les justificatifs (sans filtre) ────────────────────────────────
-@Get('justificatifs/scolarite/all')
+@Get('justificatifs/all')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Justificatifs')
 @ApiOperation({ summary: 'Scolarité : tous les justificatifs sans filtre' })
 async getAllJustificatifs(@Req() req) {
   return this.scolariteFunctionService.getAllJustificatifs(req.user.id);
 }
 
 // ─── Justificatifs filtrés par search + date ─────────────────────────────
-@Get('justificatifs/scolarite/search')
+@Get('justificatifs/search')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Justificatifs')
 @ApiOperation({ summary: 'Scolarité : justificatifs filtrés (nom étudiant + date)' })
 @ApiQuery({ name: 'search', required: false, description: 'Nom ou prénom étudiant' })
 @ApiQuery({ name: 'date',   required: false, description: 'Date absence (YYYY-MM-DD)' })
@@ -196,10 +194,9 @@ async getJustificatifs(
 ) {
   return this.scolariteFunctionService.getJustificatifs(req.user.id, search, date);
 }
-@Patch('justificatifs/scolarite/:id/valider')
+@Patch('justificatifs/:id/valider')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Justificatifs')
 @ApiOperation({ summary: 'Scolarité : valider justificatif' })
 async valider(
   @Param('id', ParseIntPipe) id: number,
@@ -208,10 +205,9 @@ async valider(
   return this.scolariteFunctionService.validerJustificatif(id, commentaire);
 }
 
-@Patch('justificatifs/scolarite/:id/refuser')
+@Patch('justificatifs/:id/refuser')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Justificatifs')
 @ApiOperation({ summary: 'Scolarité : refuser justificatif' })
 async refuser(
   @Param('id', ParseIntPipe) id: number,      // ✅ ParseIntPipe ajouté
@@ -221,11 +217,9 @@ async refuser(
 }
 
 // ─── ⚠️ TOUJOURS EN DERNIER — sinon capture les routes fixes ─────────────
-@Get('justificatifs/scolarite/:id')
+@Get('justificatifs/:id')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Planning')
-@ApiTags('Justificatifs')
 @ApiOperation({ summary: 'Scolarité : détails justificatif' })
 async getDetails(
   @Req() req,
@@ -235,20 +229,18 @@ async getDetails(
 }
 
 // ─── Tous les plannings sans filtre ──────────────────────────────────────
-@Get('emploi/scolarite/planning/all')
+@Get('emploi/planning/all')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Planning')
 @ApiOperation({ summary: `Scolarité : tous les plannings (niveaux autorisés)` })
 async getAllPlanning(@Req() req: any) {
   return this.scolariteFunctionService.getAllPlanning(req.user.id);
 }
 
 // ─── Planning filtré ──────────────────────────────────────────────────────
-@Get('emploi/scolarite/planning') 
+@Get('emploi/planning') 
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Planning')
 @ApiOperation({ summary: `Scolarité : planning filtré par niveau et/ou type` })
 @ApiQuery({ name: 'niveau',     required: false, description: `Ex: 1CS, 2CS, 3CS` })
 @ApiQuery({ name: 'type',       required: false, description: `emploi_du_temps | examen | all` })
@@ -258,10 +250,9 @@ async getPlanning(@Req() req, @Query() filters?: FilterPlanningDto) {
   return this.scolariteFunctionService.getPlanning(req.user.id, filters);
 }
 
-@Get('emploi/scolarite/niveaux')
+@Get('emploi/niveaux')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Planning')
 @ApiOperation({ summary: `Scolarité : niveaux autorisés de l'agent connecté` })
 async getNiveaux(@Req() req) {
   const authId: string = req.user.id;
@@ -269,10 +260,9 @@ async getNiveaux(@Req() req) {
   return { niveaux_autorises: niveaux };
 }
 
-@Get('emploi/scolarite/specialites')
+@Get('emploi/specialites')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiTags('Planning')
 @ApiOperation({ summary: `Scolarité : spécialités disponibles par niveau autorisé` })
 async getSpecialites(@Req() req) {
   const authId: string = req.user.id;
