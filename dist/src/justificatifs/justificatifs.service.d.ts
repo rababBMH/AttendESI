@@ -21,7 +21,6 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     updateJustificatif(id: number, dto: any, authId: string, fileUrl: string): Promise<{
         id: number;
@@ -35,7 +34,6 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     deleteJustificatif(id: number, authId: string): Promise<{
         id: number;
@@ -49,7 +47,6 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     findByStudent(authId: string): Promise<{
         id: number;
@@ -119,7 +116,6 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     refuserJustificatif(id: number, commentaire?: string): Promise<{
         id: number;
@@ -133,6 +129,5 @@ export declare class JustificatifsService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
 }

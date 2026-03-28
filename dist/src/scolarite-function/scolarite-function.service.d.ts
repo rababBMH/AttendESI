@@ -142,7 +142,6 @@ export declare class ScolariteFunctionService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     refuserJustificatif(id: number, commentaire?: string): Promise<{
         id: number;
@@ -156,7 +155,6 @@ export declare class ScolariteFunctionService {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     private getScolariteAgent;
     getNiveauxAutorises(authId: string): Promise<string[]>;

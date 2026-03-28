@@ -364,7 +364,7 @@ async getOnlyExistingSpecialites() {
     });
   }
 
- async getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number) {
+ async getEtudiantsAvecStatistiques(niveau: string,  groupe: number, matiereId: number,specialite: string) {
  const groupeInt = Number(groupe);
   const matiereIdInt = Number(matiereId);
 
@@ -436,7 +436,7 @@ async exportStatsToExcel(niveau: string, specialite: string, groupe: any, matier
   const matiereIdInt = Number(matiereId);
 
   // 2. تمرير الأرقام للدالة الحسابية (لتجنب خطأ Prisma بالداخل)
-  const data = await this.getEtudiantsAvecStatistiques(niveau, specialite, groupeInt, matiereIdInt);
+  const data = await this.getEtudiantsAvecStatistiques(niveau, groupeInt, matiereIdInt,specialite);
   
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet('Statistiques Présence');

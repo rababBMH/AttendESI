@@ -32,12 +32,11 @@ let AbsenceController = class AbsenceController {
         const authId = req.user.id;
         return this.absenceService.getNiveaux(authId);
     }
-    async getSpecs(niveau, req) {
-        const profAuthId = req.user.id;
-        return await this.absenceService.getAllSpecialites();
+    async getSpecs(req) {
+        return await this.absenceService.getOnlyExistingSpecialites();
     }
     async getGroupes(niveau, req, specialite) {
-        return this.absenceService.getGroupesByNiveau(req.user.id, niveau, specialite || null);
+        return this.absenceService.getGroupesByNiveau(niveau, req.user.id, specialite || null);
     }
     async getMatieres(niveau, specialite, groupe, req) {
         return this.absenceService.getMatieresByNiveauGroupAndProf(niveau, specialite, groupe, req.user.id);
@@ -52,7 +51,7 @@ let AbsenceController = class AbsenceController {
         }
         const matiereIdNumber = parseInt(matiereId, 10);
         const groupeINT = Number(groupe);
-        return this.absenceService.getEtudiantsAvecStatistiques(niveau, specialite, groupeINT, matiereIdNumber);
+        return this.absenceService.getEtudiantsAvecStatistiques(niveau, groupeINT, matiereIdNumber, specialite);
     }
     async handleAppel(body, req) {
         const { matiereId, date, absents, presents, niveau, specialite, groupe } = body;
@@ -95,14 +94,13 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "getNiveaux", null);
 __decorate([
-    (0, common_1.Get)('specialites/:niveau'),
+    (0, common_1.Get)('specialites'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer les spécialités par niveau pour le prof connecté' }),
-    __param(0, (0, common_1.Param)('niveau')),
-    __param(1, (0, common_1.Req)()),
+    __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "getSpecs", null);
 __decorate([
@@ -121,6 +119,7 @@ __decorate([
 ], AbsenceController.prototype, "getGroupes", null);
 __decorate([
     (0, common_1.Get)('matieres/:groupe'),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : matières par groupe' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Matières récupérées avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucune matière trouvée pour les critères fournis.' }),
@@ -150,7 +149,7 @@ __decorate([
     (0, common_1.Get)('liste/:groupe/:matiereId'),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Prof : liste absences avec compteurs' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Prof : liste absences avec compteurs (nombre absence-presence-absence justifiee)' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des absences récupérée avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 400, description: 'Paramètres invalides (niveau, groupe ou matière manquants).' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucune donnée trouvée pour les critères fournis.' }),

@@ -21,7 +21,7 @@ export declare class AbsenceController {
         }[];
     }>;
     getNiveaux(req: any): Promise<string[]>;
-    getSpecs(niveau: string, req: any): Promise<string[]>;
+    getSpecs(req: any): Promise<string[]>;
     getGroupes(niveau: string, req: any, specialite?: string): Promise<number[]>;
     getMatieres(niveau: string, specialite: string, groupe: string, req: any): Promise<{
         id: number;

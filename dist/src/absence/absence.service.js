@@ -143,7 +143,7 @@ let AbsenceService = class AbsenceService {
         console.log('Liste des niveaux (Situations) pour le prof:', result);
         return result;
     }
-    async getAllSpecialites() {
+    async getOnlyExistingSpecialites() {
         const allMatieres = await this.prisma.matiere.findMany({
             select: {
                 specialite: true,
@@ -154,16 +154,13 @@ let AbsenceService = class AbsenceService {
             const specData = m.specialite;
             if (Array.isArray(specData)) {
                 specData.forEach((s) => {
-                    if (typeof s === 'string' && s.trim() !== "") {
+                    if (typeof s === 'string' && s.trim() !== "" && s.trim().toLowerCase() !== "tronc commun") {
                         specialitesUniques.add(s.trim());
                     }
                 });
             }
-            else if (typeof specData === 'string' && specData.trim() !== "") {
+            else if (typeof specData === 'string' && specData.trim() !== "" && specData.trim().toLowerCase() !== "tronc commun") {
                 specialitesUniques.add(specData.trim());
-            }
-            else {
-                specialitesUniques.add("Tronc Commun");
             }
         });
         return Array.from(specialitesUniques).sort();
@@ -346,7 +343,7 @@ let AbsenceService = class AbsenceService {
             }
         });
     }
-    async getEtudiantsAvecStatistiques(niveau, specialite, groupe, matiereId) {
+    async getEtudiantsAvecStatistiques(niveau, groupe, matiereId, specialite) {
         const groupeInt = Number(groupe);
         const matiereIdInt = Number(matiereId);
         const etudiants = await this.prisma.etudiant.findMany({
@@ -398,7 +395,7 @@ let AbsenceService = class AbsenceService {
     async exportStatsToExcel(niveau, specialite, groupe, matiereId, res) {
         const groupeInt = Number(groupe);
         const matiereIdInt = Number(matiereId);
-        const data = await this.getEtudiantsAvecStatistiques(niveau, specialite, groupeInt, matiereIdInt);
+        const data = await this.getEtudiantsAvecStatistiques(niveau, groupeInt, matiereIdInt, specialite);
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet('Statistiques Présence');
         worksheet.columns = [

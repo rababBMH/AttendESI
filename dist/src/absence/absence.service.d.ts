@@ -21,7 +21,7 @@ export declare class AbsenceService {
         }[];
     }>;
     getNiveaux(profAuthId: string): Promise<string[]>;
-    getAllSpecialites(): Promise<string[]>;
+    getOnlyExistingSpecialites(): Promise<string[]>;
     getGroupesByNiveau(niveau: string, profAuthId: string, specialite: string | null): Promise<number[]>;
     getMatieresByNiveauGroupAndProf(niveau: string, specialite: string | null, groupe: string, profAuthId: string): Promise<{
         id: number;
@@ -62,7 +62,7 @@ export declare class AbsenceService {
         matiereId: number;
         profAuthId: string;
     }>;
-    getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number): Promise<{
+    getEtudiantsAvecStatistiques(niveau: string, groupe: number, matiereId: number, specialite: string): Promise<{
         nomComplet: string;
         authId: string;
         maladeCr: boolean;
