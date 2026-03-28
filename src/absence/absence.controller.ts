@@ -42,7 +42,7 @@ export class AbsenceController {
 @ApiOperation({ summary: 'Récupérer les spécialités par niveau pour le prof connecté' })
 async getSpecs(@Param('niveau') niveau: string, @Req() req: any) {
   const profAuthId = req.user.id;
-  return await this.absenceService.getAllSpecialites();
+  return await this.absenceService.getOnlyExistingSpecialites();
 }
 
   @Get('groupes/:niveau')

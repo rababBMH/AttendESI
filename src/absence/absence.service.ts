@@ -116,8 +116,7 @@ export class AbsenceService {
     return result;
   }
   
-async getAllSpecialites() {
-  // جلب عمود التخصص فقط من كل المواد
+async getOnlyExistingSpecialites() {
   const allMatieres = await this.prisma.matiere.findMany({
     select: {
       specialite: true,
@@ -129,25 +128,22 @@ async getAllSpecialites() {
   allMatieres.forEach((m: any) => {
     const specData = m.specialite;
 
-    // التعامل مع المصفوفات (String[])
+    // 1. إذا كانت مصفوفة نصوص
     if (Array.isArray(specData)) {
       specData.forEach((s) => {
-        if (typeof s === 'string' && s.trim() !== "") {
+        // نتحقق أن القيمة نصية، ليست فارغة، ولا تمثل "Tronc Commun"
+        if (typeof s === 'string' && s.trim() !== "" && s.trim().toLowerCase() !== "tronc commun") {
           specialitesUniques.add(s.trim());
         }
       });
     } 
-    // التعامل مع النصوص المفردة (String)
-    else if (typeof specData === 'string' && specData.trim() !== "") {
+    // 2. إذا كان نصاً مفرداً
+    else if (typeof specData === 'string' && specData.trim() !== "" && specData.trim().toLowerCase() !== "tronc commun") {
       specialitesUniques.add(specData.trim());
     }
-    // إضافة خيار الجذع المشترك إذا وجدت قيم فارغة
-    else {
-      specialitesUniques.add("Tronc Commun");
-    }
+    // 3. حالة الـ NULL أو الفارغ: نتجاهلها تماماً (لا نضيف شيئاً للـ Set)
   });
 
-  // إرجاع القائمة مرتبة أبجدياً
   return Array.from(specialitesUniques).sort();
 }
   async getGroupesByNiveau(niveau: string, profAuthId: string,specialite: string | null ) {
