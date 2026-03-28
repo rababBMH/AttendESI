@@ -60,17 +60,11 @@ class _MainScreenState extends State<MainScreen> {
         children: [
           // SIDEBAR
           Container(
-            width: 220.w,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFDCE8F7), Color(0xFFBFD4F2)],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
-            ),
+            width: 230.w,
+            decoration: BoxDecoration(color: Color(0xffBAD5F3)),
             child: Column(
               children: [
-                HeightSpace(32),
+                HeightSpace(50),
                 // Title
                 ShaderMask(
                   shaderCallback: (bounds) => const LinearGradient(
@@ -87,7 +81,9 @@ class _MainScreenState extends State<MainScreen> {
                     ),
                   ),
                 ),
-                HeightSpace(60),
+                HeightSpace(50),
+                Divider(color: AppColors.whiteColor, thickness: 1.w),
+                HeightSpace(10),
 
                 // MENU
                 Expanded(
@@ -97,11 +93,8 @@ class _MainScreenState extends State<MainScreen> {
                       final isSelected = selectedIndex == index;
 
                       return Padding(
-                        padding: EdgeInsets.only(
-                          top: 10.h,
-                          bottom: 10.h,
-                          left: 15.w,
-                        ),
+                        padding: EdgeInsets.all(10.w),
+
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12.r),
                           onTap: () {
@@ -109,39 +102,40 @@ class _MainScreenState extends State<MainScreen> {
                               selectedIndex = index;
                             });
                           },
-                          child: Container(
-                            width: 290.w,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 30.w,
-                              vertical: 18.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? Color(0xffFAFCFE)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(50.r),
-                                bottomLeft: Radius.circular(50.r),
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 10.w),
+                            child: Container(
+                              width: 270.w,
+                              height: 55.h,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20.w,
+                                vertical: 10.h,
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  menuImages[index],
-                                  width: 22.w,
-                                  height: 22.h,
-                                  color: AppColors.black45,
-                                ),
-                                WidthSpace(12),
-                                Text(
-                                  menuItems[index],
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w700,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Color(0xff6095E8)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(11.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    menuImages[index],
+                                    width: 22.w,
+                                    height: 22.h,
                                     color: AppColors.black45,
                                   ),
-                                ),
-                              ],
+                                  WidthSpace(12),
+                                  Text(
+                                    menuItems[index],
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12.sp,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.black45,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -149,7 +143,8 @@ class _MainScreenState extends State<MainScreen> {
                     },
                   ),
                 ),
-
+                Divider(color: AppColors.whiteColor, thickness: 1.5.w),
+                HeightSpace(20),
                 // LOGOUT
                 Padding(
                   padding: EdgeInsets.only(bottom: 100.h, left: 30.w),
