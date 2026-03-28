@@ -18,9 +18,9 @@ const auth_service_de_scolarite_service_1 = require("./auth-service_de_scolarite
 const create_auth_service_de_scolarite_dto_1 = require("./dto/create-auth-service_de_scolarite.dto");
 const create_auth_dto_1 = require("../auth-student/dto/create-auth.dto");
 const swagger_1 = require("@nestjs/swagger");
-const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const create_auth_prof_dto_1 = require("../auth-prof/dto/create-auth-prof.dto");
 const auth_prof_service_1 = require("../auth-prof/auth-prof.service");
+const scolarite_supabase_guard_1 = require("./auth/scolarite-supabase.guard");
 let AuthServiceDeScolariteController = class AuthServiceDeScolariteController {
     authServiceDeScolariteService;
     enseignantService;
@@ -76,7 +76,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AuthServiceDeScolariteController.prototype, "refresh", null);
 __decorate([
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, common_1.Post)('logOut'),
     (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Déconnexion réussie' }),
@@ -116,7 +116,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)('update-password'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' }),
     (0, swagger_1.ApiResponse)({ status: 201, description: 'Mot de passe mis à jour avec succès' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),

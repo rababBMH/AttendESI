@@ -6,6 +6,7 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagg
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
 import { EnseignantService } from '../auth-prof/auth-prof.service';
+import { SupabaseScolariteGuard } from './auth/scolarite-supabase.guard';
 @Controller('auth-service-de-scolarite')
 export class AuthServiceDeScolariteController {
   constructor(private readonly authServiceDeScolariteService: AuthServiceDeScolariteService, private readonly enseignantService: EnseignantService) {}
@@ -26,7 +27,7 @@ async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
   return await this.authServiceDeScolariteService.refreshToken(refreshTokenDto.refresh_token);
 } 
     ////LOGOUT PROFESSEUR
-      @UseGuards(SupabaseAuthGuard) 
+      @UseGuards(SupabaseScolariteGuard) 
       @Post('logOut')
       @ApiOperation({ summary: 'Déconnexion de l\'utilisateur actuel' })
       @ApiResponse({ status: 200, description: 'Déconnexion réussie' })
@@ -59,7 +60,7 @@ async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
   
   @Post('update-password')
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard) 
+  @UseGuards(SupabaseScolariteGuard) 
   @ApiOperation({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' })
   @ApiResponse({ status: 201, description: 'Mot de passe mis à jour avec succès' })
   @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })

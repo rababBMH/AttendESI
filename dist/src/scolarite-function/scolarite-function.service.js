@@ -49,6 +49,7 @@ const supabase_service_1 = require("../auth-student/auth/supabase/supabase.servi
 const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const supabase_js_1 = require("@supabase/supabase-js");
+const uuid_1 = require("uuid");
 let ScolariteFunctionService = class ScolariteFunctionService {
     prisma;
     supabase;
@@ -355,14 +356,56 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         if (!files || files.length === 0) {
             throw new common_1.BadRequestException('Aucun fichier fourni');
         }
-        return files.map((file) => {
+        const tempDir = './uploads/contact/temp';
+        if (!fs.existsSync(tempDir))
+            fs.mkdirSync(tempDir, { recursive: true });
+        const results = [];
+        for (const file of files) {
+            const buffer = file.buffer;
+            const isJpeg = buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
+            const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
+            const isPdf = buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46;
+            if (!isJpeg && !isPng && !isPdf) {
+                throw new common_1.BadRequestException(`Fichier "${file.originalname}" invalide (PDF/JPG/PNG uniquement)`);
+            }
+            const ext = path.extname(file.originalname).toLowerCase();
+            const filename = `${(0, uuid_1.v4)()}${ext}`;
+            const filePath = path.join(tempDir, filename);
             const originalName = Buffer.from(file.originalname, 'latin1').toString('utf8');
-            return {
-                filename: file.filename,
+            fs.writeFileSync(filePath, buffer);
+            results.push({
+                filename,
                 originalName,
-                url: `/uploads/contact/temp/${file.filename}`,
+                url: `/uploads/contact/temp/${filename}`,
                 size: file.size,
                 mimetype: file.mimetype,
+            });
+        }
+        return results;
+    }
+    async listTempFiles() {
+        const tempDir = './uploads/contact/temp';
+        if (!fs.existsSync(tempDir))
+            return [];
+        const files = fs.readdirSync(tempDir);
+        if (files.length === 0)
+            return [];
+        const mimeMap = {
+            '.jpg': 'image/jpeg',
+            '.jpeg': 'image/jpeg',
+            '.png': 'image/png',
+            '.pdf': 'application/pdf',
+        };
+        return files.map((filename) => {
+            const filePath = path.join(tempDir, filename);
+            const stats = fs.statSync(filePath);
+            const ext = path.extname(filename).toLowerCase();
+            return {
+                filename,
+                originalName: filename,
+                url: `/uploads/contact/temp/${filename}`,
+                size: stats.size,
+                mimetype: mimeMap[ext] ?? 'application/octet-stream',
             };
         });
     }
@@ -377,35 +420,45 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         fs.unlinkSync(filePath);
         return { message: 'Fichier supprimé avec succès' };
     }
-    async createContact(dto, authId) {
+    async clearTempFolder() {
+        const tempDir = './uploads/contact/temp';
+        if (!fs.existsSync(tempDir))
+            return;
+        const files = fs.readdirSync(tempDir);
+        for (const file of files) {
+            fs.unlinkSync(path.join(tempDir, file));
+        }
+    }
+    async sendContact(files, sujet, description, authId) {
         const { senderName, role } = await this.getSenderInfo(authId);
-        const finalFileUrls = [];
-        if (dto.fileUrls && dto.fileUrls.length > 0) {
-            const finalDir = './uploads/contact/final';
-            if (!fs.existsSync(finalDir)) {
-                fs.mkdirSync(finalDir, { recursive: true });
-            }
-            for (const tempUrl of dto.fileUrls) {
-                const filename = path.basename(tempUrl);
-                if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
-                    throw new common_1.BadRequestException(`Nom de fichier invalide : ${filename}`);
+        const finalDir = './uploads/contact/final';
+        if (!fs.existsSync(finalDir))
+            fs.mkdirSync(finalDir, { recursive: true });
+        const fileUrls = [];
+        if (files && files.length > 0) {
+            for (const file of files) {
+                const buffer = file.buffer;
+                const isJpeg = buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
+                const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
+                const isPdf = buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46;
+                if (!isJpeg && !isPng && !isPdf) {
+                    throw new common_1.BadRequestException(`Fichier "${file.originalname}" invalide (PDF/JPG/PNG uniquement)`);
                 }
-                const tempPath = path.join('./uploads/contact/temp', filename);
-                const finalPath = path.join(finalDir, filename);
-                if (fs.existsSync(tempPath)) {
-                    fs.renameSync(tempPath, finalPath);
-                    finalFileUrls.push(`/uploads/contact/final/${filename}`);
-                }
+                const ext = path.extname(file.originalname).toLowerCase();
+                const filename = `${(0, uuid_1.v4)()}${ext}`;
+                const filePath = path.join(finalDir, filename);
+                fs.writeFileSync(filePath, buffer);
+                fileUrls.push(`/uploads/contact/final/${filename}`);
             }
         }
         const contact = await this.prisma.contact_admin.create({
             data: {
-                sujet: dto.sujet,
-                description: dto.description,
+                sujet,
+                description,
                 senderName,
                 authId,
                 role,
-                fileUrls: finalFileUrls,
+                fileUrls,
             },
         });
         return {
@@ -424,31 +477,6 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             };
         }
         throw new common_1.NotFoundException('Utilisateur (ServiceScolarite) introuvable');
-    }
-    async listTempFiles() {
-        const tempDir = './uploads/contact/temp';
-        if (!fs.existsSync(tempDir)) {
-            return [];
-        }
-        const files = fs.readdirSync(tempDir);
-        return files.map((filename) => {
-            const filePath = path.join(tempDir, filename);
-            const stats = fs.statSync(filePath);
-            const ext = path.extname(filename).toLowerCase();
-            const mimeMap = {
-                '.jpg': 'image/jpeg',
-                '.jpeg': 'image/jpeg',
-                '.png': 'image/png',
-                '.pdf': 'application/pdf',
-            };
-            return {
-                filename,
-                originalName: filename,
-                url: `/uploads/contact/temp/${filename}`,
-                size: stats.size,
-                mimetype: mimeMap[ext] ?? 'application/octet-stream',
-            };
-        });
     }
     async getGraphiqueJustification(authId, typeSeance) {
         const niveauxVisibles = await this.getNiveauxVisibles(authId);
@@ -592,7 +620,13 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             throw new common_1.NotFoundException('Justificatif introuvable');
         const etudiant = await this.prisma.etudiant.findFirst({
             where: { auth_id: j.studentAuthId },
-            select: { nom: true, prenom: true, email: true, situation: true },
+            select: {
+                nom: true,
+                prenom: true,
+                email: true,
+                situation: true,
+                maladeCr: true,
+            },
         });
         if (etudiant?.situation && !niveauxVisibles.includes(etudiant.situation)) {
             throw new common_1.NotFoundException('Accès refusé pour ce justificatif');
@@ -605,9 +639,10 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         return {
             id: j.id,
             etudiant: {
-                nom_complet: etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
+                nom_complet: etudiant ? `${etudiant.prenom} ${etudiant.nom}` : 'Inconnu',
                 email: etudiant?.email ?? null,
                 niveau: etudiant?.situation ?? null,
+                maladie_chronique: etudiant?.maladeCr ?? false,
             },
             absence: {
                 modules: nomsModules,
