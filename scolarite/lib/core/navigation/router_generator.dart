@@ -26,15 +26,16 @@ class RouterGenerator {
         path: AppRoutes.mainscreen,
         name: AppRoutes.mainscreen,
         builder: (context, state) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => sl<LogoutCubit>()),
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => sl<LogoutCubit>()),
 
-        BlocProvider(
-          create: (_) => sl<ProfileCubit>()..refreshProfile(),
-        ),
-      ],
-      child: const MainScreen(),
+              BlocProvider(create: (_) => sl<ProfileCubit>()..refreshProfile()),
+            ],
+            child: MainScreen(
+              initialIndex:
+                  int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0,
+            ),
           );
         },
       ),

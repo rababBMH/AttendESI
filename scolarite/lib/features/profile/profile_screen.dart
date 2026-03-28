@@ -100,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
                               /// ROLE
                               Container(
                                 height: 50.h,
-                                width: 350.w,
+                                width: 400.w,
                                 decoration: BoxDecoration(
                                   border: Border.all(
                                     color: const Color(0xff123A7A),

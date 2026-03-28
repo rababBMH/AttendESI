@@ -20,14 +20,21 @@ import 'package:scolarite/features/planning/planning_sceen.dart';
 import 'package:scolarite/features/profile/profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  final int initialIndex;
+  const MainScreen({super.key, this.initialIndex = 0});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int selectedIndex = 0;
+  late int selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedIndex = widget.initialIndex;
+  }
 
   final List<String> menuItems = [
     "Tableau de Bord",
@@ -155,6 +162,7 @@ class _MainScreenState extends State<MainScreen> {
                                     setState(() {
                                       selectedIndex = index;
                                     });
+                                    context.go('/mainScreen?tab=$index');
                                   },
                                   child: Padding(
                                     padding: EdgeInsets.only(left: 10.w),
