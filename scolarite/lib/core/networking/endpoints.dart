@@ -3,5 +3,9 @@ class EndPoints {
   static const login = "/auth-service-de-scolarite/logIn";
   static const refreshtoken = "/auth-service-de-scolarite/refresh";
   static const logout = "/auth-service-de-scolarite/logOut";
+
   static const getProfile = "/scolarite/get-profile/scolarite";
+  
+  static const contactAdmin = "/scolarite/contacter-admin/send";
+  
 }
