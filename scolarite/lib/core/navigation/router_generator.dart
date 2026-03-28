@@ -6,6 +6,7 @@ import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/main_screen.dart';
 import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/login.dart';
+import 'package:scolarite/features/profile/cubit/profile_cubit.dart';
 import 'package:scolarite/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
@@ -25,9 +26,15 @@ class RouterGenerator {
         path: AppRoutes.mainscreen,
         name: AppRoutes.mainscreen,
         builder: (context, state) {
-          return BlocProvider(
-            create: (context) => sl<LogoutCubit>(),
-            child: const MainScreen(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<LogoutCubit>()),
+
+        BlocProvider(
+          create: (_) => sl<ProfileCubit>()..refreshProfile(),
+        ),
+      ],
+      child: const MainScreen(),
           );
         },
       ),

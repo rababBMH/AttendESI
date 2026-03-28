@@ -52,6 +52,7 @@ dependencies:
   file_picker: ^8.0.2
   dotted_border: ^2.1.0
   url_launcher: ^6.3.2
+  shimmer_effect: ^1.0.4
 
 dev_dependencies:
   flutter_test:

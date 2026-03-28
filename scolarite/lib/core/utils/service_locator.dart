@@ -7,6 +7,8 @@ import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/repo/auth_api.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/repo/logout_api.dart';
+import 'package:scolarite/features/profile/cubit/profile_cubit.dart';
+import 'package:scolarite/features/profile/repo/profile_api.dart';
 
 GetIt sl = GetIt.instance;
 
@@ -19,5 +21,9 @@ void setupServiceLocator() {
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
 
   sl.registerLazySingleton<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
-   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
+  sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
+
+  
+  sl.registerLazySingleton<ProfileApi>(() => ProfileApi(sl<DioHelper>()));
+  sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl()));
 }

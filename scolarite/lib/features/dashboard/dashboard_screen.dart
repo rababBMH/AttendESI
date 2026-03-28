@@ -1,12 +1,18 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/dashboard/widgets/bar_chart.dart';
 import 'package:scolarite/features/dashboard/widgets/dashboard_card.dart';
 import 'package:scolarite/features/dashboard/widgets/pie_chart.dart';
+import 'package:scolarite/features/profile/cubit/profile_cubit.dart';
+import 'package:scolarite/features/profile/cubit/profile_state.dart';
+import 'package:shimmer_effect/shimmer_effect.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -16,10 +22,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  // Informations utilisateur
-  String firstName = "Djamel";
-  String lastName = "Bensaber";
-
   // Dashboard Cards
   String valueAbsence = "24";
   String subtitleAbsence = "↑ 12% vs hier";
@@ -50,6 +52,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+  
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
@@ -73,44 +81,77 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
 
-                    /// Nom + Avatar
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.all(20.sp),
-                          child: Text(
-                            '$firstName $lastName',
-                            style: AppStyles.blueDBw800,
-                          ),
-                        ),
-                        WidthSpace(4),
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 2,
-                                offset: Offset(1, 3),
-                              ),
-                            ],
-                          ),
-                          child: CircleAvatar(
-                            radius: 35.r,
-                            backgroundColor: const Color(0xFFDDE6F5),
-                            child: ClipOval(
-                              child: Image.asset(
-                                Images.profile,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                   // Nom + Avatar avec BlocConsumer
+BlocConsumer<ProfileCubit, ProfileState>(
+  listener: (context, state) {
+    if (state is ProfileErrorState) {
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: state.error,
+        type: AnimatedSnackBarType.error,
+      );
+    }
+  },
+  builder: (context, state) {
+    final isLoading = state is ProfileLoadingState;
+    final profile = state is ProfileSuccessState ? state.profile : null;
+
+    return Row(
+      children: [
+        // Nom complet
+        isLoading
+            ? Container(
+                width: 160.w,
+                height: 30.h,
+                child: ShimmerEffect(
+                  baseColor: Colors.grey[300]!,
+                  highlightColor: Colors.grey[350]!,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(8.r),
                     ),
+                  ),
+                ),
+              )
+            : Text(
+                profile?.nom_complet ?? "Utilisateur",
+                style: AppStyles.blueDBw800,
+              ),
+
+        WidthSpace(8),
+
+        // Avatar avec shimmer
+        isLoading
+            ? ShimmerEffect(
+                baseColor: Colors.grey[300]!,
+                highlightColor: Colors.grey[350]!,
+                child: Container(
+                  width: 70.r,
+                  height: 70.r,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              )
+            : CircleAvatar(
+                radius: 35.r,
+                backgroundColor: const Color(0xFFDDE6F5),
+                child: ClipOval(
+                  child: Image.asset(
+                    Images.profile,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+      ],
+    );
+  },
+),
                   ],
                 ),
+
                 HeightSpace(60),
 
                 /// DASHBOARD CARDS
@@ -125,6 +166,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     subtitleTaux: subtitleTaux,
                   ),
                 ),
+
                 HeightSpace(60),
 
                 /// GRAPHS
