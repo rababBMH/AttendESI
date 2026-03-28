@@ -124,8 +124,18 @@ async getScolariteProfile(@Req() req) {
     return this.scolariteFunctionService.deleteTempFile(filename);
   }
 
-  
-  // ─── 4. ✅ TOUT EN UN — Upload + Create (recommandé) ──────────
+  // ─── 4. Créer contact (temp → final + vider temp) ─────────────
+  @Post('contacter-admin/create')
+  @UseGuards(SupabaseScolariteGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Envoyer via URLs temp (déplace temp → final, vide le dossier temp)" })
+  async createContact(@Body() dto: CreateContactAdminScolariteDto, @Req() req) {
+    const result = await this.scolariteFunctionService.createContact(dto, req.user.id);
+    await this.scolariteFunctionService.clearTempFolder();
+    return result;
+  }
+
+  // ─── 5. ✅ TOUT EN UN — Upload + Create (recommandé) ──────────
   @Post('contacter-admin/send')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()

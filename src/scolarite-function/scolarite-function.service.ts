@@ -540,11 +540,63 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
     }
   }
 
+   // ─── 5. Créer contact (temp → final + BDD) ────────────────────
+  async createContact(
+    dto: CreateContactAdminScolariteDto,
+    authId: string,
+  ): Promise<any> {
+    const { senderName, role } = await this.getSenderInfo(authId);
+
+    const finalDir      = './uploads/contact/final';
+    const finalFileUrls: string[] = [];
+
+    if (!fs.existsSync(finalDir)) fs.mkdirSync(finalDir, { recursive: true });
+
+    if (dto.fileUrls && dto.fileUrls.length > 0) {
+      for (const tempUrl of dto.fileUrls) {
+        const filename = path.basename(tempUrl);
+
+        // Sécurité path traversal
+        if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+          throw new BadRequestException(`Nom de fichier invalide : ${filename}`);
+        }
+
+        const tempPath  = path.join('./uploads/contact/temp', filename);
+        const finalPath = path.join(finalDir, filename);
+
+        if (fs.existsSync(tempPath)) {
+          fs.renameSync(tempPath, finalPath);
+          finalFileUrls.push(`/uploads/contact/final/${filename}`);
+        }
+        // Si déjà dans /final (venant de /send), garder l'URL telle quelle
+        else if (tempUrl.includes('/final/')) {
+          finalFileUrls.push(tempUrl);
+        }
+      }
+    }
+
+    const contact = await this.prisma.contact_admin.create({
+      data: {
+        sujet:       dto.sujet,
+        description: dto.description,
+        senderName,
+        authId,
+        role,
+        fileUrls:    finalFileUrls,
+      },
+    });
+
+    return {
+      message: "Message envoyé avec succès à l'admin",
+      contact,
+    };
+  }
+
   // ════════════════════════════════════════════════════════════════
   //  CONTACTER ADMIN
   // ════════════════════════════════════════════════════════════════
 
-  // ─── 5. Envoyer en une seule requête (upload + create) ────────
+  // ─── 6. Envoyer en une seule requête (upload + create) ────────
   async sendContact(
     files: Express.Multer.File[],
     sujet: string,

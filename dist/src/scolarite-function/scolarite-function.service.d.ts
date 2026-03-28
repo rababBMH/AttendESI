@@ -1,3 +1,4 @@
+import { CreateContactAdminScolariteDto } from './dto/create-scolarite-function.dto';
 import { FilterPlanningDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
@@ -72,6 +73,7 @@ export declare class ScolariteFunctionService {
         message: string;
     }>;
     clearTempFolder(): Promise<void>;
+    createContact(dto: CreateContactAdminScolariteDto, authId: string): Promise<any>;
     sendContact(files: Express.Multer.File[], sujet: string, description: string, authId: string): Promise<any>;
     private getSenderInfo;
     getGraphiqueJustification(authId: string, typeSeance?: string): Promise<{

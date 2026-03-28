@@ -450,6 +450,44 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             fs.unlinkSync(path.join(tempDir, file));
         }
     }
+    async createContact(dto, authId) {
+        const { senderName, role } = await this.getSenderInfo(authId);
+        const finalDir = './uploads/contact/final';
+        const finalFileUrls = [];
+        if (!fs.existsSync(finalDir))
+            fs.mkdirSync(finalDir, { recursive: true });
+        if (dto.fileUrls && dto.fileUrls.length > 0) {
+            for (const tempUrl of dto.fileUrls) {
+                const filename = path.basename(tempUrl);
+                if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+                    throw new common_1.BadRequestException(`Nom de fichier invalide : ${filename}`);
+                }
+                const tempPath = path.join('./uploads/contact/temp', filename);
+                const finalPath = path.join(finalDir, filename);
+                if (fs.existsSync(tempPath)) {
+                    fs.renameSync(tempPath, finalPath);
+                    finalFileUrls.push(`/uploads/contact/final/${filename}`);
+                }
+                else if (tempUrl.includes('/final/')) {
+                    finalFileUrls.push(tempUrl);
+                }
+            }
+        }
+        const contact = await this.prisma.contact_admin.create({
+            data: {
+                sujet: dto.sujet,
+                description: dto.description,
+                senderName,
+                authId,
+                role,
+                fileUrls: finalFileUrls,
+            },
+        });
+        return {
+            message: "Message envoyé avec succès à l'admin",
+            contact,
+        };
+    }
     async sendContact(files, sujet, description, authId) {
         const { senderName, role } = await this.getSenderInfo(authId);
         const finalDir = './uploads/contact/final';

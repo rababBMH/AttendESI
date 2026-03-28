@@ -48,6 +48,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ScolariteFunctionController = void 0;
 const common_1 = require("@nestjs/common");
 const scolarite_function_service_1 = require("./scolarite-function.service");
+const create_scolarite_function_dto_1 = require("./dto/create-scolarite-function.dto");
 const update_scolarite_function_dto_1 = require("./dto/update-scolarite-function.dto");
 const swagger_1 = require("@nestjs/swagger");
 const scolarite_supabase_guard_1 = require("../auth-service_de_scolarite/auth/scolarite-supabase.guard");
@@ -95,6 +96,11 @@ let ScolariteFunctionController = class ScolariteFunctionController {
     }
     async deleteTempFile(filename) {
         return this.scolariteFunctionService.deleteTempFile(filename);
+    }
+    async createContact(dto, req) {
+        const result = await this.scolariteFunctionService.createContact(dto, req.user.id);
+        await this.scolariteFunctionService.clearTempFolder();
+        return result;
     }
     async sendContact(files, sujet, description, req) {
         if (!sujet || !description) {
@@ -212,6 +218,17 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "deleteTempFile", null);
+__decorate([
+    (0, common_1.Post)('contacter-admin/create'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: "Envoyer via URLs temp (déplace temp → final, vide le dossier temp)" }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_scolarite_function_dto_1.CreateContactAdminScolariteDto, Object]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "createContact", null);
 __decorate([
     (0, common_1.Post)('contacter-admin/send'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
