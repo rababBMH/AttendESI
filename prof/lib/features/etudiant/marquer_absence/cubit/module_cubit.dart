@@ -1,0 +1,27 @@
+import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:prof/features/etudiant/marquer_absence/cubit/module_state.dart';
+
+import 'package:prof/features/etudiant/marquer_absence/repo/marquer_absence_api.dart';
+
+class ModuleCubit extends Cubit<ModuleState> {
+  final MarquerAbsenceApi repo;
+  ModuleCubit(this.repo) : super(Moduleinitailstate());
+  Future<void> getmodule({
+    required String specialite,
+    required String niveau,
+    required String groupe,
+  }) async {
+    emit(ModuleLoading());
+    final Either<String, List<String>> res = await repo.fetchModule(
+      niveau: niveau,
+      specialite: specialite,
+      groupe: groupe,
+    );
+    res.fold(
+      (left) => emit(ModuleError(left)),
+      (right) => emit(ModuleLoaded(right)),
+    );
+  }
+}

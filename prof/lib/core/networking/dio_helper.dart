@@ -183,10 +183,14 @@ class DioHelper {
   }
 
   // ------------------- GET WITH TOKEN -------------------
-  Future<Response> getrequest({required String endpoints}) async {
+  Future<Response> getrequest({
+    required String endpoints,
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
       return await dio!.get(
         endpoints,
+        queryParameters: queryParameters,
         options: Options(
           headers: {
             'Content-Type': 'application/json',

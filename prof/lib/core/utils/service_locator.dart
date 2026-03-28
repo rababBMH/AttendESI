@@ -8,6 +8,12 @@ import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
 import 'package:prof/features/auth/login/repo/auth_api.dart';
 import 'package:prof/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:prof/features/auth/otp/repo/otp_api.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/groupe_cubit.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/module_cubit.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/niveau_cubit.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/specialite_cubit.dart';
+
+import 'package:prof/features/etudiant/marquer_absence/repo/marquer_absence_api.dart';
 import 'package:prof/features/home/cubit/profile_cubit.dart';
 import 'package:prof/features/home/repo/home_repo.dart';
 import 'package:prof/features/notifications/cubit/notification_cubit.dart';
@@ -29,6 +35,9 @@ Future<void> setupServiceLocator() async {
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
   sl.registerLazySingleton<HomeRepo>(() => HomeRepo(sl<DioHelper>()));
+  sl.registerLazySingleton<MarquerAbsenceApi>(
+    () => MarquerAbsenceApi(sl<DioHelper>()),
+  );
 
   sl.registerLazySingleton<ChangePasswordApi>(
     () => ChangePasswordApi(sl<DioHelper>()),
@@ -38,10 +47,12 @@ Future<void> setupServiceLocator() async {
   sl.registerLazySingleton<NotificationRepo>(
     () => NotificationRepo(sl<DioHelper>()),
   );
-
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
+  sl.registerFactory<NiveauCubit>(() => NiveauCubit(sl()));
+  sl.registerFactory<SpecialiteCubit>(() => SpecialiteCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
-
+  sl.registerFactory<ModuleCubit>(() => ModuleCubit(sl()));
+  sl.registerFactory<GroupeCubit>(() => GroupeCubit(sl()));
   sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
   sl.registerFactory<ContactAdminCubit>(() => ContactAdminCubit(sl()));
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));

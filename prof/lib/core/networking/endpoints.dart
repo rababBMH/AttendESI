@@ -10,6 +10,9 @@ class EndPoints {
   static const getProfile = "/get-profile/profileProf";
   static const logout = "/auth-prof/logOut";
   static const niveau = "/absence/niveaux";
+  static const specialite = "/absence/specialites";
+  static const module = "  /absence/matieres";
+  static const groupe = "/absence/groupes";
   static const notification = "/notifications/my-inbox";
   static const stats = "/get-profile/dashboard/prof-stats";
   // static String mySchedule = "/emploi/my-schedule";

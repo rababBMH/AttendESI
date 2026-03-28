@@ -8,8 +8,11 @@ import 'package:prof/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:prof/features/auth/otp/forget_password.dart';
 import 'package:prof/features/auth/otp/otp_code.dart';
 import 'package:prof/features/auth/otp/reset_password.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/groupe_cubit.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/module_cubit.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/niveau_cubit.dart';
+import 'package:prof/features/etudiant/marquer_absence/cubit/specialite_cubit.dart';
 import 'package:prof/features/etudiant/marquer_absence/liste_etudiant.dart';
-
 import 'package:prof/features/etudiant/marquer_absence/marquer_absence1.dart';
 import 'package:prof/features/etudiant/marquer_absence/marquer_absence2.dart';
 import 'package:prof/features/etudiant/marquer_absence/marquer_absence3.dart';
@@ -112,18 +115,46 @@ class RouterGenerator {
       GoRoute(
         path: AppRoutes.marquerabsence1,
         name: AppRoutes.marquerabsence1,
-        builder: (context, state) => MarquerAbsence1(),
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => sl<NiveauCubit>()),
+            BlocProvider(create: (context) => sl<SpecialiteCubit>()),
+          ],
+          child: MarquerAbsence1(),
+        ),
       ),
+
       GoRoute(
-        path: AppRoutes.marquerabsence2,
         name: AppRoutes.marquerabsence2,
-        builder: (context, state) => MarquerAbsence2(),
+        path: AppRoutes.marquerabsence2,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return BlocProvider(
+            create: (context) => sl<GroupeCubit>(),
+
+            child: MarquerAbsence2(
+              niveau: extra['niveau'],
+              specialite: extra['specialite'],
+            ),
+          );
+        },
       ),
       GoRoute(
-        path: AppRoutes.marquerabsence3,
         name: AppRoutes.marquerabsence3,
-        builder: (context, state) => MarquerAbsence3(),
+        path: AppRoutes.marquerabsence3,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return BlocProvider(
+            create: (context) => sl<ModuleCubit>(),
+            child: MarquerAbsence3(
+              niveau: extra['niveau'],
+              specialite: extra['specialite'],
+              groupe: extra['groupe'],
+            ),
+          );
+        },
       ),
+
       GoRoute(
         path: AppRoutes.listeetudiant,
         name: AppRoutes.listeetudiant,
