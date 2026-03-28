@@ -1,4 +1,3 @@
-import { CreateContactAdminScolariteDto } from './dto/create-scolarite-function.dto';
 import { FilterPlanningDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
@@ -67,12 +66,13 @@ export declare class ScolariteFunctionService {
         cycle_responsable: string;
     }>;
     uploadTempFiles(files: Express.Multer.File[]): Promise<UploadedFileInfo[]>;
+    listTempFiles(): Promise<UploadedFileInfo[]>;
     deleteTempFile(filename: string): Promise<{
         message: string;
     }>;
-    createContact(dto: CreateContactAdminScolariteDto, authId: string): Promise<any>;
+    clearTempFolder(): Promise<void>;
+    sendContact(files: Express.Multer.File[], sujet: string, description: string, authId: string): Promise<any>;
     private getSenderInfo;
-    listTempFiles(): Promise<UploadedFileInfo[]>;
     getGraphiqueJustification(authId: string, typeSeance?: string): Promise<{
         type_seance_filtre: string;
         types_disponibles: string[];
@@ -116,6 +116,7 @@ export declare class ScolariteFunctionService {
             nom_complet: string;
             email: string;
             niveau: string;
+            maladie_chronique: boolean;
         };
         absence: {
             modules: string[];

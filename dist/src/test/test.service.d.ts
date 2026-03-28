@@ -5,10 +5,10 @@ export declare class TestService {
     constructor(prisma: PrismaService);
     private cleanTopic;
     create(createTestDto: CreateTestDto, profAuthId: string): Promise<{
+        type: string;
         id: number;
         groupe: number[];
         specialite: string | null;
-        type: string;
         createdAt: Date;
         matiereId: number;
         date: Date;
@@ -48,10 +48,10 @@ export declare class TestService {
         maladeCr: boolean;
     }[]>;
     createRemplacement(dto: any, profAuthId: string): Promise<{
+        type: string;
         id: number;
         groupe: number[];
         specialite: string | null;
-        type: string;
         createdAt: Date;
         matiereId: number;
         date: Date;

@@ -7,6 +7,7 @@ import { UploadedFileInfo } from '../common/interfaces/uploaded-file.interface';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class ScolariteFunctionService {
@@ -388,131 +389,64 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
   };
 }
 
-// ─── 1. Upload temporaire (un ou plusieurs fichiers) ──────────────────────
-  async uploadTempFiles(
-    files: Express.Multer.File[],
-  ): Promise<UploadedFileInfo[]> {
+// ════════════════════════════════════════════════════════════════
+  //  UPLOAD / FICHIERS TEMPORAIRES
+  // ════════════════════════════════════════════════════════════════
+
+  // ─── 1. Upload temporaire ─────────────────────────────────────
+  async uploadTempFiles(files: Express.Multer.File[]): Promise<UploadedFileInfo[]> {
     if (!files || files.length === 0) {
       throw new BadRequestException('Aucun fichier fourni');
     }
- 
-    return files.map((file) => {
-      // Corriger l'encodage du nom original (latin1 → utf8 via Multer)
-      const originalName = Buffer.from(file.originalname, 'latin1').toString(
-        'utf8',
-      );
-      return {
-        filename: file.filename,         // nom UUID sur le disque
-        originalName,                    // nom affiché à l'utilisateur
-        url: `/uploads/contact/temp/${file.filename}`,
+
+    const tempDir = './uploads/contact/temp';
+    if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
+
+    const results: UploadedFileInfo[] = [];
+
+    for (const file of files) {
+      const buffer = file.buffer;
+
+      // ─── Magic bytes ───────────────────────────────────────────
+      const isJpeg = buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
+      const isPng  = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
+      const isPdf  = buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46;
+
+      if (!isJpeg && !isPng && !isPdf) {
+        throw new BadRequestException(
+          `Fichier "${file.originalname}" invalide (PDF/JPG/PNG uniquement)`,
+        );
+      }
+
+      // ─── Écrire sur disque ─────────────────────────────────────
+      const ext          = path.extname(file.originalname).toLowerCase();
+      const filename     = `${uuidv4()}${ext}`;
+      const filePath     = path.join(tempDir, filename);
+      const originalName = Buffer.from(file.originalname, 'latin1').toString('utf8');
+
+      fs.writeFileSync(filePath, buffer);
+
+      results.push({
+        filename,
+        originalName,
+        url: `/uploads/contact/temp/${filename}`,
         size: file.size,
         mimetype: file.mimetype,
-      };
-    });
-  }
- 
-  // ─── 2. Supprimer un fichier temporaire (avant envoi) ─────────────────────
-  async deleteTempFile(filename: string): Promise<{ message: string }> {
-    // Sécurité : interdire path traversal
-    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
-      throw new BadRequestException('Nom de fichier invalide');
+      });
     }
- 
-    const filePath = path.join('./uploads/contact/temp', filename);
- 
-    if (!fs.existsSync(filePath)) {
-      throw new NotFoundException('Fichier temporaire introuvable');
-    }
- 
-    fs.unlinkSync(filePath);
-    return { message: 'Fichier supprimé avec succès' };
-  }
- 
-  // ─── 3. Créer le contact (déplacer temp → final + sauvegarder en BDD) ─────
-  async createContact(
-    dto: CreateContactAdminScolariteDto,
-    authId: string,
-  ): Promise<any> {
-    const { senderName, role } = await this.getSenderInfo(authId);
- 
-    const finalFileUrls: string[] = [];
- 
-    if (dto.fileUrls && dto.fileUrls.length > 0) {
-      const finalDir = './uploads/contact/final';
- 
-      // Créer le dossier final s'il n'existe pas
-      if (!fs.existsSync(finalDir)) {
-        fs.mkdirSync(finalDir, { recursive: true });
-      }
- 
-      for (const tempUrl of dto.fileUrls) {
-        const filename = path.basename(tempUrl);
- 
-        // Sécurité
-        if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
-          throw new BadRequestException(`Nom de fichier invalide : ${filename}`);
-        }
- 
-        const tempPath = path.join('./uploads/contact/temp', filename);
-        const finalPath = path.join(finalDir, filename);
- 
-        if (fs.existsSync(tempPath)) {
-          fs.renameSync(tempPath, finalPath);
-          finalFileUrls.push(`/uploads/contact/final/${filename}`);
-        }
-        // Si le fichier temp n'existe plus (déjà déplacé ou supprimé), on l'ignore
-      }
-    }
- 
-    const contact = await this.prisma.contact_admin.create({
-      data: {
-        sujet: dto.sujet,
-        description: dto.description,
-        senderName,
-        authId,
-        role,
-        fileUrls: finalFileUrls,
-      },
-    });
- 
-    return {
-      message: "Message envoyé avec succès à l'admin",
-      contact,
-    };
-  }
- // ─── Helper : récupérer nom + rôle de l'expéditeur ────────────────────────
-  private async getSenderInfo(authId: string) {
-    const scolarite = await this.prisma.serviceScolarite.findFirst({
-      where: { auth_id: authId },
-    });
- 
-    if (scolarite) {
-      return {
-        senderName: `${scolarite.prenom} ${scolarite.nom}`,
-        role: scolarite.role,
-      };
-    }
- 
-    throw new NotFoundException('Utilisateur (ServiceScolarite) introuvable');
+
+    return results;
   }
 
-// ─── 4. Lister les fichiers temporaires ───────────────────────────────────
-async listTempFiles(): Promise<UploadedFileInfo[]> {
-  const tempDir = './uploads/contact/temp';
+  // ─── 2. Lister les fichiers temporaires ───────────────────────
+  async listTempFiles(): Promise<UploadedFileInfo[]> {
+    const tempDir = './uploads/contact/temp';
 
-  // Si le dossier n'existe pas encore, retourner liste vide
-  if (!fs.existsSync(tempDir)) {
-    return [];
-  }
+    if (!fs.existsSync(tempDir)) return [];
 
-  const files = fs.readdirSync(tempDir);
+    const files = fs.readdirSync(tempDir);
+    if (files.length === 0) return [];
 
-  return files.map((filename) => {
-    const filePath = path.join(tempDir, filename);
-    const stats = fs.statSync(filePath);
-    const ext = path.extname(filename).toLowerCase();
-
-    // Deviner le mimetype depuis l'extension
     const mimeMap: Record<string, string> = {
       '.jpg':  'image/jpeg',
       '.jpeg': 'image/jpeg',
@@ -520,15 +454,129 @@ async listTempFiles(): Promise<UploadedFileInfo[]> {
       '.pdf':  'application/pdf',
     };
 
+    return files.map((filename) => {
+      const filePath = path.join(tempDir, filename);
+      const stats    = fs.statSync(filePath);
+      const ext      = path.extname(filename).toLowerCase();
+
+      return {
+        filename,
+        originalName: filename,
+        url: `/uploads/contact/temp/${filename}`,
+        size: stats.size,
+        mimetype: mimeMap[ext] ?? 'application/octet-stream',
+      };
+    });
+  }
+
+  // ─── 3. Supprimer un fichier temporaire ───────────────────────
+  async deleteTempFile(filename: string): Promise<{ message: string }> {
+    if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      throw new BadRequestException('Nom de fichier invalide');
+    }
+
+    const filePath = path.join('./uploads/contact/temp', filename);
+
+    if (!fs.existsSync(filePath)) {
+      throw new NotFoundException('Fichier temporaire introuvable');
+    }
+
+    fs.unlinkSync(filePath);
+    return { message: 'Fichier supprimé avec succès' };
+  }
+
+  // ─── 4. Vider le dossier temp ─────────────────────────────────
+  async clearTempFolder(): Promise<void> {
+    const tempDir = './uploads/contact/temp';
+    if (!fs.existsSync(tempDir)) return;
+
+    const files = fs.readdirSync(tempDir);
+    for (const file of files) {
+      fs.unlinkSync(path.join(tempDir, file));
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  CONTACTER ADMIN
+  // ════════════════════════════════════════════════════════════════
+
+  // ─── 5. Envoyer en une seule requête (upload + create) ────────
+  async sendContact(
+    files: Express.Multer.File[],
+    sujet: string,
+    description: string,
+    authId: string,
+  ): Promise<any> {
+    const { senderName, role } = await this.getSenderInfo(authId);
+
+    const finalDir = './uploads/contact/final';
+    if (!fs.existsSync(finalDir)) fs.mkdirSync(finalDir, { recursive: true });
+
+    const fileUrls: string[] = [];
+
+    // ─── Traiter chaque fichier ────────────────────────────────
+    if (files && files.length > 0) {
+      for (const file of files) {
+        const buffer = file.buffer;
+
+        // Magic bytes
+        const isJpeg = buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
+        const isPng  = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
+        const isPdf  = buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46;
+
+        if (!isJpeg && !isPng && !isPdf) {
+          throw new BadRequestException(
+            `Fichier "${file.originalname}" invalide (PDF/JPG/PNG uniquement)`,
+          );
+        }
+
+        // ✅ Écrire directement dans /final
+        const ext      = path.extname(file.originalname).toLowerCase();
+        const filename = `${uuidv4()}${ext}`;
+        const filePath = path.join(finalDir, filename);
+
+        fs.writeFileSync(filePath, buffer);
+        fileUrls.push(`/uploads/contact/final/${filename}`);
+      }
+    }
+
+    // ─── Sauvegarder en BDD ────────────────────────────────────
+    const contact = await this.prisma.contact_admin.create({
+      data: {
+        sujet,
+        description,
+        senderName,
+        authId,
+        role,
+        fileUrls,
+      },
+    });
+
     return {
-      filename,
-      originalName: filename,           // nom UUID (on n'a plus le nom original)
-      url: `/uploads/contact/temp/${filename}`,
-      size: stats.size,
-      mimetype: mimeMap[ext] ?? 'application/octet-stream',
+      message: "Message envoyé avec succès à l'admin",
+      contact,
     };
-  });
-}
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  HELPER
+  // ════════════════════════════════════════════════════════════════
+
+  private async getSenderInfo(authId: string): Promise<{ senderName: string; role: string }> {
+    const scolarite = await this.prisma.serviceScolarite.findFirst({
+      where: { auth_id: authId },
+    });
+
+    if (scolarite) {
+      return {
+        senderName: `${scolarite.prenom} ${scolarite.nom}`,
+        role: scolarite.role,
+      };
+    }
+
+    throw new NotFoundException('Utilisateur (ServiceScolarite) introuvable');
+  }
+
   // ─── Graphique cercle ─────────────────────────────────────────────────────
 
 async getGraphiqueJustification(authId: string, typeSeance?: string) {
@@ -696,14 +744,19 @@ async getJustificatifDetails(authId: string, id: number) {
 
   const etudiant = await this.prisma.etudiant.findFirst({
     where: { auth_id: j.studentAuthId },
-    select: { nom: true, prenom: true, email: true, situation: true },
+    select: {
+      nom:       true,
+      prenom:    true,
+      email:     true,
+      situation: true,
+      maladeCr:  true,  // ✅ ajouté
+    },
   });
 
   if (etudiant?.situation && !niveauxVisibles.includes(etudiant.situation)) {
     throw new NotFoundException('Accès refusé pour ce justificatif');
   }
 
-  // ✅ Récupérer noms des matières
   const matieres = await this.prisma.matiere.findMany({
     where: { id: { in: j.matiereIds } },
     select: { id: true, nom_matiere: true },
@@ -713,15 +766,16 @@ async getJustificatifDetails(authId: string, id: number) {
   return {
     id: j.id,
     etudiant: {
-      nom_complet: etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
-      email:       etudiant?.email ?? null,
-      niveau:      etudiant?.situation ?? null,
+      nom_complet:      etudiant ? `${etudiant.prenom} ${etudiant.nom}` : 'Inconnu',
+      email:            etudiant?.email     ?? null,
+      niveau:           etudiant?.situation ?? null,
+      maladie_chronique: etudiant?.maladeCr ?? false,  // ✅ ajouté : true | false
     },
     absence: {
-      modules:            nomsModules,           // ✅ tableau de noms
+      modules:            nomsModules,
       type:               j.typeJustification,
-      date_absence_debut: j.dateAbsenceDebut,    // ✅ corrigé
-      date_absence_fin:   j.dateAbsenceFin,      // ✅ corrigé
+      date_absence_debut: j.dateAbsenceDebut,
+      date_absence_fin:   j.dateAbsenceFin,
       date_soumission:    j.createdAt,
     },
     description:  j.raison,

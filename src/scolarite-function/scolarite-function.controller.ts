@@ -13,69 +13,31 @@ import * as path from 'path';
 import { diskStorage } from 'multer';
 import * as fileType from 'file-type'; // npm install file-type
 import { v4 as uuidv4 } from 'uuid';
+import * as multer from 'multer';
 
-// ─── Configuration Multer ──────────────────────────────────────────────────────
-const multerConfig = diskStorage({
-  destination: './uploads/contact/temp',
-  filename: (req, file, cb) => {
-    const uniqueName = `${uuidv4()}${path.extname(file.originalname).toLowerCase()}`;
-    cb(null, uniqueName);
-  },
-});
+// ─── Multer memoryStorage (vérification magic bytes avant écriture) ────────────
+const multerMemoryConfig = {
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 Mo max
+  fileFilter: (req: any, file: Express.Multer.File, cb: any) => {
+    const allowedExts  = ['.jpg', '.jpeg', '.png', '.pdf'];
+    const allowedMimes = [
+      'image/jpeg', 'image/jpg', 'image/png',
+      'application/pdf', 'application/octet-stream',
+    ];
+    const ext = path.extname(file.originalname).toLowerCase();
 
-
-
-const fileFilter = async (req: any, file: Express.Multer.File, cb: any) => {
-  
-  // ─── 1. Extensions autorisées ──────────────────────────────────────────
-  const allowedExts = ['.jpg', '.jpeg', '.png', '.pdf'];
-  const ext = path.extname(file.originalname).toLowerCase();
-
-  if (!allowedExts.includes(ext)) {
-    return cb(
-      new BadRequestException('Extension non autorisée (PDF, JPG, PNG uniquement)'),
-      false,
-    );
-  }
-
-  // ─── 2. MIME types autorisés (envoyé par le client) ───────────────────
-  const allowedMimes = [
-    'image/jpeg',
-    'image/jpg',
-    'image/png',
-    'application/pdf',
-    'application/octet-stream', // fallback PDF mal typés
-  ];
-
-  if (!allowedMimes.includes(file.mimetype)) {
-    return cb(
-      new BadRequestException('Type MIME non autorisé (PDF, JPG, PNG uniquement)'),
-      false,
-    );
-  }
-
-  // ─── 3. Vérification du Magic Number (contenu réel du fichier) ────────
-  // Lit les premiers octets pour détecter le vrai type du fichier
-  const chunks: Buffer[] = [];
-  
-  file.stream.on('data', (chunk: Buffer) => chunks.push(chunk));
-  file.stream.once('data', async (chunk: Buffer) => {
-    const detected = await fileType.fromBuffer(chunk);
-
-    const allowedRealTypes = ['image/jpeg', 'image/png', 'application/pdf'];
-
-    if (!detected || !allowedRealTypes.includes(detected.mime)) {
-      return cb(
-        new BadRequestException(
-          `Fichier invalide : le contenu réel est "${detected?.mime ?? 'inconnu'}", attendu PDF/JPG/PNG`,
-        ),
-        false,
-      );
+    if (!allowedExts.includes(ext)) {
+      return cb(new BadRequestException(`Extension "${ext}" non autorisée (PDF, JPG, PNG uniquement)`), false);
+    }
+    if (!allowedMimes.includes(file.mimetype)) {
+      return cb(new BadRequestException(`Type MIME "${file.mimetype}" non autorisé`), false);
     }
 
     cb(null, true);
-  });
+  },
 };
+
 @ApiTags('Scolarité-function')      
 @Controller()
 export class ScolariteFunctionController {
@@ -115,36 +77,43 @@ async getScolariteProfile(@Req() req) {
   // Sélection multiple : le frontend envoie tous les fichiers d'un coup
   // ou peut appeler cet endpoint plusieurs fois (un fichier à la fois).
   // Retourne la liste des infos de chaque fichier uploadé.
+  // ════════════════════════════════════════════════════════════════
+  //  CONTACTER ADMIN
+  // ════════════════════════════════════════════════════════════════
+
+  // ─── 1. Upload temporaire ──────────────────────────────────────
   @Post('contacter-admin/scolarite/upload')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Upload temporaire de fichiers (PDF, JPG, PNG — max 5 Mo / fichier, max 5 fichiers)',
-  })
+  @ApiOperation({ summary: 'Upload temporaire (PDF/JPG/PNG — max 5 Mo, max 5 fichiers)' })
   @ApiConsumes('multipart/form-data')
-  @UseInterceptors(
-    FilesInterceptor('files', 5, {        // 'files' = nom du champ FormData
-      storage: multerConfig,
-      fileFilter,
-      limits: { fileSize: 5 * 1024 * 1024 },
-    }),
-  )
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        files: {
+          type: 'array',
+          items: { type: 'string', format: 'binary' },
+        },
+      },
+    },
+  })
+  @UseInterceptors(FilesInterceptor('files', 5, multerMemoryConfig))
   async uploadFiles(@UploadedFiles() files: Express.Multer.File[]) {
     return this.scolariteFunctionService.uploadTempFiles(files);
   }
-  // ─── GET /contacter-admin/scolarite/upload ────────────────────────────────
-// ⚠️ DOIT être AVANT le DELETE /:filename pour ne pas être capturé
-@Get('contacter-admin/scolarite/upload')
-@UseGuards(SupabaseScolariteGuard)
-@ApiBearerAuth()
-@ApiOperation({ summary: 'Lister les fichiers temporaires en attente' })
-async listTempFiles() {
-  return this.scolariteFunctionService.listTempFiles();
-}
- 
-  // ─── DELETE /Contacter-Admin/scolarite/upload/:filename ───────────────────
-  // ⚠️ DOIT être AVANT le DELETE /:id pour ne pas être capturé par lui
-  // Appelé quand l'utilisateur clique ✕ sur un fichier avant envoi
+
+  // ─── 2. Lister fichiers temporaires ───────────────────────────
+  // ⚠️ AVANT le DELETE /:filename
+  @Get('contacter-admin/scolarite/upload')
+  @UseGuards(SupabaseScolariteGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Lister les fichiers temporaires en attente' })
+  async listTempFiles() {
+    return this.scolariteFunctionService.listTempFiles();
+  }
+
+  // ─── 3. Supprimer un fichier temporaire ───────────────────────
   @Delete('contacter-admin/scolarite/upload/:filename')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()
@@ -153,20 +122,42 @@ async listTempFiles() {
   async deleteTempFile(@Param('filename') filename: string) {
     return this.scolariteFunctionService.deleteTempFile(filename);
   }
- 
-  // ─── POST /Contacter-Admin/scolarite/create ───────────────────────────────
-  // Envoi final : déplace les fichiers temp → final et crée l'entrée BDD
-  @Post('contacter-admin/scolarite/create')
+
+  
+  // ─── 4. ✅ TOUT EN UN — Upload + Create (recommandé) ──────────
+  @Post('contacter-admin/scolarite/send')
   @UseGuards(SupabaseScolariteGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: "Envoyer le message à l'admin (avec pièces jointes)" })
-  async createContact(
-    @Body() dto: CreateContactAdminScolariteDto,
-    @Req() req: any,
+  @ApiOperation({ summary: '✅ Upload + envoi en une seule requête (recommandé)' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['sujet', 'description'],
+      properties: {
+        sujet:       { type: 'string', example: 'Problème planning S2' },
+        description: { type: 'string', example: 'Le planning du groupe 3 de 2CS n est pas affiché correctement.' },
+        files: {
+          type: 'array',
+          items: { type: 'string', format: 'binary' },
+          description: 'Fichiers joints (optionnel)',
+        },
+      },
+    },
+  })
+  @UseInterceptors(FilesInterceptor('files', 5, multerMemoryConfig))
+  async sendContact(
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body('sujet') sujet: string,
+    @Body('description') description: string,
+    @Req() req,
   ) {
-    return this.scolariteFunctionService.createContact(dto, req.user.id);
+    if (!sujet || !description) {
+      throw new BadRequestException('sujet et description sont obligatoires');
+    }
+    return this.scolariteFunctionService.sendContact(files, sujet, description, req.user.id);
   }
- 
+
   @Get('justificatifs/scolarite/dashboard/graphique-justification')
 @UseGuards(SupabaseScolariteGuard)
 @ApiTags('Justificatifs')

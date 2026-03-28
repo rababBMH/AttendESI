@@ -48,48 +48,30 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ScolariteFunctionController = void 0;
 const common_1 = require("@nestjs/common");
 const scolarite_function_service_1 = require("./scolarite-function.service");
-const create_scolarite_function_dto_1 = require("./dto/create-scolarite-function.dto");
 const update_scolarite_function_dto_1 = require("./dto/update-scolarite-function.dto");
 const swagger_1 = require("@nestjs/swagger");
 const scolarite_supabase_guard_1 = require("../auth-service_de_scolarite/auth/scolarite-supabase.guard");
 const platform_express_1 = require("@nestjs/platform-express");
 const path = __importStar(require("path"));
-const multer_1 = require("multer");
-const fileType = __importStar(require("file-type"));
-const uuid_1 = require("uuid");
-const multerConfig = (0, multer_1.diskStorage)({
-    destination: './uploads/contact/temp',
-    filename: (req, file, cb) => {
-        const uniqueName = `${(0, uuid_1.v4)()}${path.extname(file.originalname).toLowerCase()}`;
-        cb(null, uniqueName);
-    },
-});
-const fileFilter = async (req, file, cb) => {
-    const allowedExts = ['.jpg', '.jpeg', '.png', '.pdf'];
-    const ext = path.extname(file.originalname).toLowerCase();
-    if (!allowedExts.includes(ext)) {
-        return cb(new common_1.BadRequestException('Extension non autorisée (PDF, JPG, PNG uniquement)'), false);
-    }
-    const allowedMimes = [
-        'image/jpeg',
-        'image/jpg',
-        'image/png',
-        'application/pdf',
-        'application/octet-stream',
-    ];
-    if (!allowedMimes.includes(file.mimetype)) {
-        return cb(new common_1.BadRequestException('Type MIME non autorisé (PDF, JPG, PNG uniquement)'), false);
-    }
-    const chunks = [];
-    file.stream.on('data', (chunk) => chunks.push(chunk));
-    file.stream.once('data', async (chunk) => {
-        const detected = await fileType.fromBuffer(chunk);
-        const allowedRealTypes = ['image/jpeg', 'image/png', 'application/pdf'];
-        if (!detected || !allowedRealTypes.includes(detected.mime)) {
-            return cb(new common_1.BadRequestException(`Fichier invalide : le contenu réel est "${detected?.mime ?? 'inconnu'}", attendu PDF/JPG/PNG`), false);
+const multer = __importStar(require("multer"));
+const multerMemoryConfig = {
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        const allowedExts = ['.jpg', '.jpeg', '.png', '.pdf'];
+        const allowedMimes = [
+            'image/jpeg', 'image/jpg', 'image/png',
+            'application/pdf', 'application/octet-stream',
+        ];
+        const ext = path.extname(file.originalname).toLowerCase();
+        if (!allowedExts.includes(ext)) {
+            return cb(new common_1.BadRequestException(`Extension "${ext}" non autorisée (PDF, JPG, PNG uniquement)`), false);
+        }
+        if (!allowedMimes.includes(file.mimetype)) {
+            return cb(new common_1.BadRequestException(`Type MIME "${file.mimetype}" non autorisé`), false);
         }
         cb(null, true);
-    });
+    },
 };
 let ScolariteFunctionController = class ScolariteFunctionController {
     scolariteFunctionService;
@@ -114,8 +96,11 @@ let ScolariteFunctionController = class ScolariteFunctionController {
     async deleteTempFile(filename) {
         return this.scolariteFunctionService.deleteTempFile(filename);
     }
-    async createContact(dto, req) {
-        return this.scolariteFunctionService.createContact(dto, req.user.id);
+    async sendContact(files, sujet, description, req) {
+        if (!sujet || !description) {
+            throw new common_1.BadRequestException('sujet et description sont obligatoires');
+        }
+        return this.scolariteFunctionService.sendContact(files, sujet, description, req.user.id);
     }
     async getGraphiqueJustification(req, typeSeance) {
         return this.scolariteFunctionService.getGraphiqueJustification(req.user.id, typeSeance);
@@ -188,15 +173,20 @@ __decorate([
     (0, common_1.Post)('contacter-admin/scolarite/upload'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({
-        summary: 'Upload temporaire de fichiers (PDF, JPG, PNG — max 5 Mo / fichier, max 5 fichiers)',
-    }),
+    (0, swagger_1.ApiOperation)({ summary: 'Upload temporaire (PDF/JPG/PNG — max 5 Mo, max 5 fichiers)' }),
     (0, swagger_1.ApiConsumes)('multipart/form-data'),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 5, {
-        storage: multerConfig,
-        fileFilter,
-        limits: { fileSize: 5 * 1024 * 1024 },
-    })),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                files: {
+                    type: 'array',
+                    items: { type: 'string', format: 'binary' },
+                },
+            },
+        },
+    }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 5, multerMemoryConfig)),
     __param(0, (0, common_1.UploadedFiles)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Array]),
@@ -223,16 +213,35 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "deleteTempFile", null);
 __decorate([
-    (0, common_1.Post)('contacter-admin/scolarite/create'),
+    (0, common_1.Post)('contacter-admin/scolarite/send'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: "Envoyer le message à l'admin (avec pièces jointes)" }),
-    __param(0, (0, common_1.Body)()),
-    __param(1, (0, common_1.Req)()),
+    (0, swagger_1.ApiOperation)({ summary: '✅ Upload + envoi en une seule requête (recommandé)' }),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            required: ['sujet', 'description'],
+            properties: {
+                sujet: { type: 'string', example: 'Problème planning S2' },
+                description: { type: 'string', example: 'Le planning du groupe 3 de 2CS n est pas affiché correctement.' },
+                files: {
+                    type: 'array',
+                    items: { type: 'string', format: 'binary' },
+                    description: 'Fichiers joints (optionnel)',
+                },
+            },
+        },
+    }),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FilesInterceptor)('files', 5, multerMemoryConfig)),
+    __param(0, (0, common_1.UploadedFiles)()),
+    __param(1, (0, common_1.Body)('sujet')),
+    __param(2, (0, common_1.Body)('description')),
+    __param(3, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_scolarite_function_dto_1.CreateContactAdminScolariteDto, Object]),
+    __metadata("design:paramtypes", [Array, String, String, Object]),
     __metadata("design:returntype", Promise)
-], ScolariteFunctionController.prototype, "createContact", null);
+], ScolariteFunctionController.prototype, "sendContact", null);
 __decorate([
     (0, common_1.Get)('justificatifs/scolarite/dashboard/graphique-justification'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
