@@ -116,39 +116,34 @@ export class AbsenceService {
     return result;
   }
   
-  async getSpecialitesByProfAndNiveau(profAuthId: string, niveau: string) {
-  const matieres = await this.prisma.matiere.findMany({
-    where: {
-      professors_auth_ids: { has: profAuthId },
-      situation: { equals: niveau, mode: 'insensitive' },
+async getOnlyExistingSpecialites() {
+  const allMatieres = await this.prisma.matiere.findMany({
+    select: {
+      specialite: true,
     },
-    select: { specialite: true },
   });
 
   const specialitesUniques = new Set<string>();
 
-  matieres.forEach((m: any) => {
+  allMatieres.forEach((m: any) => {
     const specData = m.specialite;
 
-    // 1. الحالة الأولى: إذا كانت مصفوفة نصوص [ "ISI", "SIW" ]
+    // 1. إذا كانت مصفوفة نصوص
     if (Array.isArray(specData)) {
       specData.forEach((s) => {
-        if (typeof s === 'string' && s.trim() !== "") {
+        // نتحقق أن القيمة نصية، ليست فارغة، ولا تمثل "Tronc Commun"
+        if (typeof s === 'string' && s.trim() !== "" && s.trim().toLowerCase() !== "tronc commun") {
           specialitesUniques.add(s.trim());
         }
       });
     } 
-    // 2. الحالة الثانية: إذا كان نصاً مفرداً "ISI"
-    else if (typeof specData === 'string' && specData.trim() !== "") {
+    // 2. إذا كان نصاً مفرداً
+    else if (typeof specData === 'string' && specData.trim() !== "" && specData.trim().toLowerCase() !== "tronc commun") {
       specialitesUniques.add(specData.trim());
     }
-    // 3. الحالة الثالثة: إذا كان NULL (الجذع المشترك في ESI-SBA)
-    else {
-      specialitesUniques.add("Tronc Commun");
-    }
+    // 3. حالة الـ NULL أو الفارغ: نتجاهلها تماماً (لا نضيف شيئاً للـ Set)
   });
 
-  // إذا كانت القائمة تحتوي على "Tronc Commun" وعناصر أخرى، يمكنكِ تنظيفها حسب حاجتك
   return Array.from(specialitesUniques).sort();
 }
   async getGroupesByNiveau(niveau: string, profAuthId: string,specialite: string | null ) {
@@ -369,7 +364,7 @@ export class AbsenceService {
     });
   }
 
- async getEtudiantsAvecStatistiques(niveau: string, specialite: string, groupe: number, matiereId: number) {
+ async getEtudiantsAvecStatistiques(niveau: string,  groupe: number, matiereId: number,specialite: string) {
  const groupeInt = Number(groupe);
   const matiereIdInt = Number(matiereId);
 
@@ -441,7 +436,7 @@ async exportStatsToExcel(niveau: string, specialite: string, groupe: any, matier
   const matiereIdInt = Number(matiereId);
 
   // 2. تمرير الأرقام للدالة الحسابية (لتجنب خطأ Prisma بالداخل)
-  const data = await this.getEtudiantsAvecStatistiques(niveau, specialite, groupeInt, matiereIdInt);
+  const data = await this.getEtudiantsAvecStatistiques(niveau, groupeInt, matiereIdInt,specialite);
   
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet('Statistiques Présence');

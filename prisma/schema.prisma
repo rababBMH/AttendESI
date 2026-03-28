@@ -145,7 +145,8 @@ model Justificatif {
   etudiant          etudiant? @relation("JustificatifEtudiant", fields: [studentAuthId], references: [auth_id])
 
   // ✅ CORRECTION : back-relation vers test
- 
+  // testId            Int?
+  // test              test?     @relation("JustificatifTest", fields: [testId], references: [id])
   @@map("justificatif")
 }
 model emploi_du_temps {

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateAbsenceDto {
   @ApiProperty() @IsInt()
@@ -28,32 +28,40 @@ export class MarquerAbsencesBody {
   absences: { authId: string; present: boolean }[];
 }
 export class ModifierAppelDto {
-  @ApiProperty({ example: 5 })
+  @ApiProperty({ example: 5, description: 'ID de la matière' })
+  @IsNumber()
   matiereId: number;
 
-  @ApiProperty({ example: '2026-03-15' })
+  @ApiProperty({ example: '2026-03-30T00:00:00.000Z', description: 'Date de l\'absence' })
+  @IsString()
   dateStr: string;
 
-  @ApiProperty({ example: '2CS' })
-  niveau: string;
+  @ApiProperty({ example: '2CS', description: 'Le niveau (Situation dans la DB)' })
+  @IsString()
+  @IsNotEmpty()
+  niveau: string; // سنستخدم هذا لملء حقل situation في Prisma
 
-  @ApiProperty({ example: 'ISI' })
+  @ApiProperty({ example: 'ISI', description: 'La spécialité' })
+  @IsString()
   specialite: string;
 
-  @ApiProperty({ example: 2 })
+  @ApiProperty({ example: 2, description: 'Numéro du groupe' })
+  @IsNumber()
   groupe: number;
 
   @ApiProperty({ 
     type: [String], 
-    example: ['auth_id_1', 'auth_id_2'],
-    description: 'قائمة معرفات الطلاب الغائبين' 
+    example: ["86f2911a-5e60-4e44-b89e-3b7165378c60"],
+    description: 'Liste des UUID des étudiants absents' 
   })
+  @IsArray()
   absents: string[];
 
   @ApiProperty({ 
     type: [String], 
-    example: ['auth_id_3', 'auth_id_4'],
-    description: 'قائمة معرفات الطلاب الحاضرين' 
+    example: ["2ef07e44-134e-4c63-93ff-9685c786144d"],
+    description: 'Liste des UUID des étudiants présents' 
   })
+  @IsArray()
   presents: string[];
 }

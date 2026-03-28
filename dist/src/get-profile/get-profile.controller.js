@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const get_profile_service_1 = require("./get-profile.service");
 const swagger_1 = require("@nestjs/swagger");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
+const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
 let GetProfileController = class GetProfileController {
     getProfileService;
     constructor(getProfileService) {
@@ -62,7 +63,7 @@ __decorate([
 ], GetProfileController.prototype, "getProfProfile", null);
 __decorate([
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, common_1.Get)('dashboard/prof-stats'),
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer les statistiques d\'absence par matière et groupe pour le professeur' }),
     __param(0, (0, common_1.Req)()),

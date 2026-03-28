@@ -82,39 +82,47 @@ class ModifierAppelDto {
 }
 exports.ModifierAppelDto = ModifierAppelDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 5 }),
+    (0, swagger_1.ApiProperty)({ example: 5, description: 'ID de la matière' }),
+    (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], ModifierAppelDto.prototype, "matiereId", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: '2026-03-15' }),
+    (0, swagger_1.ApiProperty)({ example: '2026-03-30T00:00:00.000Z', description: 'Date de l\'absence' }),
+    (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], ModifierAppelDto.prototype, "dateStr", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: '2CS' }),
+    (0, swagger_1.ApiProperty)({ example: '2CS', description: 'Le niveau (Situation dans la DB)' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], ModifierAppelDto.prototype, "niveau", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'ISI' }),
+    (0, swagger_1.ApiProperty)({ example: 'ISI', description: 'La spécialité' }),
+    (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], ModifierAppelDto.prototype, "specialite", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 2 }),
+    (0, swagger_1.ApiProperty)({ example: 2, description: 'Numéro du groupe' }),
+    (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], ModifierAppelDto.prototype, "groupe", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         type: [String],
-        example: ['auth_id_1', 'auth_id_2'],
-        description: 'قائمة معرفات الطلاب الغائبين'
+        example: ["86f2911a-5e60-4e44-b89e-3b7165378c60"],
+        description: 'Liste des UUID des étudiants absents'
     }),
+    (0, class_validator_1.IsArray)(),
     __metadata("design:type", Array)
 ], ModifierAppelDto.prototype, "absents", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         type: [String],
-        example: ['auth_id_3', 'auth_id_4'],
-        description: 'قائمة معرفات الطلاب الحاضرين'
+        example: ["2ef07e44-134e-4c63-93ff-9685c786144d"],
+        description: 'Liste des UUID des étudiants présents'
     }),
+    (0, class_validator_1.IsArray)(),
     __metadata("design:type", Array)
 ], ModifierAppelDto.prototype, "presents", void 0);
 //# sourceMappingURL=create-absence.dto.js.map

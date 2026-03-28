@@ -36,13 +36,12 @@ export class AbsenceController {
     return this.absenceService.getNiveaux(authId);
   }
 
-@Get('specialites/:niveau')
+@Get('specialites')
 @ApiBearerAuth()
-@UseGuards(SupabaseAuthGuard)
+@UseGuards(SupabaseProfGuard)
 @ApiOperation({ summary: 'Récupérer les spécialités par niveau pour le prof connecté' })
-async getSpecs(@Param('niveau') niveau: string, @Req() req: any) {
-  const profAuthId = req.user.id;
-  return await this.absenceService.getSpecialitesByProfAndNiveau(profAuthId, niveau);
+async getSpecs(@Req() req: any) {
+  return await this.absenceService.getOnlyExistingSpecialites();
 }
 
   @Get('groupes/:niveau')
@@ -52,10 +51,12 @@ async getSpecs(@Param('niveau') niveau: string, @Req() req: any) {
   @ApiResponse({ status: 200, description: 'Groupes récupérés avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucun groupe trouvé pour le niveau fourni.' })
   async getGroupes(@Param('niveau') niveau: string,@Req() req: any,@Query('specialite') specialite?: string) {
-    return this.absenceService.getGroupesByNiveau(req.user.id,niveau,specialite || null);
+    return this.absenceService.getGroupesByNiveau(niveau,req.user.id,specialite || null);
   }
 
   @Get('matieres/:groupe')
+  @UseGuards(SupabaseProfGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : matières par groupe' })
   @ApiResponse({ status: 200, description: 'Matières récupérées avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucune matière trouvée pour les critères fournis.' })
@@ -84,7 +85,7 @@ async getSpecs(@Param('niveau') niveau: string, @Req() req: any) {
   @Get('liste/:groupe/:matiereId')
   @UseGuards(SupabaseProfGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Prof : liste absences avec compteurs' })
+  @ApiOperation({ summary: 'Prof : liste absences avec compteurs (nombre absence-presence-absence justifiee)' })
   @ApiResponse({ status: 200, description: 'Liste des absences récupérée avec succès.' })
   @ApiResponse({ status: 400, description: 'Paramètres invalides (niveau, groupe ou matière manquants).' })
   @ApiResponse({ status: 404, description: 'Aucune donnée trouvée pour les critères fournis.' })
@@ -100,9 +101,9 @@ async getSpecs(@Param('niveau') niveau: string, @Req() req: any) {
     const matiereIdNumber = parseInt(matiereId, 10);
     const groupeINT = Number(groupe)
     return this.absenceService.getEtudiantsAvecStatistiques(niveau,
-      specialite,
       groupeINT,
-      matiereIdNumber);
+      matiereIdNumber,
+    specialite);
   }
 
   @Post('marquerAbsences')
