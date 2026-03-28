@@ -143,6 +143,33 @@ let AbsenceService = class AbsenceService {
         console.log('Liste des niveaux (Situations) pour le prof:', result);
         return result;
     }
+    async getSpecialitesByProfAndNiveau(profAuthId, niveau) {
+        const matieres = await this.prisma.matiere.findMany({
+            where: {
+                professors_auth_ids: { has: profAuthId },
+                situation: { equals: niveau, mode: 'insensitive' },
+            },
+            select: { specialite: true },
+        });
+        const specialitesUniques = new Set();
+        matieres.forEach((m) => {
+            const specData = m.specialite;
+            if (Array.isArray(specData)) {
+                specData.forEach((s) => {
+                    if (typeof s === 'string' && s.trim() !== "") {
+                        specialitesUniques.add(s.trim());
+                    }
+                });
+            }
+            else if (typeof specData === 'string' && specData.trim() !== "") {
+                specialitesUniques.add(specData.trim());
+            }
+            else {
+                specialitesUniques.add("Tronc Commun");
+            }
+        });
+        return Array.from(specialitesUniques).sort();
+    }
     async getGroupesByNiveau(niveau, profAuthId, specialite) {
         const niveauDecoded = decodeURIComponent(niveau).trim();
         const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;

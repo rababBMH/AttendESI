@@ -6,10 +6,10 @@ export declare class NotificationsService {
     constructor(prisma: PrismaService, supabase: SupabaseService);
     getSenderName(authId: string): Promise<string>;
     getHistory(studentAuthId: string): Promise<{
-        title: string;
         id: number;
         content: string;
         createdAt: Date;
+        title: string;
         from: string;
         auth_sender: string;
         targetStudentId: string[];

@@ -115,7 +115,42 @@ export class AbsenceService {
     console.log('Liste des niveaux (Situations) pour le prof:', result);
     return result;
   }
+  
+  async getSpecialitesByProfAndNiveau(profAuthId: string, niveau: string) {
+  const matieres = await this.prisma.matiere.findMany({
+    where: {
+      professors_auth_ids: { has: profAuthId },
+      situation: { equals: niveau, mode: 'insensitive' },
+    },
+    select: { specialite: true },
+  });
 
+  const specialitesUniques = new Set<string>();
+
+  matieres.forEach((m: any) => {
+    const specData = m.specialite;
+
+    // 1. الحالة الأولى: إذا كانت مصفوفة نصوص [ "ISI", "SIW" ]
+    if (Array.isArray(specData)) {
+      specData.forEach((s) => {
+        if (typeof s === 'string' && s.trim() !== "") {
+          specialitesUniques.add(s.trim());
+        }
+      });
+    } 
+    // 2. الحالة الثانية: إذا كان نصاً مفرداً "ISI"
+    else if (typeof specData === 'string' && specData.trim() !== "") {
+      specialitesUniques.add(specData.trim());
+    }
+    // 3. الحالة الثالثة: إذا كان NULL (الجذع المشترك في ESI-SBA)
+    else {
+      specialitesUniques.add("Tronc Commun");
+    }
+  });
+
+  // إذا كانت القائمة تحتوي على "Tronc Commun" وعناصر أخرى، يمكنكِ تنظيفها حسب حاجتك
+  return Array.from(specialitesUniques).sort();
+}
   async getGroupesByNiveau(niveau: string, profAuthId: string,specialite: string | null ) {
   const niveauDecoded = decodeURIComponent(niveau).trim();
   const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
