@@ -2,6 +2,7 @@ import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import { GetProfileService } from './get-profile.service';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 
 @Controller('get-profile')
 export class GetProfileController {
@@ -30,7 +31,7 @@ export class GetProfileController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard)
+  @UseGuards(SupabaseProfGuard)
   @Get('dashboard/prof-stats')
   @ApiOperation({ summary: 'Récupérer les statistiques d\'absence par matière et groupe pour le professeur' })
   async handleGetProfStats(@Req() req) {
