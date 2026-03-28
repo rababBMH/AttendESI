@@ -34,7 +34,7 @@ let AbsenceController = class AbsenceController {
     }
     async getSpecs(niveau, req) {
         const profAuthId = req.user.id;
-        return await this.absenceService.getSpecialitesByProfAndNiveau(profAuthId, niveau);
+        return await this.absenceService.getAllSpecialites();
     }
     async getGroupes(niveau, req, specialite) {
         return this.absenceService.getGroupesByNiveau(req.user.id, niveau, specialite || null);

@@ -116,21 +116,20 @@ export class AbsenceService {
     return result;
   }
   
-  async getSpecialitesByProfAndNiveau(profAuthId: string, niveau: string) {
-  const matieres = await this.prisma.matiere.findMany({
-    where: {
-      professors_auth_ids: { has: profAuthId },
-      situation: { equals: niveau, mode: 'insensitive' },
+async getAllSpecialites() {
+  // جلب عمود التخصص فقط من كل المواد
+  const allMatieres = await this.prisma.matiere.findMany({
+    select: {
+      specialite: true,
     },
-    select: { specialite: true },
   });
 
   const specialitesUniques = new Set<string>();
 
-  matieres.forEach((m: any) => {
+  allMatieres.forEach((m: any) => {
     const specData = m.specialite;
 
-    // 1. الحالة الأولى: إذا كانت مصفوفة نصوص [ "ISI", "SIW" ]
+    // التعامل مع المصفوفات (String[])
     if (Array.isArray(specData)) {
       specData.forEach((s) => {
         if (typeof s === 'string' && s.trim() !== "") {
@@ -138,17 +137,17 @@ export class AbsenceService {
         }
       });
     } 
-    // 2. الحالة الثانية: إذا كان نصاً مفرداً "ISI"
+    // التعامل مع النصوص المفردة (String)
     else if (typeof specData === 'string' && specData.trim() !== "") {
       specialitesUniques.add(specData.trim());
     }
-    // 3. الحالة الثالثة: إذا كان NULL (الجذع المشترك في ESI-SBA)
+    // إضافة خيار الجذع المشترك إذا وجدت قيم فارغة
     else {
       specialitesUniques.add("Tronc Commun");
     }
   });
 
-  // إذا كانت القائمة تحتوي على "Tronc Commun" وعناصر أخرى، يمكنكِ تنظيفها حسب حاجتك
+  // إرجاع القائمة مرتبة أبجدياً
   return Array.from(specialitesUniques).sort();
 }
   async getGroupesByNiveau(niveau: string, profAuthId: string,specialite: string | null ) {

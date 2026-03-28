@@ -7,8 +7,8 @@ export declare class ContacterAdminService {
     constructor(prisma: PrismaService, supabase: SupabaseService);
     createRequest(dto: CreateContacterAdminDto, authId: string): Promise<{
         role: string;
-        id: number;
         description: string;
+        id: number;
         createdAt: Date;
         sujet: string;
         senderName: string;
@@ -17,8 +17,8 @@ export declare class ContacterAdminService {
     }>;
     createProfRequest(dto: CreateContacterAdminDto, authId: string): Promise<{
         role: string;
-        id: number;
         description: string;
+        id: number;
         createdAt: Date;
         sujet: string;
         senderName: string;
