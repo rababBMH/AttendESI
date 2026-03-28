@@ -61,7 +61,13 @@ class _MainScreenState extends State<MainScreen> {
           // SIDEBAR
           Container(
             width: 230.w,
-            decoration: BoxDecoration(color: Color(0xffBAD5F3)),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFDCE8F7), Color(0xFFBFD4F2)],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+            ),
             child: Column(
               children: [
                 HeightSpace(50),
