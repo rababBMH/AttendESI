@@ -120,6 +120,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('matieres/:groupe'),
     (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
+    (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Prof : matières par groupe' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Matières récupérées avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucune matière trouvée pour les critères fournis.' }),

@@ -56,6 +56,7 @@ async getSpecs(@Req() req: any) {
 
   @Get('matieres/:groupe')
   @UseGuards(SupabaseProfGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : matières par groupe' })
   @ApiResponse({ status: 200, description: 'Matières récupérées avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucune matière trouvée pour les critères fournis.' })
