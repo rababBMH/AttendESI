@@ -28,22 +28,22 @@ export declare class AbsenceService {
         nom_matiere: string;
     }[]>;
     getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number): Promise<{
+        groupe: number;
+        specialite: string;
         auth_id: string;
         nom: string;
         prenom: string;
         situation: string;
-        groupe: number;
-        specialite: string;
     }[]>;
     enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null, profAuthId: string): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
         profAuthId: string;
     }>;
     getListePourModification(matiereId: number, dateStr: string, niveau: string, specialite: string, groupe: number): Promise<{
@@ -52,14 +52,14 @@ export declare class AbsenceService {
         status: string;
     }[]>;
     ModifierAppel(dto: ModifierAppelDto): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
         profAuthId: string;
     }>;
     getEtudiantsAvecStatistiques(niveau: string, groupe: number, matiereId: number, specialite: string): Promise<{
