@@ -38,7 +38,7 @@ export class AbsenceController {
 
 @Get('specialites')
 @ApiBearerAuth()
-@UseGuards(SupabaseAuthGuard)
+@UseGuards(SupabaseProfGuard)
 @ApiOperation({ summary: 'Récupérer les spécialités par niveau pour le prof connecté' })
 async getSpecs(@Req() req: any) {
   return await this.absenceService.getOnlyExistingSpecialites();
