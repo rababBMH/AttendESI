@@ -1,11 +1,21 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:scolarite/core/navigation/app_routes.dart';
 import 'package:scolarite/core/styling/app_colors.dart';
+import 'package:scolarite/core/utils/service_locator.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/contact_admin/contact_admin_screen.dart';
 import 'package:scolarite/features/dashboard/dashboard_screen.dart';
 import 'package:scolarite/features/justificatifs/justicatifs_screen.dart';
+import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
+import 'package:scolarite/features/main_screen/cubit/logout_state.dart';
 import 'package:scolarite/features/planning/planning_sceen.dart';
 import 'package:scolarite/features/profile/profile_screen.dart';
 
@@ -54,134 +64,183 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xffFAFCFE),
-      body: Row(
-        children: [
-          // SIDEBAR
-          Container(
-            width: 230.w,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFDCE8F7), Color(0xFFBFD4F2)],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
-            ),
-            child: Column(
-              children: [
-                HeightSpace(50),
-                // Title
-                ShaderMask(
-                  shaderCallback: (bounds) => const LinearGradient(
-                    colors: [Color(0xFF96BAE4), Color(0xFF0969BB)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ).createShader(bounds),
-                  child: Text(
-                    "Service de scolarité",
-                    style: GoogleFonts.poppins(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w700, // Bold
-                      color: Colors.white,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (selectedIndex != 0) {
+          setState(() {
+            selectedIndex = 0;
+          });
+        } else {
+          if (!kIsWeb) {
+            SystemNavigator.pop(); // ✅ mobile uniquement
+          } else {
+            context
+                .read<LogoutCubit>()
+                .logout(); // ✅ Web: déconnexion et navigation vers login
+          }
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xffFAFCFE),
+        body: BlocProvider<LogoutCubit>(
+          create: (context) => sl<LogoutCubit>(),
+          child: BlocConsumer<LogoutCubit, LogoutState>(
+            listener: (context, state) {
+              if (state is LogoutSuccessState) {
+                ShowSnackBar.showAnimatedSnackDialog(
+                  context: context,
+                  message: state.message,
+                  type: AnimatedSnackBarType.success,
+                );
+                context.goNamed(AppRoutes.login);
+              }
+              if (state is LogoutErrorState) {
+                ShowSnackBar.showAnimatedSnackDialog(
+                  context: context,
+                  message: state.error,
+                  type: AnimatedSnackBarType.error,
+                );
+              }
+            },
+            builder: (BuildContext context, LogoutState state) {
+              return Row(
+                children: [
+                  // SIDEBAR
+                  Container(
+                    width: 230.w,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFDCE8F7), Color(0xFFBFD4F2)],
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                      ),
                     ),
-                  ),
-                ),
-                HeightSpace(50),
-                Divider(color: AppColors.whiteColor, thickness: 1.w),
-                HeightSpace(10),
-
-                // MENU
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: menuItems.length,
-                    itemBuilder: (context, index) {
-                      final isSelected = selectedIndex == index;
-
-                      return Padding(
-                        padding: EdgeInsets.all(10.w),
-
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12.r),
-                          onTap: () {
-                            setState(() {
-                              selectedIndex = index;
-                            });
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.only(left: 10.w),
-                            child: Container(
-                              width: 270.w,
-                              height: 55.h,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20.w,
-                                vertical: 10.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? Color(0xff6095E8)
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(11.r),
-                              ),
-                              child: Row(
-                                children: [
-                                  Image.asset(
-                                    menuImages[index],
-                                    width: 22.w,
-                                    height: 22.h,
-                                    color: AppColors.black45,
-                                  ),
-                                  WidthSpace(12),
-                                  Text(
-                                    menuItems[index],
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.black45,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                    child: Column(
+                      children: [
+                        HeightSpace(50),
+                        // Title
+                        ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            colors: [Color(0xFF96BAE4), Color(0xFF0969BB)],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                          ).createShader(bounds),
+                          child: Text(
+                            "Service de scolarité",
+                            style: GoogleFonts.poppins(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700, // Bold
+                              color: Colors.white,
                             ),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ),
-                Divider(color: AppColors.whiteColor, thickness: 1.5.w),
-                HeightSpace(20),
-                // LOGOUT
-                Padding(
-                  padding: EdgeInsets.only(bottom: 100.h, left: 30.w),
-                  child: InkWell(
-                    onTap: () {
-                      // action déconnexion
-                    },
-                    child: Row(
-                      children: [
-                        Icon(Icons.logout_rounded, color: AppColors.red),
-                        WidthSpace(10),
-                        Text(
-                          "Déconnexion",
-                          style: TextStyle(
-                            color: AppColors.red,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14.sp,
-                            fontFamily: 'Inter',
+                        HeightSpace(50),
+                        Divider(color: AppColors.whiteColor, thickness: 1.w),
+                        HeightSpace(10),
+
+                        // MENU
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: menuItems.length,
+                            itemBuilder: (context, index) {
+                              final isSelected = selectedIndex == index;
+
+                              return Padding(
+                                padding: EdgeInsets.all(10.w),
+
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  onTap: () {
+                                    setState(() {
+                                      selectedIndex = index;
+                                    });
+                                  },
+                                  child: Padding(
+                                    padding: EdgeInsets.only(left: 10.w),
+                                    child: Container(
+                                      width: 270.w,
+                                      height: 55.h,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 20.w,
+                                        vertical: 10.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? Color(0xff6095E8)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(
+                                          11.r,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Image.asset(
+                                            menuImages[index],
+                                            width: 22.w,
+                                            height: 22.h,
+                                            color: AppColors.black45,
+                                          ),
+                                          WidthSpace(12),
+                                          Text(
+                                            menuItems[index],
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 12.sp,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.black45,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        Divider(color: AppColors.whiteColor, thickness: 1.5.w),
+                        HeightSpace(20),
+                        // LOGOUT
+                        Padding(
+                          padding: EdgeInsets.only(bottom: 100.h, left: 30.w),
+                          child: InkWell(
+                            onTap: state is LogoutLoadingState
+                                ? null
+                                : () {
+                                    context.read<LogoutCubit>().logout();
+                                  },
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.logout_rounded,
+                                  color: AppColors.red,
+                                ),
+                                WidthSpace(10),
+                                Text(
+                                  "Déconnexion",
+                                  style: TextStyle(
+                                    color: AppColors.red,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14.sp,
+                                    fontFamily: 'Inter',
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
 
-          // CONTENT AREA
-          Expanded(child: Container(child: getPage())),
-        ],
+                  // CONTENT AREA
+                  Expanded(child: Container(child: getPage())),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

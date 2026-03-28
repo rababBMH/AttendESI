@@ -1,4 +1,3 @@
-
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:scolarite/core/navigation/router_generator.dart';
@@ -6,6 +5,8 @@ import 'package:scolarite/core/networking/dio_helper.dart';
 import 'package:scolarite/core/utils/secure_storage.dart';
 import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/repo/auth_api.dart';
+import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
+import 'package:scolarite/features/main_screen/repo/logout_api.dart';
 
 GetIt sl = GetIt.instance;
 
@@ -16,5 +17,7 @@ void setupServiceLocator() {
 
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
-  
+
+  sl.registerLazySingleton<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
+   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
 }

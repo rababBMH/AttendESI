@@ -2,6 +2,7 @@ import 'package:scolarite/core/navigation/app_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:scolarite/core/utils/service_locator.dart';
+import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/main_screen.dart';
 import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/login.dart';
@@ -23,7 +24,12 @@ class RouterGenerator {
       GoRoute(
         path: AppRoutes.mainscreen,
         name: AppRoutes.mainscreen,
-        builder: (context, state) => MainScreen(),
+        builder: (context, state) {
+          return BlocProvider(
+            create: (context) => sl<LogoutCubit>(),
+            child: const MainScreen(),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.splashscreen,
