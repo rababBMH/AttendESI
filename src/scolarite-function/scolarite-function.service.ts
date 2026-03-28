@@ -83,7 +83,6 @@ private async countAbsences(
   });
 }
 
-// ─── 1. DASHBOARD PRINCIPAL ───────────────────────────────────────────────
 async getAbsencesDashboard(authId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -143,30 +142,55 @@ async getAbsencesDashboard(authId: string) {
     absencesHier,
     totalAbsences,
     absencesMoisDernier,
-    totalEtudiants,
-    matieres,
     justificatifsEnAttente,
+    // ✅ matières avec situation pour calcul par niveau
+    matieres,
+    // ✅ étudiants par niveau
+    etudiantsParNiveau,
   ] = await Promise.all([
     this.countAbsences(matiereIdsVisibles, today),
     this.countAbsences(matiereIdsVisibles, yesterday, today),
     this.countAbsences(matiereIdsVisibles),
     this.countAbsences(matiereIdsVisibles, lastMonth, today),
-    this.prisma.etudiant.count({
-      where: { situation: { in: niveauxVisibles } },
-    }),
-    this.prisma.matiere.findMany({
-      where: { situation: { in: niveauxVisibles } },
-      select: { nombre_exclus: true },
-    }),
     this.prisma.justificatif.count({
       where: { studentAuthId: { in: authIdsVisibles }, status: 'EN_ATTENTE' },
     }),
+    // ✅ on récupère situation en plus
+    this.prisma.matiere.findMany({
+      where: { situation: { in: niveauxVisibles } },
+      select: { nombre_exclus: true, situation: true },
+    }),
+    // ✅ compter étudiants par niveau
+    Promise.all(
+      niveauxVisibles.map(async (niveau) => ({
+        niveau,
+        count: await this.prisma.etudiant.count({
+          where: { situation: niveau },
+        }),
+      }))
+    ),
   ]);
 
-  const totalNombreExclus = matieres.reduce(
-    (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
+  // ✅ Map niveau → nombre étudiants
+  const nbEtudiantsMap = Object.fromEntries(
+    etudiantsParNiveau.map((e) => [e.niveau, e.count])
   );
-  const capaciteMax = totalEtudiants * totalNombreExclus;
+
+  // ✅ capaciteMax correct : chaque niveau × ses propres matières
+  const capaciteMax = niveauxVisibles.reduce((total, niveau) => {
+    const matieresNiveau = matieres.filter((m) => m.situation === niveau);
+    const nbEtudiants    = nbEtudiantsMap[niveau] ?? 0;
+    const exclusNiveau   = matieresNiveau.reduce(
+      (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
+    );
+    return total + (nbEtudiants * exclusNiveau);
+  }, 0);
+
+  // ✅ totalEtudiants = somme de tous les niveaux
+  const totalEtudiants = etudiantsParNiveau.reduce(
+    (sum, e) => sum + e.count, 0,
+  );
+
   const tauxAbsenceGlobal =
     capaciteMax > 0
       ? ((totalAbsences / capaciteMax) * 100).toFixed(1)
@@ -208,16 +232,34 @@ async getAbsencesDashboard(authId: string) {
         this.prisma.justificatif.count({
           where: { studentAuthId: { in: authIdsOnly }, status: 'EN_ATTENTE' },
         }),
+        // ✅ avec situation
         this.prisma.matiere.findMany({
           where: { situation: { in: niveauxCycle } },
-          select: { nombre_exclus: true },
+          select: { nombre_exclus: true, situation: true },
         }),
       ]);
 
-    const totalExclusCycle = matieresCycle.reduce(
-      (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
+    // ✅ capaciteMax cycle correct
+    const etudiantsParNiveauCycle = await Promise.all(
+      niveauxCycle.map(async (niveau) => ({
+        niveau,
+        count: await this.prisma.etudiant.count({
+          where: { situation: niveau },
+        }),
+      }))
     );
-    const capaciteMaxCycle = authIdsOnly.length * totalExclusCycle;
+    const nbEtudiantsMapCycle = Object.fromEntries(
+      etudiantsParNiveauCycle.map((e) => [e.niveau, e.count])
+    );
+    const capaciteMaxCycle = niveauxCycle.reduce((total, niveau) => {
+      const matieresNiveau = matieresCycle.filter((m) => m.situation === niveau);
+      const nbEtudiants    = nbEtudiantsMapCycle[niveau] ?? 0;
+      const exclusNiveau   = matieresNiveau.reduce(
+        (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
+      );
+      return total + (nbEtudiants * exclusNiveau);
+    }, 0);
+
     const tauxCycle =
       capaciteMaxCycle > 0
         ? ((totalCycle / capaciteMaxCycle) * 100).toFixed(1)
@@ -246,11 +288,12 @@ async getAbsencesDashboard(authId: string) {
           }),
         ]);
 
-      const totalExclusNiv = matieresNiv.reduce(
+      // ✅ capaciteMax niveau correct
+      const exclusNiv    = matieresNiv.reduce(
         (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
       );
-      const capaciteNiv = authIdsNiv.length * totalExclusNiv;
-      const tauxNiv =
+      const capaciteNiv  = authIdsNiv.length * exclusNiv;
+      const tauxNiv      =
         capaciteNiv > 0
           ? ((totalNiv / capaciteNiv) * 100).toFixed(1)
           : '0.0';
@@ -288,18 +331,19 @@ async getAbsencesDashboard(authId: string) {
       : null;
 
   return {
-    utilisateur:          { nom: scolarite.nom, prenom: scolarite.prenom },
-    cycle_responsable:    cycleResponsable ?? 'TOUS',
-    niveaux_autorises:    niveauxVisibles,
-    niveaux_superieur:    cycleSuperieur,
-    niveaux_preparatoire: cyclePreparatoire,
-    absences_aujourdhui:  absencesAujourdhui,
-    variation_hier:       `${variationHier >= 0 ? '+' : ''}${variationHier}% vs hier`,
-    taux_absence_global:  `${tauxAbsenceGlobal}%`,
-    variation_mois:       `${Number(variationMois) >= 0 ? '+' : ''}${variationMois}% vs mois dernier`,
+    utilisateur:              { nom: scolarite.nom, prenom: scolarite.prenom },
+    cycle_responsable:        cycleResponsable ?? 'TOUS',
+    niveaux_autorises:        niveauxVisibles,
+    niveaux_superieur:        cycleSuperieur,
+    niveaux_preparatoire:     cyclePreparatoire,
+    total_etudiants:          totalEtudiants,
+    absences_aujourdhui:      absencesAujourdhui,
+    variation_hier:           `${variationHier >= 0 ? '+' : ''}${variationHier}% vs hier`,
+    taux_absence_global:      `${tauxAbsenceGlobal}%`,
+    variation_mois:           `${Number(variationMois) >= 0 ? '+' : ''}${variationMois}% vs mois dernier`,
     justificatifs_en_attente: justificatifsEnAttente,
-    cycle_superieur:      statsSup,
-    cycle_preparatoire:   statsPrepa,
+    cycle_superieur:          statsSup,
+    cycle_preparatoire:       statsPrepa,
   };
 }
 

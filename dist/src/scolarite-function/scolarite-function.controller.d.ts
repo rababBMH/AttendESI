@@ -12,6 +12,7 @@ export declare class ScolariteFunctionController {
         niveaux_autorises: string[];
         niveaux_superieur: string[];
         niveaux_preparatoire: string[];
+        total_etudiants: number;
         absences_aujourdhui: number;
         variation_hier: string;
         taux_absence_global: string;
@@ -112,7 +113,6 @@ export declare class ScolariteFunctionController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     refuser(id: number, commentaire?: string): Promise<{
         id: number;
@@ -126,7 +126,6 @@ export declare class ScolariteFunctionController {
         studentAuthId: string;
         commentaire: string;
         createdAt: Date;
-        testId: number | null;
     }>;
     getDetails(req: any, id: number): Promise<{
         id: number;

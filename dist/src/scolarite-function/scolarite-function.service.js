@@ -155,24 +155,33 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 .then((e) => e.map((x) => x.auth_id).filter((id) => !!id)),
             this.getMatiereIds(niveauxVisibles),
         ]);
-        const [absencesAujourdhui, absencesHier, totalAbsences, absencesMoisDernier, totalEtudiants, matieres, justificatifsEnAttente,] = await Promise.all([
+        const [absencesAujourdhui, absencesHier, totalAbsences, absencesMoisDernier, justificatifsEnAttente, matieres, etudiantsParNiveau,] = await Promise.all([
             this.countAbsences(matiereIdsVisibles, today),
             this.countAbsences(matiereIdsVisibles, yesterday, today),
             this.countAbsences(matiereIdsVisibles),
             this.countAbsences(matiereIdsVisibles, lastMonth, today),
-            this.prisma.etudiant.count({
-                where: { situation: { in: niveauxVisibles } },
-            }),
-            this.prisma.matiere.findMany({
-                where: { situation: { in: niveauxVisibles } },
-                select: { nombre_exclus: true },
-            }),
             this.prisma.justificatif.count({
                 where: { studentAuthId: { in: authIdsVisibles }, status: 'EN_ATTENTE' },
             }),
+            this.prisma.matiere.findMany({
+                where: { situation: { in: niveauxVisibles } },
+                select: { nombre_exclus: true, situation: true },
+            }),
+            Promise.all(niveauxVisibles.map(async (niveau) => ({
+                niveau,
+                count: await this.prisma.etudiant.count({
+                    where: { situation: niveau },
+                }),
+            }))),
         ]);
-        const totalNombreExclus = matieres.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
-        const capaciteMax = totalEtudiants * totalNombreExclus;
+        const nbEtudiantsMap = Object.fromEntries(etudiantsParNiveau.map((e) => [e.niveau, e.count]));
+        const capaciteMax = niveauxVisibles.reduce((total, niveau) => {
+            const matieresNiveau = matieres.filter((m) => m.situation === niveau);
+            const nbEtudiants = nbEtudiantsMap[niveau] ?? 0;
+            const exclusNiveau = matieresNiveau.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
+            return total + (nbEtudiants * exclusNiveau);
+        }, 0);
+        const totalEtudiants = etudiantsParNiveau.reduce((sum, e) => sum + e.count, 0);
         const tauxAbsenceGlobal = capaciteMax > 0
             ? ((totalAbsences / capaciteMax) * 100).toFixed(1)
             : '0.0';
@@ -208,11 +217,22 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 }),
                 this.prisma.matiere.findMany({
                     where: { situation: { in: niveauxCycle } },
-                    select: { nombre_exclus: true },
+                    select: { nombre_exclus: true, situation: true },
                 }),
             ]);
-            const totalExclusCycle = matieresCycle.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
-            const capaciteMaxCycle = authIdsOnly.length * totalExclusCycle;
+            const etudiantsParNiveauCycle = await Promise.all(niveauxCycle.map(async (niveau) => ({
+                niveau,
+                count: await this.prisma.etudiant.count({
+                    where: { situation: niveau },
+                }),
+            })));
+            const nbEtudiantsMapCycle = Object.fromEntries(etudiantsParNiveauCycle.map((e) => [e.niveau, e.count]));
+            const capaciteMaxCycle = niveauxCycle.reduce((total, niveau) => {
+                const matieresNiveau = matieresCycle.filter((m) => m.situation === niveau);
+                const nbEtudiants = nbEtudiantsMapCycle[niveau] ?? 0;
+                const exclusNiveau = matieresNiveau.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
+                return total + (nbEtudiants * exclusNiveau);
+            }, 0);
             const tauxCycle = capaciteMaxCycle > 0
                 ? ((totalCycle / capaciteMaxCycle) * 100).toFixed(1)
                 : '0.0';
@@ -237,8 +257,8 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                         select: { nombre_exclus: true },
                     }),
                 ]);
-                const totalExclusNiv = matieresNiv.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
-                const capaciteNiv = authIdsNiv.length * totalExclusNiv;
+                const exclusNiv = matieresNiv.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
+                const capaciteNiv = authIdsNiv.length * exclusNiv;
                 const tauxNiv = capaciteNiv > 0
                     ? ((totalNiv / capaciteNiv) * 100).toFixed(1)
                     : '0.0';
@@ -274,6 +294,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             niveaux_autorises: niveauxVisibles,
             niveaux_superieur: cycleSuperieur,
             niveaux_preparatoire: cyclePreparatoire,
+            total_etudiants: totalEtudiants,
             absences_aujourdhui: absencesAujourdhui,
             variation_hier: `${variationHier >= 0 ? '+' : ''}${variationHier}% vs hier`,
             taux_absence_global: `${tauxAbsenceGlobal}%`,
