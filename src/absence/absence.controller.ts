@@ -36,12 +36,11 @@ export class AbsenceController {
     return this.absenceService.getNiveaux(authId);
   }
 
-@Get('specialites/:niveau')
+@Get('specialites')
 @ApiBearerAuth()
 @UseGuards(SupabaseAuthGuard)
 @ApiOperation({ summary: 'Récupérer les spécialités par niveau pour le prof connecté' })
-async getSpecs(@Param('niveau') niveau: string, @Req() req: any) {
-  const profAuthId = req.user.id;
+async getSpecs(@Req() req: any) {
   return await this.absenceService.getOnlyExistingSpecialites();
 }
 
