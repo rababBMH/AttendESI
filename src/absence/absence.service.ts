@@ -240,6 +240,7 @@ async getOnlyExistingSpecialites() {
         specialite: true,
         situation: true,
         groupe: true,
+        matricule: true,
       },
       orderBy: [
         { nom: 'asc' },
@@ -304,7 +305,7 @@ async getOnlyExistingSpecialites() {
         specialite: specialite,
         groupe: Number(groupe)
       },
-      select: { auth_id: true, nom: true, prenom: true }
+      select: { auth_id: true, nom: true, prenom: true ,matricule:true}
     });
 
     const registre = await this.prisma.absence.findFirst({
@@ -372,9 +373,9 @@ async getOnlyExistingSpecialites() {
     where: { 
       situation: niveau,
       specialite: specialite,
-      groupe: groupeInt
+      groupe: groupeInt,
     },
-    select: { auth_id: true, nom: true, prenom: true ,maladeCr:true}
+    select: { auth_id: true, nom: true, prenom: true ,maladeCr:true, matricule:true}
   });
 
   // 2. جلب كل سجلات الغياب لهذه المادة وهذا القسم
@@ -421,9 +422,10 @@ const totalSessionsCount = allAbsenceRecords.length;
     return {
       nomComplet: `${student.nom} ${student.prenom}`,
       authId: student.auth_id,
-      maladeCr:student.maladeCr,
+      matricule: student.matricule,
+      maladeCr: student.maladeCr,
       totalAbsences: sessionsOùIlEstAbsent.length,
-      totalPresences:totalSessionsCount - sessionsOùIlEstAbsent.length,
+      totalPresences: totalSessionsCount - sessionsOùIlEstAbsent.length,
       absencesJustifiees: absencesJustifieesCount,
       absencesNonJustifiees: sessionsOùIlEstAbsent.length - absencesJustifieesCount
     };

@@ -44,6 +44,7 @@ model etudiant {
   date_naissance DateTime
   maladeCr  Boolean @default(false)
   justificatifs  Justificatif[] @relation("JustificatifEtudiant")
+  matricule  String
 }
 
 

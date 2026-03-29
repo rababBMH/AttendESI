@@ -21,7 +21,7 @@ export class GetProfileController {
 
   @Get('profileProf')
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard)
+  @UseGuards(SupabaseProfGuard)
   @ApiResponse({ status: 200, description: 'Profil récupéré avec succès' })
   @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
   @ApiOperation({ summary: 'Obtenir le profil du professeur via le jeton' })
