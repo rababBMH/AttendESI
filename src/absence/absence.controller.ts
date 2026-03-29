@@ -188,6 +188,7 @@ async getSpecs(@Req() req: any) {
     @Query('niveau') niveau: string,
     @Query('specialite') specialite: string,
     @Query('groupe') groupe: string,
+    @Query('heureDebut') heureDebut: string,
   ) {
     return await this.absenceService.getListePourModification(
       Number(matiereId),
@@ -195,6 +196,7 @@ async getSpecs(@Req() req: any) {
       niveau,
       specialite,
       Number(groupe),
+      heureDebut
     );
   }
 // src/absence/absence.controller.ts

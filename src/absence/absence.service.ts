@@ -282,7 +282,7 @@ async getOnlyExistingSpecialites() {
         groupe: groupe,
         specialite: specialite,
         profAuthId: profAuthId,
-        heureDebut: heureDebut
+        heureDebut: heureDebut,
       }
     });
   }
@@ -292,7 +292,8 @@ async getOnlyExistingSpecialites() {
   dateStr: string,
   niveau: string,
   specialite: string,
-  groupe: number
+  groupe: number,
+  heureDebut: string
 ) {
   // 1. إعداد نطاق التاريخ لليوم المحدد
   const startDate = new Date(dateStr);
@@ -308,6 +309,7 @@ async getOnlyExistingSpecialites() {
       groupe: Number(groupe),
       situation: niveau,
       specialite: specialite,
+      heureDebut: heureDebut,
       dateAbsence: {
         gte: startDate,
         lte: endDate
