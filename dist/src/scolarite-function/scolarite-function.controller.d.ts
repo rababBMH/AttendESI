@@ -1,4 +1,5 @@
 import { ScolariteFunctionService } from './scolarite-function.service';
+import { CreateContactAdminScolariteDto } from './dto/create-scolarite-function.dto';
 import { FilterPlanningDto } from './dto/update-scolarite-function.dto';
 export declare class ScolariteFunctionController {
     private readonly scolariteFunctionService;
@@ -12,6 +13,7 @@ export declare class ScolariteFunctionController {
         niveaux_autorises: string[];
         niveaux_superieur: string[];
         niveaux_preparatoire: string[];
+        total_etudiants: number;
         absences_aujourdhui: number;
         variation_hier: string;
         taux_absence_global: string;
@@ -62,6 +64,7 @@ export declare class ScolariteFunctionController {
     deleteTempFile(filename: string): Promise<{
         message: string;
     }>;
+    createContact(dto: CreateContactAdminScolariteDto, req: any): Promise<any>;
     sendContact(files: Express.Multer.File[], sujet: string, description: string, req: any): Promise<any>;
     getGraphiqueJustification(req: any, typeSeance?: string): Promise<{
         type_seance_filtre: string;
