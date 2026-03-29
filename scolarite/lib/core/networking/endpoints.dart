@@ -5,7 +5,9 @@ class EndPoints {
   static const logout = "/auth-service-de-scolarite/logOut";
 
   static const getProfile = "/scolarite/get-profile/scolarite";
-  
+
   static const contactAdmin = "/scolarite/contacter-admin/send";
-  
+
+  static const dashboard = "/scolarite/absence/dashboard";
+  static const graphiqueAbsences = "/scolarite/absence/dashboard/graphique-absences";
 }

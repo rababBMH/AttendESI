@@ -4,11 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed; 
   final Color backgroundColor;
   final Color textColor;
   final IconData? icon;
   final double? width;
+  final Widget? child;
 
   const CustomButton({
     super.key,
@@ -18,27 +19,16 @@ class CustomButton extends StatelessWidget {
     required this.textColor,
     this.icon,
     this.width,
+    this.child,
   });
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 200.w,
+      width: width ?? 200.w,
       height: 50.h,
-      child: ElevatedButton.icon(
+      child: ElevatedButton(
         onPressed: onPressed,
-        icon: icon != null
-            ? Icon(icon, color: textColor, size: 20.sp)
-            : const SizedBox(),
-        label: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(
-            color: textColor,
-            fontWeight: FontWeight.w600,
-            fontSize: 14.sp,
-          ),
-        ),
         style: ElevatedButton.styleFrom(
           elevation: 0,
           backgroundColor: backgroundColor,
@@ -46,6 +36,27 @@ class CustomButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(14.r),
           ),
         ),
+
+        /// ✅ MAGIC HERE
+        child: child ??
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: textColor, size: 20.sp),
+                  SizedBox(width: 8.w),
+                ],
+                Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    color: textColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                  ),
+                ),
+              ],
+            ),
       ),
     );
   }

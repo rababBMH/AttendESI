@@ -4,6 +4,9 @@ import 'package:scolarite/core/navigation/router_generator.dart';
 import 'package:scolarite/core/networking/dio_helper.dart';
 import 'package:scolarite/core/utils/secure_storage.dart';
 import 'package:scolarite/features/contact_admin/repo/contact_admin_repo.dart';
+import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
+import 'package:scolarite/features/dashboard/cubit/cards_cubit.dart';
+import 'package:scolarite/features/dashboard/repo/dashboard_repo.dart';
 import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/repo/auth_api.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
@@ -30,5 +33,10 @@ void setupServiceLocator() {
 
    
   sl.registerLazySingleton<ContactAdminRepo>(() => ContactAdminRepo(sl<DioHelper>()));
+
+  
+  sl.registerLazySingleton<DashboardRepo>(() => DashboardRepo(sl<DioHelper>()));
+  sl.registerFactory<CardsCubit>(() => CardsCubit(sl()));
+  sl.registerFactory<BarCubit>(() => BarCubit(sl()));
   
 }

@@ -7,6 +7,9 @@ import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
+import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
+import 'package:scolarite/features/dashboard/cubit/cards_cubit.dart';
+import 'package:scolarite/features/dashboard/cubit/cards_state.dart';
 import 'package:scolarite/features/dashboard/widgets/bar_chart.dart';
 import 'package:scolarite/features/dashboard/widgets/dashboard_card.dart';
 import 'package:scolarite/features/dashboard/widgets/pie_chart.dart';
@@ -22,25 +25,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  // Dashboard Cards
-  String valueAbsence = "24";
-  String subtitleAbsence = "↑ 12% vs hier";
-  String valueJustificatif = "12";
-  String subtitleJustificatif = "À traiter";
-  String valueTaux = "6.2%";
-  String subtitleTaux = "↓ 0.8% vs mois dernier";
-
-  // Bar Chart
-  List<String> levels = ["1CS", "2CS"];
-  List<List<String>> modulesPerLevel = [
-    ["BDD", "Anum", "RES", "SE", "IGL", "ENG", "THL", "Math"], // 1CS
-    ["IA", "BDD", "Anum", "RES", "SE", "IGL", "ENG", "THL"], // 2CS
-  ];
-  List<List<double>> valuesPerLevel = [
-    [70, 40, 20, 50, 70, 40, 90, 30], // 1CS
-    [80, 40, 20, 50, 70, 40, 90, 30], // 2CS
-  ];
-
   // Pie Chart
   List<String> pieLabels = ["Justifiée", "Non justifiée"];
   List<double> pieValues = [60, 40];
@@ -51,11 +35,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
   }
 
-  @override
-  void initState() {
-    super.initState();
-  
+ @override
+void initState() {
+  super.initState();
+  context.read<CardsCubit>().getDashboard();
+
+  final profileState = context.read<ProfileCubit>().state;
+  String defaultNiveau = "1CS"; // valeur par défaut au cas où
+  if (profileState is ProfileSuccessState) {
+    // On prend le premier niveau autorisé du cycle supérieur
+    if ((profileState.profile.niveauxAutorises ?? []).isNotEmpty) {
+      defaultNiveau = profileState.profile.niveauxAutorises!.first;
+    }
   }
+  context.read<BarCubit>().getGraphiqueAbsences(niveau: defaultNiveau);
+  
+}
 
   @override
   Widget build(BuildContext context) {
@@ -81,74 +76,77 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
 
-                   // Nom + Avatar avec BlocConsumer
-BlocConsumer<ProfileCubit, ProfileState>(
-  listener: (context, state) {
-    if (state is ProfileErrorState) {
-      ShowSnackBar.showAnimatedSnackDialog(
-        context: context,
-        message: state.error,
-        type: AnimatedSnackBarType.error,
-      );
-    }
-  },
-  builder: (context, state) {
-    final isLoading = state is ProfileLoadingState;
-    final profile = state is ProfileSuccessState ? state.profile : null;
+                    // Nom + Avatar avec BlocConsumer
+                    BlocConsumer<ProfileCubit, ProfileState>(
+                      listener: (context, state) {
+                        if (state is ProfileErrorState) {
+                          ShowSnackBar.showAnimatedSnackDialog(
+                            context: context,
+                            message: state.error,
+                            type: AnimatedSnackBarType.error,
+                          );
+                        }
+                      },
+                      builder: (context, state) {
+                        final isLoading = state is ProfileLoadingState;
+                        final profile = state is ProfileSuccessState
+                            ? state.profile
+                            : null;
+                        return Row(
+                          children: [
+                            // Nom complet avec shimmer
+                            isLoading
+                                ? Container(
+                                    width: 160.w,
+                                    height: 30.h,
+                                    child: ShimmerEffect(
+                                      baseColor: Color(0xFFDCE8F7),
+                                      highlightColor: Color(0xFFBFD4F2),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFFDCE8F7),
+                                          borderRadius: BorderRadius.circular(
+                                            8.r,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Text(
+                                    profile?.nom_complet ?? "Utilisateur",
+                                    style: AppStyles.blueDBw800,
+                                  ),
 
-    return Row(
-      children: [
-        // Nom complet
-        isLoading
-            ? Container(
-                width: 160.w,
-                height: 30.h,
-                child: ShimmerEffect(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[350]!,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(8.r),
+                            WidthSpace(8),
+
+                            // Avatar avec shimmer
+                            isLoading
+                                ? ShimmerEffect(
+                                    baseColor: Color(0xFFDCE8F7),
+                                    highlightColor: Color(0xFFBFD4F2),
+                                    child: Container(
+                                      width: 70.r,
+                                      height: 70.r,
+                                      decoration: BoxDecoration(
+                                        color: Color(0xFFDCE8F7),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  )
+                                : CircleAvatar(
+                                    radius: 35.r,
+                                    backgroundColor: const Color(0xFFDDE6F5),
+                                    child: ClipOval(
+                                      child: Image.asset(
+                                        Images.profile,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                          ],
+                        );
+                      },
                     ),
-                  ),
-                ),
-              )
-            : Text(
-                profile?.nom_complet ?? "Utilisateur",
-                style: AppStyles.blueDBw800,
-              ),
-
-        WidthSpace(8),
-
-        // Avatar avec shimmer
-        isLoading
-            ? ShimmerEffect(
-                baseColor: Colors.grey[300]!,
-                highlightColor: Colors.grey[350]!,
-                child: Container(
-                  width: 70.r,
-                  height: 70.r,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              )
-            : CircleAvatar(
-                radius: 35.r,
-                backgroundColor: const Color(0xFFDDE6F5),
-                child: ClipOval(
-                  child: Image.asset(
-                    Images.profile,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-      ],
-    );
-  },
-),
                   ],
                 ),
 
@@ -156,14 +154,76 @@ BlocConsumer<ProfileCubit, ProfileState>(
 
                 /// DASHBOARD CARDS
                 Padding(
-                  padding: EdgeInsets.only(left: 60.w, right: 60.w),
-                  child: DashboardCards(
-                    valueAbsence: valueAbsence,
-                    subtitleAbsence: subtitleAbsence,
-                    valueJustificatif: valueJustificatif,
-                    subtitleJustificatif: subtitleJustificatif,
-                    valueTaux: valueTaux,
-                    subtitleTaux: subtitleTaux,
+                  padding: EdgeInsets.only(left: 50.w, right: 50.w),
+                  child: BlocConsumer<CardsCubit, CardsState>(
+                    listener: (context, state) {
+                      if (state is CardsErrorState) {
+                        ShowSnackBar.showAnimatedSnackDialog(
+                          context: context,
+                          message: state.error,
+                          type: AnimatedSnackBarType.error,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      if (state is CardsLoadingState) {
+                        // Shimmer pour les cards
+                        return ShimmerEffect(
+                          baseColor: Color(0xFFDCE8F7), // couleur de fond clair
+                          highlightColor: Color(
+                            0xFFBFD4F2,
+                          ), // surlignage subtil
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // Card Absence
+                              Container(
+                                width: 250.w,
+                                height: 160.h,
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFDCE8F7),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              // Card Justificatif
+                              Container(
+                                width: 250.w,
+                                height: 160.h,
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFDCE8F7),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              // Card Taux
+                              Container(
+                                width: 250.w,
+                                height: 160.h,
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFDCE8F7),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      if (state is CardsSuccessState) {
+                        final data = state.cards;
+
+                        return DashboardCards(
+                          valueAbsence: "${data.absencesAujourdhui ?? 0}",
+                          subtitleAbsence: data.variationHier ?? "",
+                          valueJustificatif:
+                              "${data.justificatifsEnAttente ?? 0}",
+                          subtitleJustificatif: "À traiter",
+                          valueTaux: data.tauxAbsenceGlobal ?? "",
+                          subtitleTaux: data.variationMois ?? "",
+                        );
+                      }
+
+                      return const SizedBox();
+                    },
                   ),
                 ),
 
@@ -171,18 +231,11 @@ BlocConsumer<ProfileCubit, ProfileState>(
 
                 /// GRAPHS
                 Padding(
-                  padding: EdgeInsets.only(left: 30.w, right: 30.w),
+                  padding: EdgeInsets.only(left: 40.w, right: 40.w),
                   child: Row(
                     children: [
-                      Expanded(
-                        flex: 4,
-                        child: AbsenceBarChart(
-                          levels: levels,
-                          modulesPerLevel: modulesPerLevel,
-                          valuesPerLevel: valuesPerLevel,
-                        ),
-                      ),
-                      WidthSpace(60),
+                      Expanded(flex: 4, child: AbsenceBarChart()),
+                      WidthSpace(100),
                       Expanded(
                         flex: 3,
                         child: AbsencePieChart(

@@ -22,7 +22,7 @@ class DashboardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 210.w,
+      width: 250.w,
       height: 160.h,
       padding: EdgeInsets.only(left: 14.w, top: 14.h, right: 20.w),
       decoration: BoxDecoration(
@@ -93,7 +93,7 @@ class DashboardCards extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         DashboardCard(
-          title: "Absences aujourd'hui",
+          title: "Absences   aujourd'hui",
           value: valueAbsence,
           subtitle: subtitleAbsence,
           image: Images.bleu,

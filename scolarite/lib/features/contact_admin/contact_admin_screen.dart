@@ -27,32 +27,26 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
   final messageController = TextEditingController();
   List<PlatformFile> files = [];
 
-  /// ================= PICK FILE (WEB READY) =================
+  /// ================= PICK FILE =================
   Future<void> pickFile() async {
-    //  print('🔥 pickFile() called'); // Debug
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         allowMultiple: true,
-        withData: true, // 🔥 obligatoire pour Flutter Web
+        withData: true,
         type: FileType.custom,
         allowedExtensions: ['pdf', 'jpg', 'png'],
       );
-      //  print('✅ FilePicker result: $result');
 
       if (result != null) {
         setState(() {
           files.addAll(result.files);
         });
-        //  print('📁 Added ${result.files.length} files');
-      } else {
-        // print('❌ No files selected');
       }
     } catch (e) {
-      //  print('💥 FilePicker ERROR: $e');
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Erreur sélection fichier: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur sélection fichier: $e')),
+        );
       }
     }
   }
@@ -67,12 +61,13 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      /////////////////////////////////supprimer de service locator
       create: (_) => ContactAdminCubit(sl<ContactAdminRepo>()),
       child: Scaffold(
         body: Stack(
           children: [
-            Positioned.fill(child: Image.asset(Images.group, fit: BoxFit.fill)),
+            Positioned.fill(
+              child: Image.asset(Images.group, fit: BoxFit.fill),
+            ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
               child: Column(
@@ -81,34 +76,28 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                   Text("Contacter Admin", style: AppStyles.blueBBw800),
                   HeightSpace(100),
                   Expanded(
-                        child:  BlocConsumer<ContactAdminCubit, ContactAdminState>(
-                    listener: (context, state) {
-                      if (state is ContactAdminSuccess) {
-                        // SnackBar succès
-                        AnimatedSnackBar.material(
-                          state.message,
-                          type: AnimatedSnackBarType.success,
-                        ).show(context);
+                    child: BlocConsumer<ContactAdminCubit, ContactAdminState>(
+                      listener: (context, state) {
+                        if (state is ContactAdminSuccess) {
+                          AnimatedSnackBar.material(
+                            state.message,
+                            type: AnimatedSnackBarType.success,
+                          ).show(context);
 
-                        // Reset form
-                        objetController.clear();
-                        messageController.clear();
-                        setState(() => files.clear());
-                      }
+                          objetController.clear();
+                          messageController.clear();
+                          setState(() => files.clear());
+                        }
 
-                      if (state is ContactAdminError) {
-                        // SnackBar erreur
-                        AnimatedSnackBar.material(
-                          state.error,
-                          type: AnimatedSnackBarType.error,
-                        ).show(context);
-                      }
-                    },
-                    builder: (context, state) {
-                      if (state is ContactAdminLoading) {
-                        return const Center(child: CircularProgressIndicator(color: Color(0xff6095E8),));
-                      }
-                      return Center(
+                        if (state is ContactAdminError) {
+                          AnimatedSnackBar.material(
+                            state.error,
+                            type: AnimatedSnackBarType.error,
+                          ).show(context);
+                        }
+                      },
+                      builder: (context, state) {
+                        return Center(
                           child: Container(
                             width: 550.w,
                             decoration: BoxDecoration(
@@ -131,8 +120,8 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                                         "Envoyer un message",
                                         style: AppStyles.black3ASemiBold
                                             .copyWith(
-                                              fontWeight: FontWeight.w800,
-                                            ),
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
 
                                       HeightSpace(10),
@@ -156,7 +145,8 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
 
                                       CustomTextField(
                                         label: "Message",
-                                        hint: "Décrivez votre problème ici...",
+                                        hint:
+                                            "Décrivez votre problème ici...",
                                         controller: messageController,
                                         maxLines: 5,
                                         validator: (value) {
@@ -173,7 +163,8 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                                       HeightSpace(10),
 
                                       Padding(
-                                        padding: EdgeInsets.only(left: 20.w),
+                                        padding:
+                                            EdgeInsets.only(left: 20.w),
                                         child: Text(
                                           'Importer pièces jointes (optionnelle)',
                                           style: AppStyles.black3ASemiBold,
@@ -183,13 +174,10 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                                       HeightSpace(10),
 
                                       AttachmentSection(
-                                        ///  on envoie seulement les noms à l’UI
                                         files: files
                                             .map((e) => e.name)
                                             .toList(),
-
                                         onPickFile: pickFile,
-
                                         onDeleteFile: removeFile,
                                       ),
 
@@ -206,30 +194,59 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                                               messageController.clear();
                                               setState(() => files.clear());
                                             },
-                                            backgroundColor: Color(0xFFFAFCFE),
+                                            backgroundColor:
+                                                Color(0xFFFAFCFE),
                                             textColor: Color(0xFF1E3A8A),
                                           ),
+
+                                          /// ✅ BOUTON AVEC LOADER
                                           CustomButton(
-                                            text: "Envoyer",
-                                            onPressed: () {
-                                              if (_formKey.currentState!
-                                                  .validate()) {
-                                                context
-                                                    .read<ContactAdminCubit>()
-                                                    .sendMessage(
-                                                      sujet: objetController
-                                                          .text
-                                                          .trim(),
-                                                      description:
-                                                          messageController.text
-                                                              .trim(),
-                                                      files: files,
-                                                    );
-                                              }
-                                            },
-                                            backgroundColor: Color(0xFF1E3A8A),
+                                            text: state
+                                                    is ContactAdminLoading
+                                                ? ""
+                                                : "Envoyer",
+                                            onPressed: state
+                                                    is ContactAdminLoading
+                                                ? null
+                                                : () {
+                                                    if (_formKey
+                                                        .currentState!
+                                                        .validate()) {
+                                                      context
+                                                          .read<
+                                                              ContactAdminCubit>()
+                                                          .sendMessage(
+                                                            sujet:
+                                                                objetController
+                                                                    .text
+                                                                    .trim(),
+                                                            description:
+                                                                messageController
+                                                                    .text
+                                                                    .trim(),
+                                                            files: files,
+                                                          );
+                                                    }
+                                                  },
+                                            backgroundColor:
+                                                Color(0xFF1E3A8A),
                                             textColor: Colors.white,
-                                            icon: Icons.check,
+                                            icon: state
+                                                    is ContactAdminLoading
+                                                ? null
+                                                : Icons.check,
+                                            child: state
+                                                    is ContactAdminLoading
+                                                ? const SizedBox(
+                                                    height: 20,
+                                                    width: 20,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Colors.white,
+                                                    ),
+                                                  )
+                                                : null,
                                           ),
                                         ],
                                       ),
@@ -239,10 +256,10 @@ class _ContactAdminScreenState extends State<ContactAdminScreen> {
                               ),
                             ),
                           ),
-                      );
-                      
-                    },
-                  ),)
+                        );
+                      },
+                    ),
+                  )
                 ],
               ),
             ),
