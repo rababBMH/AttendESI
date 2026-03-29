@@ -241,13 +241,14 @@ let AbsenceService = class AbsenceService {
                 specialite: true,
                 situation: true,
                 groupe: true,
+                matricule: true,
             },
             orderBy: [
                 { nom: 'asc' },
             ],
         });
     }
-    async enregistrerAppelGlobal(matiereId, dateStr, absents, presents, groupe, niveau, specialite, profAuthId) {
+    async enregistrerAppelGlobal(matiereId, dateStr, absents, presents, groupe, niveau, specialite, profAuthId, heureDebut) {
         const dateAbsence = new Date(dateStr);
         const totalAppel = absents.length + presents.length;
         const countEtudiantsGroupe = await this.prisma.etudiant.count({
@@ -276,22 +277,15 @@ let AbsenceService = class AbsenceService {
                 groupe: groupe,
                 specialite: specialite,
                 profAuthId: profAuthId,
+                heureDebut: heureDebut
             }
         });
     }
     async getListePourModification(matiereId, dateStr, niveau, specialite, groupe) {
         const startDate = new Date(dateStr);
-        startDate.setHours(0, 0, 0, 0);
+        startDate.setUTCHours(0, 0, 0, 0);
         const endDate = new Date(dateStr);
-        endDate.setHours(23, 59, 59, 999);
-        const etudiants = await this.prisma.etudiant.findMany({
-            where: {
-                situation: niveau,
-                specialite: specialite,
-                groupe: Number(groupe)
-            },
-            select: { auth_id: true, nom: true, prenom: true }
-        });
+        endDate.setUTCHours(23, 59, 59, 999);
         const registre = await this.prisma.absence.findFirst({
             where: {
                 matiereId: Number(matiereId),
@@ -304,23 +298,25 @@ let AbsenceService = class AbsenceService {
                 }
             }
         });
-        console.log('Registre trouvé:', registre ? 'Oui' : 'Non');
+        if (!registre) {
+            console.log(`Aucun registre d'absence trouvé pour le groupe ${groupe} le ${dateStr}`);
+            return [];
+        }
+        const etudiants = await this.prisma.etudiant.findMany({
+            where: {
+                situation: niveau,
+                specialite: specialite,
+                groupe: Number(groupe)
+            },
+            select: { auth_id: true, nom: true, prenom: true }
+        });
         return etudiants.map(etudiant => {
-            let status = 'INDEFINI';
-            if (registre) {
-                const isAbsent = registre.absences.some(id => String(id) === String(etudiant.auth_id));
-                const isPresent = registre.presences.some(id => String(id) === String(etudiant.auth_id));
-                if (isAbsent) {
-                    status = 'A';
-                }
-                else if (isPresent) {
-                    status = 'P';
-                }
-            }
+            const isAbsent = registre.absences.some(id => String(id) === String(etudiant.auth_id));
+            const isPresent = registre.presences.some(id => String(id) === String(etudiant.auth_id));
             return {
                 authId: etudiant.auth_id,
                 nomComplet: `${etudiant.nom} ${etudiant.prenom}`,
-                status: status
+                status: isAbsent ? 'A' : (isPresent ? 'P' : 'INDEFINI')
             };
         });
     }
@@ -329,12 +325,13 @@ let AbsenceService = class AbsenceService {
         dateObj.setUTCHours(0, 0, 0, 0);
         return await this.prisma.absence.update({
             where: {
-                matiereId_dateAbsence_groupe_situation_specialite: {
+                matiereId_dateAbsence_groupe_situation_specialite_heureDebut: {
                     matiereId: dto.matiereId,
                     dateAbsence: dateObj,
                     groupe: dto.groupe,
                     situation: dto.niveau,
-                    specialite: dto.specialite
+                    specialite: dto.specialite,
+                    heureDebut: dto.heureDebut
                 }
             },
             data: {
@@ -350,9 +347,9 @@ let AbsenceService = class AbsenceService {
             where: {
                 situation: niveau,
                 specialite: specialite,
-                groupe: groupeInt
+                groupe: groupeInt,
             },
-            select: { auth_id: true, nom: true, prenom: true, maladeCr: true }
+            select: { auth_id: true, nom: true, prenom: true, maladeCr: true, matricule: true }
         });
         const allAbsenceRecords = await this.prisma.absence.findMany({
             where: {
@@ -384,6 +381,7 @@ let AbsenceService = class AbsenceService {
             return {
                 nomComplet: `${student.nom} ${student.prenom}`,
                 authId: student.auth_id,
+                matricule: student.matricule,
                 maladeCr: student.maladeCr,
                 totalAbsences: sessionsOùIlEstAbsent.length,
                 totalPresences: totalSessionsCount - sessionsOùIlEstAbsent.length,

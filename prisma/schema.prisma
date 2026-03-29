@@ -195,8 +195,9 @@ model absence {
   groupe       Int
   specialite   String?
   profAuthId   String
+  heureDebut   String
   matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
-  @@unique([matiereId, dateAbsence, groupe, situation, specialite])
+  @@unique([matiereId, dateAbsence, groupe, situation, specialite,heureDebut])
   @@map("absence")
 }
 

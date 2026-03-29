@@ -22,6 +22,7 @@ export declare class ModifierAppelDto {
     niveau: string;
     specialite: string;
     groupe: number;
+    heureDebut: string;
     absents: string[];
     presents: string[];
 }

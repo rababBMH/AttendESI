@@ -11,8 +11,8 @@ export declare class TestController {
         specialite: string | null;
         createdAt: Date;
         matiereId: number;
-        date: Date;
         heureDebut: string;
+        date: Date;
         heureFin: string;
         salle: string | null;
         niveau: string;
@@ -46,6 +46,7 @@ export declare class TestController {
         serie_bac: string;
         date_naissance: Date;
         maladeCr: boolean;
+        matricule: string;
     }[]>;
     createRemplacement(dto: any, req: any): Promise<{
         type: string;
@@ -54,8 +55,8 @@ export declare class TestController {
         specialite: string | null;
         createdAt: Date;
         matiereId: number;
-        date: Date;
         heureDebut: string;
+        date: Date;
         heureFin: string;
         salle: string | null;
         niveau: string;

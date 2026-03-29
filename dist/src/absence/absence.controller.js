@@ -54,9 +54,9 @@ let AbsenceController = class AbsenceController {
         return this.absenceService.getEtudiantsAvecStatistiques(niveau, groupeINT, matiereIdNumber, specialite);
     }
     async handleAppel(body, req) {
-        const { matiereId, date, absents, presents, niveau, specialite, groupe } = body;
+        const { matiereId, date, absents, presents, niveau, specialite, groupe, heureDebut } = body;
         const profAuthId = req.user.id;
-        return await this.absenceService.enregistrerAppelGlobal(Number(matiereId), date, absents, presents, groupe, niveau, specialite, profAuthId);
+        return await this.absenceService.enregistrerAppelGlobal(Number(matiereId), date, absents, presents, groupe, niveau, specialite, profAuthId, heureDebut);
     }
     async getListePourModification(matiereId, date, niveau, specialite, groupe) {
         return await this.absenceService.getListePourModification(Number(matiereId), date, niveau, specialite, Number(groupe));
@@ -195,6 +195,11 @@ __decorate([
                     type: 'number',
                     description: 'Ex: groupe 01, groupe 02...',
                     example: 2
+                },
+                heureDebut: {
+                    type: 'string',
+                    description: 'Heure de début de la séance (format HH:MM)',
+                    example: '08:30'
                 },
                 absents: {
                     type: 'array',
