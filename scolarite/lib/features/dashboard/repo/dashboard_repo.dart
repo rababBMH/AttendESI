@@ -60,4 +60,33 @@ class DashboardRepo {
       return Left("Erreur réseau. Vérifiez votre connexion.");
     }
   }
+
+  Future<Either<String, PieModel>> getGraphiqueJustification({
+  required String typeSeance,
+}) async {
+  try {
+    final response = await dioHelper.getrequest(
+      endpoints: EndPoints.graphiqueJustification,
+      queryParameters: {
+        'typeSeance': typeSeance.trim(), // IMPORTANT (évite "EXAMEN ")
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final pieModel = PieModel.fromJson(response.data);
+      return Right(pieModel);
+    }
+
+    return Left("Erreur lors de la récupération du graphique de justification.");
+  } on DioException catch (e) {
+    if (e.response?.statusCode == 401) {
+      return Left("Session expirée. Veuillez vous reconnecter.");
+    }
+    if (e.response?.statusCode == 500) {
+      return Left("Erreur serveur. Réessayez plus tard.");
+    }
+
+    return Left("Erreur réseau. Vérifiez votre connexion.");
+  }
+}
 }

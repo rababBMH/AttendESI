@@ -38,6 +38,7 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
             baseColor: Color(0xFFDCE8F7),
             highlightColor: Color(0xFFBFD4F2),
             child: Container(
+              height: 500.h,
               padding: EdgeInsets.all(16.sp),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12.r),
@@ -156,7 +157,7 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
             : values.reduce((a, b) => a > b ? a : b) + 10.0;
         /////////////////////////////////////////////////////////////////////////////
         return Container(
-          padding: EdgeInsets.all(16.sp),
+          padding: EdgeInsets.all(20.sp),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: const Color(0xff386BBC)),

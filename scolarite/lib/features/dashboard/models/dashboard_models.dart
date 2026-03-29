@@ -171,3 +171,52 @@ class GraphiqueAbsence {
     }
 
 }
+
+class PieModel {
+    String? typeSeanceFiltre;
+    List<String>? typesDisponibles;
+    int? totalJustificatifs;
+    GraphiqueJustification? graphiqueJustification;
+
+    PieModel({
+        this.typeSeanceFiltre,
+        this.typesDisponibles,
+        this.totalJustificatifs,
+        this.graphiqueJustification,
+    });
+    factory PieModel.fromJson(Map<String, dynamic> json) {
+        return PieModel(
+            typeSeanceFiltre: json['type_seance_filtre'] ?? '',
+            typesDisponibles: List<String>.from(json['types_disponibles'] ?? []),
+            totalJustificatifs: json['total_justificatifs'] ?? 0,
+            graphiqueJustification: json['graphique_justification'] != null
+                ? GraphiqueJustification.fromJson(json['graphique_justification'])
+                : null,
+        );
+    }
+
+}
+
+class GraphiqueJustification {
+    int? justifie;
+    int? enAttente;
+    int? rejete;
+    int? nonJustifie;
+
+    GraphiqueJustification({
+        this.justifie,
+        this.enAttente,
+        this.rejete,
+        this.nonJustifie,
+    });
+    factory GraphiqueJustification.fromJson(Map<String, dynamic> json) {
+        return GraphiqueJustification(
+            justifie: json['justifie'] ?? 0,
+            enAttente: json['en_attente'] ?? 0,
+            rejete: json['rejete'] ?? 0,
+            nonJustifie: json['non_justifie'] ?? 0,
+        );
+    }
+
+}
+

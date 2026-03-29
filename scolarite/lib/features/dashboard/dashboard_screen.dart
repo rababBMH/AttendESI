@@ -10,6 +10,7 @@ import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/cards_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/cards_state.dart';
+import 'package:scolarite/features/dashboard/cubit/pie_cubit.dart';
 import 'package:scolarite/features/dashboard/widgets/bar_chart.dart';
 import 'package:scolarite/features/dashboard/widgets/dashboard_card.dart';
 import 'package:scolarite/features/dashboard/widgets/pie_chart.dart';
@@ -35,22 +36,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
   }
 
- @override
-void initState() {
-  super.initState();
-  context.read<CardsCubit>().getDashboard();
+  @override
+  void initState() {
+    super.initState();
+    context.read<CardsCubit>().getDashboard();
 
-  final profileState = context.read<ProfileCubit>().state;
-  String defaultNiveau = "1CS"; // valeur par défaut au cas où
-  if (profileState is ProfileSuccessState) {
-    // On prend le premier niveau autorisé du cycle supérieur
-    if ((profileState.profile.niveauxAutorises ?? []).isNotEmpty) {
-      defaultNiveau = profileState.profile.niveauxAutorises!.first;
+    final profileState = context.read<ProfileCubit>().state;
+    String defaultNiveau = "1CS"; // valeur par défaut au cas où
+    if (profileState is ProfileSuccessState) {
+      // On prend le premier niveau autorisé du cycle supérieur
+      if ((profileState.profile.niveauxAutorises ?? []).isNotEmpty) {
+        defaultNiveau = profileState.profile.niveauxAutorises!.first;
+      }
     }
+    context.read<BarCubit>().getGraphiqueAbsences(niveau: defaultNiveau);
+
+    context.read<PieCubit>().refresh();
   }
-  context.read<BarCubit>().getGraphiqueAbsences(niveau: defaultNiveau);
-  
-}
 
   @override
   Widget build(BuildContext context) {
@@ -152,109 +154,124 @@ void initState() {
 
                 HeightSpace(60),
 
-                /// DASHBOARD CARDS
-                Padding(
-                  padding: EdgeInsets.only(left: 50.w, right: 50.w),
-                  child: BlocConsumer<CardsCubit, CardsState>(
-                    listener: (context, state) {
-                      if (state is CardsErrorState) {
-                        ShowSnackBar.showAnimatedSnackDialog(
-                          context: context,
-                          message: state.error,
-                          type: AnimatedSnackBarType.error,
-                        );
-                      }
-                    },
-                    builder: (context, state) {
-                      if (state is CardsLoadingState) {
-                        // Shimmer pour les cards
-                        return ShimmerEffect(
-                          baseColor: Color(0xFFDCE8F7), // couleur de fond clair
-                          highlightColor: Color(
-                            0xFFBFD4F2,
-                          ), // surlignage subtil
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        /// DASHBOARD CARDS
+                        Padding(
+                          padding: EdgeInsets.only(left: 50.w, right: 50.w),
+                          child: BlocConsumer<CardsCubit, CardsState>(
+                            listener: (context, state) {
+                              if (state is CardsErrorState) {
+                                ShowSnackBar.showAnimatedSnackDialog(
+                                  context: context,
+                                  message: state.error,
+                                  type: AnimatedSnackBarType.error,
+                                );
+                              }
+                            },
+                            builder: (context, state) {
+                              if (state is CardsLoadingState) {
+                                // Shimmer pour les cards
+                                return ShimmerEffect(
+                                  baseColor: Color(
+                                    0xFFDCE8F7,
+                                  ), // couleur de fond clair
+                                  highlightColor: Color(
+                                    0xFFBFD4F2,
+                                  ), // surlignage subtil
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      // Card Absence
+                                      Container(
+                                        width: 250.w,
+                                        height: 160.h,
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFFDCE8F7),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                        ),
+                                      ),
+                                      // Card Justificatif
+                                      Container(
+                                        width: 250.w,
+                                        height: 160.h,
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFFDCE8F7),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                        ),
+                                      ),
+                                      // Card Taux
+                                      Container(
+                                        width: 250.w,
+                                        height: 160.h,
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFFDCE8F7),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
+
+                              if (state is CardsSuccessState) {
+                                final data = state.cards;
+
+                                return DashboardCards(
+                                  valueAbsence:
+                                      "${data.absencesAujourdhui ?? 0}",
+                                  subtitleAbsence: data.variationHier ?? "",
+                                  valueJustificatif:
+                                      "${data.justificatifsEnAttente ?? 0}",
+                                  subtitleJustificatif: "À traiter",
+                                  valueTaux: data.tauxAbsenceGlobal ?? "",
+                                  subtitleTaux: data.variationMois ?? "",
+                                );
+                              }
+
+                              return const SizedBox();
+                            },
+                          ),
+                        ),
+
+                        HeightSpace(80),
+
+                        /// GRAPHS
+                        Padding(
+                          padding: EdgeInsets.only(left: 50.w, right: 50.w),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              // Card Absence
-                              Container(
-                                width: 250.w,
-                                height: 160.h,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFFDCE8F7),
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                              ),
-                              // Card Justificatif
-                              Container(
-                                width: 250.w,
-                                height: 160.h,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFFDCE8F7),
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                              ),
-                              // Card Taux
-                              Container(
-                                width: 250.w,
-                                height: 160.h,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFFDCE8F7),
-                                  borderRadius: BorderRadius.circular(12.r),
+                              Expanded(flex: 3, child: AbsenceBarChart()),
+                              WidthSpace(100),
+                              Expanded(
+                                flex: 3,
+                                child: AbsencePieChart(
+                                  sessions: ["Normale", "Examen"],
+                                  labelsPerSession: [
+                                    ["Justifiée", "Non justifiée"],
+                                    ["Justifiée", "Non justifiée"],
+                                  ],
+                                  valuesPerSession: [],
+                                  colorsPerSession: [
+                                    [Color(0xff0969BB), Color(0xffBDD7F7)],
+                                    [Color(0xff0969BB), Color(0xffBDD7F7)],
+                                  ],
                                 ),
                               ),
                             ],
                           ),
-                        );
-                      }
-
-                      if (state is CardsSuccessState) {
-                        final data = state.cards;
-
-                        return DashboardCards(
-                          valueAbsence: "${data.absencesAujourdhui ?? 0}",
-                          subtitleAbsence: data.variationHier ?? "",
-                          valueJustificatif:
-                              "${data.justificatifsEnAttente ?? 0}",
-                          subtitleJustificatif: "À traiter",
-                          valueTaux: data.tauxAbsenceGlobal ?? "",
-                          subtitleTaux: data.variationMois ?? "",
-                        );
-                      }
-
-                      return const SizedBox();
-                    },
-                  ),
-                ),
-
-                HeightSpace(60),
-
-                /// GRAPHS
-                Padding(
-                  padding: EdgeInsets.only(left: 40.w, right: 40.w),
-                  child: Row(
-                    children: [
-                      Expanded(flex: 4, child: AbsenceBarChart()),
-                      WidthSpace(100),
-                      Expanded(
-                        flex: 3,
-                        child: AbsencePieChart(
-                          sessions: ["Normale", "Examen"],
-                          labelsPerSession: [
-                            ["Justifiée", "Non justifiée"],
-                            ["Justifiée", "Non justifiée"],
-                          ],
-                          valuesPerSession: [
-                            [30, 70], // Normale
-                            [90, 10], // Examen
-                          ],
-                          colorsPerSession: [
-                            [Color(0xff0969BB), Color(0xffBDD7F7)],
-                            [Color(0xff0969BB), Color(0xffBDD7F7)],
-                          ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],

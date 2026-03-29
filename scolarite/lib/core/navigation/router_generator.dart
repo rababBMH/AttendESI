@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:scolarite/core/utils/service_locator.dart';
 import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/cards_cubit.dart';
+import 'package:scolarite/features/dashboard/cubit/pie_cubit.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/main_screen.dart';
 import 'package:scolarite/features/login/cubit/auth_cubit.dart';
@@ -31,10 +32,11 @@ class RouterGenerator {
           return MultiBlocProvider(
             providers: [
               BlocProvider(create: (_) => sl<LogoutCubit>()),
-
+              //dashboard
               BlocProvider(create: (_) => sl<ProfileCubit>()..refreshProfile()),
               BlocProvider(create: (_) => sl<CardsCubit>()..getDashboard()),
               BlocProvider(create: (_) => sl<BarCubit>()),
+              BlocProvider(create: (_) => sl<PieCubit>()),
             ],
             child: MainScreen(
               initialIndex:

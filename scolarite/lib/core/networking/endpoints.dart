@@ -10,4 +10,5 @@ class EndPoints {
 
   static const dashboard = "/scolarite/absence/dashboard";
   static const graphiqueAbsences = "/scolarite/absence/dashboard/graphique-absences";
+  static const graphiqueJustification = "/scolarite/justificatifs/dashboard/graphique-justification";
 }
