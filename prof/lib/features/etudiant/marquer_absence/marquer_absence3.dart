@@ -1,23 +1,26 @@
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:prof/core/navigation/app_routes.dart';
 import 'package:prof/core/styling/app_colors.dart';
 import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/utils/snack_bar.dart';
 import 'package:prof/core/widgets/Bottons.dart';
+import 'package:prof/core/widgets/fields.dart';
 import 'package:prof/core/widgets/spacing.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/module_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/module_state.dart';
+import 'package:prof/features/etudiant/cubit/module_cubit.dart';
+import 'package:prof/features/etudiant/cubit/module_state.dart';
 import 'package:prof/features/etudiant/marquer_absence/widgets/my_stepper.dart';
+import 'package:prof/features/etudiant/module/module.dart';
 import 'package:shimmer_effect/shimmer_effect.dart';
 
 class MarquerAbsence3 extends StatefulWidget {
   final String niveau;
   final String specialite;
   final String groupe;
+
   const MarquerAbsence3({
     super.key,
     required this.niveau,
@@ -30,7 +33,9 @@ class MarquerAbsence3 extends StatefulWidget {
 }
 
 class _MarquerAbsence3State extends State<MarquerAbsence3> {
-  String? selectedmodule;
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController timeController = TextEditingController();
+  Module? selectedModule;
 
   @override
   void initState() {
@@ -67,12 +72,12 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
   }
 
   Widget _buildCheckboxList({
-    required List<String> items,
-    required String? selectedValue,
-    required ValueChanged<String?> onChanged,
+    required List<Module> items,
+    required Module? selectedValue,
+    required ValueChanged<Module?> onChanged,
   }) {
     return Column(
-      children: items.map((item) {
+      children: items.map((module) {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           margin: EdgeInsets.symmetric(vertical: 8.h),
@@ -88,10 +93,10 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
             ],
           ),
           child: CheckboxListTile(
-            title: Text(item, style: AppStyles.black15w600),
-            value: selectedValue == item,
+            title: Text(module.nomMatiere, style: AppStyles.black15w600),
+            value: selectedValue?.id == module.id,
             onChanged: (bool? value) {
-              onChanged(value == true ? item : null);
+              onChanged(value == true ? module : null);
             },
             activeColor: AppColors.blueColorA,
             checkColor: Colors.white,
@@ -117,95 +122,162 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
           preferredSize: const Size.fromHeight(0),
           child: Padding(
             padding: EdgeInsets.only(bottom: 16.h),
-            child: const MyStepper(currentStep: 2),
+            child: const MyStepper(currentStep: 3),
           ),
         ),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: RefreshIndicator(
-                color: AppColors.blueColorA,
-                onRefresh: () async => _fetch(),
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.symmetric(horizontal: 25.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      HeightSpace(30),
-                      Text(
-                        "Module",
-                        style: AppStyles.blueA15w500.copyWith(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.blueColorA,
+                  onRefresh: () async => _fetch(),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.symmetric(horizontal: 25.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        HeightSpace(30),
+                        Text(
+                          "Module",
+                          style: AppStyles.blueA15w500.copyWith(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      HeightSpace(10),
-                      BlocConsumer<ModuleCubit, ModuleState>(
-                        listener: (context, state) {
-                          if (state is ModuleError) {
-                            ShowSnackBar.showAnimatedSnackDialog(
-                              context: context,
-                              message: state.error,
-                              type: AnimatedSnackBarType.error,
-                            );
-                          }
-                        },
-                        builder: (context, state) {
-                          if (state is ModuleLoading) {
-                            return _buildShimmerCheckboxList();
-                          } else if (state is ModuleLoaded) {
-                            if (state.modules.isEmpty) {
-                              return SizedBox(
-                                height: 500.h,
-                                child: Center(
-                                  child: Text(
-                                    "Pas de modules pour vous\npour le moment.",
-                                    style: AppStyles.black15w600,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
+                        HeightSpace(10),
+                        BlocConsumer<ModuleCubit, ModuleState>(
+                          listener: (context, state) {
+                            if (state is ModuleError) {
+                              ShowSnackBar.showAnimatedSnackDialog(
+                                context: context,
+                                message: state.error,
+                                type: AnimatedSnackBarType.error,
                               );
                             }
-                            return _buildCheckboxList(
-                              items: state.modules,
-                              selectedValue: selectedmodule,
-                              onChanged: (val) =>
-                                  setState(() => selectedmodule = val),
+                          },
+                          builder: (context, state) {
+                            Widget modulesWidget;
+                            Widget? timeField;
+
+                            if (state is ModuleLoading) {
+                              modulesWidget = _buildShimmerCheckboxList();
+                              timeField = null; // hide until loaded
+                            } else if (state is ModuleLoaded) {
+                              if (state.modules.isEmpty) {
+                                modulesWidget = SizedBox(
+                                  height: 500.h,
+                                  child: Center(
+                                    child: Text(
+                                      "Pas de modules pour vous\npour le moment.",
+                                      style: AppStyles.black15w600,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                );
+                                timeField = null; // hide if empty
+                              } else {
+                                modulesWidget = _buildCheckboxList(
+                                  items: state.modules,
+                                  selectedValue: selectedModule,
+                                  onChanged: (val) =>
+                                      setState(() => selectedModule = val),
+                                );
+
+                                // show time field **only after modules loaded**
+                                timeField = Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    HeightSpace(40),
+                                    Text(
+                                      "Date de séance",
+                                      style: AppStyles.blueA15w500.copyWith(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    HeightSpace(10),
+                                    Fields(
+                                      controller: timeController,
+                                      validator: (val) {
+                                        if (val == null || val.isEmpty)
+                                          return "hh:mm";
+                                        final timeRegExp = RegExp(
+                                          r"^([01]\d|2[0-3]):([0-5]\d)$",
+                                        );
+                                        if (!timeRegExp.hasMatch(val))
+                                          return "Format invalide (hh:mm)";
+                                        return null;
+                                      },
+                                      isPassword: false,
+                                      width: 390.w,
+                                      title: "hh:mm",
+                                      titleStyle: AppStyles.grey14w600.copyWith(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14.sp,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
+                            } else {
+                              modulesWidget = _buildShimmerCheckboxList();
+                              timeField = null;
+                            }
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                modulesWidget,
+                                if (timeField != null) timeField,
+                              ],
                             );
-                          }
-                          return _buildShimmerCheckboxList();
-                        },
-                      ),
-                      HeightSpace(30),
-                    ],
+                          },
+                        ),
+                        HeightSpace(30),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 16.h),
-              child: Bottons(
-                onPress: () {
-                  if (selectedmodule == null) {
-                    ShowSnackBar.showAnimatedSnackDialog(
-                      context: context,
-                      message:
-                          "Veuillez sélectionner un élément dans la liste.",
-                      type: AnimatedSnackBarType.error,
-                    );
-                    return;
-                  }
-                  context.pushNamed(AppRoutes.marquerabsence3);
-                },
-                title: "Suivant",
-                textstyle: AppStyles.white15w700,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 16.h),
+                child: Bottons(
+                  onPress: () {
+                    if (selectedModule == null) {
+                      ShowSnackBar.showAnimatedSnackDialog(
+                        context: context,
+                        message:
+                            "Veuillez sélectionner un élément dans la liste.",
+                        type: AnimatedSnackBarType.error,
+                      );
+                      return;
+                    }
+                    if (_formKey.currentState!.validate()) {
+                      context.pushNamed(
+                        AppRoutes.listeetudiant,
+                        extra: {
+                          'time': timeController.text,
+                          'moduleId': selectedModule!.id,
+                          'moduleName': selectedModule!.nomMatiere,
+                          'niveau': widget.niveau,
+                          'specialite': widget.specialite,
+                          'groupe': widget.groupe,
+                          'heure': timeController.text,
+                        },
+                      );
+                    }
+                  },
+                  title: "Suivant",
+                  textstyle: AppStyles.white15w700,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

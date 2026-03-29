@@ -8,14 +8,23 @@ import 'package:prof/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:prof/features/auth/otp/forget_password.dart';
 import 'package:prof/features/auth/otp/otp_code.dart';
 import 'package:prof/features/auth/otp/reset_password.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/groupe_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/module_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/niveau_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/specialite_cubit.dart';
+import 'package:prof/features/etudiant/consulter_liste_etudiant/liste_etudiant3.dart';
+import 'package:prof/features/etudiant/cubit/etudiant_cubit.dart';
+import 'package:prof/features/etudiant/cubit/groupe_cubit.dart';
+import 'package:prof/features/etudiant/cubit/marquer_absence_cubit.dart';
+import 'package:prof/features/etudiant/cubit/module_cubit.dart';
+import 'package:prof/features/etudiant/cubit/niveau_cubit.dart';
+import 'package:prof/features/etudiant/cubit/specialite_cubit.dart';
+import 'package:prof/features/etudiant/etudiant.dart';
 import 'package:prof/features/etudiant/marquer_absence/liste_etudiant.dart';
 import 'package:prof/features/etudiant/marquer_absence/marquer_absence1.dart';
 import 'package:prof/features/etudiant/marquer_absence/marquer_absence2.dart';
 import 'package:prof/features/etudiant/marquer_absence/marquer_absence3.dart';
+import 'package:prof/features/etudiant/modifier_absence/liste_modifier.dart';
+import 'package:prof/features/etudiant/modifier_absence/modifier_absence1.dart';
+import 'package:prof/features/etudiant/modifier_absence/modifier_absence2.dart';
+import 'package:prof/features/etudiant/modifier_absence/modifier_absence3.dart';
+
 import 'package:prof/features/home/profile_screen.dart';
 import 'package:prof/features/main_screen/main_screen.dart';
 import 'package:prof/features/notifications/cubit/notification_cubit.dart';
@@ -123,7 +132,32 @@ class RouterGenerator {
           child: MarquerAbsence1(),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.modifierabsence1,
+        name: AppRoutes.modifierabsence1,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => sl<NiveauCubit>()),
+            BlocProvider(create: (context) => sl<SpecialiteCubit>()),
+          ],
+          child: ModifierAbsence1(),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.modifierabsence2,
+        path: AppRoutes.modifierabsence2,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return BlocProvider(
+            create: (context) => sl<GroupeCubit>(),
 
+            child: ModifierAbsence2(
+              niveau: extra['niveau'],
+              specialite: extra['specialite'],
+            ),
+          );
+        },
+      ),
       GoRoute(
         name: AppRoutes.marquerabsence2,
         path: AppRoutes.marquerabsence2,
@@ -154,11 +188,74 @@ class RouterGenerator {
           );
         },
       ),
+      GoRoute(
+        name: AppRoutes.modifierabsence3,
+        path: AppRoutes.modifierabsence3,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return BlocProvider(
+            create: (context) => sl<ModuleCubit>(),
+            child: ModifierAbsence3(
+              niveau: extra['niveau'],
+              specialite: extra['specialite'],
+              groupe: extra['groupe'],
+            ),
+          );
+        },
+      ),
 
       GoRoute(
-        path: AppRoutes.listeetudiant,
         name: AppRoutes.listeetudiant,
-        builder: (context, state) => ListeEtudiant(),
+        path: AppRoutes.listeetudiant,
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (context) => sl<EtudiantCubit>()),
+              BlocProvider(create: (context) => sl<MarquerAbsenceCubit>()),
+            ],
+            child: ListeEtudiant(
+              time: data['time'] as String,
+              niveau: data['niveau'] as String,
+              specialite: data['specialite'] as String,
+              groupe: data['groupe'] as String,
+              moduleId: data['moduleId'] as int,
+              moduleName: data['moduleName'] as String,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.listeetudiantmodifier,
+        path: AppRoutes.listeetudiantmodifier,
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (context) => sl<EtudiantCubit>()),
+              BlocProvider(create: (context) => sl<MarquerAbsenceCubit>()),
+            ],
+            child: ListeModifier(
+              heure: data['heure'] as String,
+              niveau: data['niveau'] as String,
+              specialite: data['specialite'] as String,
+              groupe: data['groupe'] as String,
+              moduleId: data['moduleId'] as String,
+              moduleName: data['moduleName'] as String,
+              date: data['date'] as String,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.listeetudiant3,
+        name: AppRoutes.listeetudiant3,
+        builder: (context, state) => ListeEtudiant3(),
+      ),
+      GoRoute(
+        path: AppRoutes.etudiant,
+        name: AppRoutes.etudiant,
+        builder: (context, state) => Etudiant(),
       ),
 
       GoRoute(

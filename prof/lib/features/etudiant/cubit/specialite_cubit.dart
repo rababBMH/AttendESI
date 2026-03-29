@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/specialite_state.dart';
-import 'package:prof/features/etudiant/marquer_absence/repo/marquer_absence_api.dart';
+import 'package:prof/features/etudiant/cubit/specialite_state.dart';
+import 'package:prof/features/etudiant/repo/marquer_absence_api.dart';
 
 class SpecialiteCubit extends Cubit<SpecialiteState> {
   final MarquerAbsenceApi repo;

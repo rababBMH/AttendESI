@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/niveau_state.dart';
-import 'package:prof/features/etudiant/marquer_absence/repo/marquer_absence_api.dart';
+import 'package:prof/features/etudiant/cubit/niveau_state.dart';
+import 'package:prof/features/etudiant/repo/marquer_absence_api.dart';
 
 class NiveauCubit extends Cubit<NiveauState> {
   final MarquerAbsenceApi repo;

@@ -10,10 +10,10 @@ import 'package:prof/core/utils/snack_bar.dart';
 import 'package:prof/core/widgets/Bottons.dart';
 import 'package:prof/core/widgets/spacing.dart';
 import 'package:prof/features/etudiant/marquer_absence/widgets/my_stepper.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/niveau_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/niveau_state.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/specialite_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/specialite_state.dart';
+import 'package:prof/features/etudiant/cubit/niveau_cubit.dart';
+import 'package:prof/features/etudiant/cubit/niveau_state.dart';
+import 'package:prof/features/etudiant/cubit/specialite_cubit.dart';
+import 'package:prof/features/etudiant/cubit/specialite_state.dart';
 import 'package:shimmer_effect/shimmer_effect.dart';
 
 class MarquerAbsence1 extends StatefulWidget {
@@ -254,7 +254,7 @@ class _MarquerAbsence1State extends State<MarquerAbsence1> {
                     AppRoutes.marquerabsence2,
                     extra: {
                       'niveau': selectedNiveau!,
-                      'specialite': selectedSpecialite ?? "null",
+                      'specialite': selectedSpecialite ?? "NULL",
                     },
                   );
                 },

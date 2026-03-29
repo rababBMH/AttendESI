@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:prof/core/navigation/app_routes.dart';
@@ -25,7 +24,7 @@ class _EtudiantState extends State<Etudiant> {
         backgroundColor: AppColors.greyColor,
         elevation: 0,
         toolbarHeight: 80.h,
-        automaticallyImplyLeading: true,
+        automaticallyImplyLeading: false,
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 30.w),
@@ -50,7 +49,9 @@ class _EtudiantState extends State<Etudiant> {
               ),
               HeightSpace(26),
               Bottons(
-                onPress: () {},
+                onPress: () {
+                  context.pushNamed(AppRoutes.modifierabsence1);
+                },
                 title: "Modifier les absences",
                 textstyle: AppStyles.white15w700,
               ),

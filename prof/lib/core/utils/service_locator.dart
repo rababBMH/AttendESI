@@ -8,12 +8,14 @@ import 'package:prof/features/auth/login/cubit/auth_cubit.dart';
 import 'package:prof/features/auth/login/repo/auth_api.dart';
 import 'package:prof/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:prof/features/auth/otp/repo/otp_api.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/groupe_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/module_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/niveau_cubit.dart';
-import 'package:prof/features/etudiant/marquer_absence/cubit/specialite_cubit.dart';
+import 'package:prof/features/etudiant/cubit/etudiant_cubit.dart';
+import 'package:prof/features/etudiant/cubit/groupe_cubit.dart';
+import 'package:prof/features/etudiant/cubit/marquer_absence_cubit.dart';
+import 'package:prof/features/etudiant/cubit/module_cubit.dart';
+import 'package:prof/features/etudiant/cubit/niveau_cubit.dart';
+import 'package:prof/features/etudiant/cubit/specialite_cubit.dart';
 
-import 'package:prof/features/etudiant/marquer_absence/repo/marquer_absence_api.dart';
+import 'package:prof/features/etudiant/repo/marquer_absence_api.dart';
 import 'package:prof/features/home/cubit/profile_cubit.dart';
 import 'package:prof/features/home/repo/home_repo.dart';
 import 'package:prof/features/notifications/cubit/notification_cubit.dart';
@@ -58,4 +60,6 @@ Future<void> setupServiceLocator() async {
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
   sl.registerFactory<ProfileCubit>(() => ProfileCubit(sl()));
   sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl()));
+  sl.registerFactory<EtudiantCubit>(() => EtudiantCubit(sl()));
+  sl.registerFactory<MarquerAbsenceCubit>(() => MarquerAbsenceCubit(sl()));
 }

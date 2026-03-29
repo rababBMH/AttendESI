@@ -1,3 +1,5 @@
+import 'package:prof/features/etudiant/module/module.dart';
+
 abstract class ModuleState {}
 
 class Moduleinitailstate extends ModuleState {}
@@ -5,7 +7,7 @@ class Moduleinitailstate extends ModuleState {}
 class ModuleLoading extends ModuleState {}
 
 class ModuleLoaded extends ModuleState {
-  final List<String> modules;
+  final List<Module> modules;
   ModuleLoaded(this.modules);
 }
 

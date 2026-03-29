@@ -6,4 +6,5 @@ class Images {
   static const String emptyState = 'assets/images/emptyState.png';
   static const String settingsPicture = 'assets/images/settingsPicture.png';
   static const String rafiki = 'assets/images/rafiki.png';
+  static const String sick = 'assets/images/Fever.png';
 }
