@@ -124,16 +124,6 @@ async getScolariteProfile(@Req() req) {
     return this.scolariteFunctionService.deleteTempFile(filename);
   }
 
-  // ─── 4. Créer contact (temp → final + vider temp) ─────────────
-  @Post('contacter-admin/create')
-  @UseGuards(SupabaseScolariteGuard)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: "Envoyer via URLs temp (déplace temp → final, vide le dossier temp)" })
-  async createContact(@Body() dto: CreateContactAdminScolariteDto, @Req() req) {
-    const result = await this.scolariteFunctionService.createContact(dto, req.user.id);
-    await this.scolariteFunctionService.clearTempFolder();
-    return result;
-  }
 
   // ─── 5. ✅ TOUT EN UN — Upload + Create (recommandé) ──────────
   @Post('contacter-admin/send')
@@ -178,7 +168,10 @@ async getGraphiqueJustification(
   @Req() req,
   @Query('typeSeance') typeSeance?: string,
 ) {
-  return this.scolariteFunctionService.getGraphiqueJustification(req.user.id, typeSeance);
+  return this.scolariteFunctionService.getGraphiqueJustification(
+    req.user.id,
+    typeSeance?.trim(),  // ✅ trim() ici aussi
+  );
 }
 
 // ─── Tous les justificatifs (sans filtre) ────────────────────────────────
@@ -194,16 +187,15 @@ async getAllJustificatifs(@Req() req) {
 @Get('justificatifs/search')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiOperation({ summary: 'Scolarité : justificatifs filtrés (nom étudiant + date)' })
+@ApiOperation({ summary: 'Scolarité : justificatifs filtrés (nom étudiant)' })
 @ApiQuery({ name: 'search', required: false, description: 'Nom ou prénom étudiant' })
-@ApiQuery({ name: 'date',   required: false, description: 'Date absence (YYYY-MM-DD)' })
 async getJustificatifs(
   @Req() req,
   @Query('search') search?: string,
-  @Query('date')   date?: string,
 ) {
-  return this.scolariteFunctionService.getJustificatifs(req.user.id, search, date);
+  return this.scolariteFunctionService.getJustificatifs(req.user.id, search);
 }
+
 @Patch('justificatifs/:id/valider')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
