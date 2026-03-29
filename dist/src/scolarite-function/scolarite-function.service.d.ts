@@ -1,4 +1,3 @@
-import { CreateContactAdminScolariteDto } from './dto/create-scolarite-function.dto';
 import { FilterPlanningDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
@@ -73,20 +72,32 @@ export declare class ScolariteFunctionService {
         message: string;
     }>;
     clearTempFolder(): Promise<void>;
-    createContact(dto: CreateContactAdminScolariteDto, authId: string): Promise<any>;
     sendContact(files: Express.Multer.File[], sujet: string, description: string, authId: string): Promise<any>;
     private getSenderInfo;
     getGraphiqueJustification(authId: string, typeSeance?: string): Promise<{
         type_seance_filtre: string;
         types_disponibles: string[];
+        total_absents: number;
         total_justificatifs: number;
         graphique_justification: {
-            justifie: number;
+            valide: number;
             en_attente: number;
-            rejete: number;
+            refuse: number;
+            non_justifie: number;
+        };
+    } | {
+        type_seance_filtre: string;
+        types_disponibles: string[];
+        total_absences: number;
+        total_justificatifs: number;
+        graphique_justification: {
+            valide: number;
+            en_attente: number;
+            refuse: number;
             non_justifie: number;
         };
     }>;
+    private emptyGraphique;
     getAllJustificatifs(authId: string): Promise<{
         id: number;
         nom_etudiant: string;
@@ -100,7 +111,7 @@ export declare class ScolariteFunctionService {
         status: string;
         commentaire: string;
     }[]>;
-    getJustificatifs(authId: string, search?: string, date?: string): Promise<{
+    getJustificatifs(authId: string, search?: string): Promise<{
         id: number;
         nom_etudiant: string;
         email: string;

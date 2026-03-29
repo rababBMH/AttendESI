@@ -450,44 +450,6 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             fs.unlinkSync(path.join(tempDir, file));
         }
     }
-    async createContact(dto, authId) {
-        const { senderName, role } = await this.getSenderInfo(authId);
-        const finalDir = './uploads/contact/final';
-        const finalFileUrls = [];
-        if (!fs.existsSync(finalDir))
-            fs.mkdirSync(finalDir, { recursive: true });
-        if (dto.fileUrls && dto.fileUrls.length > 0) {
-            for (const tempUrl of dto.fileUrls) {
-                const filename = path.basename(tempUrl);
-                if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
-                    throw new common_1.BadRequestException(`Nom de fichier invalide : ${filename}`);
-                }
-                const tempPath = path.join('./uploads/contact/temp', filename);
-                const finalPath = path.join(finalDir, filename);
-                if (fs.existsSync(tempPath)) {
-                    fs.renameSync(tempPath, finalPath);
-                    finalFileUrls.push(`/uploads/contact/final/${filename}`);
-                }
-                else if (tempUrl.includes('/final/')) {
-                    finalFileUrls.push(tempUrl);
-                }
-            }
-        }
-        const contact = await this.prisma.contact_admin.create({
-            data: {
-                sujet: dto.sujet,
-                description: dto.description,
-                senderName,
-                authId,
-                role,
-                fileUrls: finalFileUrls,
-            },
-        });
-        return {
-            message: "Message envoyé avec succès à l'admin",
-            contact,
-        };
-    }
     async sendContact(files, sujet, description, authId) {
         const { senderName, role } = await this.getSenderInfo(authId);
         const finalDir = './uploads/contact/final';
@@ -538,33 +500,90 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         throw new common_1.NotFoundException('Utilisateur (ServiceScolarite) introuvable');
     }
     async getGraphiqueJustification(authId, typeSeance) {
+        const typeSeancePropre = typeSeance?.trim() || undefined;
         const niveauxVisibles = await this.getNiveauxVisibles(authId);
-        const authIdsVisibles = await this.prisma.etudiant
-            .findMany({
-            where: { situation: { in: niveauxVisibles } },
-            select: { auth_id: true },
-        })
-            .then((e) => e.map((x) => x.auth_id).filter((id) => !!id));
-        const whereBase = {
-            studentAuthId: { in: authIdsVisibles },
-            ...(typeSeance ? { typeJustification: typeSeance } : {}),
+        const typeJustificationMap = {
+            'EXAMEN': ['EMD'],
+            'SEANCE_NORMALE': ['Séance normal'],
         };
-        const [totalJustifies, totalEnAttente, totalRejetes] = await Promise.all([
-            this.prisma.justificatif.count({ where: { ...whereBase, status: 'VALIDE' } }),
-            this.prisma.justificatif.count({ where: { ...whereBase, status: 'EN_ATTENTE' } }),
-            this.prisma.justificatif.count({ where: { ...whereBase, status: 'REJETE' } }),
-        ]);
-        const total = totalJustifies + totalEnAttente + totalRejetes;
-        const pct = (val) => total > 0 ? Math.round((val / total) * 100) : 0;
+        const matiereIdsVisibles = await this.getMatiereIds(niveauxVisibles);
+        if (matiereIdsVisibles.length === 0)
+            return this.emptyGraphique(typeSeancePropre);
+        const absencesRaw = await this.prisma.absence.findMany({
+            where: { matiereId: { in: matiereIdsVisibles } },
+            select: { absences: true },
+        });
+        const absencesParEtudiant = new Map();
+        for (const seance of absencesRaw) {
+            for (const authId of seance.absences) {
+                if (!authId)
+                    continue;
+                absencesParEtudiant.set(authId, (absencesParEtudiant.get(authId) ?? 0) + 1);
+            }
+        }
+        const totalAbsences = [...absencesParEtudiant.values()].reduce((sum, count) => sum + count, 0);
+        const authIdsAbsents = [...absencesParEtudiant.keys()];
+        if (totalAbsences === 0)
+            return this.emptyGraphique(typeSeancePropre);
+        const whereBase = {
+            studentAuthId: { in: authIdsAbsents },
+            ...(typeSeancePropre && typeJustificationMap[typeSeancePropre]
+                ? { typeJustification: { in: typeJustificationMap[typeSeancePropre] } }
+                : {}),
+        };
+        const tousJustifs = await this.prisma.justificatif.findMany({
+            where: whereBase,
+            select: { studentAuthId: true, status: true },
+        });
+        const justifParEtudiant = new Map();
+        for (const j of tousJustifs) {
+            if (!j.studentAuthId)
+                continue;
+            const existing = justifParEtudiant.get(j.studentAuthId) ?? {};
+            existing[j.status] = (existing[j.status] ?? 0) + 1;
+            justifParEtudiant.set(j.studentAuthId, existing);
+        }
+        let totalValide = 0;
+        let totalEnAttente = 0;
+        let totalRefuse = 0;
+        let totalNonJustifie = 0;
+        for (const [etudiantId, nbAbsences] of absencesParEtudiant) {
+            const justifs = justifParEtudiant.get(etudiantId);
+            const nbValide = justifs?.['Valide'] ?? 0;
+            const nbEnAttente = justifs?.['En Attente'] ?? 0;
+            const nbRefuse = justifs?.['Refuse'] ?? 0;
+            const nbJustifies = nbValide + nbEnAttente + nbRefuse;
+            const nbNonJustifie = Math.max(0, nbAbsences - nbJustifies);
+            totalValide += nbValide;
+            totalEnAttente += nbEnAttente;
+            totalRefuse += nbRefuse;
+            totalNonJustifie += nbNonJustifie;
+        }
+        const pct = (val) => Math.round((val / totalAbsences) * 100);
+        return {
+            type_seance_filtre: typeSeancePropre ?? 'Tous',
+            types_disponibles: ['EXAMEN', 'SEANCE_NORMALE'],
+            total_absences: totalAbsences,
+            total_justificatifs: totalValide + totalEnAttente + totalRefuse,
+            graphique_justification: {
+                valide: pct(totalValide),
+                en_attente: pct(totalEnAttente),
+                refuse: pct(totalRefuse),
+                non_justifie: pct(totalNonJustifie),
+            },
+        };
+    }
+    emptyGraphique(typeSeance) {
         return {
             type_seance_filtre: typeSeance ?? 'Tous',
             types_disponibles: ['EXAMEN', 'SEANCE_NORMALE'],
-            total_justificatifs: total,
+            total_absents: 0,
+            total_justificatifs: 0,
             graphique_justification: {
-                justifie: pct(totalJustifies),
-                en_attente: pct(totalEnAttente),
-                rejete: pct(totalRejetes),
-                non_justifie: 100 - pct(totalJustifies),
+                valide: 0,
+                en_attente: 0,
+                refuse: 0,
+                non_justifie: 0,
             },
         };
     }
@@ -612,7 +631,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             };
         });
     }
-    async getJustificatifs(authId, search, date) {
+    async getJustificatifs(authId, search) {
         const niveauxVisibles = await this.getNiveauxVisibles(authId);
         const etudiants = await this.prisma.etudiant.findMany({
             where: {
@@ -621,6 +640,18 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                     OR: [
                         { nom: { contains: search, mode: 'insensitive' } },
                         { prenom: { contains: search, mode: 'insensitive' } },
+                        {
+                            AND: [
+                                { prenom: { contains: search.split(' ')[0], mode: 'insensitive' } },
+                                { nom: { contains: search.split(' ').pop(), mode: 'insensitive' } },
+                            ],
+                        },
+                        {
+                            AND: [
+                                { nom: { contains: search.split(' ')[0], mode: 'insensitive' } },
+                                { prenom: { contains: search.split(' ').pop(), mode: 'insensitive' } },
+                            ],
+                        },
                     ],
                 }),
             },
@@ -640,16 +671,14 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         const justificatifs = await this.prisma.justificatif.findMany({
             where: {
                 studentAuthId: { in: authIdsAutorises },
-                ...(date && {
-                    dateAbsenceDebut: {
-                        gte: new Date(date),
-                        lt: new Date(new Date(date).setDate(new Date(date).getDate() + 1)),
-                    },
-                }),
             },
             orderBy: { createdAt: 'desc' },
         });
-        const allMatiereIds = [...new Set(justificatifs.flatMap((j) => j.matiereIds))];
+        if (justificatifs.length === 0)
+            return [];
+        const allMatiereIds = [
+            ...new Set(justificatifs.flatMap((j) => j.matiereIds)),
+        ];
         const matieres = await this.prisma.matiere.findMany({
             where: { id: { in: allMatiereIds } },
             select: { id: true, nom_matiere: true },
@@ -659,7 +688,9 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             const etudiant = etudiants.find((e) => e.auth_id === j.studentAuthId);
             return {
                 id: j.id,
-                nom_etudiant: etudiant ? `${etudiant.nom} ${etudiant.prenom}` : 'Inconnu',
+                nom_etudiant: etudiant
+                    ? `${etudiant.nom} ${etudiant.prenom}`
+                    : 'Inconnu',
                 email: etudiant?.email ?? null,
                 niveau: etudiant?.situation ?? null,
                 modules: j.matiereIds.map((id) => matiereMap.get(id) ?? `Matière #${id}`),
