@@ -75,15 +75,15 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
                   // PIE CHART simulé
                   Center(
                     child: Container(
-                      width: 250.w,
-                      height: 250.h,
+                      width: 300.w,
+                      height: 300.h,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
                     ),
                   ),
-                  HeightSpace(40),
+                  HeightSpace(20),
 
                   // LEGEND simulé
                   Row(
@@ -194,15 +194,15 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
                     // PIE CHART simulé
                     Center(
                       child: Container(
-                        width: 200.w,
-                        height: 200.h,
+                        width: 300.w,
+                        height: 300.h,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
                         ),
                       ),
                     ),
-                    HeightSpace(30),
+                    HeightSpace(20),
 
                     // LEGEND simulé
                     Row(
