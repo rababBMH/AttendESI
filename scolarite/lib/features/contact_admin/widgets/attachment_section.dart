@@ -64,7 +64,7 @@ class AttachmentSection extends StatelessWidget {
                   ),
                   HeightSpace(6),
                   Text(
-                    "PDF, JPG ou PNG",
+                    "PDF, JPG ou PNG (max 5 Mo, max 5 fichiers)",
                     style: TextStyle(fontSize: 11.sp, color: Colors.black38),
                   ),
                 ],
