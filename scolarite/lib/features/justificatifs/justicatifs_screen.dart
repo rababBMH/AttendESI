@@ -1,39 +1,17 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
+import 'package:scolarite/features/justificatifs/cubit/datails_state.dart';
+import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
+import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
+import 'package:scolarite/features/justificatifs/cubit/justificatif_state.dart';
 import 'package:scolarite/features/justificatifs/justificatif_detail.dart';
-
-class Justificatif {
-  final String nom;
-  final String niveau;
-  final String module;
-  final String dateAbs;
-  final String dateSub;
-  final String type;
-  final String email;
-  final String description;
-  final bool malade;
-  final String fileUrl;  
-  final String fileName;
-
-  Justificatif({
-    required this.nom,
-    required this.niveau,
-    required this.module,
-    required this.dateAbs,
-    required this.dateSub,
-    required this.type,
-    required this.description,
-    required this.email, 
-    required this.malade, 
-    required this.fileUrl, 
-    required this.fileName,
-  });
-}
+import 'package:scolarite/features/justificatifs/models/justificatifs_model.dart';
 
 class JusticatifsScreen extends StatefulWidget {
   const JusticatifsScreen({super.key});
@@ -45,144 +23,51 @@ class JusticatifsScreen extends StatefulWidget {
 class _JusticatifsScreenState extends State<JusticatifsScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  void _showJustificatifDetails(
-    BuildContext context,
-    Justificatif justificatif,
-  ) {
+  /// ✅ FIX PROVIDER DIALOG
+  void showJustificatifDetails(BuildContext context) {
+    final cubit = context.read<JustificatifDetailsCubit>();
+
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: "Details",
-      barrierColor: Colors.black.withOpacity(0.3),
+      barrierColor: Colors.black.withValues(alpha: 0.3),
       transitionDuration: const Duration(milliseconds: 300),
       pageBuilder: (context, animation, secondaryAnimation) {
         return BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-          child: Center(child: JustificatifDetail(justificatif: justificatif)),
-        );
-      },
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
-            child: child,
-          ),
-        );
-      },
-    );
-  }
+          child: Center(
+            child: BlocProvider.value(
+              value: cubit,
+              child:
+                  BlocBuilder<
+                    JustificatifDetailsCubit,
+                    JustificatifDetailsState
+                  >(
+                    builder: (context, state) {
+                      if (state is JustificatifDetailsLoadingState) {
+                        return const CircularProgressIndicator(
+                          color: Color(0xff0B68FC),
+                        );
+                      }
 
-  /// DATA (test)
-  List<Justificatif> data = [
-    Justificatif(
-      nom: "Amina El Mansouri",
-      niveau: "1CS",
-      module: "Bases de données",
-      dateAbs: "10/03/2026",
-      dateSub: "11/03/2026",
-      type: "Séance Normale",
-      email: "s.limam@esi-sba.dz",
-      description: " Certificat médical joint suite à une grippe sévère ",
-      malade: true,
-       fileUrl: "https://example.com/files/justificatif.pdf",
-  fileName: "justificatif.pdf",
-    ),
-    Justificatif(
-      nom: "Youssef Benali",
-      niveau: "2CS",
-      module: "Machine Learning",
-      dateAbs: "10/03/2026",
-      dateSub: "12/03/2026",
-      type: "Test",
-      email: "s.limam@es-sba.dz",
-      description: "",
-       malade: true,
-        fileUrl: "https://example.com/files/justificatif.pdf",
-  fileName: "justificatif.pdf",
-    ),
-    Justificatif(
-      nom: "Youssef Benali",
-      niveau: "2CS",
-      module: "Machine Learning",
-      dateAbs: "10/03/2026",
-      dateSub: "12/03/2026",
-      type: "Test",
-      email: "s.limam@es-sba.dz",
-      description: "",
-       malade: false,
-        fileUrl: "https://example.com/files/justificatif.pdf",
-  fileName: "justificatif.pdf",
-    ),
-  ];
+                      if (state is JustificatifDetailsErrorState) {
+                        return Material(child: Text(state.error));
+                      }
 
-  List<Justificatif> filteredData = [];
+                      if (state is JustificatifDetailsSuccessState) {
+                        return JustificatifDetail(
+                          justificatif: state.justificatif,
+                        );
+                      }
 
-  @override
-  void initState() {
-    super.initState();
-    filteredData = data;
-  }
-
-  /// SEARCH
-  void _onSearch(String value) {
-    setState(() {
-      filteredData = data.where((e) {
-        return e.nom.toLowerCase().contains(value.toLowerCase());
-      }).toList();
-    });
-  }
-
-  /// TYPE COLOR
-  Color getTypeColor(String type) {
-    switch (type) {
-      case "Séance Normale":
-        return const Color(0xff28B58D);
-      case "Test":
-        return const Color(0xff5883C9);
-      case "Examen":
-        return const Color(0xffCD7B7B);
-      default:
-        return Colors.black;
-    }
-  }
-
-  Widget buildHeaderCell(String text) {
-    return Expanded(
-      child: Text(text, style: AppStyles.black45Bold.copyWith(fontSize: 14.sp)),
-    );
-  }
-
-  /// ROW
-  Widget buildRow(Justificatif e) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 12.h),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xff828282))),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text(e.nom, style: AppStyles.black45Bold12)),
-          Expanded(child: Text(e.niveau, style: AppStyles.black45Bold12)),
-          Expanded(child: Text(e.module, style: AppStyles.black45Bold12)),
-          Expanded(child: Text(e.dateAbs, style: AppStyles.black45Bold12)),
-          Expanded(child: Text(e.dateSub, style: AppStyles.black45Bold12)),
-          Expanded(
-            child: Text(
-              e.type,
-              style: AppStyles.black45Bold12.copyWith(
-                color: getTypeColor(e.type),
-              ),
+                      return const SizedBox();
+                    },
+                  ),
             ),
           ),
-          IconButton(
-            onPressed: () {
-              _showJustificatifDetails(context, e);
-            },
-            icon: const Icon(Icons.arrow_forward, color: Color(0xff0B68FC)),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -200,7 +85,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
                 Text("Planning", style: AppStyles.blueBBw800),
                 HeightSpace(25),
 
-                /// SEARCH BAR
+                /// SEARCH
                 Container(
                   height: 50.h,
                   width: 300.w,
@@ -219,7 +104,17 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
                   child: TextField(
                     controller: _searchController,
                     textInputAction: TextInputAction.search,
-                    onSubmitted: _onSearch,
+                    onSubmitted: (value) {
+                      if (value.isEmpty) {
+                        context
+                            .read<JustificatifsCubit>()
+                            .fetchAllJustificatifs();
+                      } else {
+                        context.read<JustificatifsCubit>().searchJustificatifs(
+                          value,
+                        );
+                      }
+                    },
                     style: AppStyles.grey13Bold.copyWith(
                       fontSize: 12.sp,
                       color: const Color(0xff454545),
@@ -236,47 +131,37 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
 
                 /// TABLE
                 Expanded(
-                  child: Container(
-                    padding: EdgeInsets.only(
-                      top: 20.w,
-                      left: 16.w,
-                      right: 20.w,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xffE3EDF8),
-                      border: Border.all(color: Color(0xff828282)),
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(26.r),
-                        topRight: Radius.circular(26.r),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        /// HEADER
-                        Row(
-                          children: [
-                            buildHeaderCell("Nom Etudiant"),
-                            buildHeaderCell("Niveau"),
-                            buildHeaderCell("Module"),
-                            buildHeaderCell("Date d'absence"),
-                            buildHeaderCell("Date de soumission"),
-                            buildHeaderCell("Type"),
-                            WidthSpace(40),
-                          ],
-                        ),
-                        const Divider(color: Color(0xff828282)),
-
-                        /// BODY (scroll)
-                        Expanded(
-                          child: ListView.builder(
-                            itemCount: filteredData.length,
-                            itemBuilder: (context, index) {
-                              return buildRow(filteredData[index]);
-                            },
+                  child: BlocConsumer<JustificatifsCubit, JustificatifsState>(
+                    listener: (context, state) {
+                      if (state is JustificatifsErrorState) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(state.error)));
+                      }
+                    },
+                    builder: (context, state) {
+                      if (state is JustificatifsLoadingState) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xff0B68FC),
                           ),
-                        ),
-                      ],
-                    ),
+                        );
+                      }
+
+                      if (state is JustificatifsErrorState) {
+                        return Center(child: Text(state.error));
+                      }
+
+                      if (state is JustificatifsSuccessState) {
+                        return buildTable(
+                          context,
+                          state.justificatifs,
+                          showJustificatifDetails,
+                        );
+                      }
+
+                      return const SizedBox();
+                    },
                   ),
                 ),
               ],
@@ -286,4 +171,147 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
       ),
     );
   }
+}
+
+/// TABLE
+Widget buildTable(
+  BuildContext context,
+  List<JustificatifsModel> data,
+  Function(BuildContext) onShowDetails,
+) {
+  return Container(
+    padding: EdgeInsets.only(top: 20.w),
+    decoration: BoxDecoration(
+      color: const Color(0xffE3EDF8),
+      border: Border.all(color: Color(0xff828282)),
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(26.r),
+        topRight: Radius.circular(26.r),
+      ),
+    ),
+    child: Column(
+      children: [
+        Row(
+          children: [
+            buildHeaderCell("Nom Etudiant"),
+            buildHeaderCell("Niveau"),
+            buildHeaderCell("Modules"),
+            buildHeaderCell("Date Absence"),
+            buildHeaderCell("Date Soumission"),
+            buildHeaderCell("Type"),
+            WidthSpace(40),
+          ],
+        ),
+        const Divider(color: Color(0xff828282)),
+
+        Expanded(
+          child: ListView.builder(
+            itemCount: data.length,
+            itemBuilder: (context, index) {
+              return buildRowFromApi(context, data[index], onShowDetails);
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// ROW
+Widget buildRowFromApi(
+  BuildContext context,
+  JustificatifsModel e,
+  Function(BuildContext) onShowDetails,
+) {
+  return Container(
+    padding: EdgeInsets.symmetric(vertical: 12.h),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: Color(0xff828282))),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Center(
+            child: Text(e.nomEtudiant ?? "", style: AppStyles.black45Bold12),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Text(e.niveau ?? "", style: AppStyles.black45Bold12),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            e.modules?.join("\n") ?? "",
+            style: AppStyles.black45Bold12,
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Text(
+              formatDate(e.dateAbsenceDebut),
+              style: AppStyles.black45Bold12,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Text(
+              formatDate(e.dateSoumission),
+              style: AppStyles.black45Bold12,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Text(
+              e.type ?? "",
+              style: AppStyles.black45Bold12.copyWith(
+                color: getTypeColor(e.type ?? ""),
+              ),
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: () {
+            context.read<JustificatifDetailsCubit>().fetchJustificatifDetails(
+              e.id!,
+            );
+
+            onShowDetails(context);
+          },
+          icon: const Icon(Icons.arrow_forward, color: Color(0xff0B68FC)),
+        ),
+      ],
+    ),
+  );
+}
+
+/// HELPERS
+String formatDate(DateTime? date) {
+  if (date == null) return "";
+  return DateFormat('yyyy-MM-dd').format(date);
+}
+
+Color getTypeColor(String type) {
+  switch (type) {
+    case "Séance normal":
+      return const Color(0xff28B58D);
+    case "Test":
+      return const Color(0xff5883C9);
+    case "Examen":
+      return const Color(0xffCD7B7B);
+    case "EMD":
+      return const Color(0xffCD7B7B);
+    default:
+      return Colors.black;
+  }
+}
+
+Widget buildHeaderCell(String text) {
+  return Expanded(
+    child: Center(
+      child: Text(text, style: AppStyles.black45Bold.copyWith(fontSize: 14.sp)),
+    ),
+  );
 }

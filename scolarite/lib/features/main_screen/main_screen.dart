@@ -13,6 +13,8 @@ import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/contact_admin/contact_admin_screen.dart';
 import 'package:scolarite/features/dashboard/dashboard_screen.dart';
+import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
+import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
 import 'package:scolarite/features/justificatifs/justicatifs_screen.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_state.dart';
@@ -56,8 +58,19 @@ class _MainScreenState extends State<MainScreen> {
     switch (selectedIndex) {
       case 0:
         return DashboardScreen();
-      case 1:
-        return JusticatifsScreen();
+     case 1:
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => sl<JustificatifsCubit>()..fetchAllJustificatifs(),
+      ),
+      BlocProvider(
+        create: (_) => sl<JustificatifDetailsCubit>(),
+      ),
+    ],
+    child: JusticatifsScreen(),
+  );
+      
       case 2:
         return PlanningScreen();
       case 3:

@@ -9,6 +9,15 @@ class EndPoints {
   static const contactAdmin = "/scolarite/contacter-admin/send";
 
   static const dashboard = "/scolarite/absence/dashboard";
-  static const graphiqueAbsences = "/scolarite/absence/dashboard/graphique-absences";
-  static const graphiqueJustification = "/scolarite/justificatifs/dashboard/graphique-justification";
+  static const graphiqueAbsences =
+      "/scolarite/absence/dashboard/graphique-absences";
+  static const graphiqueJustification =
+      "/scolarite/justificatifs/dashboard/graphique-justification";
+
+  static const getAllJustificatifs = "/scolarite/justificatifs/all";
+  static const searchJustificatifs = "/scolarite/justificatifs/search";
+
+  static String getJustificatifDetails(int id) {
+    return "/scolarite/justificatifs/$id";
+  }
 }

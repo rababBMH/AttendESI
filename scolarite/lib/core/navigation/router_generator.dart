@@ -37,6 +37,7 @@ class RouterGenerator {
               BlocProvider(create: (_) => sl<CardsCubit>()..getDashboard()),
               BlocProvider(create: (_) => sl<BarCubit>()),
               BlocProvider(create: (_) => sl<PieCubit>()),
+              
             ],
             child: MainScreen(
               initialIndex:

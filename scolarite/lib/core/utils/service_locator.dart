@@ -8,6 +8,9 @@ import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/cards_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/pie_cubit.dart';
 import 'package:scolarite/features/dashboard/repo/dashboard_repo.dart';
+import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
+import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
+import 'package:scolarite/features/justificatifs/repo/justificatifs_repo.dart';
 import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/repo/auth_api.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
@@ -40,5 +43,12 @@ void setupServiceLocator() {
   sl.registerFactory<CardsCubit>(() => CardsCubit(sl()));
   sl.registerFactory<BarCubit>(() => BarCubit(sl()));
   sl.registerFactory<PieCubit>(() => PieCubit(sl()));
+
+  
+  sl.registerLazySingleton<JustificatifsApi>(() => JustificatifsApi(sl<DioHelper>()));
+  sl.registerFactory<JustificatifsCubit>(() => JustificatifsCubit(sl()));
+  sl.registerFactory<JustificatifDetailsCubit>(() => JustificatifDetailsCubit(sl()));
+
+
   
 }

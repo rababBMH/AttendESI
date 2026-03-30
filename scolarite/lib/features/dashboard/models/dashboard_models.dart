@@ -171,6 +171,7 @@ class GraphiqueAbsence {
 class PieModel {
   String? typeSeanceFiltre;
   List<String>? typesDisponibles;
+  int? totalAbsences;
   int? totalJustificatifs;
   GraphiqueJustification? graphiqueJustification;
 
@@ -178,12 +179,14 @@ class PieModel {
     this.typeSeanceFiltre,
     this.typesDisponibles,
     this.totalJustificatifs,
+    this.totalAbsences,
     this.graphiqueJustification,
   });
   factory PieModel.fromJson(Map<String, dynamic> json) {
     return PieModel(
       typeSeanceFiltre: json['type_seance_filtre'] ?? '',
       typesDisponibles: List<String>.from(json['types_disponibles'] ?? []),
+      totalAbsences: json['total_absences'] ?? 0,
       totalJustificatifs: json['total_justificatifs'] ?? 0,
       graphiqueJustification: json['graphique_justification'] != null
           ? GraphiqueJustification.fromJson(json['graphique_justification'])
@@ -193,20 +196,20 @@ class PieModel {
 }
 
 class GraphiqueJustification {
-  int? justifie;
+  int? valide;
   int? enAttente;
   int? rejete;
   int? nonJustifie;
 
   GraphiqueJustification({
-    this.justifie,
+    this.valide,
     this.enAttente,
     this.rejete,
     this.nonJustifie,
   });
   factory GraphiqueJustification.fromJson(Map<String, dynamic> json) {
     return GraphiqueJustification(
-      justifie: json['valide'] ?? 0,
+      valide: json['valide'] ?? 0,
       enAttente: json['en_attente'] ?? 0,
       rejete: json['refuse'] ?? 0,
       nonJustifie: json['non_justifie'] ?? 0,
