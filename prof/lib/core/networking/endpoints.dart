@@ -13,14 +13,18 @@ class EndPoints {
   static const specialite = "/absence/specialites";
   static const module = "/absence/matieres";
   static const groupe = "/absence/groupes";
-
+  static const test = "/test";
   static const edit = "/absence/modifier";
   static const editetudiant = "/absence/edit-list";
-
+  static const fetchlistecompteur = "/absence/liste";
+  static const exporterexel = "/absence/export-excel";
   static const marquerabsence = "/absence/marquerAbsences";
   static const marqueretudiant = "/absence/etudiants";
   static const notification = "/notifications/my-inbox";
   static const stats = "/get-profile/dashboard/prof-stats";
+  static const listetest = "/test/eligible-absents";
+  static const remplacement = "/test/remplacement";
+  static const moduletest = "/test/matieres-communes";
   // static String mySchedule = "/emploi/my-schedule";
   // static String myExams = "/emploi/my-exams";
   // static String myExamsRemplacement = "/emploi/my-exams-remplacement";

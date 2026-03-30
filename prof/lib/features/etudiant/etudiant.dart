@@ -57,7 +57,9 @@ class _EtudiantState extends State<Etudiant> {
               ),
               HeightSpace(26),
               Bottons(
-                onPress: () {},
+                onPress: () {
+                  context.pushNamed(AppRoutes.consulterliste1);
+                },
                 title: "Consulter la liste des etudiants",
                 textstyle: AppStyles.white15w700,
               ),
@@ -70,13 +72,17 @@ class _EtudiantState extends State<Etudiant> {
               ),
               HeightSpace(26),
               Bottons(
-                onPress: () {},
+                onPress: () {
+                  context.pushNamed(AppRoutes.envoyertest1);
+                },
                 title: "Envoyer message test",
                 textstyle: AppStyles.white15w700,
               ),
               HeightSpace(26),
               Bottons(
-                onPress: () {},
+                onPress: () {
+                  context.pushNamed(AppRoutes.remplacement1);
+                },
                 title: "Remplacement d’un test",
                 textstyle: AppStyles.white15w700,
               ),

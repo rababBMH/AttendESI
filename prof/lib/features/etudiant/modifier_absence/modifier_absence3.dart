@@ -79,17 +79,29 @@ class _ModifierAbsence3State extends State<ModifierAbsence3> {
     return Column(
       children: items.map((module) {
         return Container(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
           margin: EdgeInsets.symmetric(vertical: 8.h),
           decoration: BoxDecoration(
             color: const Color(0xFFE4EEFA),
             borderRadius: BorderRadius.circular(20.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.3),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: CheckboxListTile(
             title: Text(module.nomMatiere, style: AppStyles.black15w600),
             value: selectedValue?.id == module.id,
-            onChanged: (val) {
-              onChanged(val == true ? module : null);
+            onChanged: (bool? value) {
+              onChanged(value == true ? module : null);
             },
+            activeColor: AppColors.blueColorA,
+            checkColor: Colors.white,
+            controlAffinity: ListTileControlAffinity.trailing,
+            contentPadding: EdgeInsets.zero,
           ),
         );
       }).toList(),
@@ -102,7 +114,6 @@ class _ModifierAbsence3State extends State<ModifierAbsence3> {
       children: [
         HeightSpace(40),
 
-        /// DATE
         Text(
           "Date",
           style: AppStyles.blueA15w500.copyWith(

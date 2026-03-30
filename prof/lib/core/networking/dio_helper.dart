@@ -206,21 +206,32 @@ class DioHelper {
   }
 
   // ------------------- GET WITH TOKEN -------------------
+
   Future<Response> getrequest({
     required String endpoints,
     Map<String, dynamic>? queryParameters,
+    Options? options,
   }) async {
     try {
+      final defaultExtra = {
+        'isTemporary': false,
+        'needsToken': true,
+        'isRetry': false,
+      };
+
+      final mergedOptions = (options ?? Options()).copyWith(
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          ...?options?.headers,
+        },
+        extra: {...defaultExtra, ...?options?.extra},
+      );
+
       return await dio!.get(
         endpoints,
         queryParameters: queryParameters,
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-          },
-          extra: {'isTemporary': false, 'needsToken': true, 'isRetry': false},
-        ),
+        options: mergedOptions,
       );
     } catch (e) {
       rethrow;

@@ -25,4 +25,21 @@ class ModuleCubit extends Cubit<ModuleState> {
       (right) => emit(ModuleLoaded(right)),
     );
   }
+
+  Future<void> getmoduletest({
+    required String specialite,
+    required String niveau,
+    required List<String> groupe,
+  }) async {
+    emit(ModuleLoading());
+    final Either<String, List<Module>> res = await repo.fetchModuleTest(
+      niveau: niveau,
+      specialite: specialite,
+      groupe: groupe,
+    );
+    res.fold(
+      (left) => emit(ModuleError(left)),
+      (right) => emit(ModuleLoaded(right)),
+    );
+  }
 }
