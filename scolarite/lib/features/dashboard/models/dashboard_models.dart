@@ -128,95 +128,88 @@ class Utilisateur {
 }
 
 class BarModel {
-    String? niveauFiltre;
-    List<String>? niveauxDisponibles;
-    int? totalAbsences;
-    List<GraphiqueAbsence>? graphiqueAbsences;
+  String? niveauFiltre;
+  List<String>? niveauxDisponibles;
+  int? totalAbsences;
+  List<GraphiqueAbsence>? graphiqueAbsences;
 
-    BarModel({
-        this.niveauFiltre,
-        this.niveauxDisponibles,
-        this.totalAbsences,
-        this.graphiqueAbsences,
-    });
-    factory BarModel.fromJson(Map<String, dynamic> json) {
-        return BarModel(
-            niveauFiltre: json['niveau_filtre'] ?? '',
-            niveauxDisponibles: List<String>.from(json['niveaux_disponibles'] ?? []),
-            totalAbsences: json['total_absences'] ?? 0,
-            graphiqueAbsences: (json['graphique_absences'] as List?)
-                ?.map((e) => GraphiqueAbsence.fromJson(e))
-                .toList() ?? [],
-        );
-    }
-
+  BarModel({
+    this.niveauFiltre,
+    this.niveauxDisponibles,
+    this.totalAbsences,
+    this.graphiqueAbsences,
+  });
+  factory BarModel.fromJson(Map<String, dynamic> json) {
+    return BarModel(
+      niveauFiltre: json['niveau_filtre'] ?? '',
+      niveauxDisponibles: List<String>.from(json['niveaux_disponibles'] ?? []),
+      totalAbsences: json['total_absences'] ?? 0,
+      graphiqueAbsences:
+          (json['graphique_absences'] as List?)
+              ?.map((e) => GraphiqueAbsence.fromJson(e))
+              .toList() ??
+          [],
+    );
+  }
 }
 
 class GraphiqueAbsence {
-    String? matiere;
-    int? count;
-    String? pourcentage;
+  String? matiere;
+  int? count;
+  String? pourcentage;
 
-    GraphiqueAbsence({
-        this.matiere,
-        this.count,
-        this.pourcentage,
-    });
-    factory GraphiqueAbsence.fromJson(Map<String, dynamic> json) {
-        return GraphiqueAbsence(
-            matiere: json['matiere'] ?? '',
-            count: json['count'] ?? 0,
-            pourcentage: json['pourcentage'] ?? '',
-        );
-    }
-
+  GraphiqueAbsence({this.matiere, this.count, this.pourcentage});
+  factory GraphiqueAbsence.fromJson(Map<String, dynamic> json) {
+    return GraphiqueAbsence(
+      matiere: json['matiere'] ?? '',
+      count: json['count'] ?? 0,
+      pourcentage: json['pourcentage'] ?? '',
+    );
+  }
 }
 
 class PieModel {
-    String? typeSeanceFiltre;
-    List<String>? typesDisponibles;
-    int? totalJustificatifs;
-    GraphiqueJustification? graphiqueJustification;
+  String? typeSeanceFiltre;
+  List<String>? typesDisponibles;
+  int? totalJustificatifs;
+  GraphiqueJustification? graphiqueJustification;
 
-    PieModel({
-        this.typeSeanceFiltre,
-        this.typesDisponibles,
-        this.totalJustificatifs,
-        this.graphiqueJustification,
-    });
-    factory PieModel.fromJson(Map<String, dynamic> json) {
-        return PieModel(
-            typeSeanceFiltre: json['type_seance_filtre'] ?? '',
-            typesDisponibles: List<String>.from(json['types_disponibles'] ?? []),
-            totalJustificatifs: json['total_justificatifs'] ?? 0,
-            graphiqueJustification: json['graphique_justification'] != null
-                ? GraphiqueJustification.fromJson(json['graphique_justification'])
-                : null,
-        );
-    }
-
+  PieModel({
+    this.typeSeanceFiltre,
+    this.typesDisponibles,
+    this.totalJustificatifs,
+    this.graphiqueJustification,
+  });
+  factory PieModel.fromJson(Map<String, dynamic> json) {
+    return PieModel(
+      typeSeanceFiltre: json['type_seance_filtre'] ?? '',
+      typesDisponibles: List<String>.from(json['types_disponibles'] ?? []),
+      totalJustificatifs: json['total_justificatifs'] ?? 0,
+      graphiqueJustification: json['graphique_justification'] != null
+          ? GraphiqueJustification.fromJson(json['graphique_justification'])
+          : null,
+    );
+  }
 }
 
 class GraphiqueJustification {
-    int? justifie;
-    int? enAttente;
-    int? rejete;
-    int? nonJustifie;
+  int? justifie;
+  int? enAttente;
+  int? rejete;
+  int? nonJustifie;
 
-    GraphiqueJustification({
-        this.justifie,
-        this.enAttente,
-        this.rejete,
-        this.nonJustifie,
-    });
-    factory GraphiqueJustification.fromJson(Map<String, dynamic> json) {
-        return GraphiqueJustification(
-            justifie: json['justifie'] ?? 0,
-            enAttente: json['en_attente'] ?? 0,
-            rejete: json['rejete'] ?? 0,
-            nonJustifie: json['non_justifie'] ?? 0,
-        );
-    }
-
+  GraphiqueJustification({
+    this.justifie,
+    this.enAttente,
+    this.rejete,
+    this.nonJustifie,
+  });
+  factory GraphiqueJustification.fromJson(Map<String, dynamic> json) {
+    return GraphiqueJustification(
+      justifie: json['valide'] ?? 0,
+      enAttente: json['en_attente'] ?? 0,
+      rejete: json['refuse'] ?? 0,
+      nonJustifie: json['non_justifie'] ?? 0,
+    );
+  }
 }
-

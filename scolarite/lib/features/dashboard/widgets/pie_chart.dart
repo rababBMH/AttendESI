@@ -256,23 +256,16 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
           }
 
           final data = pieModel!.graphiqueJustification!;
-          final values = [
-            data.justifie?.toDouble() ?? 0,
-            data.enAttente?.toDouble() ?? 0,
-            data.rejete?.toDouble() ?? 0,
-            data.nonJustifie?.toDouble() ?? 0,
-          ];
-          final labels = [
-            'Justifiée',
-            'En attente',
-            'Rejetée',
-            'Non justifiée',
-          ];
+          final justifie = data.justifie?.toDouble() ?? 0;
+          final nonJustifie = data.nonJustifie?.toDouble() ?? 0;
+
+          final values = [justifie, nonJustifie];
+
+          final labels = ['Justifiée', 'Non justifiée'];
+
           final colors = [
-            const Color(0xff0969BB),
-            const Color(0xff2F7EF8),
-            const Color(0xffFF6B6B),
-            const Color(0xffBDD7F7),
+            const Color(0xff0969BB), // Justifiée
+            const Color(0xffBDD7F7), // Non justifiée
           ];
 
           // Filter zero values
@@ -290,7 +283,7 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
             return const Center(child: Text('No data'));
           }
 
-          final total = validValues.fold<double>(0, (sum, e) => sum + e);
+          final total = justifie + nonJustifie;
 
           return Container(
             padding: EdgeInsets.all(16.sp),

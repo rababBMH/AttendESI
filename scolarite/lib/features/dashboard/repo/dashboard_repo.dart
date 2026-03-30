@@ -68,7 +68,7 @@ class DashboardRepo {
     final response = await dioHelper.getrequest(
       endpoints: EndPoints.graphiqueJustification,
       queryParameters: {
-        'typeSeance': typeSeance.trim(), // IMPORTANT (évite "EXAMEN ")
+        'typeSeance': typeSeance.trim(), 
       },
     );
 
