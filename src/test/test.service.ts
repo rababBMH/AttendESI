@@ -113,6 +113,7 @@ private cleanTopic(name: string): string {
         date: targetDate,
         heureDebut: createTestDto.heureDebut,
         heureFin: createTestDto.heureFin,
+        salle: createTestDto.salle,
         profId: profAuthId,
       }
     });
