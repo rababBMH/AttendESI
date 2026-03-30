@@ -8,6 +8,5 @@ export declare class CreateTestDto {
     date: string;
     heureDebut: string;
     heureFin: string;
-    type: string;
     salle: string;
 }

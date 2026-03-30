@@ -49,6 +49,11 @@ export class ModifierAppelDto {
   @IsNumber()
   groupe: number;
 
+  @ApiProperty({ example: '08:30', description: 'Heure de début de la séance (format HH:MM)' })
+  @IsString()
+  @IsNotEmpty()
+  heureDebut: string;
+
   @ApiProperty({ 
     type: [String], 
     example: ["86f2911a-5e60-4e44-b89e-3b7165378c60"],
@@ -64,4 +69,5 @@ export class ModifierAppelDto {
   })
   @IsArray()
   presents: string[];
+
 }

@@ -4,6 +4,10 @@ export declare class TestService {
     private prisma;
     constructor(prisma: PrismaService);
     private cleanTopic;
+    getMatieresByNiveauGroupsAndProf(niveau: string, specialite: string | null, groupes: string[], profAuthId: string): Promise<{
+        id: number;
+        nom_matiere: string;
+    }[]>;
     create(createTestDto: CreateTestDto, profAuthId: string): Promise<{
         type: string;
         id: number;
@@ -11,8 +15,8 @@ export declare class TestService {
         specialite: string | null;
         createdAt: Date;
         matiereId: number;
-        date: Date;
         heureDebut: string;
+        date: Date;
         heureFin: string;
         salle: string | null;
         niveau: string;
@@ -55,8 +59,8 @@ export declare class TestService {
         specialite: string | null;
         createdAt: Date;
         matiereId: number;
-        date: Date;
         heureDebut: string;
+        date: Date;
         heureFin: string;
         salle: string | null;
         niveau: string;

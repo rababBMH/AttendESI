@@ -139,6 +139,11 @@ async getSpecs(@Req() req: any) {
         description: 'Ex: groupe 01, groupe 02...', 
         example: 2 
       },
+      heureDebut: { 
+        type: 'string', 
+        description: 'Heure de début de la séance (format HH:MM)', 
+        example: '08:30' 
+      },
       absents: { 
         type: 'array', 
         items: { type: 'string' }, 
@@ -158,7 +163,7 @@ async getSpecs(@Req() req: any) {
   @ApiResponse({ status: 201, description: 'Appel enregistré avec succès.' })
   @ApiResponse({ status: 400, description: 'Données invalides pour l\'enregistrement de l\'appel.' })
   async handleAppel(@Body() body: any, @Req() req) {
-  const { matiereId, date, absents, presents, niveau, specialite, groupe } = body;
+  const { matiereId, date, absents, presents, niveau, specialite, groupe,heureDebut } = body;
   const profAuthId = req.user.id;
   return await this.absenceService.enregistrerAppelGlobal(
     Number(matiereId),
@@ -168,7 +173,8 @@ async getSpecs(@Req() req: any) {
     groupe,
     niveau,
     specialite,
-    profAuthId
+    profAuthId,
+    heureDebut
   );
 }
 
@@ -182,6 +188,7 @@ async getSpecs(@Req() req: any) {
     @Query('niveau') niveau: string,
     @Query('specialite') specialite: string,
     @Query('groupe') groupe: string,
+    @Query('heureDebut') heureDebut: string,
   ) {
     return await this.absenceService.getListePourModification(
       Number(matiereId),
@@ -189,6 +196,7 @@ async getSpecs(@Req() req: any) {
       niveau,
       specialite,
       Number(groupe),
+      heureDebut
     );
   }
 // src/absence/absence.controller.ts

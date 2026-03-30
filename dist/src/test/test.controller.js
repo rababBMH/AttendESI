@@ -17,12 +17,22 @@ const common_1 = require("@nestjs/common");
 const test_service_1 = require("./test.service");
 const create_test_dto_1 = require("./dto/create-test.dto");
 const swagger_1 = require("@nestjs/swagger");
-const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
+const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
 let TestController = class TestController {
     testService;
     absenceService;
     constructor(testService) {
         this.testService = testService;
+    }
+    async getMatieresCommunes(niveau, specialite, groupes, req) {
+        const profAuthId = req.user.id;
+        const groupesArray = Array.isArray(groupes)
+            ? groupes
+            : [groupes];
+        if (!groupesArray || groupesArray.length === 0) {
+            return [];
+        }
+        return await this.testService.getMatieresByNiveauGroupsAndProf(niveau, specialite, groupesArray, profAuthId);
     }
     create(createTestDto, req) {
         const profAuthId = req.user.id || req.user.sub;
@@ -39,7 +49,23 @@ let TestController = class TestController {
 exports.TestController = TestController;
 __decorate([
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
+    (0, common_1.Get)('matieres-communes/:niveau/:specialite'),
+    (0, swagger_1.ApiOperation)({ summary: 'Obtenir les matières communes à plusieurs groupes' }),
+    (0, swagger_1.ApiResponse)({ status: common_1.HttpStatus.OK, description: 'Liste des matières communes récupérée avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: common_1.HttpStatus.BAD_REQUEST, description: 'Paramètres de requête invalides.' }),
+    (0, swagger_1.ApiQuery)({ name: 'groupes', type: [String], description: 'Ex: ?groupes=1&groupes=2' }),
+    __param(0, (0, common_1.Param)('niveau')),
+    __param(1, (0, common_1.Param)('specialite')),
+    __param(2, (0, common_1.Query)('groupes')),
+    __param(3, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], TestController.prototype, "getMatieresCommunes", null);
+__decorate([
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Créer un test et envoyer une notification' }),
     (0, swagger_1.ApiResponse)({ status: common_1.HttpStatus.CREATED, description: 'Le test a été créé et la notification envoyée avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: common_1.HttpStatus.BAD_REQUEST, description: 'Données invalides.' }),
@@ -53,7 +79,7 @@ __decorate([
 ], TestController.prototype, "create", null);
 __decorate([
     (0, common_1.Get)('eligible-absents'),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({ summary: 'Liste des étudiants absents avec justificatif valide' }),
     (0, swagger_1.ApiResponse)({ status: common_1.HttpStatus.OK, description: 'Liste des étudiants absents récupérée avec succès.' }),
@@ -70,7 +96,7 @@ __decorate([
 ], TestController.prototype, "getEligible", null);
 __decorate([
     (0, common_1.Post)('remplacement'),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, swagger_1.ApiOperation)({
         summary: 'Créer un test de remplacement et notifier les étudiants ciblés',

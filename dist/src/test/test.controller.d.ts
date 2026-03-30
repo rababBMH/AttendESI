@@ -4,39 +4,44 @@ export declare class TestController {
     private readonly testService;
     absenceService: any;
     constructor(testService: TestService);
-    create(createTestDto: CreateTestDto, req: any): Promise<{
-        type: string;
+    getMatieresCommunes(niveau: string, specialite: string, groupes: string | string[], req: any): Promise<{
         id: number;
-        groupe: number[];
+        nom_matiere: string;
+    }[]>;
+    create(createTestDto: CreateTestDto, req: any): Promise<{
+        id: number;
         specialite: string | null;
-        createdAt: Date;
-        matiereId: number;
-        date: Date;
         heureDebut: string;
         heureFin: string;
         salle: string | null;
-        niveau: string;
+        groupe: number[];
+        matiereId: number;
         titre: string;
+        niveau: string;
         targetStudentIds: string[];
+        type: string;
+        date: Date;
         profId: string;
+        createdAt: Date;
     }>;
     getEligible(matiereId: string, dateAbsence: string, niveau: string, specialite: string, groupIds: number[]): Promise<{
-        email: string;
-        role: string;
         id: number;
+        situation: string;
+        specialite: string | null;
         auth_id: string | null;
         nom: string;
         prenom: string;
+        email: string;
+        role: string;
         photo_url: string | null;
-        etablissement: string;
-        situation: string;
+        willaya_naiss: string;
+        date_naissance: Date;
         groupe: number;
         section: string;
+        etablissement: string;
         ca_abond: string | null;
         date_retraite: Date | null;
-        specialite: string | null;
         obs: string | null;
-        willaya_naiss: string;
         commune: string;
         wilaya_bac: string;
         postal: number | null;
@@ -44,24 +49,23 @@ export declare class TestController {
         sexe: string;
         moy_bac: number;
         serie_bac: string;
-        date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
     }[]>;
     createRemplacement(dto: any, req: any): Promise<{
-        type: string;
         id: number;
-        groupe: number[];
         specialite: string | null;
-        createdAt: Date;
-        matiereId: number;
-        date: Date;
         heureDebut: string;
         heureFin: string;
         salle: string | null;
-        niveau: string;
+        groupe: number[];
+        matiereId: number;
         titre: string;
+        niveau: string;
         targetStudentIds: string[];
+        type: string;
+        date: Date;
         profId: string;
+        createdAt: Date;
     }>;
 }

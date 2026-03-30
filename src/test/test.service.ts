@@ -11,6 +11,62 @@ export class TestService {
 private cleanTopic(name: string): string {
     return name.trim().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9-_.~%]/g, '');
   }
+  
+
+  async getMatieresByNiveauGroupsAndProf(
+  niveau: string,
+  specialite: string | null,
+  groupes: string[], // مصفوفة من الأفواج المختارة من Flutter
+  profAuthId: string
+) {
+  const niveauDecoded = decodeURIComponent(niveau).trim();
+  const specialiteDecoded = specialite && specialite !== 'null' 
+    ? decodeURIComponent(specialite).trim() 
+    : null;
+
+  // 1. جلب المواد التي يدرّسها الأستاذ في هذا المستوى/التخصص
+  // مع تضمين سجلات التوقيت (Emplois du temps) للتحقق من الأفواج
+  const matieres = await this.prisma.matiere.findMany({
+    where: {
+      professors_auth_ids: { has: profAuthId },
+      situation: { equals: niveauDecoded, mode: 'insensitive' },
+      ...(specialiteDecoded
+        ? { specialite: { has: specialiteDecoded } }
+        : {
+            OR: [
+              { specialite: { equals: [] } },
+              { specialite: { equals: null } }
+            ]
+          }
+      ),
+    },
+    include: {
+      emploisDuTemps: {
+        where: {
+          professeur: { auth_id: profAuthId }
+        },
+        select: { groupe: true }
+      }
+    }
+  });
+
+  // 2. تطبيق منطق التقاطع (Intersection): 
+  // المادة مقبولة فقط إذا كان الأستاذ يدرّسها لكل فوج من الأفواج المختارة (groupes)
+  const matieresCommunes = matieres.filter(matiere => {
+    // استخراج كافة الأفواج التي يدرّسها الأستاذ في هذه المادة
+    const groupesEnseignes = matiere.emploisDuTemps.flatMap(e => e.groupe);
+    
+    // التحقق من أن كل فوج مختار موجود في قائمة الأفواج التي يدرّسها الأستاذ لهذه المادة
+    return groupes.every(g => groupesEnseignes.includes(g));
+  });
+
+  // 3. تنسيق النتيجة النهائية
+  return matieresCommunes.map(m => ({
+    id: m.id,
+    nom_matiere: m.nom_matiere,
+  })).sort((a, b) => a.nom_matiere.localeCompare(b.nom_matiere));
+}  
+
 
   async create(createTestDto: CreateTestDto, profAuthId: string) {
     const targetDate = new Date(createTestDto.date);
@@ -51,7 +107,7 @@ private cleanTopic(name: string): string {
         titre: createTestDto.titre,
         niveau: createTestDto.niveau,
         specialite: createTestDto.specialite || null,
-        type: "Test Normal",
+        type: "Test Normale",
         groupe: createTestDto.groupe,
         matiereId: createTestDto.matiereId,
         date: targetDate,

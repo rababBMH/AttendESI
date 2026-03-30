@@ -77,6 +77,7 @@ class ModifierAppelDto {
     niveau;
     specialite;
     groupe;
+    heureDebut;
     absents;
     presents;
 }
@@ -107,6 +108,12 @@ __decorate([
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], ModifierAppelDto.prototype, "groupe", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '08:30', description: 'Heure de début de la séance (format HH:MM)' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], ModifierAppelDto.prototype, "heureDebut", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({
         type: [String],

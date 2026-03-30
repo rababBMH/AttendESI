@@ -22,7 +22,6 @@ class CreateTestDto {
     date;
     heureDebut;
     heureFin;
-    type;
     salle;
 }
 exports.CreateTestDto = CreateTestDto;
@@ -72,10 +71,6 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: '10:30' }),
     __metadata("design:type", String)
 ], CreateTestDto.prototype, "heureFin", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: "Test Normale" }),
-    __metadata("design:type", String)
-], CreateTestDto.prototype, "type", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ example: "TP08" }),
     __metadata("design:type", String)

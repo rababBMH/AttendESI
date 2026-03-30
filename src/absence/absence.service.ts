@@ -248,7 +248,7 @@ async getOnlyExistingSpecialites() {
     });
   }
 
-  async enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null,profAuthId:string) {
+  async enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null,profAuthId:string,heureDebut:string) {
     const dateAbsence = new Date(dateStr);
 
     const totalAppel = absents.length + presents.length;
@@ -282,80 +282,83 @@ async getOnlyExistingSpecialites() {
         groupe: groupe,
         specialite: specialite,
         profAuthId: profAuthId,
+        heureDebut: heureDebut,
       }
     });
   }
 
   async getListePourModification(
-    matiereId: number,
-    dateStr: string,
-    niveau: string,
-    specialite: string,
-    groupe: number
-  ) {
-    const startDate = new Date(dateStr);
-    startDate.setHours(0, 0, 0, 0);
+  matiereId: number,
+  dateStr: string,
+  niveau: string,
+  specialite: string,
+  groupe: number,
+  heureDebut: string
+) {
+  // 1. إعداد نطاق التاريخ لليوم المحدد
+  const startDate = new Date(dateStr);
+  startDate.setUTCHours(0, 0, 0, 0);
 
-    const endDate = new Date(dateStr);
-    endDate.setHours(23, 59, 59, 999);
+  const endDate = new Date(dateStr);
+  endDate.setUTCHours(23, 59, 59, 999);
 
-    const etudiants = await this.prisma.etudiant.findMany({
-      where: {
-        situation: niveau,
-        specialite: specialite,
-        groupe: Number(groupe)
-      },
-      select: { auth_id: true, nom: true, prenom: true ,matricule:true}
-    });
-
-    const registre = await this.prisma.absence.findFirst({
-      where: {
-        matiereId: Number(matiereId),
-        groupe: Number(groupe),
-        situation: niveau,
-        specialite: specialite,
-        dateAbsence: {
-          gte: startDate,
-          lte: endDate
-        }
+  // 2. البحث عن سجل الغياب (الورقة) لهذه الحصة تحديداً
+  const registre = await this.prisma.absence.findFirst({
+    where: {
+      matiereId: Number(matiereId),
+      groupe: Number(groupe),
+      situation: niveau,
+      specialite: specialite,
+      heureDebut: heureDebut,
+      dateAbsence: {
+        gte: startDate,
+        lte: endDate
       }
-    });
+    }
+  });
 
-    console.log('Registre trouvé:', registre ? 'Oui' : 'Non');
-
-    return etudiants.map(etudiant => {
-      let status = 'INDEFINI';
-
-      if (registre) {
-        const isAbsent = registre.absences.some(id => String(id) === String(etudiant.auth_id));
-        const isPresent = registre.presences.some(id => String(id) === String(etudiant.auth_id));
-        if (isAbsent) {
-          status = 'A';
-        } else if (isPresent) {
-          status = 'P';
-        }
-      }
-
-      return {
-        authId: etudiant.auth_id,
-        nomComplet: `${etudiant.nom} ${etudiant.prenom}`,
-        status: status
-      };
-    });
+  // ✅ الشرط الجديد: إذا لم يتم العثور على سجل (أي لم يتم أخذ الغياب بعد)
+  // نعيد مصفوفة فارغة لكي لا تظهر القائمة في واجهة التعديل في Flutter
+  if (!registre) {
+    console.log(`Aucun registre d'absence trouvé pour le groupe ${groupe} le ${dateStr}`);
+    return []; 
   }
 
+  // 3. جلب قائمة الطلاب المنتمين لهذا القسم فقط في حال وجود سجل
+  const etudiants = await this.prisma.etudiant.findMany({
+    where: {
+      situation: niveau,
+      specialite: specialite,
+      groupe: Number(groupe)
+    },
+    select: { auth_id: true, nom: true, prenom: true }
+  });
+
+  // 4. بناء القائمة مع تحديد حالة كل طالب (حاضر P أو غائب A)
+  return etudiants.map(etudiant => {
+    const isAbsent = registre.absences.some(id => String(id) === String(etudiant.auth_id));
+    const isPresent = registre.presences.some(id => String(id) === String(etudiant.auth_id));
+
+    return {
+      authId: etudiant.auth_id,
+      nomComplet: `${etudiant.nom} ${etudiant.prenom}`,
+      status: isAbsent ? 'A' : (isPresent ? 'P' : 'INDEFINI')
+    };
+  });
+}
   async ModifierAppel(dto: ModifierAppelDto) {
     const dateObj = new Date(dto.dateStr);
     dateObj.setUTCHours(0, 0, 0, 0);
 
     return await this.prisma.absence.update({
       where: {
-        matiereId_dateAbsence_groupe_situation_specialite: {
+        matiereId_dateAbsence_groupe_situation_specialite_heureDebut: {
           matiereId: dto.matiereId,
           dateAbsence: dateObj,
           groupe: dto.groupe,
           situation: dto.niveau,
-          specialite: dto.specialite
+          specialite: dto.specialite,
+          heureDebut: dto.heureDebut
         }
       },
       data: {

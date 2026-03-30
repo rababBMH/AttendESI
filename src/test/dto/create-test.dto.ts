@@ -40,9 +40,6 @@ export class CreateTestDto {
   @ApiProperty({ example: '10:30' })
   heureFin: string;
 
-  @ApiProperty({ example:"Test Normale" })
-  type: string;
-
   @ApiProperty({example:"TP08"})
   salle: string;
 }

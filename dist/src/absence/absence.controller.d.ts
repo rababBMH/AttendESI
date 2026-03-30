@@ -28,12 +28,12 @@ export declare class AbsenceController {
         nom_matiere: string;
     }[]>;
     getEtudiants(niveau: string, specialite: string, groupe: string): Promise<{
+        groupe: number;
+        specialite: string;
         auth_id: string;
         nom: string;
         prenom: string;
         situation: string;
-        groupe: number;
-        specialite: string;
         matricule: string;
     }[]>;
     getListe(niveau: string, specialite: string, groupe: number, matiereId: string): Promise<{
@@ -47,31 +47,31 @@ export declare class AbsenceController {
         absencesNonJustifiees: number;
     }[]>;
     handleAppel(body: any, req: any): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
         profAuthId: string;
         typeSeance: string;
     }>;
-    getListePourModification(matiereId: string, date: string, niveau: string, specialite: string, groupe: string): Promise<{
+    getListePourModification(matiereId: string, date: string, niveau: string, specialite: string, groupe: string, heureDebut: string): Promise<{
         authId: string;
         nomComplet: string;
         status: string;
     }[]>;
     handleModifierAppel(body: ModifierAppelDto): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
         profAuthId: string;
         typeSeance: string;
     }>;
