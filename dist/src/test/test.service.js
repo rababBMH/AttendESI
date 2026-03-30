@@ -92,6 +92,7 @@ let TestService = class TestService {
                 date: targetDate,
                 heureDebut: createTestDto.heureDebut,
                 heureFin: createTestDto.heureFin,
+                salle: createTestDto.salle,
                 profId: profAuthId,
             }
         });
