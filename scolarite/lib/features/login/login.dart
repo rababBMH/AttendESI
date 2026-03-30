@@ -8,7 +8,7 @@ import 'package:scolarite/core/navigation/app_routes.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/styling/gradient_text.dart';
 import 'package:scolarite/core/utils/snack_bar.dart';
-import 'package:scolarite/core/widgets/Bottons.dart';
+import 'package:scolarite/core/widgets/bottons.dart';
 import 'package:scolarite/core/widgets/fields.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/login/cubit/auth_cubit.dart';

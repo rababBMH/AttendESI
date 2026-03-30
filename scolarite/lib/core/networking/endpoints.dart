@@ -20,4 +20,10 @@ class EndPoints {
   static String getJustificatifDetails(int id) {
     return "/scolarite/justificatifs/$id";
   }
+
+  static String validerJustificatif(int id) =>
+    "/scolarite/justificatifs/$id/valider";
+
+    static String refusererJustificatif(int id) =>
+    "/scolarite/justificatifs/$id/refuser";
 }

@@ -142,3 +142,56 @@ class Etudiant {
   }
 
 }
+
+class JustificatifTraitement {
+    int? id;
+    List<int>? matiereIds;
+    DateTime? dateAbsenceDebut;
+    DateTime? dateAbsenceFin;
+    String? typeJustification;
+    String? raison;
+    String? fileUrl;
+    String? status;
+    String? studentAuthId;
+    String? commentaire;
+    DateTime? createdAt;
+
+    JustificatifTraitement({
+        this.id,
+        this.matiereIds,
+        this.dateAbsenceDebut,
+        this.dateAbsenceFin,
+        this.typeJustification,
+        this.raison,
+        this.fileUrl,
+        this.status,
+        this.studentAuthId,
+        this.commentaire,
+        this.createdAt,
+    });
+
+    factory JustificatifTraitement.fromJson(Map<String, dynamic> json) {
+    return JustificatifTraitement(
+      id: json['id'],
+      matiereIds: json['matiereIds'] != null
+          ? List<int>.from(json['matiereIds'])
+          : [],
+      dateAbsenceDebut: json['dateAbsenceDebut'] != null
+          ? DateTime.parse(json['dateAbsenceDebut'])
+          : null,
+      dateAbsenceFin: json['dateAbsenceFin'] != null
+          ? DateTime.parse(json['dateAbsenceFin'])
+          : null,
+      typeJustification: json['typeJustification'],
+      raison: json['raison'],
+      fileUrl: json['fileUrl'],
+      status: json['status'], 
+      studentAuthId: json['studentAuthId'],
+      commentaire: json['commentaire'],
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'])
+          : null,
+    );
+  }
+
+}

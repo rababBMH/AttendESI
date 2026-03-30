@@ -256,9 +256,9 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
           }
 
           final data = pieModel!.graphiqueJustification!;
-          final justifie = data.valide?.toDouble() ?? 0;
-          final nonJustifie = data.nonJustifie?.toDouble() ?? 0;
 
+          final nonJustifie = data.nonJustifie?.toDouble() ?? 0;
+          final justifie = 100 - nonJustifie;
           final values = [justifie, nonJustifie];
 
           final labels = ['Justifiée', 'Non justifiée'];

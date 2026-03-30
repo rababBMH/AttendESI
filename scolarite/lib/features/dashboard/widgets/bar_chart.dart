@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
@@ -142,19 +143,19 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
                   .toList() ??
               [];
           values =
-              barModel.graphiqueAbsences
-                  ?.map((e) => e.count?.toDouble() ?? 0)
-                  .toList() ??
-              [];
+              barModel.graphiqueAbsences?.map((e) {
+                final p = e.pourcentage;
+                if (p == null) return 0.0;
 
+                return double.tryParse(p.replaceAll('%', '')) ?? 0.0;
+              }).toList() ??
+              [];
           // Si vide, ajouter une barre placeholder
-          if (modules.isEmpty) modules = ["Aucune matière"];
+          if (modules.isEmpty) modules = [""];
           if (values.isEmpty) values = [0.0];
           [];
         }
-        final maxY = (values.isEmpty)
-            ? 10.0
-            : values.reduce((a, b) => a > b ? a : b) + 10.0;
+        final maxY = 100.0;
         /////////////////////////////////////////////////////////////////////////////
         return Container(
           padding: EdgeInsets.all(20.sp),
@@ -250,8 +251,10 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
                             return Padding(
                               padding: EdgeInsets.only(top: 8.h),
                               child: Text(
-                                modules[value.toInt()],
-                                style: TextStyle(
+                                modules[value.toInt()].length > 4
+                                    ? modules[value.toInt()].substring(0, 4)
+                                    : modules[value.toInt()],
+                                style: GoogleFonts.poppins(
                                   fontSize: 10.sp,
                                   fontWeight: FontWeight.w700,
                                 ),

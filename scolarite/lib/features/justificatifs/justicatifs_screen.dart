@@ -5,11 +5,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/service_locator.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/justificatifs/cubit/datails_state.dart';
 import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
 import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
 import 'package:scolarite/features/justificatifs/cubit/justificatif_state.dart';
+import 'package:scolarite/features/justificatifs/cubit/refus_cubit.dart';
+import 'package:scolarite/features/justificatifs/cubit/valider_cubit.dart';
 import 'package:scolarite/features/justificatifs/justificatif_detail.dart';
 import 'package:scolarite/features/justificatifs/models/justificatifs_model.dart';
 
@@ -23,10 +26,10 @@ class JusticatifsScreen extends StatefulWidget {
 class _JusticatifsScreenState extends State<JusticatifsScreen> {
   final TextEditingController _searchController = TextEditingController();
 
-  /// ✅ FIX PROVIDER DIALOG
-  void showJustificatifDetails(BuildContext context) {
-    final cubit = context.read<JustificatifDetailsCubit>();
-
+  void showJustificatifDetails(
+    JustificatifsCubit justificatifsCubit,
+    JustificatifDetailsCubit detailsCubit,
+  ) {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
@@ -37,8 +40,18 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
         return BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
           child: Center(
-            child: BlocProvider.value(
-              value: cubit,
+            child: MultiBlocProvider(
+              providers: [
+                /// JustificatifsCubit passed from screen builder context
+                BlocProvider.value(value: justificatifsCubit),
+
+                /// Details cubit passed from screen builder context
+                BlocProvider.value(value: detailsCubit),
+
+                /// ValiderCubit local
+                BlocProvider(create: (_) => ValiderCubit(sl())),
+                BlocProvider(create: (_) => sl<RefusCubit>()),
+              ],
               child:
                   BlocBuilder<
                     JustificatifDetailsCubit,
@@ -156,7 +169,8 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
                         return buildTable(
                           context,
                           state.justificatifs,
-                          showJustificatifDetails,
+                          (jCubit, dCubit) =>
+                              showJustificatifDetails(jCubit, dCubit),
                         );
                       }
 
@@ -177,7 +191,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
 Widget buildTable(
   BuildContext context,
   List<JustificatifsModel> data,
-  Function(BuildContext) onShowDetails,
+  Function(JustificatifsCubit, JustificatifDetailsCubit) onShowDetails,
 ) {
   return Container(
     padding: EdgeInsets.only(top: 20.w),
@@ -221,7 +235,7 @@ Widget buildTable(
 Widget buildRowFromApi(
   BuildContext context,
   JustificatifsModel e,
-  Function(BuildContext) onShowDetails,
+  Function(JustificatifsCubit, JustificatifDetailsCubit) onShowDetails,
 ) {
   return Container(
     padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -278,7 +292,10 @@ Widget buildRowFromApi(
               e.id!,
             );
 
-            onShowDetails(context);
+            onShowDetails(
+              context.read<JustificatifsCubit>(),
+              context.read<JustificatifDetailsCubit>(),
+            );
           },
           icon: const Icon(Icons.arrow_forward, color: Color(0xff0B68FC)),
         ),

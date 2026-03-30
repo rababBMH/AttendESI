@@ -67,6 +67,8 @@ class _MainScreenState extends State<MainScreen> {
       BlocProvider(
         create: (_) => sl<JustificatifDetailsCubit>(),
       ),
+    
+    
     ],
     child: JusticatifsScreen(),
   );

@@ -154,7 +154,7 @@ class DioHelper {
     }
   }
 
-  Future<Response> patchrequest({required String endpoints, required dynamic data}) async {
+  Future<Response> patchrequest({required String endpoints, dynamic data}) async {
     try {
       return await dio!.patch(
         endpoints,
