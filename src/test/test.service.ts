@@ -51,7 +51,7 @@ private cleanTopic(name: string): string {
         titre: createTestDto.titre,
         niveau: createTestDto.niveau,
         specialite: createTestDto.specialite || null,
-        type: "Test Normal",
+        type: "Test Normale",
         groupe: createTestDto.groupe,
         matiereId: createTestDto.matiereId,
         date: targetDate,
