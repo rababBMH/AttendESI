@@ -195,6 +195,8 @@ model absence {
   groupe       Int
   specialite   String?
   profAuthId   String
+  typeSeance   String   @default("Séance normal") @map("type_seance") // ✅ NOUVEAU
+
   matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
   @@unique([matiereId, dateAbsence, groupe, situation, specialite])
   @@map("absence")

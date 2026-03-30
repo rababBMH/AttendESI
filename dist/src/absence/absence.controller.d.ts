@@ -34,10 +34,12 @@ export declare class AbsenceController {
         situation: string;
         groupe: number;
         specialite: string;
+        matricule: string;
     }[]>;
     getListe(niveau: string, specialite: string, groupe: number, matiereId: string): Promise<{
         nomComplet: string;
         authId: string;
+        matricule: string;
         maladeCr: boolean;
         totalAbsences: number;
         totalPresences: number;
@@ -54,6 +56,7 @@ export declare class AbsenceController {
         presences: string[];
         matiereId: number;
         profAuthId: string;
+        typeSeance: string;
     }>;
     getListePourModification(matiereId: string, date: string, niveau: string, specialite: string, groupe: string): Promise<{
         authId: string;
@@ -70,6 +73,7 @@ export declare class AbsenceController {
         presences: string[];
         matiereId: number;
         profAuthId: string;
+        typeSeance: string;
     }>;
     downloadExcel(niveau: string, specialite: string, groupe: number, matiereId: number, res: Response): Promise<void>;
 }

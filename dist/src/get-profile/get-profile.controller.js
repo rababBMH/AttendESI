@@ -52,7 +52,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('profileProf'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Profil récupéré avec succès' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
     (0, swagger_1.ApiOperation)({ summary: 'Obtenir le profil du professeur via le jeton' }),

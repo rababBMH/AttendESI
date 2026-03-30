@@ -9,39 +9,29 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.FilterPlanningDto = exports.UpdateScolariteFunctionDto = void 0;
+exports.FilterEmploiDto = exports.UpdateScolariteFunctionDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const create_scolarite_function_dto_1 = require("./create-scolarite-function.dto");
 const class_validator_1 = require("class-validator");
+const class_transformer_1 = require("class-transformer");
 class UpdateScolariteFunctionDto extends (0, swagger_1.PartialType)(create_scolarite_function_dto_1.CreateScolariteFunctionDto) {
 }
 exports.UpdateScolariteFunctionDto = UpdateScolariteFunctionDto;
-class FilterPlanningDto extends (0, swagger_1.PartialType)(create_scolarite_function_dto_1.CreateScolariteFunctionDto) {
+class FilterEmploiDto {
     niveau;
-    type;
     specialite;
-    semestre;
 }
-exports.FilterPlanningDto = FilterPlanningDto;
+exports.FilterEmploiDto = FilterEmploiDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
+    (0, class_transformer_1.Transform)(({ value }) => value?.trim()),
     __metadata("design:type", String)
-], FilterPlanningDto.prototype, "niveau", void 0);
+], FilterEmploiDto.prototype, "niveau", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsIn)(['emploi_du_temps', 'examen', 'all']),
+    (0, class_transformer_1.Transform)(({ value }) => value?.trim()),
     __metadata("design:type", String)
-], FilterPlanningDto.prototype, "type", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], FilterPlanningDto.prototype, "specialite", void 0);
-__decorate([
-    (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], FilterPlanningDto.prototype, "semestre", void 0);
+], FilterEmploiDto.prototype, "specialite", void 0);
 //# sourceMappingURL=update-scolarite-function.dto.js.map

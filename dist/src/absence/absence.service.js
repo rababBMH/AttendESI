@@ -241,6 +241,7 @@ let AbsenceService = class AbsenceService {
                 specialite: true,
                 situation: true,
                 groupe: true,
+                matricule: true,
             },
             orderBy: [
                 { nom: 'asc' },
@@ -290,7 +291,7 @@ let AbsenceService = class AbsenceService {
                 specialite: specialite,
                 groupe: Number(groupe)
             },
-            select: { auth_id: true, nom: true, prenom: true }
+            select: { auth_id: true, nom: true, prenom: true, matricule: true }
         });
         const registre = await this.prisma.absence.findFirst({
             where: {
@@ -350,9 +351,9 @@ let AbsenceService = class AbsenceService {
             where: {
                 situation: niveau,
                 specialite: specialite,
-                groupe: groupeInt
+                groupe: groupeInt,
             },
-            select: { auth_id: true, nom: true, prenom: true, maladeCr: true }
+            select: { auth_id: true, nom: true, prenom: true, maladeCr: true, matricule: true }
         });
         const allAbsenceRecords = await this.prisma.absence.findMany({
             where: {
@@ -384,6 +385,7 @@ let AbsenceService = class AbsenceService {
             return {
                 nomComplet: `${student.nom} ${student.prenom}`,
                 authId: student.auth_id,
+                matricule: student.matricule,
                 maladeCr: student.maladeCr,
                 totalAbsences: sessionsOùIlEstAbsent.length,
                 totalPresences: totalSessionsCount - sessionsOùIlEstAbsent.length,
