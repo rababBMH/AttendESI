@@ -3,14 +3,47 @@ import { TestService } from './test.service';
 import { CreateTestDto } from './dto/create-test.dto';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags ,ApiBody} from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 
 @ApiTags('Envoyer_Test')
 @Controller('test')
 export class TestController {
   absenceService: any;
   constructor(private readonly testService: TestService) {}
+
+@ApiBearerAuth()
+@UseGuards(SupabaseProfGuard)
+@Get('matieres-communes/:niveau/:specialite')
+@ApiOperation({ summary: 'Obtenir les matières communes à plusieurs groupes' })
+@ApiResponse({ status: HttpStatus.OK, description: 'Liste des matières communes récupérée avec succès.' })
+@ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Paramètres de requête invalides.' })
+@ApiQuery({ name: 'groupes', type: [String], description: 'Ex: ?groupes=1&groupes=2' })
+async getMatieresCommunes(
+  @Param('niveau') niveau: string,
+  @Param('specialite') specialite: string,
+  @Query('groupes') groupes: string | string[], // يستقبل فوج واحد أو مصفوفة
+  @Req() req: any
+) {
+  const profAuthId = req.user.id; // UUID من Supabase
+
+  // تحويل القيمة إلى مصفوفة دائماً لتجنب أخطاء النوع
+  const groupesArray = Array.isArray(groupes) 
+    ? groupes 
+    : [groupes];
+
+  if (!groupesArray || groupesArray.length === 0) {
+    return [];
+  }
+
+  return await this.testService.getMatieresByNiveauGroupsAndProf(
+    niveau,
+    specialite,
+    groupesArray,
+    profAuthId
+  );
+} 
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard)
+  @UseGuards(SupabaseProfGuard)
   @ApiOperation({ summary: 'Créer un test et envoyer une notification' })
   @ApiResponse({ status: HttpStatus.CREATED, description: 'Le test a été créé et la notification envoyée avec succès.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Données invalides.' })
@@ -21,7 +54,7 @@ export class TestController {
     return this.testService.create(createTestDto, profAuthId);
   }
   @Get('eligible-absents')
-  @UseGuards(SupabaseAuthGuard)
+  @UseGuards(SupabaseProfGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Liste des étudiants absents avec justificatif valide' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Liste des étudiants absents récupérée avec succès.' })
@@ -44,7 +77,7 @@ export class TestController {
   }
 
   @Post('remplacement')
-  @UseGuards(SupabaseAuthGuard)
+  @UseGuards(SupabaseProfGuard)
   @ApiBearerAuth()
   @ApiOperation({ 
     summary: 'Créer un test de remplacement et notifier les étudiants ciblés',
