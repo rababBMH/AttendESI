@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
-import { FilterPlanningDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
+import { FilterEmploiDto,  UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { UploadedFileInfo } from '../common/interfaces/uploaded-file.interface';
@@ -623,122 +623,136 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
 async getGraphiqueJustification(authId: string, typeSeance?: string) {
   const typeSeancePropre = typeSeance?.trim() || undefined;
   const niveauxVisibles  = await this.getNiveauxVisibles(authId);
-
+  const typeSeanceMap: Record<string, string[]> = {
+    'EXAMEN':         ['EMD'],
+    'SEANCE_NORMALE': ['Séance normal'],
+  };
   const typeJustificationMap: Record<string, string[]> = {
     'EXAMEN':         ['EMD'],
     'SEANCE_NORMALE': ['Séance normal'],
   };
-
   const matiereIdsVisibles = await this.getMatiereIds(niveauxVisibles);
   if (matiereIdsVisibles.length === 0) return this.emptyGraphique(typeSeancePropre);
 
-  // ✅ Récupérer toutes les absences (chaque ligne = une séance)
   const absencesRaw = await this.prisma.absence.findMany({
-    where:  { matiereId: { in: matiereIdsVisibles } },
-    select: { absences: true }, // tableau auth_id
+    where: {
+      matiereId: { in: matiereIdsVisibles },
+      ...(typeSeancePropre && typeSeanceMap[typeSeancePropre]
+        ? { typeSeance: { in: typeSeanceMap[typeSeancePropre] } }
+        : {}
+      ),
+    },
+    select: {
+      absences:    true,
+      dateAbsence: true,
+      typeSeance:  true, // ✅ AJOUT : pour vérifier la correspondance avec typeJustification
+    },
   });
 
-  // ✅ Compter le nombre d'absences PAR étudiant
   const absencesParEtudiant = new Map<string, number>();
   for (const seance of absencesRaw) {
-    for (const authId of seance.absences) {
-      if (!authId) continue;
-      absencesParEtudiant.set(
-        authId,
-        (absencesParEtudiant.get(authId) ?? 0) + 1,
-      );
+    for (const id of seance.absences) {
+      if (!id) continue;
+      absencesParEtudiant.set(id, (absencesParEtudiant.get(id) ?? 0) + 1);
     }
   }
-
-  // ✅ Total absences = somme de toutes les absences
   const totalAbsences = [...absencesParEtudiant.values()].reduce(
     (sum, count) => sum + count, 0,
   );
-
+  if (totalAbsences === 0) return this.emptyGraphique(typeSeancePropre);
   const authIdsAbsents = [...absencesParEtudiant.keys()];
 
-  if (totalAbsences === 0) return this.emptyGraphique(typeSeancePropre);
-
-  // ✅ Récupérer justificatifs de ces étudiants
-  const whereBase: any = {
-    studentAuthId: { in: authIdsAbsents },
-    ...(typeSeancePropre && typeJustificationMap[typeSeancePropre]
-      ? { typeJustification: { in: typeJustificationMap[typeSeancePropre] } }
-      : {}
-    ),
-  };
-
   const tousJustifs = await this.prisma.justificatif.findMany({
-    where:  whereBase,
-    select: { studentAuthId: true, status: true },
+    where: {
+      studentAuthId: { in: authIdsAbsents },
+      ...(typeSeancePropre && typeJustificationMap[typeSeancePropre]
+        ? { typeJustification: { in: typeJustificationMap[typeSeancePropre] } }
+        : {}
+      ),
+    },
+    select: {
+      studentAuthId:     true,
+      status:            true,
+      dateAbsenceDebut:             true,
+      dateAbsenceFin:               true,
+      typeJustification: true, // ✅ AJOUT : pour vérifier la correspondance avec typeSeance
+    },
   });
 
-  // ✅ Compter justificatifs PAR étudiant PAR status
-  // ex: { 86f2: {Valide: 2, Refuse: 1}, a55f: {Valide: 1} }
-  const justifParEtudiant = new Map<string, Record<string, number>>();
+  const justifParEtudiant = new Map<
+    string,
+    { debut: Date; fin: Date; status: string; typeJustification: string }[]
+  >();
   for (const j of tousJustifs) {
-    if (!j.studentAuthId) continue;
-    const existing = justifParEtudiant.get(j.studentAuthId) ?? {};
-    existing[j.status] = (existing[j.status] ?? 0) + 1;
+    if (!j.studentAuthId || !j.dateAbsenceDebut || !j.dateAbsenceFin) continue;
+    const existing = justifParEtudiant.get(j.studentAuthId) ?? [];
+    existing.push({
+      debut:             new Date(j.dateAbsenceDebut),
+      fin:               new Date(j.dateAbsenceFin),
+      status:            j.status,
+      typeJustification: j.typeJustification, // ✅ AJOUT
+    });
     justifParEtudiant.set(j.studentAuthId, existing);
   }
 
-  // ✅ Calculer pour chaque étudiant :
-  // absences justifiées / non justifiées
-  let totalValide     = 0;
-  let totalEnAttente  = 0;
-  let totalRefuse     = 0;
+  let totalJustifie    = 0;
   let totalNonJustifie = 0;
 
-  for (const [etudiantId, nbAbsences] of absencesParEtudiant) {
-    const justifs = justifParEtudiant.get(etudiantId);
+  for (const seance of absencesRaw) {
+    const dateAbsence = new Date(seance.dateAbsence);
 
-    const nbValide     = justifs?.['Valide']     ?? 0;
-    const nbEnAttente  = justifs?.['En Attente'] ?? 0;
-    const nbRefuse     = justifs?.['Refuse']     ?? 0;
-    const nbJustifies  = nbValide + nbEnAttente + nbRefuse;
+    // ✅ Types de justification acceptés pour ce typeSeance précis
+    const typesJustifAcceptes: string[] | undefined =
+      seance.typeSeance && typeJustificationMap[seance.typeSeance]
+        ? typeJustificationMap[seance.typeSeance]
+        : undefined;
 
-    // ✅ Non justifiées = absences sans justificatif
-    const nbNonJustifie = Math.max(0, nbAbsences - nbJustifies);
+    for (const id of seance.absences) {
+      if (!id) continue;
+      const justifs = justifParEtudiant.get(id) ?? [];
 
-    totalValide      += nbValide;
-    totalEnAttente   += nbEnAttente;
-    totalRefuse      += nbRefuse;
-    totalNonJustifie += nbNonJustifie;
+      const estJustifiee = justifs.some(
+        (j) =>
+          dateAbsence >= j.debut &&
+          dateAbsence <= j.fin &&
+          (j.status === 'Valide' || j.status === 'En Attente') &&
+          // ✅ AJOUT : typeJustification doit correspondre au typeSeance de l'absence
+          (!typesJustifAcceptes || typesJustifAcceptes.includes(j.typeJustification)),
+      );
+
+      if (estJustifiee) totalJustifie++;
+      else              totalNonJustifie++;
+    }
   }
 
-  // ✅ Calcul sur totalAbsences
-  const pct = (val: number) =>
-    Math.round((val / totalAbsences) * 100);
-
+  const pct = (val: number) => Math.round((val / totalAbsences) * 100);
   return {
-    type_seance_filtre:  typeSeancePropre ?? 'Tous',
-    types_disponibles:   ['EXAMEN', 'SEANCE_NORMALE'],
-    total_absences:      totalAbsences,
-    total_justificatifs: totalValide + totalEnAttente + totalRefuse,
+    type_seance_filtre: typeSeancePropre ?? 'Tous',
+    types_disponibles:  ['EXAMEN', 'SEANCE_NORMALE'],
+    total_absences:     totalAbsences,
+    total_justifie:     totalJustifie,
+    total_non_justifie: totalNonJustifie,
     graphique_justification: {
-      valide:       pct(totalValide),
-      en_attente:   pct(totalEnAttente),
-      refuse:       pct(totalRefuse),
+      justifie:     pct(totalJustifie),
       non_justifie: pct(totalNonJustifie),
     },
   };
 }
-// ─── Helper : retourner graphique vide ────────────────────────
+
 private emptyGraphique(typeSeance?: string) {
   return {
     type_seance_filtre:  typeSeance ?? 'Tous',
     types_disponibles:   ['EXAMEN', 'SEANCE_NORMALE'],
-    total_absents:       0,
-    total_justificatifs: 0,
+    total_absences:      0,
+    total_justifie:      0,
+    total_non_justifie:  0,
     graphique_justification: {
-      valide:       0,
-      en_attente:   0,
-      refuse:       0,
+      justifie:     0,
       non_justifie: 0,
     },
   };
 }
+
 // ─── Tous les justificatifs (sans filtre) ────────────────────────────────
 async getAllJustificatifs(authId: string) {
   const niveauxVisibles = await this.getNiveauxVisibles(authId);
@@ -761,9 +775,14 @@ async getAllJustificatifs(authId: string) {
   if (authIdsAutorises.length === 0) return [];
 
   const justificatifs = await this.prisma.justificatif.findMany({
-    where: { studentAuthId: { in: authIdsAutorises } },
+    where: {
+      studentAuthId: { in: authIdsAutorises },
+      status: 'En Attente', // ← filtre ajouté
+    },
     orderBy: { createdAt: 'desc' },
   });
+
+  if (justificatifs.length === 0) return [];
 
   const allMatiereIds = [...new Set(justificatifs.flatMap((j) => j.matiereIds))];
   const matieres = await this.prisma.matiere.findMany({
@@ -790,14 +809,12 @@ async getAllJustificatifs(authId: string) {
   });
 }
 
-// ─── Justificatifs avec recherche + filtre date ───────────────────────────
 async getJustificatifs(authId: string, search?: string) {
   const niveauxVisibles = await this.getNiveauxVisibles(authId);
 
   const etudiants = await this.prisma.etudiant.findMany({
     where: {
       situation: { in: niveauxVisibles },
-      //  Recherche nom + prénom ensemble
       ...(search && {
         OR: [
           { nom:    { contains: search, mode: 'insensitive' } },
@@ -835,13 +852,13 @@ async getJustificatifs(authId: string, search?: string) {
   const justificatifs = await this.prisma.justificatif.findMany({
     where: {
       studentAuthId: { in: authIdsAutorises },
+      status: 'En Attente', // ← filtre ajouté
     },
     orderBy: { createdAt: 'desc' },
   });
 
   if (justificatifs.length === 0) return [];
 
-  // ✅ Récupérer noms des matières
   const allMatiereIds = [
     ...new Set(justificatifs.flatMap((j) => j.matiereIds)),
   ];
@@ -991,26 +1008,31 @@ async getAllPlanning(authId: string) {
 
   for (const niveau of niveauxAutorises) {
     const emplois = await this.prisma.emploi_du_temps.findMany({
-      where: { situation: niveau },
+  where: { situation: niveau },
+  select: {
+    jour: true,
+    heureDebut: true,
+    heureFin: true,
+    typeSeance: true,
+    salle: true,
+    situation: true,
+    specialite: true,
+    groupe: true,
+    matiere: {
+      select: { nom_matiere: true, coefficient: true },
+    },
+    professeur: {
       select: {
-        jour:       true,
-        heureDebut: true,
-        heureFin:   true,
-        typeSeance: true,
-        salle:      true,
-        situation:  true,
-        specialite: true,
-        groupe:     true,
-        matiere: {
-          select: { id: true, nom_matiere: true, coefficient: true },
-        },
-        // ✅ pas de professeur ici
+        nom: true,
+        prenom: true,
       },
-      orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
-    });
+    },
+  },
+  orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
+});
 
     const examens = await this.prisma.examen.findMany({
-  where: { situation: niveau },  // ✅ correction
+  where: { situation: niveau },  
   select: {
     date:          true,
     heureDebut:    true,
@@ -1044,7 +1066,51 @@ async getAllPlanning(authId: string) {
   };
 }
 
-async getPlanning(authId: string, filters?: FilterPlanningDto) {
+// ✅ Examens — aucun filtre, tout retourner directement
+async getExamens(authId: string) {
+  const agent = await this.getScolariteAgent(authId);
+  const niveauxAutorises = agent.niveaux_autorises;
+  const result: Record<string, any> = {};
+
+  for (const niveau of niveauxAutorises) {
+    const examens = await this.prisma.examen.findMany({
+      where: { situation: niveau },
+      select: {
+        id:            true,
+        date:          true,
+        heureDebut:    true,
+        heureFin:      true,
+        salle:         true,
+        type:          true,
+        situation:     true,
+        specialite:    true,
+        responsables:  true,
+        surveillances: true,
+        matiere: {
+          select: { id: true, nom_matiere: true, coefficient: true },
+        },
+      },
+      orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+    });
+
+    result[niveau] = this.groupExamenBySpec(examens);
+  }
+
+  return {
+    agent: {
+      nom:               agent.nom,
+      prenom:            agent.prenom,
+      niveaux_autorises: niveauxAutorises,
+      cycle_responsable: agent.cycle_responsable,
+    },
+    examens: result,
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+
+// ✅ Emploi du temps — avec filtres niveau, specialite, semestre
+async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
   const agent = await this.getScolariteAgent(authId);
   const niveauxAutorises = agent.niveaux_autorises;
 
@@ -1054,68 +1120,48 @@ async getPlanning(authId: string, filters?: FilterPlanningDto) {
     );
   }
 
-  const niveauxCibles = filters?.niveau ? [filters.niveau] : niveauxAutorises;
-  const type          = filters?.type ?? 'all';
+  const niveauxCibles = filters?.niveau
+    ? [filters.niveau.trim()]
+    : niveauxAutorises;
+
+  const specialite = filters?.specialite?.trim();
   const result: Record<string, any> = {};
 
   for (const niveau of niveauxCibles) {
-    result[niveau] = {};
+    const where: any = {
+      situation: niveau, // ✅ bon champ selon le schéma Prisma
+    };
 
-    if (type === 'emploi_du_temps' || type === 'all') {
-      const emploiWhere: any = { situation: niveau };
-      if (filters?.specialite) emploiWhere.specialite = filters.specialite;
-      if (filters?.semestre)   emploiWhere.typeSeance  = {
-        contains: filters.semestre,
-        mode: 'insensitive',
+    if (specialite) {
+      where.specialite = {
+        equals: specialite,
+        mode:   'insensitive',
       };
+    }
 
-      const emplois = await this.prisma.emploi_du_temps.findMany({
-        where: emploiWhere,
-        select: {
-          jour:       true,
-          heureDebut: true,
-          heureFin:   true,
-          typeSeance: true,
-          salle:      true,
-          situation:  true,
-          specialite: true,
-          groupe:     true,
-          matiere: {
-            select: { id: true, nom_matiere: true, coefficient: true },
-          },
-          // ✅ pas de professeur
+    const emplois = await this.prisma.emploi_du_temps.findMany({
+      where,
+      select: {
+        jour:       true,
+        heureDebut: true,
+        heureFin:   true,
+        typeSeance: true,
+        salle:      true,
+        situation:  true,
+        specialite: true,
+        groupe:     true,
+        section:    true,
+        matiere: {
+          select: { nom_matiere: true },
         },
-        orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
-      });
+        professeur: {
+          select: { nom: true, prenom: true },
+        },
+      },
+      orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
+    });
 
-      result[niveau]['emploi_du_temps'] = this.groupEmploiBySpecAndDay(emplois);
-    }
-
-    if (type === 'examen' || type === 'all') {
-      const examenWhere: any = { situation: niveau };
-      if (filters?.specialite) examenWhere.specialite = filters.specialite;
-
-     const examens = await this.prisma.examen.findMany({
-  where: { situation: niveau },  // ✅ correction
-  select: {
-    id:            true,
-    date:          true,
-    heureDebut:    true,
-    heureFin:      true,
-    salle:         true,
-    type:          true,
-    situation:     true,
-    specialite:    true,
-    responsables:  true,
-    surveillances: true,
-    matiere: {
-      select: { id: true, nom_matiere: true, coefficient: true },
-    },
-  },
-  orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
-});
-      result[niveau]['examens'] = this.groupExamenBySpec(examens);
-    }
+    result[niveau] = this.groupEmploiBySpecAndDay(emplois);
   }
 
   return {
@@ -1126,12 +1172,10 @@ async getPlanning(authId: string, filters?: FilterPlanningDto) {
       cycle_responsable: agent.cycle_responsable,
     },
     filters_applied: {
-      niveau:     filters?.niveau     ?? 'tous',
-      type,
-      specialite: filters?.specialite ?? 'toutes',
-      semestre:   filters?.semestre   ?? 'tous',
+      niveau:     filters?.niveau ?? 'tous',
+      specialite: specialite      ?? 'toutes',
     },
-    planning: result,
+    emploi_du_temps: result,
   };
 }
   /**
@@ -1191,4 +1235,5 @@ async getPlanning(authId: string, filters?: FilterPlanningDto) {
 
     return result;
   }
+  
 }

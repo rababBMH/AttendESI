@@ -1,5 +1,5 @@
 import { ScolariteFunctionService } from './scolarite-function.service';
-import { FilterPlanningDto } from './dto/update-scolarite-function.dto';
+import { FilterEmploiDto } from './dto/update-scolarite-function.dto';
 export declare class ScolariteFunctionController {
     private readonly scolariteFunctionService;
     constructor(scolariteFunctionService: ScolariteFunctionService);
@@ -67,23 +67,11 @@ export declare class ScolariteFunctionController {
     getGraphiqueJustification(req: any, typeSeance?: string): Promise<{
         type_seance_filtre: string;
         types_disponibles: string[];
-        total_absents: number;
-        total_justificatifs: number;
-        graphique_justification: {
-            valide: number;
-            en_attente: number;
-            refuse: number;
-            non_justifie: number;
-        };
-    } | {
-        type_seance_filtre: string;
-        types_disponibles: string[];
         total_absences: number;
-        total_justificatifs: number;
+        total_justifie: number;
+        total_non_justifie: number;
         graphique_justification: {
-            valide: number;
-            en_attente: number;
-            refuse: number;
+            justifie: number;
             non_justifie: number;
         };
     }>;
@@ -168,7 +156,7 @@ export declare class ScolariteFunctionController {
         };
         planning: Record<string, any>;
     }>;
-    getPlanning(req: any, filters?: FilterPlanningDto): Promise<{
+    getEmploiDuTemps(req: any, filters?: FilterEmploiDto): Promise<{
         agent: {
             nom: string;
             prenom: string;
@@ -177,14 +165,18 @@ export declare class ScolariteFunctionController {
         };
         filters_applied: {
             niveau: string;
-            type: "emploi_du_temps" | "examen" | "all";
             specialite: string;
-            semestre: string;
         };
-        planning: Record<string, any>;
+        emploi_du_temps: Record<string, any>;
     }>;
-    getNiveaux(req: any): Promise<{
-        niveaux_autorises: string[];
+    getExamens(req: any): Promise<{
+        agent: {
+            nom: string;
+            prenom: string;
+            niveaux_autorises: string[];
+            cycle_responsable: string;
+        };
+        examens: Record<string, any>;
     }>;
     getSpecialites(req: any): Promise<Record<string, string[]>>;
 }

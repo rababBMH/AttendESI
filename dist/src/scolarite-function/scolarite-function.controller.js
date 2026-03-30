@@ -123,13 +123,17 @@ let ScolariteFunctionController = class ScolariteFunctionController {
     async getAllPlanning(req) {
         return this.scolariteFunctionService.getAllPlanning(req.user.id);
     }
-    async getPlanning(req, filters) {
-        return this.scolariteFunctionService.getPlanning(req.user.id, filters);
-    }
-    async getNiveaux(req) {
+    async getEmploiDuTemps(req, filters) {
         const authId = req.user.id;
-        const niveaux = await this.scolariteFunctionService.getNiveauxAutorises(authId);
-        return { niveaux_autorises: niveaux };
+        if (filters?.niveau)
+            filters.niveau = filters.niveau.trim();
+        if (filters?.specialite)
+            filters.specialite = filters.specialite.trim();
+        return this.scolariteFunctionService.getEmploiDuTemps(authId, filters);
+    }
+    async getExamens(req) {
+        const authId = req.user.id;
+        return this.scolariteFunctionService.getExamens(authId);
     }
     async getSpecialites(req) {
         const authId = req.user.id;
@@ -320,30 +324,26 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getAllPlanning", null);
 __decorate([
-    (0, common_1.Get)('emploi/planning'),
+    (0, common_1.Get)('emploi-du-temps'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: `Scolarité : planning filtré par niveau et/ou type` }),
-    (0, swagger_1.ApiQuery)({ name: 'niveau', required: false, description: `Ex: 1CS, 2CS, 3CS` }),
-    (0, swagger_1.ApiQuery)({ name: 'type', required: false, description: `emploi_du_temps | examen | all` }),
-    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, description: `Ex: GL, SIW` }),
-    (0, swagger_1.ApiQuery)({ name: 'semestre', required: false, description: `Ex: S1, S2` }),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : emploi du temps filtré par niveau, spécialité' }),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Query)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, update_scolarite_function_dto_1.FilterPlanningDto]),
+    __metadata("design:paramtypes", [Object, update_scolarite_function_dto_1.FilterEmploiDto]),
     __metadata("design:returntype", Promise)
-], ScolariteFunctionController.prototype, "getPlanning", null);
+], ScolariteFunctionController.prototype, "getEmploiDuTemps", null);
 __decorate([
-    (0, common_1.Get)('emploi/niveaux'),
+    (0, common_1.Get)('examens'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: `Scolarité : niveaux autorisés de l'agent connecté` }),
+    (0, swagger_1.ApiOperation)({ summary: `Scolarité : tous les examens des niveaux autorisés` }),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], ScolariteFunctionController.prototype, "getNiveaux", null);
+], ScolariteFunctionController.prototype, "getExamens", null);
 __decorate([
     (0, common_1.Get)('emploi/specialites'),
     (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),

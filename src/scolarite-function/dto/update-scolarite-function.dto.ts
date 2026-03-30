@@ -1,23 +1,17 @@
 import { PartialType } from '@nestjs/swagger';
 import { CreateScolariteFunctionDto } from './create-scolarite-function.dto';
 import { IsIn, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class UpdateScolariteFunctionDto extends PartialType(CreateScolariteFunctionDto) {}
-export class FilterPlanningDto extends PartialType(CreateScolariteFunctionDto){
+export class FilterEmploiDto {
   @IsOptional()
   @IsString()
-  niveau?: string; // ex: "1CS", "2CS", "3CS"
+  @Transform(({ value }) => value?.trim()) // ✅ trim automatique
+  niveau?: string;
 
   @IsOptional()
   @IsString()
-  @IsIn(['emploi_du_temps', 'examen', 'all'])
-  type?: 'emploi_du_temps' | 'examen' | 'all'; // type de planning
-
-  @IsOptional()
-  @IsString()
-  specialite?: string; // ex: "GL", "SIW", etc.
-
-  @IsOptional()
-  @IsString()
-  semestre?: string; // ex: "S1", "S2" — filtré via typeSeance ou date
+  @Transform(({ value }) => value?.trim()) // ✅ trim automatique
+  specialite?: string;
 }

@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query, Put, UseInterceptors, UploadedFiles, ParseIntPipe, BadRequestException } from '@nestjs/common';
 import { ScolariteFunctionService } from './scolarite-function.service';
 import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
-import { FilterPlanningDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
+import { FilterEmploiDto,  UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/scolarite-supabase.guard';
 import { ModifierAppelDto } from '../absence/dto/create-absence.dto';
@@ -235,31 +235,31 @@ async getDetails(
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
 @ApiOperation({ summary: `Scolarité : tous les plannings (niveaux autorisés)` })
-async getAllPlanning(@Req() req: any) {
+async getAllPlanning(@Req() req) {
   return this.scolariteFunctionService.getAllPlanning(req.user.id);
 }
 
-// ─── Planning filtré ──────────────────────────────────────────────────────
-@Get('emploi/planning') 
+@Get('emploi-du-temps')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiOperation({ summary: `Scolarité : planning filtré par niveau et/ou type` })
-@ApiQuery({ name: 'niveau',     required: false, description: `Ex: 1CS, 2CS, 3CS` })
-@ApiQuery({ name: 'type',       required: false, description: `emploi_du_temps | examen | all` })
-@ApiQuery({ name: 'specialite', required: false, description: `Ex: GL, SIW` })
-@ApiQuery({ name: 'semestre',   required: false, description: `Ex: S1, S2` })
-async getPlanning(@Req() req, @Query() filters?: FilterPlanningDto) {
-  return this.scolariteFunctionService.getPlanning(req.user.id, filters);
+@ApiOperation({ summary: 'Scolarité : emploi du temps filtré par niveau, spécialité' })
+async getEmploiDuTemps(@Req() req, @Query() filters?: FilterEmploiDto) {
+  const authId: string = req.user.id;
+
+  // ✅ nettoyer les query params pour éviter %0A et espaces parasites
+  if (filters?.niveau)     filters.niveau     = filters.niveau.trim();
+  if (filters?.specialite) filters.specialite = filters.specialite.trim();
+
+  return this.scolariteFunctionService.getEmploiDuTemps(authId, filters);
 }
 
-@Get('emploi/niveaux')
+@Get('examens')
 @UseGuards(SupabaseScolariteGuard)
 @ApiBearerAuth()
-@ApiOperation({ summary: `Scolarité : niveaux autorisés de l'agent connecté` })
-async getNiveaux(@Req() req) {
+@ApiOperation({ summary: `Scolarité : tous les examens des niveaux autorisés` })
+async getExamens(@Req() req) {
   const authId: string = req.user.id;
-  const niveaux = await this.scolariteFunctionService.getNiveauxAutorises(authId);
-  return { niveaux_autorises: niveaux };
+  return this.scolariteFunctionService.getExamens(authId);
 }
 
 @Get('emploi/specialites')
