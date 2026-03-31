@@ -104,6 +104,7 @@ private cleanTopic(name: string): string {
     // 3. إنشاء الاختبار
     const test = await this.prisma.test.create({
       data: {
+        dateAbsence: null, 
         titre: createTestDto.titre,
         niveau: createTestDto.niveau,
         specialite: createTestDto.specialite || null,
