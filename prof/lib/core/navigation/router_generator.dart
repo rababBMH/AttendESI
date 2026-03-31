@@ -41,9 +41,7 @@ import 'package:prof/features/etudiant/modifier_absence/modifier_absence3.dart';
 
 import 'package:prof/features/home/profile_screen.dart';
 import 'package:prof/features/main_screen/main_screen.dart';
-import 'package:prof/features/notifications/cubit/notification_cubit.dart';
-import 'package:prof/features/notifications/notification_details.dart';
-import 'package:prof/features/notifications/notifications.dart';
+
 import 'package:prof/features/settings/change_password.dart';
 import 'package:prof/features/settings/contact_admin.dart';
 import 'package:prof/features/settings/cubit/change_password_cubit.dart';
@@ -90,21 +88,6 @@ class RouterGenerator {
         builder: (context, state) => SplashScreen(),
       ),
 
-      GoRoute(
-        path: AppRoutes.notificationdetails,
-        name: AppRoutes.notificationdetails,
-        builder: (context, state) {
-          final args = state.extra as Map<String, dynamic>;
-
-          return NotificationDetails(
-            title: args['title'] ?? "Sans titre",
-            from: args['from'] ?? "Inconnu",
-            to: args['to'] ?? "N/A",
-            date: args['date'] ?? "",
-            message: args['message'] ?? "",
-          );
-        },
-      ),
       GoRoute(
         path: AppRoutes.otpcode,
         name: AppRoutes.otpcode,
@@ -466,14 +449,7 @@ class RouterGenerator {
           );
         },
       ),
-      GoRoute(
-        path: AppRoutes.notification,
-        name: AppRoutes.notification,
-        builder: (context, state) => BlocProvider(
-          create: (context) => sl<NotificationsCubit>(),
-          child: const Notifications(),
-        ),
-      ),
+
       GoRoute(
         path: AppRoutes.changePassword,
         name: AppRoutes.changePassword,

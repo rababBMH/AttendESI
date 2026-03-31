@@ -133,7 +133,7 @@ class _ListeModifierState extends State<ListeModifier> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                "Aucun étudiant trouvé\npour cette date.",
+                "Aucun étudiant trouvé\npour ce groupe.",
                 style: AppStyles.black15w600,
                 textAlign: TextAlign.center,
               ),

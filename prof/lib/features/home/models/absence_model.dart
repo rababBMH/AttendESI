@@ -1,28 +1,46 @@
-class AbsenceModuleModel {
-  final String matiere;
-  final int totalAbsences;
-  final int absencesJustifiees;
-  final double tauxTotal;
-  final double tauxJustifie;
-  final bool critique;
+class AbsenceModel {
+  final String professorName;
+  final String todayDate;
+  final List<StatModule> statistics;
 
-  AbsenceModuleModel({
-    required this.matiere,
-    required this.totalAbsences,
-    required this.absencesJustifiees,
-    required this.tauxTotal,
-    required this.tauxJustifie,
-    required this.critique,
+  AbsenceModel({
+    required this.professorName,
+    required this.todayDate,
+    required this.statistics,
   });
 
-  factory AbsenceModuleModel.fromJson(Map<String, dynamic> json) {
-    return AbsenceModuleModel(
-      matiere: json['matiere'] ?? '',
-      totalAbsences: json['total_absences'] ?? 0,
-      absencesJustifiees: json['absences_justifiees'] ?? 0,
-      tauxTotal: (json['taux_total'] ?? 0).toDouble(),
-      tauxJustifie: (json['taux_justifie'] ?? 0).toDouble(),
-      critique: json['critique'] ?? false,
-    );
-  }
+  factory AbsenceModel.fromJson(Map<String, dynamic> json) => AbsenceModel(
+    professorName: json['professorName'] ?? '',
+    todayDate: json['todayDate'] ?? '',
+    statistics: (json['statistics'] as List)
+        .map((e) => StatModule.fromJson(e))
+        .toList(),
+  );
+}
+
+class StatModule {
+  final String title;
+  final String level;
+  final String specialite;
+  final String group;
+  final double totalAbsence;
+  final double justifiedAbsence;
+
+  StatModule({
+    required this.title,
+    required this.level,
+    required this.specialite,
+    required this.group,
+    required this.totalAbsence,
+    required this.justifiedAbsence,
+  });
+
+  factory StatModule.fromJson(Map<String, dynamic> json) => StatModule(
+    title: json['title'] ?? '',
+    level: json['level'] ?? '',
+    specialite: json['specialite'] ?? '',
+    group: json['group'] ?? '',
+    totalAbsence: (json['totalAbsence'] ?? 0).toDouble(),
+    justifiedAbsence: (json['justifiedAbsence'] ?? 0).toDouble(),
+  );
 }

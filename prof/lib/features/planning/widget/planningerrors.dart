@@ -4,14 +4,10 @@ import 'package:prof/core/assets/images.dart';
 import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/widgets/spacing.dart';
 
-class AucuneNotification extends StatelessWidget {
+class Planningerrors extends StatelessWidget {
   final String title1;
   final String title2;
-  const AucuneNotification({
-    super.key,
-    required this.title1,
-    required this.title2,
-  });
+  const Planningerrors({super.key, required this.title1, required this.title2});
 
   @override
   Widget build(BuildContext context) {

@@ -6,6 +6,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:prof/core/networking/dio_helper.dart';
 import 'package:prof/core/networking/endpoints.dart';
+import 'package:prof/features/etudiant/module/Envoyer_test_remplacment_request.dart';
+
 import 'package:prof/features/etudiant/module/Envoyer_test_request.dart';
 import 'package:prof/features/etudiant/module/etudiant.dart';
 import 'package:prof/features/etudiant/module/etudiant_modifier.dart';
@@ -407,6 +409,32 @@ class MarquerAbsenceApi {
       return Left(
         "Une erreur est survenue lors de la récupération des données.",
       );
+    }
+  }
+
+  Future<Either<String, String>> envoyeRTestRemplacement(
+    EnvoyerTestRemplacementRequest request,
+  ) async {
+    try {
+      final json = request.toJson();
+      log(json.toString());
+      final response = await dio.postrequestwhithtoken(
+        endpoints: EndPoints.remplacement,
+        data: request.toJson(),
+        isTemporary: false,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return const Right("Notification envoyer avec succes");
+      }
+
+      return Left("Une erreur inattendue est survenue");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Une erreur inattendue est survenue";
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
 }

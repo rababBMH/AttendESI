@@ -62,6 +62,27 @@ class _ListeEtudiant3State extends State<ListeEtudiant3> {
     );
   }
 
+  Widget _buildEmptyState() {
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: SizedBox(
+        height: 500.h,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                "Aucun étudiant trouvé\npour ce groupe.",
+                style: AppStyles.black15w600,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -117,31 +138,34 @@ class _ListeEtudiant3State extends State<ListeEtudiant3> {
                         .read<ListeEtudiantCubit>()
                         .cachedStudents;
 
+                    // Show shimmer while loading and no cached data
                     if (state is ListeEtudiantLoading && students.isEmpty) {
                       return _buildShimmer();
+                    }
+
+                    // ✅ Show empty state when not loading and list is empty
+                    if (students.isEmpty && state is! ListeEtudiantLoading) {
+                      return _buildEmptyState();
                     }
 
                     return Stack(
                       children: [
                         // The Student List
-                        if (students.isNotEmpty)
-                          ListView.builder(
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: students.length,
-                            itemBuilder: (context, index) {
-                              final s = students[index];
-                              return InformationCard(
-                                issick: s.maladeCr,
-                                fullname: s.nomComplet,
-                                matricule: s.matricule,
-                                nabsence: s.totalAbsences.toString(),
-                                npresence: s.totalPresences.toString(),
-                                njustifies: s.absencesJustifiees.toString(),
-                              );
-                            },
-                          )
-                        else if (state is! ListeEtudiantLoading)
-                          Center(child: Text("Aucun étudiant trouvé.")),
+                        ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: students.length,
+                          itemBuilder: (context, index) {
+                            final s = students[index];
+                            return InformationCard(
+                              issick: s.maladeCr,
+                              fullname: s.nomComplet,
+                              matricule: s.matricule,
+                              nabsence: s.totalAbsences.toString(),
+                              npresence: s.totalPresences.toString(),
+                              njustifies: s.absencesJustifiees.toString(),
+                            );
+                          },
+                        ),
 
                         // The Export Loader overlay
                         if (state is ExportLoading)

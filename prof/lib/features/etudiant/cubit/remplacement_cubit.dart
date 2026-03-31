@@ -1,10 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:dio/dio.dart';
-import 'package:intl/date_time_patterns.dart';
+
 import 'package:prof/features/etudiant/cubit/remplacement_state.dart';
-import 'package:prof/features/etudiant/marquer_absence/marquer_absence1.dart';
-import 'package:prof/features/etudiant/module/module.dart';
+
 import 'package:prof/features/etudiant/module/remplcement_model.dart';
 import 'package:prof/features/etudiant/repo/marquer_absence_api.dart';
 

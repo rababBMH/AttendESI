@@ -14,7 +14,6 @@ import 'package:prof/features/etudiant/cubit/envoyer_test_cubit.dart';
 import 'package:prof/features/etudiant/cubit/envoyer_test_state.dart';
 import 'package:prof/features/etudiant/cubit/remplacement_cubit.dart';
 import 'package:prof/features/etudiant/cubit/remplacement_state.dart';
-
 import 'package:prof/features/etudiant/message_test/widget/test_stepper.dart';
 
 class MessageRemplacement4 extends StatefulWidget {
@@ -49,15 +48,14 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
   final _formKey = GlobalKey<FormState>();
   bool isloading = false;
   final TextEditingController titleController = TextEditingController();
+  List<String> authid = [];
 
   @override
   void initState() {
     super.initState();
-    // 1. Trigger the API call when the screen opens
-    // Assuming you have access to the token (e.g., from a shared prefs or another cubit)
     context.read<EligibleAbsentsCubit>().getlisterempacement(
       matiereId: widget.matiereId,
-      dateAbsence: widget.dateAbsence, // You can pass the real date here
+      dateAbsence: widget.dateAbsence,
       niveau: widget.niveau,
       specialite: widget.specialite,
       groupe: widget.groupe,
@@ -74,27 +72,45 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<EnvoyerTestCubit, EnvoyerTestState>(
-      listener: (context, state) {
-        // ... (your existing EnvoyerTest listener logic)
-        if (state is EnvoyerTestLoading) setState(() => isloading = true);
-        if (state is EnvoyerTestSuccess) {
-          ShowSnackBar.showAnimatedSnackDialog(
-            context: context,
-            message: "Test envoyé avec succès.",
-            type: AnimatedSnackBarType.success,
-          );
-          context.pushNamed(AppRoutes.mainScreen);
-        }
-        if (state is EnvoyerTestError) {
-          setState(() => isloading = false);
-          ShowSnackBar.showAnimatedSnackDialog(
-            context: context,
-            message: state.error,
-            type: AnimatedSnackBarType.error,
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        // ✅ Listener 1: handles EnvoyerTest side effects (loading, success, error)
+        BlocListener<EnvoyerTestCubit, EnvoyerTestState>(
+          listener: (context, state) {
+            if (state is EnvoyerTestLoading) {
+              setState(() => isloading = true);
+            }
+            if (state is EnvoyerTestSuccess) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: "Test envoyé avec succès.",
+                type: AnimatedSnackBarType.success,
+              );
+              context.pushNamed(AppRoutes.mainScreen);
+            }
+            if (state is EnvoyerTestError) {
+              setState(() => isloading = false);
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.error,
+                type: AnimatedSnackBarType.error,
+              );
+            }
+          },
+        ),
+        // ✅ Listener 2: safely updates authid outside the build phase
+        BlocListener<EligibleAbsentsCubit, RemplacementState>(
+          listener: (context, state) {
+            if (state is EligibleAbsentsSuccess) {
+              setState(() {
+                authid = state.students
+                    .map((s) => s.authId.toString())
+                    .toList();
+              });
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppColors.greyColor,
@@ -131,7 +147,6 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         HeightSpace(10),
                         Fields(
                           controller: titleController,
@@ -150,6 +165,7 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
                           ),
                         ),
                         HeightSpace(10),
+                        // ✅ BlocBuilder only handles UI — no setState here
                         BlocBuilder<EligibleAbsentsCubit, RemplacementState>(
                           builder: (context, state) {
                             if (state is EligibleAbsentsLoading) {
@@ -166,11 +182,10 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
                                   isLoading: false,
                                 );
                               }
-
                               final names = state.students
                                   .map((s) => "${s.nom} ${s.prenom}")
                                   .toList();
-
+                              // ✅ No setState here anymore — authid is updated via BlocListener above
                               return _buildDisplayList(
                                 items: names,
                                 titre: "liste des etudiants",
@@ -192,7 +207,6 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
                     ),
                   ),
                 ),
-
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 25.w,
@@ -205,7 +219,34 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
                           : Bottons(
                               onPress: () {
                                 if (_formKey.currentState!.validate()) {
-                                  // Your sending logic
+                                  if (authid.isEmpty) {
+                                    ShowSnackBar.showAnimatedSnackDialog(
+                                      context: context,
+                                      message: "Aucun étudiant concerné",
+                                      type: AnimatedSnackBarType.error,
+                                    );
+                                  } else {
+                                    context
+                                        .read<EnvoyerTestCubit>()
+                                        .envoyerTestRemplacement(
+                                          authids: authid,
+                                          dateRemplacement:
+                                              widget.dateRemplacement,
+                                          titre: titleController.text.trim(),
+                                          niveau: widget.niveau,
+                                          specialite: widget.specialite,
+                                          groupe: widget.groupe,
+                                          matiereId:
+                                              int.tryParse(widget.matiereId) ??
+                                              0,
+                                          dateAbsence: _formatDate(
+                                            widget.dateAbsence,
+                                          ),
+                                          heureDebut: widget.heuredebut,
+                                          heureFin: widget.heurefin,
+                                          salle: widget.salle,
+                                        );
+                                  }
                                 }
                               },
                               title: "Envoyer",
@@ -227,7 +268,6 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
     required String titre,
     bool isLoading = false,
   }) {
-    // Determine if we should allow expanding the list
     bool canExpand = items.isNotEmpty && !isLoading;
 
     return Container(
@@ -242,17 +282,14 @@ class _MessageRemplacement4State extends State<MessageRemplacement4> {
           highlightColor: canExpand ? null : Colors.transparent,
         ),
         child: ExpansionTile(
-          enabled: canExpand, // Disable interaction if loading or list is empty
+          enabled: canExpand,
           title: Text(
             titre,
             style: AppStyles.grey14w600.copyWith(
               fontWeight: FontWeight.w400,
               fontSize: 14.sp,
-
-              // If it's the "aucun etudiant" message, maybe make it slightly red or italic
             ),
           ),
-          // Hide the arrow if we can't expand (loading or empty)
           trailing: canExpand
               ? Icon(Icons.arrow_drop_down, color: AppColors.blueColorA)
               : const SizedBox.shrink(),

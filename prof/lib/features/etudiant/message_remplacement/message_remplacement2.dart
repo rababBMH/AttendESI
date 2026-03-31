@@ -12,7 +12,7 @@ import 'package:prof/core/widgets/spacing.dart';
 import 'package:prof/features/etudiant/cubit/groupe_cubit.dart';
 import 'package:prof/features/etudiant/cubit/groupe_state.dart';
 import 'package:prof/features/etudiant/message_remplacement/widget/remplacement_stepper.dart';
-import 'package:prof/features/etudiant/message_test/widget/test_stepper.dart';
+
 import 'package:shimmer_effect/shimmer_effect.dart';
 
 class MessageRemplacement2 extends StatefulWidget {

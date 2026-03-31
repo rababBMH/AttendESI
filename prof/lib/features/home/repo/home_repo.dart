@@ -31,16 +31,12 @@ class HomeRepo {
     }
   }
 
-  Future<Either<String, List<AbsenceModuleModel>>> getAbsences() async {
+  Future<Either<String, AbsenceModel>> getAbsences() async {
     try {
       final response = await dioHelper.getrequest(endpoints: EndPoints.stats);
-
       if (response.statusCode == 200) {
-        final List data = response.data['taux_absence_par_module'];
-        final modules = data
-            .map((e) => AbsenceModuleModel.fromJson(e))
-            .toList();
-        return Right(modules);
+        final stats = AbsenceModel.fromJson(response.data);
+        return Right(stats);
       }
       return Left("Erreur lors de la récupération des absences.");
     } on DioException catch (e) {

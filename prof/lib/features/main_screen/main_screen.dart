@@ -6,8 +6,13 @@ import 'package:prof/core/styling/app_colors.dart';
 import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/utils/service_locator.dart';
 import 'package:prof/features/etudiant/etudiant.dart';
+import 'package:prof/features/home/cubit/absence_cubit.dart';
 import 'package:prof/features/home/cubit/profile_cubit.dart';
 import 'package:prof/features/home/home.dart';
+import 'package:prof/features/planning/cubit/examen_cubit.dart';
+import 'package:prof/features/planning/cubit/remplacement_cubit.dart';
+import 'package:prof/features/planning/cubit/seance_normale_cubit.dart';
+import 'package:prof/features/planning/planning.dart';
 import 'package:prof/features/settings/cubit/logout_cubit.dart';
 import 'package:prof/features/settings/settings_screen.dart';
 
@@ -26,21 +31,24 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     screens = [
-      BlocProvider(
-        create: (context) => sl<ProfileCubit>(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => sl<ProfileCubit>()),
+          BlocProvider(create: (context) => sl<AbsenceCubit>()),
+        ],
         child: const Home(),
       ),
-      Etudiant(),
-      Container(color: Colors.blueAccent),
 
-      //BlocProvider(
-      // create: (context) => sl<JustificatifsCubit>(),
-      // child: const Justificatifs(),
-      //),
-      //BlocProvider(
-      //  create: (context) => sl<PlanningCubit>(),
-      //  child: const PlanningScreen(),
-      //),
+      Etudiant(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => sl<SeanceNormaleCubit>()),
+          BlocProvider(create: (context) => sl<ExamenCubit>()),
+          BlocProvider(create: (context) => sl<RemplacementCubit>()),
+        ],
+        child: const Planning(),
+      ),
+
       BlocProvider(
         create: (context) => sl<LogoutCubit>(),
         child: const SettingsScreen(),

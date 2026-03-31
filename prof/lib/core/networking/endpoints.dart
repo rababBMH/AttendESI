@@ -25,7 +25,9 @@ class EndPoints {
   static const listetest = "/test/eligible-absents";
   static const remplacement = "/test/remplacement";
   static const moduletest = "/test/matieres-communes";
-  // static String mySchedule = "/emploi/my-schedule";
-  // static String myExams = "/emploi/my-exams";
-  // static String myExamsRemplacement = "/emploi/my-exams-remplacement";
+
+  static String mySchedule = "/emploi/enseignant/mon-emploi";
+  static String myExams = "/emploi/enseignant/mes-examens";
+  static String myExamsRemplacement =
+      "/emploi/enseignant/mes-examensRemplacement";
 }
