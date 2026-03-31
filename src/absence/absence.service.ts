@@ -331,7 +331,7 @@ async getOnlyExistingSpecialites() {
       specialite: specialite,
       groupe: Number(groupe)
     },
-    select: { auth_id: true, nom: true, prenom: true }
+    select: { auth_id: true, nom: true, prenom: true,matricule:true }
   });
 
   // 4. بناء القائمة مع تحديد حالة كل طالب (حاضر P أو غائب A)
@@ -342,7 +342,8 @@ async getOnlyExistingSpecialites() {
     return {
       authId: etudiant.auth_id,
       nomComplet: `${etudiant.nom} ${etudiant.prenom}`,
-      status: isAbsent ? 'A' : (isPresent ? 'P' : 'INDEFINI')
+      status: isAbsent ? 'A' : (isPresent ? 'P' : 'INDEFINI'),
+      matricule: etudiant.matricule
     };
   });
 }

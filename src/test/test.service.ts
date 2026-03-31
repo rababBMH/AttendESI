@@ -104,6 +104,7 @@ private cleanTopic(name: string): string {
     // 3. إنشاء الاختبار
     const test = await this.prisma.test.create({
       data: {
+        dateAbsence: null, 
         titre: createTestDto.titre,
         niveau: createTestDto.niveau,
         specialite: createTestDto.specialite || null,
@@ -113,6 +114,7 @@ private cleanTopic(name: string): string {
         date: targetDate,
         heureDebut: createTestDto.heureDebut,
         heureFin: createTestDto.heureFin,
+        salle: createTestDto.salle,
         profId: profAuthId,
       }
     });
@@ -233,6 +235,7 @@ private cleanTopic(name: string): string {
       targetStudentIds: dto.targetStudentIds, // الطلاب المختارين فقط
       matiereId: dto.matiereId,
       date: new Date(dto.date),
+      dateAbsence: new Date(dto.dateAbsence),
       heureDebut: dto.heureDebut,
       heureFin: dto.heureFin,
       salle: dto.salle,

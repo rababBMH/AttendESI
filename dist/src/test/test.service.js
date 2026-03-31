@@ -83,6 +83,7 @@ let TestService = class TestService {
         const senderName = `M. ${prof.nom} ${prof.prenom}`;
         const test = await this.prisma.test.create({
             data: {
+                dateAbsence: null,
                 titre: createTestDto.titre,
                 niveau: createTestDto.niveau,
                 specialite: createTestDto.specialite || null,
@@ -92,6 +93,7 @@ let TestService = class TestService {
                 date: targetDate,
                 heureDebut: createTestDto.heureDebut,
                 heureFin: createTestDto.heureFin,
+                salle: createTestDto.salle,
                 profId: profAuthId,
             }
         });
@@ -183,6 +185,7 @@ let TestService = class TestService {
                 targetStudentIds: dto.targetStudentIds,
                 matiereId: dto.matiereId,
                 date: new Date(dto.date),
+                dateAbsence: new Date(dto.dateAbsence),
                 heureDebut: dto.heureDebut,
                 heureFin: dto.heureFin,
                 salle: dto.salle,

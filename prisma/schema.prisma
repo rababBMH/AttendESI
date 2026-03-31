@@ -197,6 +197,7 @@ model absence {
   profAuthId   String
   typeSeance   String   @default("Séance normal") @map("type_seance") // ✅ NOUVEAU
   heureDebut   String
+  //type_seance  String
   matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
   @@unique([matiereId, dateAbsence, groupe, situation, specialite,heureDebut])
   @@map("absence")
@@ -214,6 +215,7 @@ model test {
   matiereId   Int
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
   date        DateTime
+  dateAbsence DateTime
   heureDebut  String
   heureFin    String
   profId      String

@@ -53,6 +53,7 @@ export declare class AbsenceService {
         authId: string;
         nomComplet: string;
         status: string;
+        matricule: string;
     }[]>;
     ModifierAppel(dto: ModifierAppelDto): Promise<{
         id: number;

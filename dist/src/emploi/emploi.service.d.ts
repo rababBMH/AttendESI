@@ -40,42 +40,17 @@ export declare class EmploiService {
         nomMatiere: string;
     }[]>;
     getProfessorSchedule(authId: string): Promise<{
-        id: number;
-        jourNom: string;
-        heureDebut: Date;
-        heureFin: Date;
-        salle: string;
-        typeSeance: string;
-        situation: string;
-        specialite: string;
-        section: string;
-        nomMatiere: string;
+        jour: string;
+        seances: any;
         nomCompletProf: string;
     }[]>;
     getProfessorExams(authId: string): Promise<{
-        id: number;
-        date: Date;
-        heureDebut: Date;
-        heureFin: Date;
-        matiere: string;
-        salle: string;
-        promo: string;
-        specialite: string;
-        role: string;
-        tousResponsables: string[];
-        tousSurveillants: string[];
+        date: string;
+        activites: any;
     }[]>;
     getProfessorRemplacements(authId: string): Promise<{
-        id: number;
-        date: Date;
-        heureDebut: Date;
-        heureFin: Date;
-        matiere: string;
-        salle: string;
-        promo: string;
-        specialite: string;
-        role: string;
-        tousResponsables: string[];
-        tousSurveillants: string[];
+        date: string;
+        activites: any;
     }[]>;
+    private formatAndGroupActivities;
 }

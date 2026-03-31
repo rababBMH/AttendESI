@@ -63,6 +63,7 @@ export declare class AbsenceController {
         authId: string;
         nomComplet: string;
         status: string;
+        matricule: string;
     }[]>;
     handleModifierAppel(body: ModifierAppelDto): Promise<{
         id: number;

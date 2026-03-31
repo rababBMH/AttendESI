@@ -317,7 +317,8 @@ let AbsenceService = class AbsenceService {
             return {
                 authId: etudiant.auth_id,
                 nomComplet: `${etudiant.nom} ${etudiant.prenom}`,
-                status: isAbsent ? 'A' : (isPresent ? 'P' : 'INDEFINI')
+                status: isAbsent ? 'A' : (isPresent ? 'P' : 'INDEFINI'),
+                matricule: etudiant.matricule
             };
         });
     }
