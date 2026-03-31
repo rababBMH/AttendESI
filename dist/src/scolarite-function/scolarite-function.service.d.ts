@@ -10,6 +10,8 @@ export declare class ScolariteFunctionService {
     constructor(prisma: PrismaService, supabase: SupabaseService);
     private getNiveauxVisibles;
     private getMatiereIds;
+    private scaleVariation;
+    private calcVariation;
     private countAbsences;
     getAbsencesDashboard(authId: string): Promise<{
         utilisateur: {

@@ -309,7 +309,7 @@ let AbsenceService = class AbsenceService {
                 specialite: specialite,
                 groupe: Number(groupe)
             },
-            select: { auth_id: true, nom: true, prenom: true, matricule: true }
+            select: { auth_id: true, nom: true, prenom: true }
         });
         return etudiants.map(etudiant => {
             const isAbsent = registre.absences.some(id => String(id) === String(etudiant.auth_id));

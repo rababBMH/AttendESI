@@ -62,13 +62,29 @@ private async getMatiereIds(situations: string[]): Promise<number[]> {
     .then((m) => m.map((x) => x.id));
 }
 
+private scaleVariation = (val: number): number => {
+  const scaled = Math.round(val / 10);
+  return Math.max(-100, Math.min(100, scaled));
+};
+
+private calcVariation(current: number, previous: number): number {
+  if (previous > 0) {
+    return this.scaleVariation(
+      Math.round(((current - previous) / previous) * 100)
+    );
+  }
+  return current > 0 ? 100 : 0;
+}
+
 private async countAbsences(
   matiereIds: number[],
   dateGte?: Date,
   dateLt?: Date,
+  authIds?: string[],
 ): Promise<number> {
   if (matiereIds.length === 0) return 0;
-  return this.prisma.absence.count({
+
+  const rows = await this.prisma.absence.findMany({
     where: {
       matiereId: { in: matiereIds },
       ...(dateGte || dateLt
@@ -80,7 +96,15 @@ private async countAbsences(
           }
         : {}),
     },
+    select: { absences: true },
   });
+
+  return rows.reduce((total, row) => {
+    if (authIds && authIds.length > 0) {
+      return total + row.absences.filter((id) => authIds.includes(id)).length;
+    }
+    return total + row.absences.length;
+  }, 0);
 }
 
 async getAbsencesDashboard(authId: string) {
@@ -93,12 +117,7 @@ async getAbsencesDashboard(authId: string) {
 
   const scolarite = await this.prisma.serviceScolarite.findFirst({
     where: { auth_id: authId },
-    select: {
-      niveaux_autorises: true,
-      nom: true,
-      prenom: true,
-      cycle_responsable: true,
-    },
+    select: { niveaux_autorises: true, nom: true, prenom: true, cycle_responsable: true },
   });
   if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
 
@@ -113,29 +132,25 @@ async getAbsencesDashboard(authId: string) {
           })
           .then((e) => e.map((x) => x.situation as string));
 
-  const cycleResponsable = scolarite.cycle_responsable;
-  const cycleSuperieur = niveauxAutorises.filter((n) =>
-    n.toLowerCase().includes('cs'),
-  );
-  const cyclePreparatoire = niveauxAutorises.filter(
-    (n) => n.toLowerCase().includes('cpi') || n.toLowerCase().includes('cp'),
+  const cycleResponsable  = scolarite.cycle_responsable;
+  const cycleSuperieur    = niveauxAutorises.filter((n) => n.toLowerCase().includes('cs'));
+  const cyclePreparatoire = niveauxAutorises.filter((n) =>
+    n.toLowerCase().includes('cpi') || n.toLowerCase().includes('cp')
   );
   const niveauxVisibles: string[] =
-    cycleResponsable === 'SUPERIEUR'
-      ? cycleSuperieur
-      : cycleResponsable === 'PREPARATOIRE'
-      ? cyclePreparatoire
-      : niveauxAutorises;
+    cycleResponsable === 'SUPERIEUR'    ? cycleSuperieur    :
+    cycleResponsable === 'PREPARATOIRE' ? cyclePreparatoire :
+    niveauxAutorises;
 
   const [authIdsVisibles, matiereIdsVisibles] = await Promise.all([
     this.prisma.etudiant
-      .findMany({
-        where: { situation: { in: niveauxVisibles } },
-        select: { auth_id: true },
-      })
+      .findMany({ where: { situation: { in: niveauxVisibles } }, select: { auth_id: true } })
       .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id)),
     this.getMatiereIds(niveauxVisibles),
   ]);
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
 
   const [
     absencesAujourdhui,
@@ -143,69 +158,50 @@ async getAbsencesDashboard(authId: string) {
     totalAbsences,
     absencesMoisDernier,
     justificatifsEnAttente,
-    // ✅ matières avec situation pour calcul par niveau
     matieres,
-    // ✅ étudiants par niveau
     etudiantsParNiveau,
   ] = await Promise.all([
-    this.countAbsences(matiereIdsVisibles, today),
-    this.countAbsences(matiereIdsVisibles, yesterday, today),
-    this.countAbsences(matiereIdsVisibles),
-    this.countAbsences(matiereIdsVisibles, lastMonth, today),
+    this.countAbsences(matiereIdsVisibles, today, undefined, authIdsVisibles),
+    this.countAbsences(matiereIdsVisibles, yesterday, today, authIdsVisibles),
+    this.countAbsences(matiereIdsVisibles, undefined, undefined, authIdsVisibles),
+    this.countAbsences(matiereIdsVisibles, lastMonth, today, authIdsVisibles),
+    // ✅ aujourd'hui seulement
     this.prisma.justificatif.count({
-      where: { studentAuthId: { in: authIdsVisibles }, status: 'EN_ATTENTE' },
+      where: {
+        studentAuthId: { in: authIdsVisibles },
+        status: 'En Attente',
+        createdAt: { gte: today, lt: tomorrow },
+      },
     }),
-    // ✅ on récupère situation en plus
     this.prisma.matiere.findMany({
       where: { situation: { in: niveauxVisibles } },
       select: { nombre_exclus: true, situation: true },
     }),
-    // ✅ compter étudiants par niveau
     Promise.all(
       niveauxVisibles.map(async (niveau) => ({
         niveau,
-        count: await this.prisma.etudiant.count({
-          where: { situation: niveau },
-        }),
+        count: await this.prisma.etudiant.count({ where: { situation: niveau } }),
       }))
     ),
   ]);
 
-  // ✅ Map niveau → nombre étudiants
-  const nbEtudiantsMap = Object.fromEntries(
-    etudiantsParNiveau.map((e) => [e.niveau, e.count])
-  );
+  const nbEtudiantsMap = Object.fromEntries(etudiantsParNiveau.map((e) => [e.niveau, e.count]));
+  const totalEtudiants = etudiantsParNiveau.reduce((sum, e) => sum + e.count, 0);
 
-  // ✅ capaciteMax correct : chaque niveau × ses propres matières
   const capaciteMax = niveauxVisibles.reduce((total, niveau) => {
     const matieresNiveau = matieres.filter((m) => m.situation === niveau);
     const nbEtudiants    = nbEtudiantsMap[niveau] ?? 0;
-    const exclusNiveau   = matieresNiveau.reduce(
-      (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
-    );
+    const exclusNiveau   = matieresNiveau.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
     return total + (nbEtudiants * exclusNiveau);
   }, 0);
 
-  // ✅ totalEtudiants = somme de tous les niveaux
-  const totalEtudiants = etudiantsParNiveau.reduce(
-    (sum, e) => sum + e.count, 0,
-  );
+  const tauxAbsenceGlobal = capaciteMax > 0
+    ? parseFloat(((totalAbsences / capaciteMax) * 100).toFixed(1))
+    : 0;
 
-  const tauxAbsenceGlobal =
-    capaciteMax > 0
-      ? ((totalAbsences / capaciteMax) * 100).toFixed(1)
-      : '0.0';
+  const variationHier = this.calcVariation(absencesAujourdhui, absencesHier);
+  const variationMois = this.calcVariation(totalAbsences, absencesMoisDernier);
 
-  const variationHier =
-    absencesHier > 0
-      ? Math.round(((absencesAujourdhui - absencesHier) / absencesHier) * 100)
-      : 0;
-  const variationMois =
-    absencesMoisDernier > 0
-      ? (((totalAbsences - absencesMoisDernier) / absencesMoisDernier) * 100).toFixed(1)
-      : '0.0';
-
-  // ─── Stats par cycle ───────────────────────────────────────────────────
   const getStatsCycle = async (niveauxCycle: string[]) => {
     if (niveauxCycle.length === 0) return null;
 
@@ -222,65 +218,107 @@ async getAbsencesDashboard(authId: string) {
       .filter((id): id is string => !!id);
     if (authIdsOnly.length === 0) return null;
 
-    const [totalCycle, aujourdhuiCycle, justifValides, justifEnAttente, matieresCycle] =
+    const [totalCycle, aujourdhuiCycle, matieresCycle, justifValides, justifEnAttente] =
       await Promise.all([
-        this.countAbsences(matiereIdsCycle),
-        this.countAbsences(matiereIdsCycle, today),
-        this.prisma.justificatif.count({
-          where: { studentAuthId: { in: authIdsOnly }, status: 'VALIDE' },
-        }),
-        this.prisma.justificatif.count({
-          where: { studentAuthId: { in: authIdsOnly }, status: 'EN_ATTENTE' },
-        }),
-        // ✅ avec situation
+        this.countAbsences(matiereIdsCycle, undefined, undefined, authIdsOnly),
+        this.countAbsences(matiereIdsCycle, today, undefined, authIdsOnly),
         this.prisma.matiere.findMany({
           where: { situation: { in: niveauxCycle } },
           select: { nombre_exclus: true, situation: true },
         }),
+        // ✅ valides aujourd'hui seulement
+        this.prisma.justificatif.count({
+          where: {
+            studentAuthId: { in: authIdsOnly },
+            status: 'Valide',
+            createdAt: { gte: today, lt: tomorrow },
+          },
+        }),
+        // ✅ en attente aujourd'hui seulement
+        this.prisma.justificatif.count({
+          where: {
+            studentAuthId: { in: authIdsOnly },
+            status: 'En Attente',
+            createdAt: { gte: today, lt: tomorrow },
+          },
+        }),
       ]);
 
-    // ✅ capaciteMax cycle correct
     const etudiantsParNiveauCycle = await Promise.all(
       niveauxCycle.map(async (niveau) => ({
         niveau,
-        count: await this.prisma.etudiant.count({
-          where: { situation: niveau },
-        }),
+        count: await this.prisma.etudiant.count({ where: { situation: niveau } }),
       }))
     );
     const nbEtudiantsMapCycle = Object.fromEntries(
       etudiantsParNiveauCycle.map((e) => [e.niveau, e.count])
     );
+
     const capaciteMaxCycle = niveauxCycle.reduce((total, niveau) => {
       const matieresNiveau = matieresCycle.filter((m) => m.situation === niveau);
       const nbEtudiants    = nbEtudiantsMapCycle[niveau] ?? 0;
-      const exclusNiveau   = matieresNiveau.reduce(
-        (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
-      );
+      const exclusNiveau   = matieresNiveau.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
       return total + (nbEtudiants * exclusNiveau);
     }, 0);
 
-    const tauxCycle =
-      capaciteMaxCycle > 0
-        ? ((totalCycle / capaciteMaxCycle) * 100).toFixed(1)
-        : '0.0';
+    const tauxCycle = capaciteMaxCycle > 0
+      ? parseFloat(((totalCycle / capaciteMaxCycle) * 100).toFixed(1))
+      : 0;
 
     const detailParNiveau: any[] = [];
     for (const niv of niveauxCycle) {
       const authIdsNiv = etudiantsCycle
         .filter((x) => x.situation === niv)
-        .map((x) => x.auth_id as string);
-      if (authIdsNiv.length === 0) continue;
+        .map((x) => x.auth_id as string)
+        .filter(Boolean);
+
+      if (authIdsNiv.length === 0) {
+        detailParNiveau.push({
+          niveau:                   niv,
+          nb_etudiants:             0,
+          total_absences:           0,
+          absences_aujourdhui:      0,
+          taux_absence:             '0%',
+          justificatifs_en_attente: 0,
+          justificatifs_valides:    0,
+        });
+        continue;
+      }
 
       const matiereIdsNiv = await this.getMatiereIds([niv]);
-      if (matiereIdsNiv.length === 0) continue;
 
-      const [totalNiv, aujourdhuiNiv, justifNiv, matieresNiv] =
+      if (matiereIdsNiv.length === 0) {
+        detailParNiveau.push({
+          niveau:                   niv,
+          nb_etudiants:             authIdsNiv.length,
+          total_absences:           0,
+          absences_aujourdhui:      0,
+          taux_absence:             '0%',
+          justificatifs_en_attente: 0,
+          justificatifs_valides:    0,
+        });
+        continue;
+      }
+
+      const [totalNiv, aujourdhuiNiv, justifNivEnAttente, justifNivValides, matieresNiv] =
         await Promise.all([
-          this.countAbsences(matiereIdsNiv),
-          this.countAbsences(matiereIdsNiv, today),
+          this.countAbsences(matiereIdsNiv, undefined, undefined, authIdsNiv),
+          this.countAbsences(matiereIdsNiv, today, undefined, authIdsNiv),
+          // ✅ en attente aujourd'hui seulement
           this.prisma.justificatif.count({
-            where: { studentAuthId: { in: authIdsNiv }, status: 'EN_ATTENTE' },
+            where: {
+              studentAuthId: { in: authIdsNiv },
+              status: 'En Attente',
+              createdAt: { gte: today, lt: tomorrow },
+            },
+          }),
+          // ✅ valides aujourd'hui seulement
+          this.prisma.justificatif.count({
+            where: {
+              studentAuthId: { in: authIdsNiv },
+              status: 'Valide',
+              createdAt: { gte: today, lt: tomorrow },
+            },
           }),
           this.prisma.matiere.findMany({
             where: { situation: niv },
@@ -288,15 +326,11 @@ async getAbsencesDashboard(authId: string) {
           }),
         ]);
 
-      // ✅ capaciteMax niveau correct
-      const exclusNiv    = matieresNiv.reduce(
-        (sum, m) => sum + (m.nombre_exclus ?? 0), 0,
-      );
-      const capaciteNiv  = authIdsNiv.length * exclusNiv;
-      const tauxNiv      =
-        capaciteNiv > 0
-          ? ((totalNiv / capaciteNiv) * 100).toFixed(1)
-          : '0.0';
+      const exclusNiv   = matieresNiv.reduce((sum, m) => sum + (m.nombre_exclus ?? 0), 0);
+      const capaciteNiv = authIdsNiv.length * exclusNiv;
+      const tauxNiv     = capaciteNiv > 0
+        ? parseFloat(((totalNiv / capaciteNiv) * 100).toFixed(1))
+        : 0;
 
       detailParNiveau.push({
         niveau:                   niv,
@@ -304,7 +338,8 @@ async getAbsencesDashboard(authId: string) {
         total_absences:           totalNiv,
         absences_aujourdhui:      aujourdhuiNiv,
         taux_absence:             `${tauxNiv}%`,
-        justificatifs_en_attente: justifNiv,
+        justificatifs_en_attente: justifNivEnAttente,  // ✅ aujourd'hui
+        justificatifs_valides:    justifNivValides,    // ✅ aujourd'hui
       });
     }
 
@@ -314,21 +349,16 @@ async getAbsencesDashboard(authId: string) {
       total_absences:           totalCycle,
       absences_aujourdhui:      aujourdhuiCycle,
       taux_absence:             `${tauxCycle}%`,
-      justificatifs_valides:    justifValides,
-      justificatifs_en_attente: justifEnAttente,
+      justificatifs_valides:    justifValides,    // ✅ aujourd'hui
+      justificatifs_en_attente: justifEnAttente,  // ✅ aujourd'hui
       detail_par_niveau:        detailParNiveau,
     };
   };
 
-  const statsSup =
-    cycleResponsable === 'SUPERIEUR' || cycleResponsable === null
-      ? await getStatsCycle(cycleSuperieur)
-      : null;
-
-  const statsPrepa =
-    cycleResponsable === 'PREPARATOIRE' || cycleResponsable === null
-      ? await getStatsCycle(cyclePreparatoire)
-      : null;
+  const statsSup   = cycleResponsable === 'SUPERIEUR'    || cycleResponsable === null
+    ? await getStatsCycle(cycleSuperieur)    : null;
+  const statsPrepa = cycleResponsable === 'PREPARATOIRE' || cycleResponsable === null
+    ? await getStatsCycle(cyclePreparatoire) : null;
 
   return {
     utilisateur:              { nom: scolarite.nom, prenom: scolarite.prenom },
@@ -340,8 +370,8 @@ async getAbsencesDashboard(authId: string) {
     absences_aujourdhui:      absencesAujourdhui,
     variation_hier:           `${variationHier >= 0 ? '+' : ''}${variationHier}% vs hier`,
     taux_absence_global:      `${tauxAbsenceGlobal}%`,
-    variation_mois:           `${Number(variationMois) >= 0 ? '+' : ''}${variationMois}% vs mois dernier`,
-    justificatifs_en_attente: justificatifsEnAttente,
+    variation_mois:           `${variationMois >= 0 ? '+' : ''}${variationMois}% vs mois dernier`,
+    justificatifs_en_attente: justificatifsEnAttente,  // ✅ aujourd'hui
     cycle_superieur:          statsSup,
     cycle_preparatoire:       statsPrepa,
   };
@@ -351,19 +381,28 @@ async getAbsencesDashboard(authId: string) {
 async getGraphiqueAbsences(authId: string, niveau?: string) {
   const niveauxVisibles = await this.getNiveauxVisibles(authId);
 
-  const niveauxGraphique =
-    niveau && niveauxVisibles.includes(niveau) ? [niveau] : niveauxVisibles;
+  // ✅ Si niveau passé n'appartient pas aux niveaux autorisés → on l'ignore
+  const niveauValide = niveau && niveauxVisibles.includes(niveau) ? niveau : null;
+  const niveauxGraphique = niveauValide ? [niveauValide] : niveauxVisibles;
 
   const matiereIdsGraphique = await this.getMatiereIds(niveauxGraphique);
 
   if (matiereIdsGraphique.length === 0) {
     return {
-      niveau_filtre:       niveau ?? 'Tous',
+      niveau_filtre:       niveauValide ?? 'Tous',  // ✅ null → 'Tous'
       niveaux_disponibles: niveauxVisibles,
       total_absences:      0,
       graphique_absences:  [],
     };
   }
+
+  // ✅ Récupérer les authIds des étudiants des niveaux visibles uniquement
+  const authIdsVisibles = await this.prisma.etudiant
+    .findMany({
+      where: { situation: { in: niveauxGraphique } },
+      select: { auth_id: true },
+    })
+    .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id));
 
   const absencesGroupees = await this.prisma.absence.groupBy({
     by: ['matiereId'],
@@ -372,36 +411,50 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
     orderBy: { _count: { matiereId: 'desc' } },
   });
 
-  const totalAbsencesGraphique = absencesGroupees.reduce(
-    (s, a) => s + a._count._all, 0,
-  );
+  // ✅ Filtrer les absences pour ne compter que les étudiants autorisés
+  const absencesParMatiere: { matiereId: number; count: number }[] = [];
+  for (const a of absencesGroupees) {
+    const rows = await this.prisma.absence.findMany({
+      where: { matiereId: a.matiereId },
+      select: { absences: true },
+    });
+    const count = rows.reduce(
+      (total, row) =>
+        total + row.absences.filter((id) => authIdsVisibles.includes(id)).length,
+      0,
+    );
+    if (count > 0) absencesParMatiere.push({ matiereId: a.matiereId, count });
+  }
+
+  // ✅ Trier par count desc
+  absencesParMatiere.sort((a, b) => b.count - a.count);
+
+  const totalAbsencesGraphique = absencesParMatiere.reduce((s, a) => s + a.count, 0);
 
   const graphiqueAbsences: { matiere: string; count: number; pourcentage: string }[] = [];
-
-  for (const a of absencesGroupees) {
+  for (const a of absencesParMatiere) {
     const matiere = await this.prisma.matiere.findUnique({
       where: { id: a.matiereId },
       select: { nom_matiere: true },
     });
     const pct =
       totalAbsencesGraphique > 0
-        ? ((a._count._all / totalAbsencesGraphique) * 100).toFixed(1)
+        ? ((a.count / totalAbsencesGraphique) * 100).toFixed(1)
         : '0.0';
     graphiqueAbsences.push({
       matiere:     matiere?.nom_matiere ?? 'Inconnue',
-      count:       a._count._all,
+      count:       a.count,
       pourcentage: `${pct}%`,
     });
   }
 
   return {
-    niveau_filtre:       niveau ?? 'Tous',
-    niveaux_disponibles: niveauxVisibles,
+    niveau_filtre:       niveauValide ?? 'Tous',  // ✅ jamais un niveau non autorisé
+    niveaux_disponibles: niveauxVisibles,          // ✅ toujours les niveaux du compte
     total_absences:      totalAbsencesGraphique,
     graphique_absences:  graphiqueAbsences,
   };
 }
-
   async getScolariteProfile(authId: string) {
   const scolarite = await this.prisma.serviceScolarite.findFirst({
     where: { auth_id: authId },
