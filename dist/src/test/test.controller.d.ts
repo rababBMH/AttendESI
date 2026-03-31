@@ -14,6 +14,7 @@ export declare class TestController {
         groupe: number[];
         specialite: string | null;
         createdAt: Date;
+        dateAbsence: Date;
         matiereId: number;
         heureDebut: string;
         date: Date;
@@ -58,6 +59,7 @@ export declare class TestController {
         groupe: number[];
         specialite: string | null;
         createdAt: Date;
+        dateAbsence: Date;
         matiereId: number;
         heureDebut: string;
         date: Date;

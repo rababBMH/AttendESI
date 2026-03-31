@@ -116,6 +116,7 @@ __decorate([
                 titre: { type: 'string', example: 'Remplacement Contrôle Machine Learning' },
                 matiereId: { type: 'integer', example: 5 },
                 date: { type: 'string', format: 'date', example: '2026-03-25' },
+                dateAbsence: { type: 'string', format: 'date', example: '2026-03-20' },
                 heureDebut: { type: 'string', example: '09:00' },
                 heureFin: { type: 'string', example: '10:30' },
                 salle: { type: 'string', example: 'Amphi C' },

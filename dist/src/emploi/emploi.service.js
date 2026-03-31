@@ -302,36 +302,42 @@ let EmploiService = class EmploiService {
             select: { nom: true, prenom: true }
         });
         if (!professor) {
-            throw new common_1.NotFoundException("Enseignant non trouvé pour cet identifiant.");
+            throw new common_1.NotFoundException("Enseignant non trouvé.");
         }
         const schedule = await this.prisma.emploi_du_temps.findMany({
-            where: {
-                professeurId: authId,
-            },
+            where: { professeurId: authId },
             include: {
-                matiere: {
-                    select: {
-                        nom_matiere: true,
-                    }
-                }
+                matiere: { select: { nom_matiere: true } }
             },
             orderBy: [
                 { jour: 'asc' },
                 { heureDebut: 'asc' }
             ]
         });
-        const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
-        return schedule.map(item => ({
-            id: item.id,
-            jourNom: item.jour,
-            heureDebut: item.heureDebut,
-            heureFin: item.heureFin,
-            salle: item.salle,
-            typeSeance: item.typeSeance,
-            situation: item.situation,
-            specialite: item.specialite,
-            section: item.section,
-            nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+        const daysOrder = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
+        const groupedSchedule = schedule.reduce((acc, item) => {
+            const day = item.jour;
+            if (!acc[day])
+                acc[day] = [];
+            acc[day].push({
+                id: item.id,
+                heureDebut: item.heureDebut,
+                heureFin: item.heureFin,
+                salle: item.salle,
+                typeSeance: item.typeSeance,
+                situation: item.situation,
+                specialite: item.specialite,
+                section: item.section,
+                groupe: item.groupe,
+                nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+            });
+            return acc;
+        }, {});
+        return daysOrder
+            .filter(day => groupedSchedule[day] && groupedSchedule[day].length > 0)
+            .map(day => ({
+            jour: day,
+            seances: groupedSchedule[day],
             nomCompletProf: `${professor.nom} ${professor.prenom}`
         }));
     }
@@ -340,71 +346,60 @@ let EmploiService = class EmploiService {
             where: {
                 AND: [
                     { type: "EMD" },
-                    { OR: [
-                            { responsables: { has: authId } },
-                            { surveillances: { has: authId } }
-                        ] }
+                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
                 ],
             },
-            include: {
-                matiere: { select: { nom_matiere: true } }
-            },
+            include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
-        const allInvolvedIds = [...new Set(exams.flatMap(e => [...e.responsables, ...e.surveillances]))];
-        const profNamesMap = await this.prisma.professeur.findMany({
-            where: { auth_id: { in: allInvolvedIds } },
-            select: { auth_id: true, nom: true, prenom: true }
-        });
-        const namesDict = Object.fromEntries(profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`]));
-        return exams.map(exam => ({
-            id: exam.id,
-            date: exam.date,
-            heureDebut: exam.heureDebut,
-            heureFin: exam.heureFin,
-            matiere: exam.matiere.nom_matiere,
-            salle: exam.salle,
-            promo: exam.situation,
-            specialite: exam.specialite,
-            role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
-            tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
-            tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
-        }));
+        return this.formatAndGroupActivities(exams, authId);
     }
     async getProfessorRemplacements(authId) {
-        const exams = await this.prisma.examen.findMany({
+        const remplacements = await this.prisma.examen.findMany({
             where: {
                 AND: [
                     { type: "REMPLACEMENT" },
-                    { OR: [
-                            { responsables: { has: authId } },
-                            { surveillances: { has: authId } }
-                        ] }
+                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
                 ],
             },
-            include: {
-                matiere: { select: { nom_matiere: true } }
-            },
+            include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
-        const allInvolvedIds = [...new Set(exams.flatMap(e => [...e.responsables, ...e.surveillances]))];
+        return this.formatAndGroupActivities(remplacements, authId);
+    }
+    async formatAndGroupActivities(activities, authId) {
+        if (activities.length === 0)
+            return [];
+        const allInvolvedIds = [...new Set(activities.flatMap(e => [...e.responsables, ...e.surveillances]))];
         const profNamesMap = await this.prisma.professeur.findMany({
             where: { auth_id: { in: allInvolvedIds } },
             select: { auth_id: true, nom: true, prenom: true }
         });
-        const namesDict = Object.fromEntries(profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`]));
-        return exams.map(exam => ({
-            id: exam.id,
-            date: exam.date,
-            heureDebut: exam.heureDebut,
-            heureFin: exam.heureFin,
-            matiere: exam.matiere.nom_matiere,
-            salle: exam.salle,
-            promo: exam.situation,
-            specialite: exam.specialite,
-            role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
-            tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
-            tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
+        const namesDict = {};
+        profNamesMap.forEach(p => {
+            namesDict[p.auth_id] = `M. ${p.nom} ${p.prenom}`;
+        });
+        const grouped = activities.reduce((acc, item) => {
+            const dateKey = new Date(item.date).toLocaleDateString('en-CA');
+            if (!acc[dateKey])
+                acc[dateKey] = [];
+            acc[dateKey].push({
+                id: item.id,
+                heureDebut: item.heureDebut,
+                heureFin: item.heureFin,
+                matiere: item.matiere.nom_matiere,
+                salle: item.salle,
+                promo: item.situation,
+                specialite: item.specialite,
+                role: item.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+                tousResponsables: item.responsables.map((id) => namesDict[id] || "Inconnu"),
+                tousSurveillants: item.surveillances.map((id) => namesDict[id] || "Inconnu"),
+            });
+            return acc;
+        }, {});
+        return Object.keys(grouped).map(date => ({
+            date: date,
+            activites: grouped[date]
         }));
     }
 };

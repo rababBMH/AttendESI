@@ -303,155 +303,133 @@ async getStudentExamsRemplacement(studentId: string) {
 
 /////////emploi de prof////////
 async getProfessorSchedule(authId: string) {
-
   const professor = await this.prisma.professeur.findUnique({
     where: { auth_id: authId },
     select: { nom: true, prenom: true }
   });
 
   if (!professor) {
-    throw new NotFoundException("Enseignant non trouvé pour cet identifiant.");
+    throw new NotFoundException("Enseignant non trouvé.");
   }
 
- 
   const schedule = await this.prisma.emploi_du_temps.findMany({
-    where: {
-      professeurId: authId,
-    },
+    where: { professeurId: authId },
     include: {
-      matiere: {
-        select: {
-          nom_matiere: true,
-        }
-      }
+      matiere: { select: { nom_matiere: true } }
     },
     orderBy: [
-      { jour: 'asc' }, // الترتيب حسب اليوم
-      { heureDebut: 'asc' } // ثم حسب وقت البداية
+      { jour: 'asc' }, 
+      { heureDebut: 'asc' } 
     ]
   });
 
+  const daysOrder = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
 
-  const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
+  // 1. تجميع الحصص حسب اليوم
+  const groupedSchedule = schedule.reduce((acc, item) => {
+    const day = item.jour;
+    if (!acc[day]) acc[day] = [];
 
-  return schedule.map(item => ({
-    id: item.id,
-    jourNom: item.jour,
-    heureDebut: item.heureDebut,
-    heureFin: item.heureFin,
-    salle: item.salle,
-    typeSeance: item.typeSeance,
-    situation: item.situation,
-    specialite: item.specialite,
-    section: item.section,
-    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
-    nomCompletProf: `${professor.nom} ${professor.prenom}`
-  }));
+    acc[day].push({
+      id: item.id,
+      heureDebut: item.heureDebut,
+      heureFin: item.heureFin,
+      salle: item.salle,
+      typeSeance: item.typeSeance,
+      situation: item.situation,
+      specialite: item.specialite,
+      section: item.section,
+      groupe: item.groupe,
+      nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+    });
+    return acc;
+  }, {});
+
+  // 2. التصفية: نقوم فقط بإرجاع الأيام التي تحتوي على حصص (seances.length > 0)
+  return daysOrder
+    .filter(day => groupedSchedule[day] && groupedSchedule[day].length > 0) // هذا السطر يحذف الأيام الفارغة
+    .map(day => ({
+      jour: day,
+      seances: groupedSchedule[day],
+      nomCompletProf: `${professor.nom} ${professor.prenom}`
+    }));
 }
-
 async getProfessorExams(authId: string) {
-  // 1. جلب الامتحانات المرتبطة بالأستاذ أولاً
   const exams = await this.prisma.examen.findMany({
     where: {
-      AND : [
-        {type:"EMD"},
-      {OR: [
-        { responsables: { has: authId } },
-        { surveillances: { has: authId } }
-      ]}],
-      
+      AND: [
+        { type: "EMD" },
+        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+      ],
     },
-    include: {
-      matiere: { select: { nom_matiere: true } }
-    },
+    include: { matiere: { select: { nom_matiere: true } } },
     orderBy: { date: 'asc' }
   });
 
-  // 2. استخراج كافة الـ UUIDs الفريدة لكل الأسماء المشاركة في هذه الامتحانات
-  // لتقليل عدد الطلبات لقاعدة البيانات (Optimization)
-  const allInvolvedIds = [...new Set(
-    exams.flatMap(e => [...e.responsables, ...e.surveillances])
-  )];
-
-  // 3. جلب أسماء الأسماء دفعة واحدة من جدول الأستاذ
-  const profNamesMap = await this.prisma.professeur.findMany({
-    where: { auth_id: { in: allInvolvedIds } },
-    select: { auth_id: true, nom: true, prenom: true }
-  });
-
-  // تحويل النتيجة لـ Map ليسهل الوصول للاسم عبر الـ ID
-  const namesDict = Object.fromEntries(
-    profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`])
-  );
-
-  // 4. تنسيق النتيجة النهائية مع الأسماء بدلاً من الـ IDs
-  return exams.map(exam => ({
-    id: exam.id,
-    date: exam.date,
-    heureDebut: exam.heureDebut,
-    heureFin: exam.heureFin,
-    matiere: exam.matiere.nom_matiere,
-    salle: exam.salle,
-    promo: exam.situation,
-    specialite: exam.specialite,
-    // تحديد دور الأستاذ الحالي
-    role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
-    // تحويل مصفوفة المعرفات إلى مصفوفة أسماء مقروءة
-    tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
-    tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
-  }));
+  return this.formatAndGroupActivities(exams, authId);
 }
 
 async getProfessorRemplacements(authId: string) {
-  // 1. جلب الامتحانات المرتبطة بالأستاذ أولاً
-  const exams = await this.prisma.examen.findMany({
+  const remplacements = await this.prisma.examen.findMany({
     where: {
-      AND : [
-        {type:"REMPLACEMENT"},
-      {OR: [
-        { responsables: { has: authId } },
-        { surveillances: { has: authId } }
-      ]}],
-      
+      AND: [
+        { type: "REMPLACEMENT" },
+        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+      ],
     },
-    include: {
-      matiere: { select: { nom_matiere: true } }
-    },
+    include: { matiere: { select: { nom_matiere: true } } },
     orderBy: { date: 'asc' }
   });
 
-  // 2. استخراج كافة الـ UUIDs الفريدة لكل الأسماء المشاركة في هذه الامتحانات
-  // لتقليل عدد الطلبات لقاعدة البيانات (Optimization)
-  const allInvolvedIds = [...new Set(
-    exams.flatMap(e => [...e.responsables, ...e.surveillances])
-  )];
+  return this.formatAndGroupActivities(remplacements, authId);
+}
 
-  // 3. جلب أسماء الأسماء دفعة واحدة من جدول الأستاذ
+/**
+ * دالة مساعدة مشتركة لتجنب تكرار الكود ومعالجة البيانات
+ */
+private async formatAndGroupActivities(activities: any[], authId: string) {
+  if (activities.length === 0) return [];
+
+  // 1. تحضير قاموس الأسماء (Optimization)
+  const allInvolvedIds = [...new Set(activities.flatMap(e => [...e.responsables, ...e.surveillances]))];
   const profNamesMap = await this.prisma.professeur.findMany({
     where: { auth_id: { in: allInvolvedIds } },
     select: { auth_id: true, nom: true, prenom: true }
   });
 
-  // تحويل النتيجة لـ Map ليسهل الوصول للاسم عبر الـ ID
-  const namesDict = Object.fromEntries(
-    profNamesMap.map(p => [p.auth_id, `M. ${p.nom} ${p.prenom}`])
-  );
+  // تحديد النوع كـ Record<string, string> يمنع خطأ الـ Indexing
+  const namesDict: Record<string, string> = {};
+  profNamesMap.forEach(p => {
+    namesDict[p.auth_id] = `M. ${p.nom} ${p.prenom}`;
+  });
 
-  // 4. تنسيق النتيجة النهائية مع الأسماء بدلاً من الـ IDs
-  return exams.map(exam => ({
-    id: exam.id,
-    date: exam.date,
-    heureDebut: exam.heureDebut,
-    heureFin: exam.heureFin,
-    matiere: exam.matiere.nom_matiere,
-    salle: exam.salle,
-    promo: exam.situation,
-    specialite: exam.specialite,
-    // تحديد دور الأستاذ الحالي
-    role: exam.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
-    // تحويل مصفوفة المعرفات إلى مصفوفة أسماء مقروءة
-    tousResponsables: exam.responsables.map(id => namesDict[id] || "Inconnu"),
-    tousSurveillants: exam.surveillances.map(id => namesDict[id] || "Inconnu"),
+  // 2. منطق التجميع حسب التاريخ
+  const grouped = activities.reduce((acc: Record<string, any[]>, item) => {
+    // ✅ الحل الأفضل للتاريخ: 'en-CA' يعطي YYYY-MM-DD بالتوقيت المحلي (الجزائر)
+    const dateKey = new Date(item.date).toLocaleDateString('en-CA');
+    
+    if (!acc[dateKey]) acc[dateKey] = [];
+
+    acc[dateKey].push({
+      id: item.id,
+      heureDebut: item.heureDebut,
+      heureFin: item.heureFin,
+      matiere: item.matiere.nom_matiere,
+      salle: item.salle,
+      promo: item.situation,
+      specialite: item.specialite,
+      role: item.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+      // ضمان أن id هو string وليس مصفوفة
+      tousResponsables: item.responsables.map((id: string) => namesDict[id] || "Inconnu"),
+      tousSurveillants: item.surveillances.map((id: string) => namesDict[id] || "Inconnu"),
+    });
+    return acc;
+  }, {});
+
+  // 3. تحويل النتيجة لمصفوفة مرتبة للـ Frontend
+  return Object.keys(grouped).map(date => ({
+    date: date,
+    activites: grouped[date]
   }));
 }
 }
