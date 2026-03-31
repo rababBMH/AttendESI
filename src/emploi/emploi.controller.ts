@@ -5,6 +5,7 @@ import { UpdateEmploiDto } from './dto/update-emploi.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
+import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 @ApiTags('Emploi du Temps')
 @Controller('emploi')
 export class EmploiController {
@@ -95,7 +96,7 @@ export class EmploiController {
 
   @Get('enseignant/mon-emploi')
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard) 
+  @UseGuards(SupabaseProfGuard) 
   @ApiOperation({ summary: 'Récupérer l\'emploi du temps de l\'enseignant connecté' })
   @ApiResponse({ status: 200, description: 'Emploi du temps récupéré avec succès.' })
   @ApiResponse({ status: 404, description: 'Enseignant non trouvé.' })
@@ -106,7 +107,7 @@ export class EmploiController {
 
   @Get('enseignant/mes-examens')
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard) 
+  @UseGuards(SupabaseProfGuard) 
   @ApiOperation({ summary: 'Récupérer les examens (Responsable/Surveillant) de l\'enseignant' })
   @ApiResponse({ status: 200, description: 'Liste des examens récupérée avec les noms des collègues.' })
   @ApiResponse({ status: 404, description: 'Enseignant non trouvé.' })
@@ -115,9 +116,9 @@ export class EmploiController {
     return await this.emploiService.getProfessorExams(req.user.id);
   }
 
-  @Get('enseignant/mes-examens')
+  @Get('enseignant/mes-examensRemplacement')
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard) 
+  @UseGuards(SupabaseProfGuard) 
   @ApiOperation({ summary: 'Récupérer les remplacements (Responsable/Surveillant) de l\'enseignant' })
   @ApiResponse({ status: 200, description: 'Liste des remplacements récupérée avec les noms des collègues.' })
   @ApiResponse({ status: 404, description: 'Enseignant non trouvé.' })
