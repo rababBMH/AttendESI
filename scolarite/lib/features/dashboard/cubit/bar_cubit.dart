@@ -18,16 +18,14 @@ class BarCubit extends Cubit<BarState> {
   /// Récupère le graphique d'absences pour un niveau donné
   Future<void> getGraphiqueAbsences({required String niveau}) async {
     emit(BarLoadingState());
-    final Either<String, BarModel> res = await dashboardRepo.getGraphiqueAbsences(niveau: niveau);
+    final Either<String, BarModel> res = await dashboardRepo
+        .getGraphiqueAbsences(niveau: niveau);
 
-    res.fold(
-      (left) => emit(BarErrorState(left)),
-      (right) {
-        // Mettre à jour la liste des niveaux disponibles si nécessaire
-        niveauxDisponibles = right.niveauxDisponibles ?? [];
-        emit(BarSuccessState(right));
-      },
-    );
+    res.fold((left) => emit(BarErrorState(left)), (right) {
+      // Mettre à jour la liste des niveaux disponibles si nécessaire
+      niveauxDisponibles = right.niveauxDisponibles ?? [];
+      emit(BarSuccessState(right));
+    });
   }
 
   /// Met à jour le niveau sélectionné (appelé depuis le dropdown)
@@ -42,10 +40,17 @@ class BarCubit extends Cubit<BarState> {
   }
 
   /// Récupère le niveau sélectionné actuel
-  String get selectedNiveau =>
-      (selectedNiveauIndex < niveauxDisponibles.length)
-          ? niveauxDisponibles[selectedNiveauIndex]
-          : niveauxDisponibles.isNotEmpty
-              ? niveauxDisponibles.first
-              : "";
+  String get selectedNiveau => (selectedNiveauIndex < niveauxDisponibles.length)
+      ? niveauxDisponibles[selectedNiveauIndex]
+      : niveauxDisponibles.isNotEmpty
+      ? niveauxDisponibles.first
+      : "";
+
+  /// Refresh - recharge avec niveau actuel ou premier disponible
+  Future<void> refresh() async {
+    final niveau = selectedNiveau.isNotEmpty
+        ? selectedNiveau
+        : (niveauxDisponibles.isNotEmpty ? niveauxDisponibles.first : '1CS');
+    await getGraphiqueAbsences(niveau: niveau);
+  }
 }

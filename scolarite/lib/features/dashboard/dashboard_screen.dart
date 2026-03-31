@@ -41,15 +41,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     context.read<CardsCubit>().getDashboard();
 
-    final profileState = context.read<ProfileCubit>().state;
-    String defaultNiveau = "1CS"; // valeur par défaut au cas où
-    if (profileState is ProfileSuccessState) {
-      // On prend le premier niveau autorisé du cycle supérieur
-      if ((profileState.profile.niveauxAutorises ?? []).isNotEmpty) {
-        defaultNiveau = profileState.profile.niveauxAutorises!.first;
-      }
-    }
-    context.read<BarCubit>().getGraphiqueAbsences(niveau: defaultNiveau);
+    context.read<BarCubit>().refresh();
 
     context.read<PieCubit>().refresh();
   }
@@ -238,7 +230,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 );
                               }
 
-                              return SizedBox(height:160.h);
+                              return SizedBox(height: 160.h);
                             },
                           ),
                         ),
