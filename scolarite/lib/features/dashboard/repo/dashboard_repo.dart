@@ -4,89 +4,94 @@ import 'package:scolarite/core/networking/dio_helper.dart';
 import 'package:scolarite/core/networking/endpoints.dart';
 import 'package:scolarite/features/dashboard/models/dashboard_models.dart';
 
-
 class DashboardRepo {
   final DioHelper dioHelper;
 
   DashboardRepo(this.dioHelper);
 
+  /// Handler commun pour les erreurs
+  String _handleDioError(DioException e) {
+    final statusCode = e.response?.statusCode;
+
+    switch (statusCode) {
+      case 401:
+        return "Session expirée. Veuillez vous reconnecter.";
+      case 500:
+        return "Erreur serveur. Réessayez plus tard.";
+      default:
+        return "Erreur réseau. Vérifiez votre connexion.";
+    }
+  }
+
+  /// Handler commun pour les réponses
+  Either<String, T> _handleResponse<T>(
+    Response response,
+    T Function(dynamic json) fromJson,
+    String errorMessage,
+  ) {
+    if (response.statusCode == 200) {
+      return Right(fromJson(response.data));
+    } else {
+      return Left(errorMessage);
+    }
+  }
+
+  /// Dashboard
   Future<Either<String, CardsModel>> getDashboard() async {
     try {
       final response = await dioHelper.getrequest(
         endpoints: EndPoints.dashboard,
       );
 
-      if (response.statusCode == 200) {
-        final dashboard = CardsModel.fromJson(response.data);
-        return Right(dashboard);
-      }
-
-      return Left("Erreur lors de la récupération du dashboard.");
+      return _handleResponse(
+        response,
+        (json) => CardsModel.fromJson(json),
+        "Erreur lors de la récupération du dashboard.",
+      );
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      return Left(_handleDioError(e));
     }
   }
 
-
-   /// Récupération du graphique d'absences pour un niveau donné
-  Future<Either<String, BarModel>> getGraphiqueAbsences({required String niveau}) async {
+  /// Graphique Absences
+  Future<Either<String, BarModel>> getGraphiqueAbsences({
+    required String niveau,
+  }) async {
     try {
       final response = await dioHelper.getrequest(
-        endpoints: EndPoints.graphiqueAbsences, 
-         queryParameters: {'niveau': niveau}, 
+        endpoints: EndPoints.graphiqueAbsences,
+        queryParameters: {'niveau': niveau},
       );
 
-      if (response.statusCode == 200) {
-        final barModel = BarModel.fromJson(response.data);
-        return Right(barModel);
-      }
-
-      return Left("Erreur lors de la récupération du graphique d'absences.");
+      return _handleResponse(
+        response,
+        (json) => BarModel.fromJson(json),
+        "Erreur lors de la récupération du graphique d'absences.",
+      );
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      return Left(_handleDioError(e));
     }
   }
 
+  /// Graphique Justification
   Future<Either<String, PieModel>> getGraphiqueJustification({
-  required String typeSeance,
-}) async {
-  try {
-    final response = await dioHelper.getrequest(
-      endpoints: EndPoints.graphiqueJustification,
-      queryParameters: {
-        'typeSeance': typeSeance.trim(), 
-      },
-    );
+    required String typeSeance,
+  }) async {
+    try {
+      final response = await dioHelper.getrequest(
+        endpoints: EndPoints.graphiqueJustification,
+        queryParameters: {
+          'typeSeance': typeSeance.trim(),
+        },
+      );
 
-    if (response.statusCode == 200) {
-      final pieModel = PieModel.fromJson(response.data);
-      return Right(pieModel);
+      return _handleResponse(
+        response,
+        (json) => PieModel.fromJson(json),
+        "Erreur lors de la récupération du graphique de justification.",
+      );
+    } on DioException catch (e) {
+      return Left(_handleDioError(e));
     }
-
-    return Left("Erreur lors de la récupération du graphique de justification.");
-  } on DioException catch (e) {
-    if (e.response?.statusCode == 401) {
-      return Left("Session expirée. Veuillez vous reconnecter.");
-    }
-    if (e.response?.statusCode == 500) {
-      return Left("Erreur serveur. Réessayez plus tard.");
-    }
-
-    return Left("Erreur réseau. Vérifiez votre connexion.");
   }
-}
 }

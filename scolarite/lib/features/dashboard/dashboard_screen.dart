@@ -98,7 +98,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           children: [
                             // Nom complet avec shimmer
                             isLoading
-                                ? Container(
+                                ? SizedBox(
                                     width: 160.w,
                                     height: 30.h,
                                     child: ShimmerEffect(
@@ -238,7 +238,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 );
                               }
 
-                              return const SizedBox();
+                              return SizedBox(height:160.h);
                             },
                           ),
                         ),

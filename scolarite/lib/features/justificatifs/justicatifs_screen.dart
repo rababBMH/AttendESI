@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/utils/service_locator.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/justificatifs/cubit/datails_state.dart';
 import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
@@ -42,40 +44,46 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
           child: Center(
             child: MultiBlocProvider(
               providers: [
-                /// JustificatifsCubit passed from screen builder context
                 BlocProvider.value(value: justificatifsCubit),
-
-                /// Details cubit passed from screen builder context
                 BlocProvider.value(value: detailsCubit),
-
-                /// ValiderCubit local
                 BlocProvider(create: (_) => ValiderCubit(sl())),
                 BlocProvider(create: (_) => sl<RefusCubit>()),
               ],
               child:
-                  BlocBuilder<
+                  BlocListener<
                     JustificatifDetailsCubit,
                     JustificatifDetailsState
                   >(
-                    builder: (context, state) {
-                      if (state is JustificatifDetailsLoadingState) {
-                        return const CircularProgressIndicator(
-                          color: Color(0xff0B68FC),
-                        );
-                      }
-
+                    listener: (context, state) {
                       if (state is JustificatifDetailsErrorState) {
-                        return Material(child: Text(state.error));
-                      }
-
-                      if (state is JustificatifDetailsSuccessState) {
-                        return JustificatifDetail(
-                          justificatif: state.justificatif,
+                        ShowSnackBar.showAnimatedSnackDialog(
+                          context: context,
+                          message: state.error,
+                          type: AnimatedSnackBarType.error,
                         );
                       }
-
-                      return const SizedBox();
                     },
+                    child:
+                        BlocBuilder<
+                          JustificatifDetailsCubit,
+                          JustificatifDetailsState
+                        >(
+                          builder: (context, state) {
+                            if (state is JustificatifDetailsLoadingState) {
+                              return const CircularProgressIndicator(
+                                color: Color(0xff0B68FC),
+                              );
+                            }
+
+                            if (state is JustificatifDetailsSuccessState) {
+                              return JustificatifDetail(
+                                justificatif: state.justificatif,
+                              );
+                            }
+
+                            return const SizedBox();
+                          },
+                        ),
                   ),
             ),
           ),
@@ -147,9 +155,11 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
                   child: BlocConsumer<JustificatifsCubit, JustificatifsState>(
                     listener: (context, state) {
                       if (state is JustificatifsErrorState) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(state.error)));
+                        ShowSnackBar.showAnimatedSnackDialog(
+                          context: context,
+                          message: state.error,
+                          type: AnimatedSnackBarType.error,
+                        );
                       }
                     },
                     builder: (context, state) {
@@ -161,10 +171,6 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
                         );
                       }
 
-                      if (state is JustificatifsErrorState) {
-                        return Center(child: Text(state.error));
-                      }
-
                       if (state is JustificatifsSuccessState) {
                         return buildTable(
                           context,
@@ -174,7 +180,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
                         );
                       }
 
-                      return const SizedBox();
+                      return const SizedBox(width: double.infinity);
                     },
                   ),
                 ),

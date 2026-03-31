@@ -72,7 +72,6 @@ class _JustificatifDetailState extends State<JustificatifDetail> {
           },
         ),
 
-        /// ✅ REFUS LISTENER (AJOUT)
         BlocListener<RefusCubit, RefusState>(
           listener: (context, state) {
             if (state is RefusSuccess) {

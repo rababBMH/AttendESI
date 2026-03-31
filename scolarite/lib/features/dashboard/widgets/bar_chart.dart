@@ -1,9 +1,11 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/bar_state.dart';
@@ -33,6 +35,14 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
   Widget build(BuildContext context) {
     return BlocBuilder<BarCubit, BarState>(
       builder: (context, state) {
+        if (state is BarErrorState) {
+          ShowSnackBar.showAnimatedSnackDialog(
+            context: context,
+            message: state.error,
+            type: AnimatedSnackBarType.error,
+          );
+          return SizedBox();
+        }
         // SHIMMER LOADING
         if (state is BarLoadingState) {
           return ShimmerEffect(

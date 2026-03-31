@@ -230,10 +230,10 @@ class _PlanningSceenState extends State<PlanningScreen> {
                                               ? const SizedBox()
                                               : buildCell(items),
                                         );
-                                      }).toList(),
+                                      }),
                                     ],
                                   );
-                                }).toList(),
+                                }),
                               ],
                             ),
                           ),

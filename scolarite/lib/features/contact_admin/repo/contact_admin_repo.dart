@@ -48,10 +48,10 @@ class ContactAdminRepo {
     } on DioException catch (e) {
       return Left(
         e.response?.data['message'] ??
-            "Problème de connexion serveur: ${e.message}",
+            "Problème de connexion serveur",
       );
     } catch (e) {
-      return Left("Une erreur inattendue est survenue: $e");
+      return Left("Une erreur inattendue est survenue");
     }
   }
 }

@@ -9,7 +9,6 @@ class ContactAdminCubit extends Cubit<ContactAdminState> {
 
   ContactAdminCubit(this.contactAdminRepo) : super(ContactAdminInitial());
 
-  /// 🔥 Envoyer message + fichiers
   Future<void> sendMessage({
     required String sujet,
     required String description,

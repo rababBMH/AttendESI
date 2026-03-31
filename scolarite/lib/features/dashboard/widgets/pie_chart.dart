@@ -1,8 +1,10 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/dashboard/cubit/pie_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/pie_state.dart';
@@ -31,115 +33,16 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
   Widget build(BuildContext context) {
     return BlocBuilder<PieCubit, PieState>(
       builder: (context, state) {
-        if (state is PieLoadingState) {
-          return ShimmerEffect(
-            baseColor: const Color(0xFFDCE8F7),
-            highlightColor: const Color(0xFFBFD4F2),
-            child: Container(
-              height: 470.h,
-              width: double.infinity,
-              padding: EdgeInsets.all(16.sp),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: const Color(0xff386BBC)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // HEADER (titre + dropdown)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Titre simulé
-                      Container(
-                        width: 190.w,
-                        height: 40.h,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                      ),
-                      // Dropdown simulé
-                      Container(
-                        width: 70.w,
-                        height: 40.h,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                      ),
-                    ],
-                  ),
-                  HeightSpace(30),
-
-                  // PIE CHART simulé
-                  Center(
-                    child: Container(
-                      width: 300.w,
-                      height: 300.h,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                  HeightSpace(20),
-
-                  // LEGEND simulé
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Première légende
-                      Row(
-                        children: [
-                          Container(
-                            width: 30.w,
-                            height: 30.h,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          WidthSpace(12),
-                          Container(
-                            width: 100.w,
-                            height: 30.h,
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                      WidthSpace(20),
-                      // Deuxième légende
-                      Row(
-                        children: [
-                          Container(
-                            width: 30.w,
-                            height: 30.h,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          WidthSpace(6),
-                          Container(
-                            width: 100.w,
-                            height: 30.h,
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+        if (state is PieErrorState) {
+          ShowSnackBar.showAnimatedSnackDialog(
+            context: context,
+            message: state.error,
+            type: AnimatedSnackBarType.error,
           );
         }
-
-        if (state is PieErrorState) {
-          return Center(child: Text(state.error));
+        if (state is PieLoadingState) {
+          return const PieChartShimmer();
         }
-
         if (state is PieSuccessState) {
           final cubit = context.read<PieCubit>();
           final selectedIndex = cubit.selectedIndex;
@@ -151,108 +54,7 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
 
           final pieModel = selectedIndex == 0 ? state.normale : state.examen;
           if (pieModel?.graphiqueJustification == null) {
-            return ShimmerEffect(
-              baseColor: const Color(0xFFDCE8F7),
-              highlightColor: const Color(0xFFBFD4F2),
-              child: Container(
-                height: 470.h,
-                width: double.infinity,
-                padding: EdgeInsets.all(16.sp),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: const Color(0xff386BBC)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // HEADER (titre + dropdown)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Titre simulé
-                        Container(
-                          width: 150.w,
-                          height: 20.h,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(4.r),
-                          ),
-                        ),
-                        // Dropdown simulé
-                        Container(
-                          width: 60.w,
-                          height: 30.h,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(4.r),
-                          ),
-                        ),
-                      ],
-                    ),
-                    HeightSpace(30),
-
-                    // PIE CHART simulé
-                    Center(
-                      child: Container(
-                        width: 300.w,
-                        height: 300.h,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    HeightSpace(20),
-
-                    // LEGEND simulé
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Première légende
-                        Row(
-                          children: [
-                            Container(
-                              width: 15.w,
-                              height: 15.h,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            WidthSpace(6),
-                            Container(
-                              width: 80.w,
-                              height: 12.h,
-                              color: Colors.white,
-                            ),
-                          ],
-                        ),
-                        WidthSpace(20),
-                        // Deuxième légende
-                        Row(
-                          children: [
-                            Container(
-                              width: 15.w,
-                              height: 15.h,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            WidthSpace(6),
-                            Container(
-                              width: 80.w,
-                              height: 12.h,
-                              color: Colors.white,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
+            return const PieChartShimmer(isSmall: true);
           }
 
           final data = pieModel!.graphiqueJustification!;
@@ -393,6 +195,98 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
 
         return const SizedBox();
       },
+    );
+  }
+}
+
+class PieChartShimmer extends StatelessWidget {
+  final bool isSmall;
+
+  const PieChartShimmer({super.key, this.isSmall = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return ShimmerEffect(
+      baseColor: const Color(0xFFDCE8F7),
+      highlightColor: const Color(0xFFBFD4F2),
+      child: Container(
+        height: 470.h,
+        width: double.infinity,
+        padding: EdgeInsets.all(16.sp),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: const Color(0xff386BBC)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// HEADER
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: isSmall ? 150.w : 190.w,
+                  height: isSmall ? 20.h : 40.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                Container(
+                  width: isSmall ? 60.w : 70.w,
+                  height: isSmall ? 30.h : 40.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+              ],
+            ),
+
+            HeightSpace(30),
+
+            /// PIE
+            Center(
+              child: Container(
+                width: 300.w,
+                height: 300.h,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+
+            HeightSpace(20),
+
+            /// LEGEND
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(2, (index) {
+                return Row(
+                  children: [
+                    Container(
+                      width: isSmall ? 15.w : 30.w,
+                      height: isSmall ? 15.h : 30.h,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    WidthSpace(8),
+                    Container(
+                      width: isSmall ? 80.w : 100.w,
+                      height: isSmall ? 12.h : 30.h,
+                      color: Colors.white,
+                    ),
+                    WidthSpace(20),
+                  ],
+                );
+              }),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

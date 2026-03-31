@@ -1,8 +1,10 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/profile/cubit/profile_cubit.dart';
 import 'package:scolarite/features/profile/cubit/profile_state.dart';
@@ -24,7 +26,12 @@ class ProfileScreen extends StatelessWidget {
 
           /// ❌ ERROR
           if (state is ProfileErrorState) {
-            return Center(child: Text(state.error));
+            ShowSnackBar.showAnimatedSnackDialog(
+              context: context,
+              message: state.error,
+              type: AnimatedSnackBarType.error,
+            );
+            return const SizedBox(width: double.infinity);
           }
 
           /// ✅ SUCCESS
