@@ -215,6 +215,7 @@ model test {
   matiereId   Int
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
   date        DateTime
+  dateAbsence DateTime
   heureDebut  String
   heureFin    String
   profId      String

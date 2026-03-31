@@ -234,6 +234,7 @@ private cleanTopic(name: string): string {
       targetStudentIds: dto.targetStudentIds, // الطلاب المختارين فقط
       matiereId: dto.matiereId,
       date: new Date(dto.date),
+      dateAbsence: new Date(dto.dateAbsence),
       heureDebut: dto.heureDebut,
       heureFin: dto.heureFin,
       salle: dto.salle,
