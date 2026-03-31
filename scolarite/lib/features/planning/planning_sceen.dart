@@ -47,7 +47,7 @@ class _PlanningSceenState extends State<PlanningScreen> {
     required String value,
     required List<String> items,
     required double width,
-    required Function(String?) onChanged,
+   Function(String?)? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -59,7 +59,9 @@ class _PlanningSceenState extends State<PlanningScreen> {
           height: 55.h,
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           decoration: BoxDecoration(
-            color: const Color(0xffF0F6FC),
+            color:  onChanged != null
+        ? const Color(0xffF0F6FC)
+        : Colors.grey.shade300,
             borderRadius: BorderRadius.circular(12.r),
             boxShadow: const [
               BoxShadow(
@@ -94,6 +96,13 @@ class _PlanningSceenState extends State<PlanningScreen> {
 
   @override
   Widget build(BuildContext context) {
+    /// AUTO LOAD
+    if (selectedType == "Emploi du Temps") {
+      grouped = groupPlanning(emploiData);
+    } else {
+      groupedExam = groupExam(examData);
+    }
+
     return Scaffold(
       body: Stack(
         children: [
@@ -114,9 +123,11 @@ class _PlanningSceenState extends State<PlanningScreen> {
                       value: selectedNiveau,
                       items: niveaux,
                       width: 160.w,
-                      onChanged: (val) {
-                        setState(() => selectedNiveau = val!);
-                      },
+                      onChanged: selectedType == "Emploi du Temps"
+                          ? (val) {
+                              setState(() => selectedNiveau = val!);
+                            }
+                          : null,
                     ),
                     WidthSpace(30),
                     _buildDropdown(
@@ -128,42 +139,12 @@ class _PlanningSceenState extends State<PlanningScreen> {
                         setState(() => selectedType = val!);
                       },
                     ),
-                    WidthSpace(150),
-
-                    /// BUTTON
-                    Padding(
-                      padding: EdgeInsets.only(top: 22.h),
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (selectedType == "Emploi du Temps") {
-                            loadEmploi();
-                          } else {
-                            loadExamens();
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFA9C5E1),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.w,
-                            vertical: 12.h,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          elevation: 3,
-                        ),
-                        child: Text(
-                          "Filtrer",
-                          style: AppStyles.black45Bold.copyWith(
-                            fontSize: 15.sp,
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
+
                 HeightSpace(30),
-                //time table
+
+                /// TABLE
                 Expanded(
                   child: SingleChildScrollView(
                     child: Container(
