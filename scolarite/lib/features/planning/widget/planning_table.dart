@@ -20,10 +20,21 @@ class PlanningTable extends StatelessWidget {
       return const Center(child: Text(""));
     }
 
-    final jours = <String>{};
     final heures = <String>{};
     final Map<String, Map<String, List<Map<String, dynamic>>>> grouped = {};
 
+    // Ordre fixe des jours
+    final ordreJours = [
+      "Samedi",
+      "Dimanche",
+      "Lundi",
+      "Mardi",
+      "Mercredi",
+      "Jeudi",
+    ];
+    final jours = <String>{};
+
+    // Groupage des seances
     niveauData.specialites?.forEach((specName, spec) {
       spec.jours?.forEach((jour, seances) {
         jours.add(jour);
@@ -38,7 +49,7 @@ class PlanningTable extends StatelessWidget {
       });
     });
 
-    final joursList = jours.toList();
+    final joursList = ordreJours.where((j) => jours.contains(j)).toList();
     final heuresList = heures.toList()..sort();
 
     return SingleChildScrollView(
@@ -49,17 +60,14 @@ class PlanningTable extends StatelessWidget {
           // Header
           TableRow(
             decoration: BoxDecoration(color: const Color(0xffDBEDFF)),
-            children: [
-              _cell("Heure"), // titre de la colonne horaire
-              ...joursList.map((j) => _headerCell(j)),
-            ],
+            children: [_cell(""), ...joursList.map((j) => _headerCell(j))],
           ),
           // Rows
           ...heuresList.map((h) {
             return TableRow(
               decoration: BoxDecoration(color: const Color(0xffe3edf8)),
               children: [
-                _cell(h), // heure
+                _cell(h),
                 ...joursList.map((jour) {
                   final items = grouped[jour]?[h] ?? [];
                   if (items.isEmpty) return const SizedBox();
@@ -78,8 +86,9 @@ class PlanningTable extends StatelessWidget {
 
   Widget _buildCell(List<Map<String, dynamic>> items) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: items.map((item) {
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: List.generate(items.length, (index) {
+        final item = items[index];
         final Seance s = item["seance"];
         final String specialite = item["specialite"] ?? "";
         final prof = '${s.professeur?.nom ?? ''} ${s.professeur?.prenom ?? ''}'
@@ -91,13 +100,11 @@ class PlanningTable extends StatelessWidget {
           children: [
             Center(
               child: Text(
-                '${s.typeSeance ?? ''} ${s.matiere?.nomMatiere ?? ''}',
+                s.matiere?.nomMatiere ?? '',
                 style: AppStyles.blackpetit,
               ),
             ),
-            Center(
-              child: Text("$prof  - $salle -", style: AppStyles.blackpetit),
-            ),
+            Center(child: Text("$prof - $salle", style: AppStyles.blackpetit)),
             if (s.groupe != null && s.groupe!.isNotEmpty)
               Center(
                 child: Text(
@@ -114,10 +121,12 @@ class PlanningTable extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: 4),
+            // Divider entre les matières si plusieurs
+            if (items.length > 1 && index != items.length - 1)
+              const Divider(color: Color(0xff123A7A), thickness: 1),
           ],
         );
-      }).toList(),
+      }),
     );
   }
 
