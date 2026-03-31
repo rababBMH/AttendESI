@@ -26,4 +26,6 @@ class EndPoints {
 
     static String refusererJustificatif(int id) =>
     "/scolarite/justificatifs/$id/refuser";
+
+  static const getPlanning = "/scolarite/emploi-du-temps";
 }

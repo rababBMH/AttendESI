@@ -15,46 +15,43 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (context, state) {
-          /// 🔄 LOADING
-          if (state is ProfileLoadingState) {
-            return const Center(
-              child: CircularProgressIndicator(color: Color(0xff6095E8)),
-            );
-          }
-
-          /// ❌ ERROR
-          if (state is ProfileErrorState) {
-            ShowSnackBar.showAnimatedSnackDialog(
-              context: context,
-              message: state.error,
-              type: AnimatedSnackBarType.error,
-            );
-            return const SizedBox(width: double.infinity);
-          }
-
-          /// ✅ SUCCESS
-          if (state is ProfileSuccessState) {
-            final profile = state.profile;
-
-            return Stack(
+      body: Stack(
+        children: [
+          Positioned.fill(child: Image.asset(Images.group, fit: BoxFit.fill)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Positioned.fill(
-                  child: Image.asset(Images.group, fit: BoxFit.fill),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 30.w,
-                    vertical: 26.h,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text("Profil", style: AppStyles.blueBBw800),
-                      HeightSpace(150),
+                Text("Profil", style: AppStyles.blueBBw800),
+                HeightSpace(150),
 
-                      Center(
+                BlocBuilder<ProfileCubit, ProfileState>(
+                  builder: (context, state) {
+                    /// 🔄 LOADING
+                    if (state is ProfileLoadingState) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xff6095E8),
+                        ),
+                      );
+                    }
+
+                    /// ❌ ERROR
+                    if (state is ProfileErrorState) {
+                      ShowSnackBar.showAnimatedSnackDialog(
+                        context: context,
+                        message: state.error,
+                        type: AnimatedSnackBarType.error,
+                      );
+                      return const SizedBox(width: double.infinity);
+                    }
+
+                    /// ✅ SUCCESS
+                    if (state is ProfileSuccessState) {
+                      final profile = state.profile;
+
+                      return Center(
                         child: Container(
                           width: 480.w,
                           height: 590.h,
@@ -152,17 +149,16 @@ class ProfileScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      );
+                    }
+
+                    return const SizedBox();
+                  },
                 ),
               ],
-            );
-          }
-
-          /// DEFAULT
-          return const SizedBox();
-        },
+            ),
+          ),
+        ],
       ),
     );
   }

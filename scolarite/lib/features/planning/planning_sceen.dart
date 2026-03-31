@@ -1,45 +1,36 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
-import 'package:scolarite/features/planning/widget/exam_table.dart';
+import 'package:scolarite/features/planning/cubit/planning_cubit.dart';
+import 'package:scolarite/features/planning/cubit/planning_state.dart';
+import 'package:scolarite/features/planning/models/planning_models.dart';
 import 'package:scolarite/features/planning/widget/planning_table.dart';
 
 class PlanningScreen extends StatefulWidget {
   const PlanningScreen({super.key});
 
   @override
-  State<PlanningScreen> createState() => _PlanningSceenState();
+  State<PlanningScreen> createState() => _PlanningScreenState();
 }
 
-class _PlanningSceenState extends State<PlanningScreen> {
-  String selectedNiveau = "1 CS";
+class _PlanningScreenState extends State<PlanningScreen> {
+  String selectedNiveau = "1CS";
   String selectedType = "Emploi du Temps";
 
-  final List<String> niveaux = ["1 CS", "2 CS", "3 CS"];
+  final List<String> niveaux = ["1CS", "2CS", "3CS"];
   final List<String> types = ["Emploi du Temps", "Examens"];
 
-  /// ================= DATA =================
-  List<PlanningItem> emploiData = mockPlanning;
-  List<ExamUI> examData = mockExamens;
+  NormalPlanning? planningNormal;
 
-  Map<String, Map<String, List<PlanningItem>>> grouped = {};
-  List<String> jours = [];
-  List<String> heures = [];
-  Map<String, Map<String, Map<String, List<ExamUI>>>> groupedExam = {};
-
-  /// ================= LOADERS =================
-  void loadEmploi() {
-    grouped = groupPlanning(emploiData);
-    jours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi"];
-    heures = ["08:00-09:30", "09:00-11:00", "11:00-12:30", "14:00-15:30"];
-    setState(() {});
-  }
-
-  void loadExamens() {
-    groupedExam = groupExam(examData);
-    setState(() {});
+  @override
+  void initState() {
+    super.initState();
+    context.read<PlanningCubit>().getPlanning(niveau: selectedNiveau);
   }
 
   Widget _buildDropdown({
@@ -47,10 +38,9 @@ class _PlanningSceenState extends State<PlanningScreen> {
     required String value,
     required List<String> items,
     required double width,
-   Function(String?)? onChanged,
+    Function(String?)? onChanged,
   }) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(title, style: AppStyles.grey67Bold),
         HeightSpace(8),
@@ -59,35 +49,25 @@ class _PlanningSceenState extends State<PlanningScreen> {
           height: 55.h,
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           decoration: BoxDecoration(
-            color:  onChanged != null
-        ? const Color(0xffF0F6FC)
-        : Colors.grey.shade300,
+            color: onChanged != null
+                ? const Color(0xffF0F6FC)
+                : Colors.grey.shade300,
             borderRadius: BorderRadius.circular(12.r),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 2,
-                offset: Offset(0, 4),
-              ),
-            ],
           ),
           child: DropdownButtonFormField<String>(
-            initialValue: value,
+            value: value,
             onChanged: onChanged,
             isExpanded: true,
             icon: const Icon(Icons.keyboard_arrow_down),
-            dropdownColor: const Color(0xffF0F6FC),
-            elevation: 0,
-            decoration: const InputDecoration(
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-            ),
-            items: items.map((e) {
-              return DropdownMenuItem(
-                value: e,
-                child: Center(child: Text(e, style: AppStyles.grey82Bold)),
-              );
-            }).toList(),
+            decoration: const InputDecoration(border: InputBorder.none),
+            items: items
+                .map(
+                  (e) => DropdownMenuItem(
+                    value: e,
+                    child: Center(child: Text(e, style: AppStyles.grey82Bold)),
+                  ),
+                )
+                .toList(),
           ),
         ),
       ],
@@ -96,13 +76,6 @@ class _PlanningSceenState extends State<PlanningScreen> {
 
   @override
   Widget build(BuildContext context) {
-    /// AUTO LOAD
-    if (selectedType == "Emploi du Temps") {
-      grouped = groupPlanning(emploiData);
-    } else {
-      groupedExam = groupExam(examData);
-    }
-
     return Scaffold(
       body: Stack(
         children: [
@@ -113,9 +86,7 @@ class _PlanningSceenState extends State<PlanningScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text("Planning", style: AppStyles.blueBBw800),
-                HeightSpace(5),
-
-                /// FILTER ROW
+                HeightSpace(10),
                 Row(
                   children: [
                     _buildDropdown(
@@ -123,11 +94,12 @@ class _PlanningSceenState extends State<PlanningScreen> {
                       value: selectedNiveau,
                       items: niveaux,
                       width: 160.w,
-                      onChanged: selectedType == "Emploi du Temps"
-                          ? (val) {
-                              setState(() => selectedNiveau = val!);
-                            }
-                          : null,
+                      onChanged: (val) {
+                        setState(() => selectedNiveau = val!);
+                        context.read<PlanningCubit>().getPlanning(
+                          niveau: selectedNiveau,
+                        );
+                      },
                     ),
                     WidthSpace(30),
                     _buildDropdown(
@@ -141,43 +113,93 @@ class _PlanningSceenState extends State<PlanningScreen> {
                     ),
                   ],
                 ),
-
                 HeightSpace(30),
-
-                /// TABLE
                 Expanded(
-                  child: SingleChildScrollView(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Color(0xff123A7A)),
-                        borderRadius: BorderRadius.circular(26.r),
-                        color: Color(0xFFA9C5E1),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.only(left: 50.w, top: 30.h),
-                            child: Text(
-                              selectedType == "Emploi du Temps"
-                                  ? "Emploi du Temps"
-                                  : "Planning des Examens",
-                              style: AppStyles.blueDBw800.copyWith(
-                                color: Color(0xff213656),
-                              ),
+                  child: BlocConsumer<PlanningCubit, PlanningState>(
+                    listener: (context, state) {
+                      if (state is PlanningError) {
+                        ShowSnackBar.showAnimatedSnackDialog(
+                          context: context,
+                          message: state.message,
+                          type: AnimatedSnackBarType.error,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      if (state is PlanningLoading) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xff6095E8),
+                          ),
+                        );
+                      }
+
+                      if (state is PlanningSuccess) {
+                        planningNormal = state.planning;
+                        return SingleChildScrollView(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Color(0xff123A7A)),
+                              borderRadius: BorderRadius.circular(26.r),
+                              color: Color(0xFFA9C5E1),
+                            ),
+                            child: Column(
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    left: 50.w,
+                                    top: 30.h,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment
+                                        .centerLeft, // <-- force align à gauche
+                                    child: Text(
+                                      selectedType == "Emploi du Temps"
+                                          ? "Emploi du Temps - $selectedNiveau"
+                                          : "Examens - $selectedNiveau",
+                                      style: AppStyles.blueDBw800.copyWith(
+                                        color: Color(0xff213656),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Divider(color: Color(0xff123A7A)),
+                                Padding(
+                                  padding: EdgeInsets.all(20.w),
+                                  child:
+                                      (planningNormal != null &&
+                                          planningNormal!
+                                                  .emploiDuTemps
+                                                  ?.niveaux?[selectedNiveau]
+                                                  ?.specialites !=
+                                              null &&
+                                          planningNormal!
+                                              .emploiDuTemps!
+                                              .niveaux![selectedNiveau]!
+                                              .specialites!
+                                              .isNotEmpty)
+                                      ? PlanningTable(
+                                          planning: planningNormal!,
+                                          niveau: selectedNiveau,
+                                        )
+                                      : SizedBox(
+                                          height: 580.h,
+                                          child: Center(
+                                            child: Text(
+                                              "Aucune donnée disponible",
+                                              style: AppStyles.grey67Bold,
+                                            ),
+                                          ),
+                                        ), // Rien n’est affiché si pas de seances
+                                ),
+                              ],
                             ),
                           ),
-                          Divider(color: Color(0xff123A7A)),
+                        );
+                      }
 
-                          Padding(
-                            padding: EdgeInsets.all(20.w),
-                            child: selectedType == "Emploi du Temps"
-                                ? PlanningTable(grouped: grouped)
-                                : ExamTable(groupedExam: groupedExam),
-                          ),
-                        ],
-                      ),
-                    ),
+                      return const SizedBox();
+                    },
                   ),
                 ),
               ],

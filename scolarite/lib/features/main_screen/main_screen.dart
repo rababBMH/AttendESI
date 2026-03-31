@@ -18,6 +18,7 @@ import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
 import 'package:scolarite/features/justificatifs/justicatifs_screen.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_state.dart';
+import 'package:scolarite/features/planning/cubit/planning_cubit.dart';
 import 'package:scolarite/features/planning/planning_sceen.dart';
 import 'package:scolarite/features/profile/profile_screen.dart';
 
@@ -58,23 +59,22 @@ class _MainScreenState extends State<MainScreen> {
     switch (selectedIndex) {
       case 0:
         return DashboardScreen();
-     case 1:
-  return MultiBlocProvider(
-    providers: [
-      BlocProvider(
-        create: (_) => sl<JustificatifsCubit>()..fetchAllJustificatifs(),
-      ),
-      BlocProvider(
-        create: (_) => sl<JustificatifDetailsCubit>(),
-      ),
-    
-    
-    ],
-    child: JusticatifsScreen(),
-  );
-      
+      case 1:
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<JustificatifsCubit>()..fetchAllJustificatifs(),
+            ),
+            BlocProvider(create: (_) => sl<JustificatifDetailsCubit>()),
+          ],
+          child: JusticatifsScreen(),
+        );
+
       case 2:
-        return PlanningScreen();
+        return MultiBlocProvider(
+          providers: [BlocProvider(create: (_) => sl<PlanningCubit>())],
+          child: PlanningScreen(),
+        );
       case 3:
         return ProfileScreen();
       case 4:

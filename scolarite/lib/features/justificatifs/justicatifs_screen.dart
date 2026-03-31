@@ -103,7 +103,7 @@ class _JusticatifsScreenState extends State<JusticatifsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Planning", style: AppStyles.blueBBw800),
+                Text("Justificatifs", style: AppStyles.blueBBw800),
                 HeightSpace(25),
 
                 /// SEARCH
