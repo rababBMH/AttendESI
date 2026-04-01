@@ -17,6 +17,7 @@ import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/repo/auth_api.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/repo/logout_api.dart';
+import 'package:scolarite/features/planning/cubit/exam_cubit.dart';
 import 'package:scolarite/features/planning/cubit/planning_cubit.dart';
 import 'package:scolarite/features/planning/repo/planning_repo.dart';
 import 'package:scolarite/features/profile/cubit/profile_cubit.dart';
@@ -59,4 +60,7 @@ void setupServiceLocator() {
 
   sl.registerLazySingleton<PlanningApi>(() => PlanningApi(sl<DioHelper>()));
   sl.registerFactory<PlanningCubit>(() => PlanningCubit(sl()));
+  sl.registerFactory<ExamCubit>(() => ExamCubit(sl()));
+
+
 }

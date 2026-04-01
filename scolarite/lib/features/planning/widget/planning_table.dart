@@ -54,12 +54,24 @@ class PlanningTable extends StatelessWidget {
 
     return SingleChildScrollView(
       child: Table(
-        border: TableBorder.all(color: const Color(0xff123A7A)),
+        border: TableBorder.all(
+          color: const Color(0xff123A7A),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(25.r),
+            topRight: Radius.circular(25.r),
+          ),
+        ),
         columnWidths: {0: FixedColumnWidth(120.w)},
         children: [
           // Header
           TableRow(
-            decoration: BoxDecoration(color: const Color(0xffDBEDFF)),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(25.r),
+                topRight: Radius.circular(25.r),
+              ),
+              color: Color(0xffDBEDFF),
+            ),
             children: [_cell(""), ...joursList.map((j) => _headerCell(j))],
           ),
           // Rows
@@ -112,7 +124,11 @@ class PlanningTable extends StatelessWidget {
                   style: AppStyles.blackpetit,
                 ),
               ),
-            if (specialite.isNotEmpty)
+            if (planning.agent?.cycleResponsable?.toLowerCase().contains(
+                      'preparatoire',
+                    ) !=
+                    true &&
+                specialite.isNotEmpty)
               Center(
                 child: Text(
                   specialite,

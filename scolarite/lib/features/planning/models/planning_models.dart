@@ -187,3 +187,134 @@ class Professeur {
     return Professeur(nom: json['nom'], prenom: json['prenom']);
   }
 }
+
+//////////////////////////////////////////////////////////////////////////////////////////////
+class ExamPlanning {
+  final Agent? agent;
+  final Examens? examens;
+
+  ExamPlanning({this.agent, this.examens});
+
+  factory ExamPlanning.fromJson(Map<String, dynamic> json) {
+    return ExamPlanning(
+      agent: json['agent'] != null ? Agent.fromJson(json['agent']) : null,
+      examens: json['examens'] != null
+          ? Examens.fromJson(json['examens'])
+          : null,
+    );
+  }
+}
+
+class Examens {
+  final Map<String, NiveauExamen>? niveaux;
+
+  bool get isEmpty => niveaux == null || niveaux!.isEmpty;
+
+  Examens({this.niveaux});
+
+  factory Examens.fromJson(Map<String, dynamic> json) {
+    return Examens(
+      niveaux: json.map((key, value) {
+        if (value == null || value is! Map<String, dynamic>) {
+          return MapEntry(key, NiveauExamen(specialites: {}));
+        }
+        return MapEntry(key, NiveauExamen.fromJson(value));
+      }),
+    );
+  }
+}
+
+class NiveauExamen {
+  final Map<String, List<Examen>>? specialites;
+
+  NiveauExamen({this.specialites});
+
+  factory NiveauExamen.fromJson(Map<String, dynamic>? json) {
+    if (json == null || json.isEmpty) {
+      return NiveauExamen(specialites: {});
+    }
+
+    return NiveauExamen(
+      specialites: json.map((key, value) {
+        if (value == null || value is! List) {
+          return MapEntry(key, []);
+        }
+
+        return MapEntry(
+          key,
+          value.map((e) => Examen.fromJson(e as Map<String, dynamic>)).toList(),
+        );
+      }),
+    );
+  }
+}
+
+class Examen {
+  final int? id;
+  final DateTime? date;
+  final DateTime? heureDebut;
+  final DateTime? heureFin;
+  final String? salle;
+  final String? type;
+  final String? situation;
+  final String? specialite;
+  final List<String>? responsables;
+  final List<String>? surveillances;
+  final MatiereExamen? matiere;
+
+  Examen({
+    this.id,
+    this.date,
+    this.heureDebut,
+    this.heureFin,
+    this.salle,
+    this.type,
+    this.situation,
+    this.specialite,
+    this.responsables,
+    this.surveillances,
+    this.matiere,
+  });
+
+  factory Examen.fromJson(Map<String, dynamic> json) {
+    return Examen(
+      id: json['id'],
+      date: json['date'] != null ? DateTime.tryParse(json['date']) : null,
+      heureDebut: json['heureDebut'] != null
+          ? DateTime.tryParse(json['heureDebut'])
+          : null,
+      heureFin: json['heureFin'] != null
+          ? DateTime.tryParse(json['heureFin'])
+          : null,
+      salle: json['salle'],
+      type: json['type'],
+      situation: json['situation'],
+      specialite: json['specialite'],
+      responsables: (json['responsables'] as List?)
+          ?.map((e) => e.toString())
+          .toList(),
+      surveillances: (json['surveillances'] as List?)
+          ?.map((e) => e.toString())
+          .toList(),
+      matiere: json['matiere'] != null && json['matiere'] is Map
+          ? MatiereExamen.fromJson(json['matiere'])
+          : null,
+    );
+  }
+}
+
+class MatiereExamen {
+  final int? id;
+  final String? nomMatiere;
+  final int? coefficient;
+
+  MatiereExamen({this.id, this.nomMatiere, this.coefficient});
+
+  factory MatiereExamen.fromJson(Map<String, dynamic> json) {
+    return MatiereExamen(
+      id: json['id'],
+      nomMatiere: json['nom_matiere'],
+      coefficient: json['coefficient'],
+    );
+  }
+}

@@ -28,4 +28,5 @@ class EndPoints {
     "/scolarite/justificatifs/$id/refuser";
 
   static const getPlanning = "/scolarite/emploi-du-temps";
+  static const getExamens = "/scolarite/examens";
 }
