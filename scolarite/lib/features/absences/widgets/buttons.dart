@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
@@ -43,7 +42,7 @@ Widget bottomButton({
     borderRadius: BorderRadius.circular(12.r),
     child: Container(
       width: 140.w,
-      height: 45.h,
+      height: 50.h,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -57,5 +56,3 @@ Widget bottomButton({
     ),
   );
 }
-
-
