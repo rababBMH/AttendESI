@@ -36,6 +36,7 @@ Widget bottomButton({
   required VoidCallback onPressed,
   required Color backgroundColor,
   required Color textColor,
+  IconData? icon,
 }) {
   return InkWell(
     onTap: onPressed,
@@ -48,9 +49,19 @@ Widget bottomButton({
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Center(
-        child: Text(
-          title,
-          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: textColor, size: 18.sp),
+              SizedBox(width: 6.w),
+            ],
+            Text(
+              title,
+              style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
+            ),
+          ],
         ),
       ),
     ),

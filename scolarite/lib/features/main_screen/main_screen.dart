@@ -19,6 +19,7 @@ import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
 import 'package:scolarite/features/justificatifs/justicatifs_screen.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_state.dart';
+import 'package:scolarite/features/modifier_absences/modifier_absence_screen.dart';
 import 'package:scolarite/features/planning/cubit/exam_cubit.dart';
 import 'package:scolarite/features/planning/cubit/planning_cubit.dart';
 import 'package:scolarite/features/planning/planning_screen.dart';
@@ -46,6 +47,7 @@ class _MainScreenState extends State<MainScreen> {
     "Justificatifs",
     "Planning",
     "Absences",
+    "Modifier Absence",
     "Profil",
     "Contacter Admin",
   ];
@@ -55,6 +57,7 @@ class _MainScreenState extends State<MainScreen> {
     "assets/icons/document.png",
     "assets/icons/calendar.png",
     "assets/icons/absence.png",
+    "assets/icons/modifier.png",
     "assets/icons/user.png",
     "assets/icons/mail.png",
   ];
@@ -85,8 +88,10 @@ class _MainScreenState extends State<MainScreen> {
       case 3:
         return AbsencesScreen();
       case 4:
-        return ProfileScreen();
+        return ModifierAbsenceScreen();
       case 5:
+        return ProfileScreen();
+      case 6:
         return ContactAdminScreen();
       default:
         return const Center(child: Text("Page"));
@@ -178,7 +183,7 @@ class _MainScreenState extends State<MainScreen> {
                               final isSelected = selectedIndex == index;
 
                               return Padding(
-                                padding: EdgeInsets.all(10.w),
+                                padding: EdgeInsets.all(6.w),
 
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(12.r),

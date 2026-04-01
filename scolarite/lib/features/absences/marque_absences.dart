@@ -12,6 +12,26 @@ class MarquerAbsences extends StatefulWidget {
 }
 
 class _MarquerAbsencesState extends State<MarquerAbsences> {
+  @override
+void initState() {
+  super.initState();
+  filteredStudents = students;
+}
+void _filterStudents(String query) {
+  setState(() {
+    if (query.isEmpty) {
+      filteredStudents = students;
+    } else {
+      filteredStudents = students.where((student) {
+        final fullName =
+            "${student["nom"]} ${student["prenom"]}".toLowerCase();
+
+        return fullName.contains(query.toLowerCase());
+      }).toList();
+    }
+  });
+}
+  List<Map<String, dynamic>> filteredStudents = [];
   final TextEditingController _searchController = TextEditingController();
   List<Map<String, dynamic>> students = [
     {"nom": "El Mansouri", "prenom": "Amine", "present": true},
@@ -84,6 +104,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                         borderRadius: BorderRadius.circular(54.r),
                       ),
                       child: TextField(
+                        onChanged: _filterStudents,
                         controller: _searchController,
                         textInputAction: TextInputAction.search,
                         onSubmitted: (value) {},
@@ -148,9 +169,9 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                 /// LIST
                 Expanded(
                   child: ListView.builder(
-                    itemCount: students.length,
+                    itemCount: filteredStudents.length,
                     itemBuilder: (context, index) {
-                      var student = students[index];
+                    var student = filteredStudents[index];
                       return Column(
                         children: [
                           Row(
