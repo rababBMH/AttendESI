@@ -53,6 +53,7 @@ dependencies:
   dotted_border: ^2.1.0
   url_launcher: ^6.3.2
   shimmer_effect: ^1.0.4
+  go_transitions: ^0.8.3
 
 dev_dependencies:
   flutter_test:

@@ -53,13 +53,11 @@ class ExamTable extends StatelessWidget {
       return const Center(child: Text(""));
     }
 
-    /// 🔥 TRI DES DATES
     final sortedDates = grouped.entries.toList()
       ..sort((a, b) {
         return parseDate(a.key).compareTo(parseDate(b.key));
       });
 
-    /// 🔥 CONSTRUCTION DES ROWS
     List<TableRow> rows = [];
 
     for (var dateEntry in sortedDates) {
@@ -80,7 +78,6 @@ class ExamTable extends StatelessWidget {
                 _cell(firstHoraire ? horaire : ""),
                 _cell(promo),
 
-                /// spécialité conditionnelle (UI inchangé)
                 if (examPlanning.agent?.cycleResponsable
                         ?.toLowerCase()
                         .contains('preparatoire') !=

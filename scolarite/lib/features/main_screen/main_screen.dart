@@ -11,6 +11,7 @@ import 'package:scolarite/core/styling/app_colors.dart';
 import 'package:scolarite/core/utils/service_locator.dart';
 import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
+import 'package:scolarite/features/absences/absences_screen.dart';
 import 'package:scolarite/features/contact_admin/contact_admin_screen.dart';
 import 'package:scolarite/features/dashboard/dashboard_screen.dart';
 import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
@@ -44,6 +45,7 @@ class _MainScreenState extends State<MainScreen> {
     "Tableau de Bord",
     "Justificatifs",
     "Planning",
+    "Absences",
     "Profil",
     "Contacter Admin",
   ];
@@ -52,6 +54,7 @@ class _MainScreenState extends State<MainScreen> {
     "assets/icons/dashboard.png",
     "assets/icons/document.png",
     "assets/icons/calendar.png",
+    "assets/icons/absence.png",
     "assets/icons/user.png",
     "assets/icons/mail.png",
   ];
@@ -64,7 +67,6 @@ class _MainScreenState extends State<MainScreen> {
         return MultiBlocProvider(
           providers: [
             BlocProvider(
-              ////////////////////////////////////////////////////
               create: (_) => sl<JustificatifsCubit>()..fetchAllJustificatifs(),
             ),
             BlocProvider(create: (_) => sl<JustificatifDetailsCubit>()),
@@ -77,12 +79,14 @@ class _MainScreenState extends State<MainScreen> {
           providers: [
             BlocProvider(create: (_) => sl<PlanningCubit>()),
             BlocProvider(create: (_) => sl<ExamCubit>()),
-            ],
+          ],
           child: PlanningScreen(),
         );
       case 3:
-        return ProfileScreen();
+        return AbsencesScreen();
       case 4:
+        return ProfileScreen();
+      case 5:
         return ContactAdminScreen();
       default:
         return const Center(child: Text("Page"));
