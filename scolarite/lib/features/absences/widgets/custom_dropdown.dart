@@ -5,16 +5,18 @@ import 'package:scolarite/core/widgets/spacing.dart';
 
 class CustomDropdown extends StatelessWidget {
   final String title;
-  final String value;
+  final String? value;
   final List<String> items;
   final Function(String?) onChanged;
-
+  final String? hint;
+  final bool enabled;
   const CustomDropdown({
     super.key,
     required this.title,
-    required this.value,
+    this.value,
+    this.hint,
     required this.items,
-    required this.onChanged,
+    required this.onChanged, required this.enabled,
   });
 
   @override
@@ -28,7 +30,7 @@ class CustomDropdown extends StatelessWidget {
             style: AppStyles.black45Bold12.copyWith(fontSize: 16.sp),
           ),
         ),
-        HeightSpace(30),
+        HeightSpace(10),
         Container(
           width: 300.w,
           padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -47,13 +49,14 @@ class CustomDropdown extends StatelessWidget {
             child: DropdownButton<String>(
               dropdownColor: Color(0xffF0F7FE),
               value: value,
+              hint: Text(hint ?? "Sélectionner"),
               isExpanded: true,
               icon: Icon(Icons.keyboard_arrow_down_rounded),
               style: AppStyles.black45Bold12.copyWith(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w100,
               ),
-              onChanged: onChanged,
+             onChanged: enabled ? onChanged : null,
               items: items
                   .map(
                     (item) => DropdownMenuItem(

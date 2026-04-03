@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/widgets/bottons.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
+import 'package:scolarite/features/absences/cubit/absences_cubit.dart';
+import 'package:scolarite/features/absences/cubit/filtre_cubit.dart';
+import 'package:scolarite/features/absences/cubit/filtre_state.dart';
 import 'package:scolarite/features/absences/marque_absences.dart';
+import 'package:scolarite/features/absences/models/absence_models.dart';
 import 'package:scolarite/features/absences/widgets/custom_dropdown.dart';
 
 class AbsencesScreen extends StatefulWidget {
@@ -23,10 +28,11 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
     return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
   }
 
-  String niveau = "1CS";
-  String module = "ACSI";
-  String salle = "A02";
-  String date = "10/05/2026";
+  String? niveau;
+  String? module;
+  String? salle;
+  String? date;
+  String? specialite;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,14 +41,88 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
           Positioned.fill(child: Image.asset(Images.group, fit: BoxFit.fill)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
-            child: showStudents ? MarquerAbsences() : _buildFiltersPage(),
+            child: showStudents
+                ? MarquerAbsences()
+                : BlocConsumer<FiltreCubit, FiltreState>(
+                    listener: (context, state) {
+                      if (state is FiltreError) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(state.error)));
+                      }
+                    },
+                    builder: (context, state) {
+                      if (state is FiltreLoading) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xff6095E8),
+                          ),
+                        );
+                      }
+
+                      if (state is FiltreSuccess) {
+                        final filtres = state.filtres;
+                        final niveauxList = filtres.niveaux ?? [];
+
+                        /// init niveau AVANT utilisation
+                        niveau ??= niveauxList.isNotEmpty
+                            ? niveauxList.first
+                            : null;
+
+                        final modulesList =
+                            filtres.matieresByNiveau?[niveau]
+                                ?.map((e) => e.nom ?? "")
+                                .toList() ??
+                            [];
+
+                        final sallesList = filtres.salles ?? [];
+
+                        final datesList =
+                            filtres.dates
+                                ?.map((e) => DateFormat("dd/MM/yyyy").format(e))
+                                .toList() ??
+                            [];
+
+                        final specialitesList =
+                            filtres.specialitesByNiveau?[niveau] ?? [];
+
+                        module ??= modulesList.isNotEmpty
+                            ? modulesList.first
+                            : null;
+                        salle ??= sallesList.isNotEmpty
+                            ? sallesList.first
+                            : null;
+                        date ??= datesList.isNotEmpty ? datesList.first : null;
+                        specialite ??= specialitesList.isNotEmpty
+                            ? specialitesList.first
+                            : null;
+                        return _buildFiltersPageWithData(
+                          filtres,
+                          niveauxList,
+                          modulesList,
+                          sallesList,
+                          datesList,
+                          specialitesList,
+                        );
+                      }
+
+                      return const SizedBox(); // initial
+                    },
+                  ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFiltersPage() {
+  Widget _buildFiltersPageWithData(
+    FiltreModel filtres, // 👈 AJOUT
+    List<String> niveauxList,
+    List<String> modulesList,
+    List<String> sallesList,
+    List<String> datesList,
+    List<String> specialitesList,
+  ) {
     return Column(
       children: [
         Row(
@@ -65,7 +145,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
             Text(getFormattedDate(), style: AppStyles.grey13w700),
           ],
         ),
-        HeightSpace(80),
+        HeightSpace(50),
         Center(
           child: Container(
             height: 750.h,
@@ -99,32 +179,40 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                     ],
                   ),
                   Divider(color: Color(0xff98BFE5)),
-                  HeightSpace(50),
+                  HeightSpace(20),
 
                   Row(
                     children: [
                       Expanded(
                         child: CustomDropdown(
                           title: "Niveau",
-                          value: niveau,
-                          items: ["1CS", "2CS", "3CS"],
+                          value: niveauxList.contains(niveau) ? niveau : null,
+                          items: niveauxList,
                           onChanged: (val) {
                             if (val != null) {
-                              setState(() => niveau = val);
+                              setState(() {
+                                niveau = val;
+
+                                /// reset dépendants
+                                module = null;
+                                specialite = null;
+                              });
                             }
                           },
+                          enabled: true,
                         ),
                       ),
                       Expanded(
                         child: CustomDropdown(
                           title: "Module",
-                          value: module,
-                          items: ["ACSI", "Math", "Algo"],
+                          value: modulesList.contains(module) ? module : null,
+                          items: modulesList,
                           onChanged: (val) {
                             if (val != null) {
                               setState(() => module = val);
                             }
                           },
+                          enabled: true,
                         ),
                       ),
                     ],
@@ -137,36 +225,75 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                       Expanded(
                         child: CustomDropdown(
                           title: "Salle/Amphi",
-                          value: salle,
-                          items: ["A01", "A02", "B01"],
+                          value: sallesList.contains(salle) ? salle : null,
+                          items: sallesList,
                           onChanged: (val) {
                             if (val != null) {
-                              setState(() => salle = val); 
+                              setState(() => salle = val);
                             }
                           },
+                          enabled: true,
                         ),
                       ),
                       Expanded(
                         child: CustomDropdown(
                           title: "Date de la séance",
-                          value: date,
-                          items: ["10/05/2026", "11/05/2026"],
+                          value: datesList.contains(date) ? date : null,
+                          items: datesList,
                           onChanged: (val) {
                             if (val != null) {
-                              setState(() => date = val); 
+                              setState(() => date = val);
                             }
                           },
+                          enabled: true,
                         ),
                       ),
                     ],
                   ),
 
-                  HeightSpace(80),
+                  HeightSpace(50),
+
+                  Center(
+                    child: CustomDropdown(
+                      title: "Spécialité",
+                      value: specialitesList.contains(specialite)
+                          ? specialite
+                          : null,
+                      items: specialitesList,
+                      hint: specialitesList.isEmpty
+                          ? "Pas de spécialité pour ce niveau"
+                          : "Sélectionner une spécialité",
+                      enabled: specialitesList.isNotEmpty,
+                      onChanged: (val) {
+                        if (val != null) {
+                          setState(() => specialite = val);
+                        }
+                      },
+                    ),
+                  ),
+
+                  HeightSpace(50),
 
                   Center(
                     child: Bottons(
                       title: 'Afficher les etudiants',
                       onPress: () {
+                        final matiere = filtres.matieresByNiveau?[niveau]
+                            ?.firstWhere(
+                              (e) => e.nom == module,
+                              orElse: () => MatieresByNiveau(),
+                            );
+
+                        context.read<AbsenceCubit>().getEtudiantsAbsence(
+                          situation: niveau!,
+                          matiereId: matiere?.id?.toString() ?? "",
+                          salle: salle!,
+                          date: DateFormat(
+                            "yyyy-MM-dd",
+                          ).format(DateFormat("dd/MM/yyyy").parse(date!)),
+                          specialite: specialite,
+                        );
+
                         setState(() {
                           showStudents = true;
                         });

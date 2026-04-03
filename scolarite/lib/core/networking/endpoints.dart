@@ -22,11 +22,14 @@ class EndPoints {
   }
 
   static String validerJustificatif(int id) =>
-    "/scolarite/justificatifs/$id/valider";
+      "/scolarite/justificatifs/$id/valider";
 
-    static String refusererJustificatif(int id) =>
-    "/scolarite/justificatifs/$id/refuser";
+  static String refusererJustificatif(int id) =>
+      "/scolarite/justificatifs/$id/refuser";
 
   static const getPlanning = "/scolarite/emploi-du-temps";
   static const getExamens = "/scolarite/examens";
+
+  static const absenceFiltres = "/scolarite/absence-examen/filtres";
+  static const absenceEtudiants = "/scolarite/absence-examen/etudiants";
 }

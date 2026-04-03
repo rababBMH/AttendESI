@@ -12,6 +12,8 @@ import 'package:scolarite/core/utils/service_locator.dart';
 import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/absences_screen.dart';
+import 'package:scolarite/features/absences/cubit/absences_cubit.dart';
+import 'package:scolarite/features/absences/cubit/filtre_cubit.dart';
 import 'package:scolarite/features/contact_admin/contact_admin_screen.dart';
 import 'package:scolarite/features/dashboard/dashboard_screen.dart';
 import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
@@ -86,7 +88,14 @@ class _MainScreenState extends State<MainScreen> {
           child: PlanningScreen(),
         );
       case 3:
-        return AbsencesScreen();
+        return  MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<FiltreCubit>()..getFiltres(),),
+            BlocProvider(create: (_) => sl<AbsenceCubit>()),
+          ],
+          child: AbsencesScreen(),
+        );
+    
       case 4:
         return ModifierAbsenceScreen();
       case 5:
