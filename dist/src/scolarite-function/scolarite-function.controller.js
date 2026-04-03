@@ -139,6 +139,33 @@ let ScolariteFunctionController = class ScolariteFunctionController {
         const authId = req.user.id;
         return this.scolariteFunctionService.getSpecialitesDisponibles(authId);
     }
+    async getFiltres(req) {
+        return this.scolariteFunctionService.getFiltresExamen(req.user.id);
+    }
+    async getSpecialitesBySituation(situation) {
+        return this.scolariteFunctionService.getSpecialitesBySituation(situation);
+    }
+    async getEtudiantsExamen(req, situation, matiereId, salle, date, specialite, search) {
+        return this.scolariteFunctionService.getEtudiantsPourExamen(req.user.id, situation, parseInt(matiereId), salle, date, specialite?.trim() || undefined, search?.trim() || undefined);
+    }
+    async validerAbsencesExamen(req, dto) {
+        return this.scolariteFunctionService.validerAbsencesExamen(req.user.id, dto);
+    }
+    async getHistorique(req, salle) {
+        return this.scolariteFunctionService.getHistoriqueAbsencesExamen(req.user.id, salle);
+    }
+    async rechercherParEtudiant(req, q, date) {
+        if (!q?.trim()) {
+            throw new common_1.BadRequestException('Le paramètre q (nom/prénom/matricule) est requis');
+        }
+        return this.scolariteFunctionService.rechercherAbsencesExamenParEtudiant(req.user.id, q.trim(), date);
+    }
+    async getEtudiantsModification(req, absenceId, search) {
+        return this.scolariteFunctionService.getEtudiantsPourModification(req.user.id, absenceId, search?.trim() || undefined);
+    }
+    async modifierAbsences(req, absenceId, dto) {
+        return this.scolariteFunctionService.modifierAbsencesExamen(req.user.id, absenceId, dto);
+    }
 };
 exports.ScolariteFunctionController = ScolariteFunctionController;
 __decorate([
@@ -354,6 +381,115 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "getSpecialites", null);
+__decorate([
+    (0, common_1.Get)('absence-examen/filtres'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Scolarité : filtres disponibles pour absence examen',
+    }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "getFiltres", null);
+__decorate([
+    (0, common_1.Get)('absence-examen/specialites'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Scolarité : spécialités disponibles pour un niveau',
+    }),
+    (0, swagger_1.ApiQuery)({ name: 'situation', required: true, example: '1CS' }),
+    __param(0, (0, common_1.Query)('situation')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "getSpecialitesBySituation", null);
+__decorate([
+    (0, common_1.Get)('absence-examen/etudiants'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Liste des étudiants pour saisie absence examen' }),
+    (0, swagger_1.ApiQuery)({ name: 'situation', required: true, example: '2CS' }),
+    (0, swagger_1.ApiQuery)({ name: 'matiereId', required: true, example: '5' }),
+    (0, swagger_1.ApiQuery)({ name: 'salle', required: true, example: 'Amphi C' }),
+    (0, swagger_1.ApiQuery)({ name: 'date', required: true, example: '2026-05-18' }),
+    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, example: 'ISI' }),
+    (0, swagger_1.ApiQuery)({ name: 'search', required: false, example: 'Benali' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('situation')),
+    __param(2, (0, common_1.Query)('matiereId')),
+    __param(3, (0, common_1.Query)('salle')),
+    __param(4, (0, common_1.Query)('date')),
+    __param(5, (0, common_1.Query)('specialite')),
+    __param(6, (0, common_1.Query)('search')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String, String, String, String, String]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "getEtudiantsExamen", null);
+__decorate([
+    (0, common_1.Post)('absence-examen/valider'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarite : valider les absences d un examen' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, update_scolarite_function_dto_1.CreateAbsenceExamenDto]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "validerAbsencesExamen", null);
+__decorate([
+    (0, common_1.Get)('absence-examen/historique'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Historique absences examen (1ère date → aujourd\'hui)' }),
+    (0, swagger_1.ApiQuery)({ name: 'salle', required: false, example: 'Amphi C' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('salle')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "getHistorique", null);
+__decorate([
+    (0, common_1.Get)('absence-examen/historique/recherche-etudiant'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Rechercher absences examen par étudiant (nom/prénom/matricule)' }),
+    (0, swagger_1.ApiQuery)({ name: 'q', required: true, example: 'Benali' }),
+    (0, swagger_1.ApiQuery)({ name: 'date', required: false, example: '2026-05-10' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('q')),
+    __param(2, (0, common_1.Query)('date')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "rechercherParEtudiant", null);
+__decorate([
+    (0, common_1.Get)('absence-examen/modifier/:absenceId'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer liste étudiants d\'une absence pour modification' }),
+    (0, swagger_1.ApiQuery)({ name: 'search', required: false, example: 'Benali' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('absenceId', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Query)('search')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Number, String]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "getEtudiantsModification", null);
+__decorate([
+    (0, common_1.Patch)('absence-examen/modifier/:absenceId'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Modifier absences d\'un examen existant' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('absenceId', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Number, Object]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "modifierAbsences", null);
 exports.ScolariteFunctionController = ScolariteFunctionController = __decorate([
     (0, swagger_1.ApiTags)('Scolarité-function'),
     (0, common_1.Controller)('scolarite'),

@@ -1,5 +1,5 @@
 import { ScolariteFunctionService } from './scolarite-function.service';
-import { FilterEmploiDto } from './dto/update-scolarite-function.dto';
+import { CreateAbsenceExamenDto, FilterEmploiDto } from './dto/update-scolarite-function.dto';
 export declare class ScolariteFunctionController {
     private readonly scolariteFunctionService;
     constructor(scolariteFunctionService: ScolariteFunctionService);
@@ -179,4 +179,152 @@ export declare class ScolariteFunctionController {
         examens: Record<string, any>;
     }>;
     getSpecialites(req: any): Promise<Record<string, string[]>>;
+    getFiltres(req: any): Promise<{
+        niveaux: string[];
+        matieresByNiveau: Record<string, {
+            id: number;
+            nom: string;
+        }[]>;
+        salles: string[];
+        dates: string[];
+    }>;
+    getSpecialitesBySituation(situation: string): Promise<{
+        situation: string;
+        utiliseSpecialite: boolean;
+        specialites: string[];
+    }>;
+    getEtudiantsExamen(req: any, situation: string, matiereId: string, salle: string, date: string, specialite?: string, search?: string): Promise<{
+        entete: string;
+        examen: {
+            id: number;
+            matiere: string;
+            salle: string;
+            date: string;
+            heureDebut: string;
+            heureFin: string;
+        };
+        dejaValide: boolean;
+        stats: {
+            totalInscrits: number;
+            totalAbsents: number;
+        };
+        etudiants: any[];
+        message: string;
+    } | {
+        entete: string;
+        examen: {
+            id: number;
+            matiere: string;
+            salle: string;
+            date: string;
+            heureDebut: string;
+            heureFin: string;
+        };
+        dejaValide: boolean;
+        stats: {
+            totalInscrits: number;
+            totalAbsents: number;
+        };
+        etudiants: {
+            num: number;
+            auth_id: string;
+            nom: string;
+            prenom: string;
+            matricule: string;
+            specialite: string;
+            statut: string;
+        }[];
+        message?: undefined;
+    }>;
+    validerAbsencesExamen(req: any, dto: CreateAbsenceExamenDto): Promise<{
+        message: string;
+        id: number;
+    }>;
+    getHistorique(req: any, salle?: string): Promise<{
+        totalLignes: number;
+        totalInscrits: number;
+        totalAbsents: number;
+        absences: {
+            absenceId: number;
+            examenId: number;
+            salle: string;
+            niveau: string;
+            module: string;
+            specialite: string;
+            typeSeance: string;
+            date: string;
+            heureDebut: string;
+            effectif: number;
+            nbAbsents: number;
+        }[];
+    }>;
+    rechercherParEtudiant(req: any, q: string, date?: string): Promise<{
+        date: string;
+        etudiants: {
+            auth_id: string;
+            nom: string;
+            prenom: string;
+            matricule: string;
+            niveau: string;
+            specialite: string;
+            nbAbsences: number;
+            seances: {
+                absenceId: number;
+                module: string;
+                salle: string;
+                heureDebut: string;
+            }[];
+        }[];
+    }>;
+    getEtudiantsModification(req: any, absenceId: number, search?: string): Promise<{
+        entete: string;
+        absenceId: number;
+        examenId: number;
+        salle: string;
+        niveau: string;
+        module: string;
+        specialite: string;
+        date: string;
+        heureDebut: string;
+        typeSeance: string;
+        stats: {
+            totalInscrits: number;
+            totalAbsents: number;
+        };
+        etudiants: any[];
+        message: string;
+    } | {
+        entete: string;
+        absenceId: number;
+        examenId: number;
+        salle: string;
+        niveau: string;
+        module: string;
+        specialite: string;
+        date: string;
+        heureDebut: string;
+        typeSeance: string;
+        stats: {
+            totalInscrits: number;
+            totalAbsents: number;
+        };
+        etudiants: {
+            num: number;
+            auth_id: string;
+            nom: string;
+            prenom: string;
+            matricule: string;
+            specialite: string;
+            statut: string;
+        }[];
+        message?: undefined;
+    }>;
+    modifierAbsences(req: any, absenceId: number, dto: {
+        absences: string[];
+        presences: string[];
+    }): Promise<{
+        message: string;
+        id: number;
+        nbAbsents: number;
+    }>;
 }

@@ -6,4 +6,10 @@ export declare class FilterEmploiDto {
     niveau?: string;
     specialite?: string;
 }
+export declare class CreateAbsenceExamenDto {
+    situation: string;
+    examenId: number;
+    absences: string[];
+    presences: string[];
+}
 export {};

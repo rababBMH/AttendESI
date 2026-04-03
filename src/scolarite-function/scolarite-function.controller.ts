@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query, Put, UseInterceptors, UploadedFiles, ParseIntPipe, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete,HttpCode,     
+  HttpStatus,  UseGuards, Req, Query, Put, UseInterceptors, UploadedFiles, ParseIntPipe, BadRequestException } from '@nestjs/common';
 import { ScolariteFunctionService } from './scolarite-function.service';
 import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
-import { FilterEmploiDto,  UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
+import {   CreateAbsenceExamenDto, FilterEmploiDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/scolarite-supabase.guard';
 import { ModifierAppelDto } from '../absence/dto/create-absence.dto';
@@ -271,4 +272,159 @@ async getSpecialites(@Req() req) {
   return this.scolariteFunctionService.getSpecialitesDisponibles(authId);
 }
   
+   /**
+   * GET /scolarite/absence-examen/filtres
+   * Retourne les niveaux, modules (matières), salles et dates disponibles
+   * selon les droits du compte scolarité connecté
+   */
+  @Get('absence-examen/filtres')
+  @UseGuards(SupabaseScolariteGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Scolarité : filtres disponibles pour absence examen',
+  })
+  async getFiltres(@Req() req) {
+    return this.scolariteFunctionService.getFiltresExamen(req.user.id);
+  }
+
+  /**
+   * GET /scolarite/absence-examen/specialites?situation=1CS
+   * Retourne les spécialités disponibles pour un niveau donné
+   * (certains niveaux n'ont pas de spécialité ex: 1CP, 2CP,1CS)
+   */
+  @Get('absence-examen/specialites')
+  @UseGuards(SupabaseScolariteGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Scolarité : spécialités disponibles pour un niveau',
+  })
+  @ApiQuery({ name: 'situation', required: true, example: '1CS' })
+  async getSpecialitesBySituation(@Query('situation') situation: string) {
+    return this.scolariteFunctionService.getSpecialitesBySituation(situation);
+  }
+
+  /**
+   * GET /scolarite/absence-examen/etudiants
+   * Retourne la liste des étudiants filtrés par niveau, matière, salle, date
+   * (Les étudiants sont mélangés - pas de groupe pour les examens)
+   *
+   * @example GET /scolarite/absence-examen/etudiants?situation=1CS&matiereId=3&salle=A02&date=2026-05-10&specialite=ISIL
+   */
+  @Get('absence-examen/etudiants')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Liste des étudiants pour saisie absence examen' })
+@ApiQuery({ name: 'situation', required: true  , example: '2CS'       })
+@ApiQuery({ name: 'matiereId', required: true  , example: '5'         })
+@ApiQuery({ name: 'salle'    , required: true  , example: 'Amphi C'   })
+@ApiQuery({ name: 'date'     , required: true  , example: '2026-05-18'})
+@ApiQuery({ name: 'specialite', required: false, example: 'ISI'       })
+@ApiQuery({ name: 'search'   , required: false , example: 'Benali'    })
+async getEtudiantsExamen(
+  @Req() req,
+  @Query('situation' ) situation : string,
+  @Query('matiereId' ) matiereId : string,
+  @Query('salle'     ) salle     : string,
+  @Query('date'      ) date      : string,
+  @Query('specialite') specialite?: string,
+  @Query('search'    ) search?   : string,
+) {
+  return this.scolariteFunctionService.getEtudiantsPourExamen(
+    req.user.id,
+    situation,
+    parseInt(matiereId),
+    salle,
+    date,
+    specialite?.trim() || undefined,
+    search?.trim()     || undefined,
+  );
+}
+
+  /**
+   * POST /scolarite/absence-examen/valider
+   * Valide et enregistre les absences d'un examen
+   */
+  @Post('absence-examen/valider')
+  @UseGuards(SupabaseScolariteGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Scolarite : valider les absences d un examen' })
+  async validerAbsencesExamen(
+    @Req() req,
+    @Body() dto: CreateAbsenceExamenDto,
+  ) {
+    return this.scolariteFunctionService.validerAbsencesExamen(req.user.id, dto);
+  }
+
+// Historique du jour + recherche par salle
+@Get('absence-examen/historique')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Historique absences examen (1ère date → aujourd\'hui)' })
+@ApiQuery({ name: 'salle', required: false, example: 'Amphi C' })
+async getHistorique(
+  @Req() req,
+  @Query('salle') salle?: string,
+) {
+  return this.scolariteFunctionService.getHistoriqueAbsencesExamen(
+    req.user.id,
+    salle,
+  );
+}
+
+// Recherche par étudiant (séparée)
+@Get('absence-examen/historique/recherche-etudiant')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Rechercher absences examen par étudiant (nom/prénom/matricule)' })
+@ApiQuery({ name: 'q'   , required: true , example: 'Benali'     })
+@ApiQuery({ name: 'date', required: false, example: '2026-05-10' })
+async rechercherParEtudiant(
+  @Req() req,
+  @Query('q'   ) q    : string,
+  @Query('date') date?: string,
+) {
+  if (!q?.trim()) {
+    throw new BadRequestException('Le paramètre q (nom/prénom/matricule) est requis');
+  }
+  return this.scolariteFunctionService.rechercherAbsencesExamenParEtudiant(
+    req.user.id,
+    q.trim(),
+    date,
+  );
+}
+
+// Modifier
+@Get('absence-examen/modifier/:absenceId')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Récupérer liste étudiants d\'une absence pour modification' })
+@ApiQuery({ name: 'search', required: false, example: 'Benali' })
+async getEtudiantsModification(
+  @Req() req,
+  @Param('absenceId', ParseIntPipe) absenceId: number,
+  @Query('search') search?: string,
+) {
+  return this.scolariteFunctionService.getEtudiantsPourModification(
+    req.user.id,
+    absenceId,
+    search?.trim() || undefined,
+  );
+}
+
+// Valider la modification
+@Patch('absence-examen/modifier/:absenceId')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Modifier absences d\'un examen existant' })
+async modifierAbsences(
+  @Req() req,
+  @Param('absenceId', ParseIntPipe) absenceId: number,
+  @Body() dto: { absences: string[]; presences: string[] },
+) {
+  return this.scolariteFunctionService.modifierAbsencesExamen(
+    req.user.id,
+    absenceId,
+    dto,
+  );
+}
 }
