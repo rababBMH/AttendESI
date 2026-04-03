@@ -1291,41 +1291,76 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
 
   // ─── Filtres disponibles ──────────────────────────────────────────────────
 
-  async getFiltresExamen(authId: string) {
-    const niveaux = await this.getNiveauxVisibles(authId);
+ async getFiltresExamen(authId: string) {
+  const niveaux = await this.getNiveauxVisibles(authId);
 
-    // Examens dans les niveaux autorisés avec leurs matières et salles
-    const examens = await this.prisma.examen.findMany({
-      where: { situation: { in: niveaux } },
-      include: { matiere: true },
-      orderBy: { date: 'asc' },
-    });
+  const examens = await this.prisma.examen.findMany({
+    where  : { situation: { in: niveaux } },
+    include: { matiere: true },
+    orderBy: { date: 'asc' },
+  });
 
-    // Construire les options uniques
-    const salles = [...new Set(examens.map((e) => e.salle))];
-    const dates = [
-      ...new Set(examens.map((e) => e.date.toISOString().split('T')[0])),
+  // ✅ Salles uniques
+  const salles = [...new Set(examens.map((e) => e.salle))];
+
+  // ✅ Dates uniques
+  const dates = [
+    ...new Set(examens.map((e) => e.date.toISOString().split('T')[0])),
+  ];
+
+  // ✅ Matières par niveau
+  const matieresByNiveau: Record<string, { id: number; nom: string }[]> = {};
+  for (const niv of niveaux) {
+    const mats = examens
+      .filter((e) => e.situation === niv)
+      .map((e) => ({ id: e.matiereId, nom: e.matiere.nom_matiere }));
+    matieresByNiveau[niv] = [
+      ...new Map(mats.map((m) => [m.id, m])).values(),
     ];
+  }
 
-    // Matières par niveau
-    const matieresByNiveau: Record<string, { id: number; nom: string }[]> = {};
-    for (const niv of niveaux) {
-      const mats = examens
-        .filter((e) => e.situation === niv)
-        .map((e) => ({ id: e.matiereId, nom: e.matiere.nom_matiere }));
-      // dédupliquer par id
-      matieresByNiveau[niv] = [
-        ...new Map(mats.map((m) => [m.id, m])).values(),
-      ];
+  // ✅ Spécialités par niveau
+  // - Niveaux SANS spécialité (prépa) → []
+  // - Niveaux AVEC spécialité (CS)    → liste des spécialités distinctes des examens
+  const specialitesByNiveau: Record<string, string[]> = {};
+  for (const niv of niveaux) {
+    if (!this.niveauUtiliseSpecialite(niv)) {
+      specialitesByNiveau[niv] = []; // prépa → pas de spécialité
+      continue;
     }
 
-    return {
-      niveaux,
-      matieresByNiveau,
-      salles,
-      dates,
-    };
+    // Spécialités depuis les examens de ce niveau
+    const specsExamen = [
+      ...new Set(
+        examens
+          .filter((e) => e.situation === niv && e.specialite)
+          .map((e) => e.specialite as string),
+      ),
+    ];
+
+    // ✅ Compléter avec les spécialités des étudiants si manquantes dans examens
+    const specsEtudiants = await this.prisma.etudiant
+      .findMany({
+        where : { situation: niv, specialite: { not: null } },
+        select: { specialite: true },
+        distinct: ['specialite'],
+      })
+      .then((r) => r.map((x) => x.specialite as string));
+
+    // Union des deux sources, dédupliquée
+    specialitesByNiveau[niv] = [
+      ...new Set([...specsExamen, ...specsEtudiants]),
+    ].sort();
   }
+
+  return {
+    niveaux,
+    matieresByNiveau,
+    specialitesByNiveau,  // ✅
+    salles,
+    dates,
+  };
+}
 
   // ─── Spécialités par niveau ───────────────────────────────────────────────
 

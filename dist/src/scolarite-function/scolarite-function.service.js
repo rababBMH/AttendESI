@@ -1092,9 +1092,32 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 ...new Map(mats.map((m) => [m.id, m])).values(),
             ];
         }
+        const specialitesByNiveau = {};
+        for (const niv of niveaux) {
+            if (!this.niveauUtiliseSpecialite(niv)) {
+                specialitesByNiveau[niv] = [];
+                continue;
+            }
+            const specsExamen = [
+                ...new Set(examens
+                    .filter((e) => e.situation === niv && e.specialite)
+                    .map((e) => e.specialite)),
+            ];
+            const specsEtudiants = await this.prisma.etudiant
+                .findMany({
+                where: { situation: niv, specialite: { not: null } },
+                select: { specialite: true },
+                distinct: ['specialite'],
+            })
+                .then((r) => r.map((x) => x.specialite));
+            specialitesByNiveau[niv] = [
+                ...new Set([...specsExamen, ...specsEtudiants]),
+            ].sort();
+        }
         return {
             niveaux,
             matieresByNiveau,
+            specialitesByNiveau,
             salles,
             dates,
         };

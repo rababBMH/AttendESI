@@ -203,6 +203,7 @@ export declare class ScolariteFunctionService {
             id: number;
             nom: string;
         }[]>;
+        specialitesByNiveau: Record<string, string[]>;
         salles: string[];
         dates: string[];
     }>;

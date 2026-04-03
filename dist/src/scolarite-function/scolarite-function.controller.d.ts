@@ -185,6 +185,7 @@ export declare class ScolariteFunctionController {
             id: number;
             nom: string;
         }[]>;
+        specialitesByNiveau: Record<string, string[]>;
         salles: string[];
         dates: string[];
     }>;
