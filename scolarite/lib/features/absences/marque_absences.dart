@@ -10,7 +10,9 @@ import 'package:scolarite/features/absences/models/absence_models.dart';
 import 'package:scolarite/features/absences/widgets/buttons.dart';
 
 class MarquerAbsences extends StatefulWidget {
-  const MarquerAbsences({super.key});
+  final VoidCallback onCancel;
+
+  const MarquerAbsences({super.key, required this.onCancel});
 
   @override
   State<MarquerAbsences> createState() => _MarquerAbsencesState();
@@ -34,17 +36,15 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
         filteredStudents = List.from(students);
       } else {
         filteredStudents = students.where((student) {
-          final fullName =
-              "${student["nom"]} ${student["prenom"]}".toLowerCase();
+          final fullName = "${student["nom"]} ${student["prenom"]}"
+              .toLowerCase();
 
           final nom = (student["nom"] ?? "").toLowerCase();
           final prenom = (student["prenom"] ?? "").toLowerCase();
 
           final q = query.toLowerCase();
 
-          return nom.contains(q) ||
-              prenom.contains(q) ||
-              fullName.contains(q);
+          return nom.contains(q) || prenom.contains(q) || fullName.contains(q);
         }).toList();
       }
     });
@@ -97,7 +97,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
   }
 
   Widget _buildContent(AbsenceModels data) => Column(
-        children: [
+    children: [
       Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -231,111 +231,120 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
               Divider(color: Color(0xff98BFE5), height: 2.w),
 
               /// LIST
-               Expanded(
-            child: filteredStudents.isEmpty
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text(
-                        "Aucun étudiant trouvé",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: filteredStudents.length,
-                    itemBuilder: (context, index) {
-                      var student = filteredStudents[index];
-                      return Column(
-                        children: [
-                          Row(
-                            children: [
-                              _cell("${index + 1}", 2),
-                              _cell(student["nom"], 3),
-                              _cell(student["prenom"], 3),
-                              _cell(student["matricule"], 3),
-
-                              /// Toggle + status
-                              Expanded(
-                                flex: 4,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Transform.scale(
-                                      scale: 0.75,
-                                      child: Switch(
-                                        padding: EdgeInsets.all(6),
-                                        value: student["present"],
-                                        onChanged: (val) {
-                                          setState(() {
-                                            final matricule =
-                                                student["matricule"];
-
-                                            final realIndex = students.indexWhere(
-                                              (s) =>
-                                                  s["matricule"] == matricule,
-                                            );
-
-                                            if (realIndex != -1) {
-                                              students[realIndex]["present"] =
-                                                  val;
-                                            }
-
-                                            final filteredIndex =
-                                                filteredStudents.indexWhere(
-                                              (s) =>
-                                                  s["matricule"] == matricule,
-                                            );
-
-                                            if (filteredIndex != -1) {
-                                              filteredStudents[filteredIndex]
-                                                  ["present"] = val;
-                                            }
-                                          });
-                                        },
-                                        activeColor: Colors.white,
-                                        activeTrackColor:
-                                            const Color(0xffA5D6A7),
-                                        inactiveThumbColor:
-                                            const Color(0xffEF9A9A),
-                                        inactiveTrackColor: Colors.white,
-                                      ),
-                                    ),
-                                    WidthSpace(40),
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 6),
-                                      decoration: BoxDecoration(
-                                        color: student["present"]
-                                            ? Color(0xff90C28E)
-                                            : Color(0xffCF8686),
-                                        borderRadius:
-                                            BorderRadius.circular(6.r),
-                                      ),
-                                      child: Text(
-                                        student["present"]
-                                            ? "Present"
-                                            : "Absent",
-                                        style:
-                                            TextStyle(color: Colors.white),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+              Expanded(
+                child: filteredStudents.isEmpty
+                    ? const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: Text(
+                            "Aucun étudiant trouvé",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey,
+                            ),
                           ),
-                          Divider(color: Colors.blue.shade100),
-                        ],
-                      );
-                    },
-                  ),
-          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: filteredStudents.length,
+                        itemBuilder: (context, index) {
+                          var student = filteredStudents[index];
+                          return Column(
+                            children: [
+                              Row(
+                                children: [
+                                  _cell("${index + 1}", 2),
+                                  _cell(student["nom"], 3),
+                                  _cell(student["prenom"], 3),
+                                  _cell(student["matricule"], 3),
 
+                                  /// Toggle + status
+                                  Expanded(
+                                    flex: 4,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Transform.scale(
+                                          scale: 0.75,
+                                          child: Switch(
+                                            padding: EdgeInsets.all(6),
+                                            value: student["present"],
+                                            onChanged: (val) {
+                                              setState(() {
+                                                final matricule =
+                                                    student["matricule"];
+
+                                                final realIndex = students
+                                                    .indexWhere(
+                                                      (s) =>
+                                                          s["matricule"] ==
+                                                          matricule,
+                                                    );
+
+                                                if (realIndex != -1) {
+                                                  students[realIndex]["present"] =
+                                                      val;
+                                                }
+
+                                                final filteredIndex =
+                                                    filteredStudents.indexWhere(
+                                                      (s) =>
+                                                          s["matricule"] ==
+                                                          matricule,
+                                                    );
+
+                                                if (filteredIndex != -1) {
+                                                  filteredStudents[filteredIndex]["present"] =
+                                                      val;
+                                                }
+                                              });
+                                            },
+                                            activeColor: Colors.white,
+                                            activeTrackColor: const Color(
+                                              0xffA5D6A7,
+                                            ),
+                                            inactiveThumbColor: const Color(
+                                              0xffEF9A9A,
+                                            ),
+                                            inactiveTrackColor: Colors.white,
+                                          ),
+                                        ),
+                                        WidthSpace(40),
+                                        Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: student["present"]
+                                                ? Color(0xff90C28E)
+                                                : Color(0xffCF8686),
+                                            borderRadius: BorderRadius.circular(
+                                              6.r,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            student["present"]
+                                                ? "Present"
+                                                : "Absent",
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Divider(color: Colors.blue.shade100),
+                            ],
+                          );
+                        },
+                      ),
+              ),
 
               HeightSpace(20),
 
@@ -347,9 +356,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                     title: "Annuler",
                     backgroundColor: Color(0xffFAFCFE),
                     textColor: Color(0xff123A7A),
-                    onPressed: () {
-                      // action annuler
-                    },
+                    onPressed: widget.onCancel,
                   ),
                   WidthSpace(20),
                   bottomButton(

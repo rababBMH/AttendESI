@@ -42,7 +42,13 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
             child: showStudents
-                ? MarquerAbsences()
+                ? MarquerAbsences(
+                    onCancel: () {
+                      setState(() {
+                        showStudents = false;
+                      });
+                    },
+                  )
                 : BlocConsumer<FiltreCubit, FiltreState>(
                     listener: (context, state) {
                       if (state is FiltreError) {
