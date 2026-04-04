@@ -21,6 +21,8 @@ import 'package:scolarite/features/login/cubit/auth_cubit.dart';
 import 'package:scolarite/features/login/repo/auth_api.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/repo/logout_api.dart';
+import 'package:scolarite/features/modifier_absences/cubit/absence_modif_cubit.dart';
+import 'package:scolarite/features/modifier_absences/repo/absence_modif_repo.dart';
 import 'package:scolarite/features/planning/cubit/exam_cubit.dart';
 import 'package:scolarite/features/planning/cubit/planning_cubit.dart';
 import 'package:scolarite/features/planning/repo/planning_repo.dart';
@@ -72,5 +74,7 @@ void setupServiceLocator() {
   sl.registerFactory<AbsenceCubit>(() => AbsenceCubit(sl()));
   sl.registerFactory<AbsencesValidateCubit>(() => AbsencesValidateCubit(sl()));
   
+  sl.registerLazySingleton<AbsenceModifApi>(() => AbsenceModifApi(sl<DioHelper>()));
+  sl.registerFactory<AbsenceModifCubit>(() => AbsenceModifCubit(sl()));
 
 }

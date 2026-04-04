@@ -1,10 +1,15 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/widgets/buttons.dart';
+import 'package:scolarite/features/modifier_absences/cubit/absence_modif_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/absence_modif_state.dart';
 import 'package:scolarite/features/modifier_absences/modifier_absences_detail.dart';
 
 class ModifierAbsenceScreen extends StatefulWidget {
@@ -18,7 +23,7 @@ class _ModifierAbsenceScreenState extends State<ModifierAbsenceScreen> {
   @override
 void initState() {
   super.initState();
-  filteredAbsences = absences;
+   context.read<AbsenceModifCubit>().getAbsences();
 }
 void _filterBySalle(String query) {
   setState(() {
@@ -36,78 +41,7 @@ void _filterBySalle(String query) {
 }
   final TextEditingController _searchController = TextEditingController();
   List<Map<String, dynamic>> filteredAbsences = [];
-  List<Map<String, dynamic>> absences = [
-    {
-      "salle": "A101",
-      "niveau": "2CS",
-      "module": "GL",
-      "effectif": 40,
-      "absent": 5,
-    },
-    {
-      "salle": "B203",
-      "niveau": "1CS",
-      "module": "Algo",
-      "effectif": 35,
-      "absent": 2,
-    },
-    {
-      "salle": "A101",
-      "niveau": "2CS",
-      "module": "GL",
-      "effectif": 40,
-      "absent": 5,
-    },
-    {
-      "salle": "B203",
-      "niveau": "1CS",
-      "module": "Algo",
-      "effectif": 35,
-      "absent": 2,
-    },
-    {
-      "salle": "A101",
-      "niveau": "2CS",
-      "module": "GL",
-      "effectif": 40,
-      "absent": 5,
-    },
-    {
-      "salle": "B203",
-      "niveau": "1CS",
-      "module": "Algo",
-      "effectif": 35,
-      "absent": 2,
-    },
-    {
-      "salle": "A101",
-      "niveau": "2CS",
-      "module": "GL",
-      "effectif": 40,
-      "absent": 5,
-    },
-    {
-      "salle": "B203",
-      "niveau": "1CS",
-      "module": "Algo",
-      "effectif": 35,
-      "absent": 2,
-    },
-    {
-      "salle": "A101",
-      "niveau": "2CS",
-      "module": "GL",
-      "effectif": 40,
-      "absent": 5,
-    },
-    {
-      "salle": "B203",
-      "niveau": "1CS",
-      "module": "Algo",
-      "effectif": 35,
-      "absent": 2,
-    },
-  ];
+  List<Map<String, dynamic>> absences = [];
   String getFormattedDate() {
     final now = DateTime.now();
     return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
@@ -124,9 +58,52 @@ void _filterBySalle(String query) {
           Positioned.fill(child: Image.asset(Images.group, fit: BoxFit.fill)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
-            child: selectedView == "list"
-                ? _buildListView()
-                : ModifierAbsencesDetail(),
+           child: selectedView == "list"
+    ? BlocBuilder<AbsenceModifCubit, AbsenceModifState>(
+        builder: (context, state) {
+
+          /// 🔄 LOADING
+          if (state is AbsenceModifLoadingState) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xff6095E8),
+              ),
+            );
+          }
+
+          /// ❌ ERROR
+          if (state is AbsenceModifErrorState) {
+            ShowSnackBar.showAnimatedSnackDialog(
+              context: context,
+              message: state.error,
+              type: AnimatedSnackBarType.error,
+            );
+            return const SizedBox();
+          }
+
+          /// ✅ SUCCESS
+          if (state is AbsenceModifSuccessState) {
+
+            final data = state.data;
+            absences = data.absences!
+                .map((e) => {
+                      "salle": e.salle,
+                      "niveau": e.niveau,
+                      "module": e.module,
+                      "effectif": e.effectif,
+                      "absent": e.nbAbsents,
+                    })
+                .toList();
+
+            filteredAbsences = absences;
+
+            return _buildListView();
+          }
+
+          return const SizedBox();
+        },
+      )
+    : ModifierAbsencesDetail(),
           ),
         ],
       ),

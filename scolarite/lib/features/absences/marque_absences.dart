@@ -37,6 +37,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
   @override
   void initState() {
     super.initState();
+    context.read<AbsencesValidateCubit>().validerAbsences;
   }
 
   void _filterStudents(String query) {
