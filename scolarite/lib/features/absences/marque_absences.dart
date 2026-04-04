@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,36 +30,38 @@ class MarquerAbsences extends StatefulWidget {
 }
 
 class _MarquerAbsencesState extends State<MarquerAbsences> {
+  Timer? _debounce;
+
   List<Map<String, dynamic>> students = [];
   List<Map<String, dynamic>> filteredStudents = [];
+
   final TextEditingController _searchController = TextEditingController();
 
-  bool _isInitialized = false;
+  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
-    context.read<AbsencesValidateCubit>().validerAbsences;
+
+    _searchController.clear();
+    _initialized = false;
+
+    context.read<AbsenceCubit>().getEtudiantsAbsence(
+      situation: widget.situation,
+      matiereId: "1",
+      salle: "TP07",
+      date: "2026-03-30",
+      specialite: "ISI",
+    );
+
+    context.read<AbsencesValidateCubit>();
   }
 
-  void _filterStudents(String query) {
-    setState(() {
-      if (query.isEmpty) {
-        filteredStudents = List.from(students);
-      } else {
-        filteredStudents = students.where((student) {
-          final fullName = "${student["nom"]} ${student["prenom"]}"
-              .toLowerCase();
-
-          final nom = (student["nom"] ?? "").toLowerCase();
-          final prenom = (student["prenom"] ?? "").toLowerCase();
-
-          final q = query.toLowerCase();
-
-          return nom.contains(q) || prenom.contains(q) || fullName.contains(q);
-        }).toList();
-      }
-    });
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -83,39 +87,35 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
       builder: (context, validateState) {
         return BlocBuilder<AbsenceCubit, AbsenceState>(
           builder: (context, state) {
-            /// LOADING
             if (state is AbsenceLoading) {
               return const Center(
                 child: CircularProgressIndicator(color: Color(0xff6095E8)),
               );
             }
 
-            /// ERROR
             if (state is AbsenceError) {
               return Center(child: Text(state.error));
             }
 
-            /// SUCCESS
             if (state is AbsenceSuccess) {
               final data = state.data;
 
-              /// convertir API → UI
-              students =
-                  data.etudiants?.map((e) {
-                    return {
-                      "nom": e.nom ?? "",
-                      "prenom": e.prenom ?? "",
-                      "matricule": e.matricule ?? "",
-                      "authId": e.authId,
-                      "present": e.statut == "PRESENT",
-                    };
-                  }).toList() ??
-                  [];
+              // ✅ INIT UNE SEULE FOIS
+              if (!_initialized) {
+                students =
+                    data.etudiants?.map((e) {
+                      return {
+                        "nom": e.nom ?? "",
+                        "prenom": e.prenom ?? "",
+                        "matricule": e.matricule ?? "",
+                        "authId": e.authId,
+                        "present": e.statut == "PRESENT",
+                      };
+                    }).toList() ??
+                    [];
 
-              /// init une seule fois
-              if (!_isInitialized) {
                 filteredStudents = List.from(students);
-                _isInitialized = true;
+                _initialized = true;
               }
 
               return _buildContent(data, validateState);
@@ -137,7 +137,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
     return Column(
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Column(
@@ -164,7 +163,9 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
             ),
           ],
         ),
+
         HeightSpace(30),
+
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 50.w, vertical: 5.h),
           child: Container(
@@ -180,7 +181,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    //search
+                    /// SEARCH (LOCAL FILTER ONLY)
                     Container(
                       height: 50.h,
                       width: 300.w,
@@ -197,14 +198,38 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                         borderRadius: BorderRadius.circular(54.r),
                       ),
                       child: TextField(
-                        onChanged: _filterStudents,
                         controller: _searchController,
                         textInputAction: TextInputAction.search,
-                        onSubmitted: (value) {},
                         style: AppStyles.grey13Bold.copyWith(
                           fontSize: 12.sp,
                           color: const Color(0xff454545),
                         ),
+
+                        onChanged: (value) {
+                          if (_debounce?.isActive ?? false) {
+                            _debounce!.cancel();
+                          }
+
+                          _debounce = Timer(
+                            const Duration(milliseconds: 300),
+                            () {
+                              setState(() {
+                                filteredStudents = students.where((s) {
+                                  final fullName = "${s["nom"]} ${s["prenom"]}"
+                                      .toLowerCase();
+                                  final matricule = s["matricule"]
+                                      .toLowerCase();
+
+                                  return fullName.contains(
+                                        value.toLowerCase(),
+                                      ) ||
+                                      matricule.contains(value.toLowerCase());
+                                }).toList();
+                              });
+                            },
+                          );
+                        },
+
                         decoration: const InputDecoration(
                           prefixIcon: Icon(Icons.search_sharp),
                           hintText: "Rechercher par étudiant",
@@ -212,7 +237,8 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                         ),
                       ),
                     ),
-                    //buttons
+
+                    /// BUTTONS
                     Row(
                       children: [
                         topButton(
@@ -223,10 +249,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                               for (var s in students) {
                                 s["present"] = true;
                               }
-
-                              for (var s in filteredStudents) {
-                                s["present"] = true;
-                              }
+                              filteredStudents = List.from(students);
                             });
                           },
                         ),
@@ -239,10 +262,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                               for (var s in students) {
                                 s["present"] = false;
                               }
-
-                              for (var s in filteredStudents) {
-                                s["present"] = false;
-                              }
+                              filteredStudents = List.from(students);
                             });
                           },
                         ),
@@ -265,29 +285,17 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                 ),
 
                 HeightSpace(12),
-
                 Divider(color: Color(0xff98BFE5), height: 2.w),
 
                 /// LIST
                 Expanded(
                   child: filteredStudents.isEmpty
-                      ? const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(20),
-                            child: Text(
-                              "Aucun étudiant trouvé",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ),
-                        )
+                      ? const Center(child: Text("Aucun étudiant trouvé"))
                       : ListView.builder(
                           itemCount: filteredStudents.length,
                           itemBuilder: (context, index) {
-                            var student = filteredStudents[index];
+                            final student = filteredStudents[index];
+
                             return Column(
                               children: [
                                 Row(
@@ -297,7 +305,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                     _cell(student["prenom"], 3),
                                     _cell(student["matricule"], 3),
 
-                                    /// Toggle + status
                                     Expanded(
                                       flex: 4,
                                       child: Row(
@@ -307,7 +314,14 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                           Transform.scale(
                                             scale: 0.75,
                                             child: Switch(
-                                              padding: EdgeInsets.all(6),
+                                              activeColor: Colors.white,
+                                              activeTrackColor: const Color(
+                                                0xffA5D6A7,
+                                              ),
+                                              inactiveThumbColor: const Color(
+                                                0xffEF9A9A,
+                                              ),
+                                              inactiveTrackColor: Colors.white,
                                               value: student["present"],
                                               onChanged: (val) {
                                                 setState(() {
@@ -340,14 +354,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                                   }
                                                 });
                                               },
-                                              activeColor: Colors.white,
-                                              activeTrackColor: const Color(
-                                                0xffA5D6A7,
-                                              ),
-                                              inactiveThumbColor: const Color(
-                                                0xffEF9A9A,
-                                              ),
-                                              inactiveTrackColor: Colors.white,
                                             ),
                                           ),
                                           WidthSpace(40),
@@ -367,7 +373,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                               student["present"]
                                                   ? "Present"
                                                   : "Absent",
-                                              style: TextStyle(
+                                              style: const TextStyle(
                                                 color: Colors.white,
                                               ),
                                             ),
@@ -388,7 +394,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
 
                 /// BUTTONS BOTTOM
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     bottomButton(
                       title: "Annuler",
@@ -397,13 +402,12 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                       onPressed: widget.onCancel,
                     ),
                     WidthSpace(20),
-
                     bottomButton(
                       title: isLoading ? "Validation..." : "Valider",
                       backgroundColor: Color(0xff1E3A8A),
                       textColor: Color(0xffFAFCFE),
                       onPressed: isLoading
-                          ? () {} // ✅ fonction vide au lieu de null
+                          ? () {}
                           : () {
                               final state =
                                   context.read<AbsenceCubit>().state
