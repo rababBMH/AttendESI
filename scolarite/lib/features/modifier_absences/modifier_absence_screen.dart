@@ -20,25 +20,27 @@ class ModifierAbsenceScreen extends StatefulWidget {
 }
 
 class _ModifierAbsenceScreenState extends State<ModifierAbsenceScreen> {
+  bool isFirstLoad = true;
   @override
-void initState() {
-  super.initState();
-   context.read<AbsenceModifCubit>().getAbsences();
-}
-void _filterBySalle(String query) {
-  setState(() {
-    if (query.isEmpty) {
-      filteredAbsences = absences;
-    } else {
-      filteredAbsences = absences.where((item) {
-        return item["salle"]
-            .toString()
-            .toLowerCase()
-            .contains(query.toLowerCase());
-      }).toList();
-    }
-  });
-}
+  void initState() {
+    super.initState();
+    context.read<AbsenceModifCubit>().getAbsences();
+  }
+
+  void _filterBySalle(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        filteredAbsences = absences;
+      } else {
+        filteredAbsences = absences.where((item) {
+          return item["salle"].toString().toLowerCase().contains(
+            query.toLowerCase(),
+          );
+        }).toList();
+      }
+    });
+  }
+
   final TextEditingController _searchController = TextEditingController();
   List<Map<String, dynamic>> filteredAbsences = [];
   List<Map<String, dynamic>> absences = [];
@@ -58,52 +60,60 @@ void _filterBySalle(String query) {
           Positioned.fill(child: Image.asset(Images.group, fit: BoxFit.fill)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
-           child: selectedView == "list"
-    ? BlocBuilder<AbsenceModifCubit, AbsenceModifState>(
-        builder: (context, state) {
+            child: selectedView == "list"
+                ? BlocBuilder<AbsenceModifCubit, AbsenceModifState>(
+                    builder: (context, state) {
+                      /// 🔄 LOADING
+                      if (state is AbsenceModifLoadingState) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xff6095E8),
+                          ),
+                        );
+                      }
 
-          /// 🔄 LOADING
-          if (state is AbsenceModifLoadingState) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xff6095E8),
-              ),
-            );
-          }
+                      /// ❌ ERROR
+                      if (state is AbsenceModifErrorState) {
+                        ShowSnackBar.showAnimatedSnackDialog(
+                          context: context,
+                          message: state.error,
+                          type: AnimatedSnackBarType.error,
+                        );
+                        return const SizedBox();
+                      }
 
-          /// ❌ ERROR
-          if (state is AbsenceModifErrorState) {
-            ShowSnackBar.showAnimatedSnackDialog(
-              context: context,
-              message: state.error,
-              type: AnimatedSnackBarType.error,
-            );
-            return const SizedBox();
-          }
+                      /// ✅ SUCCESS
+                      if (state is AbsenceModifSuccessState) {
+                        final data = state.data;
+                        absences = (data.absences ?? [])
+                            .map(
+                              (e) => {
+                                "salle": e.salle,
+                                "niveau": e.niveau,
+                                "module": e.module,
+                                "effectif": e.effectif,
+                                "absent": e.nbAbsents,
+                              },
+                            )
+                            .toList();
 
-          /// ✅ SUCCESS
-          if (state is AbsenceModifSuccessState) {
+                        if (isFirstLoad) {
+                          filteredAbsences = absences;
+                          isFirstLoad = false;
+                        }
+                        return _buildListView();
+                      }
 
-            final data = state.data;
-            absences = data.absences!
-                .map((e) => {
-                      "salle": e.salle,
-                      "niveau": e.niveau,
-                      "module": e.module,
-                      "effectif": e.effectif,
-                      "absent": e.nbAbsents,
-                    })
-                .toList();
-
-            filteredAbsences = absences;
-
-            return _buildListView();
-          }
-
-          return const SizedBox();
-        },
-      )
-    : ModifierAbsencesDetail(),
+                      return const SizedBox();
+                    },
+                  )
+                : ModifierAbsencesDetail(
+                    onCancel: () {
+                      setState(() {
+                        selectedView = "list";
+                      });
+                    },
+                  ),
           ),
         ],
       ),
@@ -168,7 +178,7 @@ void _filterBySalle(String query) {
                         borderRadius: BorderRadius.circular(54.r),
                       ),
                       child: TextField(
-                        onChanged:_filterBySalle ,
+                        onChanged: _filterBySalle,
                         controller: _searchController,
                         decoration: const InputDecoration(
                           prefixIcon: Icon(Icons.search_sharp),
@@ -187,10 +197,10 @@ void _filterBySalle(String query) {
                   children: [
                     _headerCell("Salle/Amphi", 2),
                     _headerCell("Niveau", 2),
-                    _headerCell("Module", 2),
+                    _headerCell("Module", 3),
                     _headerCell("Effectif", 2),
                     _headerCell("Absent", 2),
-                    _headerCell("Action", 3),
+                    _headerCell("Action", 2),
                   ],
                 ),
 
@@ -201,9 +211,9 @@ void _filterBySalle(String query) {
                 // LIST
                 Expanded(
                   child: ListView.builder(
-                  itemCount: filteredAbsences.length,
+                    itemCount: filteredAbsences.length,
                     itemBuilder: (context, index) {
-                     var item = filteredAbsences[index];
+                      var item = filteredAbsences[index];
 
                       return Column(
                         children: [
@@ -212,7 +222,7 @@ void _filterBySalle(String query) {
                             children: [
                               _cell(item["salle"], 2),
                               _cell(item["niveau"], 2),
-                              _cell(item["module"], 2),
+                              _cell(item["module"], 3),
                               _cell(
                                 "${item["effectif"]}",
                                 2,
@@ -225,7 +235,7 @@ void _filterBySalle(String query) {
                               ),
 
                               Expanded(
-                                flex: 3,
+                                flex: 2,
                                 child: Center(
                                   child: bottomButton(
                                     title: 'Modifier',

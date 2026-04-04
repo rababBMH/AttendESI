@@ -5,33 +5,36 @@ import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/widgets/buttons.dart';
 
 class ModifierAbsencesDetail extends StatefulWidget {
-  const ModifierAbsencesDetail({super.key});
+   final VoidCallback onCancel;
+  const ModifierAbsencesDetail({super.key, required this.onCancel});
 
   @override
   State<ModifierAbsencesDetail> createState() => _ModifierAbsencesDetailState();
 }
 
 class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
-    @override
-void initState() {
-  super.initState();
-  filteredStudents = students;
-}
-void _filterStudents(String query) {
-  setState(() {
-    if (query.isEmpty) {
-      filteredStudents = students;
-    } else {
-      filteredStudents = students.where((student) {
-        final fullName =
-            "${student["nom"]} ${student["prenom"]}".toLowerCase();
+  @override
+  void initState() {
+    super.initState();
+    filteredStudents = students;
+  }
 
-        return fullName.contains(query.toLowerCase());
-      }).toList();
-    }
-  });
-}
-List<Map<String, dynamic>> filteredStudents = [];
+  void _filterStudents(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        filteredStudents = students;
+      } else {
+        filteredStudents = students.where((student) {
+          final fullName = "${student["nom"]} ${student["prenom"]}"
+              .toLowerCase();
+
+          return fullName.contains(query.toLowerCase());
+        }).toList();
+      }
+    });
+  }
+
+  List<Map<String, dynamic>> filteredStudents = [];
   final TextEditingController _searchController = TextEditingController();
   List<Map<String, dynamic>> students = [
     {"nom": "El Mansouri", "prenom": "Amine", "present": true},
@@ -169,9 +172,9 @@ List<Map<String, dynamic>> filteredStudents = [];
                 /// LIST
                 Expanded(
                   child: ListView.builder(
-                   itemCount: filteredStudents.length,
+                    itemCount: filteredStudents.length,
                     itemBuilder: (context, index) {
-                    var student = filteredStudents[index];
+                      var student = filteredStudents[index];
                       return Column(
                         children: [
                           Row(
@@ -250,13 +253,13 @@ List<Map<String, dynamic>> filteredStudents = [];
                       title: "Annuler",
                       backgroundColor: Color(0xffFAFCFE),
                       textColor: Color(0xff123A7A),
-                      onPressed: () {
-                        // action annuler
-                      },
+                      onPressed:
+                        widget.onCancel
+                     
                     ),
                     WidthSpace(20),
                     bottomButton(
-                      title: "Valider",
+                      title: "Modifier",
                       backgroundColor: Color(0xff1E3A8A),
                       textColor: Color(0xffFAFCFE),
                       onPressed: () {

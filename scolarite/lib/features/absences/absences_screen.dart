@@ -131,7 +131,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
   }
 
   Widget _buildFiltersPageWithData(
-    FiltreModel filtres, // 👈 AJOUT
+    FiltreModel filtres, 
     List<String> niveauxList,
     List<String> modulesList,
     List<String> sallesList,
