@@ -156,3 +156,40 @@ class Stats {
 }
 
 }
+
+class ValiderAbsenceModel {
+  final String situation;
+  final int examenId;
+  final List<String> absences;
+  final List<String> presences;
+
+  ValiderAbsenceModel({
+    required this.situation,
+    required this.examenId,
+    required this.absences,
+    required this.presences,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      "situation": situation,
+      "examenId": examenId,
+      "absences": absences,
+      "presences": presences,
+    };
+  }
+}
+
+class ValiderAbsenceResponse {
+  final String? message;
+  final int? id;
+
+  ValiderAbsenceResponse({this.message, this.id});
+
+  factory ValiderAbsenceResponse.fromJson(Map<String, dynamic> json) {
+    return ValiderAbsenceResponse(
+      message: json['message'],
+      id: json['id'],
+    );
+  }
+}

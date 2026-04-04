@@ -81,4 +81,33 @@ class AbsenceApi {
       return Left("Erreur inattendue : ${e.toString()}");
     }
   }
+
+  Future<Either<String, ValiderAbsenceResponse>> validerAbsences({
+    required ValiderAbsenceModel body,
+  }) async {
+    try {
+      final response = await dioHelper.postrequestwhithtoken(
+        endpoints: EndPoints.absenceValider,
+        data: body.toJson(),
+        isTemporary: false,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final result = ValiderAbsenceResponse.fromJson(response.data);
+        return Right(result);
+      }
+
+      return Left("Erreur lors de la validation des absences.");
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        return Left("Session expirée. Veuillez vous reconnecter.");
+      }
+      if (e.response?.statusCode == 500) {
+        return Left("Erreur serveur. Réessayez plus tard.");
+      }
+      return Left("Erreur réseau. Vérifiez votre connexion.");
+    } catch (e) {
+      return Left("Erreur inattendue : ${e.toString()}");
+    }
+  }
 }

@@ -4,6 +4,7 @@ import 'package:scolarite/core/navigation/router_generator.dart';
 import 'package:scolarite/core/networking/dio_helper.dart';
 import 'package:scolarite/core/utils/secure_storage.dart';
 import 'package:scolarite/features/absences/cubit/absences_cubit.dart';
+import 'package:scolarite/features/absences/cubit/absences_validate_cubit.dart';
 import 'package:scolarite/features/absences/cubit/filtre_cubit.dart';
 import 'package:scolarite/features/absences/repo/absences_repo.dart';
 import 'package:scolarite/features/contact_admin/repo/contact_admin_repo.dart';
@@ -69,6 +70,7 @@ void setupServiceLocator() {
   sl.registerLazySingleton<AbsenceApi>(() => AbsenceApi(sl<DioHelper>()));
   sl.registerFactory<FiltreCubit>(() => FiltreCubit(sl()));
   sl.registerFactory<AbsenceCubit>(() => AbsenceCubit(sl()));
-
+  sl.registerFactory<AbsencesValidateCubit>(() => AbsencesValidateCubit(sl()));
+  
 
 }

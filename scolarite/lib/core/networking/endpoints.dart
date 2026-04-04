@@ -32,4 +32,5 @@ class EndPoints {
 
   static const absenceFiltres = "/scolarite/absence-examen/filtres";
   static const absenceEtudiants = "/scolarite/absence-examen/etudiants";
+  static const absenceValider = "/scolarite/absence-examen/valider";
 }

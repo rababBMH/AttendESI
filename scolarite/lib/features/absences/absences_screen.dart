@@ -4,13 +4,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/service_locator.dart';
 import 'package:scolarite/core/widgets/bottons.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/cubit/absences_cubit.dart';
+import 'package:scolarite/features/absences/cubit/absences_validate_cubit.dart';
 import 'package:scolarite/features/absences/cubit/filtre_cubit.dart';
 import 'package:scolarite/features/absences/cubit/filtre_state.dart';
 import 'package:scolarite/features/absences/marque_absences.dart';
 import 'package:scolarite/features/absences/models/absence_models.dart';
+import 'package:scolarite/features/absences/repo/absences_repo.dart';
 import 'package:scolarite/features/absences/widgets/custom_dropdown.dart';
 
 class AbsencesScreen extends StatefulWidget {
@@ -42,12 +45,18 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
             child: showStudents
-                ? MarquerAbsences(
-                    onCancel: () {
-                      setState(() {
-                        showStudents = false;
-                      });
-                    },
+                ? BlocProvider(
+                    /////////////////////////////////////////////////
+                    create: (context) =>
+                        AbsencesValidateCubit(sl<AbsenceApi>()),
+                    child: MarquerAbsences(
+                      onCancel: () {
+                        setState(() {
+                          showStudents = false;
+                        });
+                      },
+                      situation: niveau!,
+                    ),
                   )
                 : BlocConsumer<FiltreCubit, FiltreState>(
                     listener: (context, state) {
