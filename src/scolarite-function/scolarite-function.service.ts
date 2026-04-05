@@ -1055,59 +1055,82 @@ async getAllPlanning(authId: string) {
   const niveauxAutorises = agent.niveaux_autorises;
   const result: Record<string, any> = {};
 
+  // ✅ Charger tous les profs une seule fois pour éviter N+1
+  const tousLesProfesseurs = await this.prisma.professeur.findMany({
+    select: {
+      auth_id: true,
+      nom    : true,
+      prenom : true,
+    },
+  });
+
+  // Map auth_id → { nom, prenom } pour lookup rapide
+  const profMap = new Map(
+    tousLesProfesseurs
+      .filter((p) => p.auth_id)
+      .map((p) => [p.auth_id as string, { nom: p.nom, prenom: p.prenom }]),
+  );
+
+  // Helper : convertir liste d'auth_ids en liste de noms
+  const resolveProfs = (authIds: string[]) =>
+    authIds
+      .map((id) => {
+        const prof = profMap.get(id);
+        return prof ? { nom: prof.nom, prenom: prof.prenom } : { nom: id, prenom: '' };
+      });
+
   for (const niveau of niveauxAutorises) {
     const emplois = await this.prisma.emploi_du_temps.findMany({
-  where: { situation: niveau },
-  select: {
-    jour: true,
-    heureDebut: true,
-    heureFin: true,
-    typeSeance: true,
-    salle: true,
-    situation: true,
-    specialite: true,
-    groupe: true,
-    matiere: {
-      select: { nom_matiere: true, coefficient: true },
-    },
-    professeur: {
-      select: {
-        nom: true,
-        prenom: true,
+      where  : { situation: niveau },
+      select : {
+        jour      : true,
+        heureDebut: true,
+        heureFin  : true,
+        typeSeance: true,
+        salle     : true,
+        situation : true,
+        specialite: true,
+        groupe    : true,
+        matiere   : { select: { nom_matiere: true, coefficient: true } },
+        professeur: { select: { nom: true, prenom: true } },
       },
-    },
-  },
-  orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
-});
+      orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
+    });
 
     const examens = await this.prisma.examen.findMany({
-  where: { situation: niveau },  
-  select: {
-    date:          true,
-    heureDebut:    true,
-    heureFin:      true,
-    salle:         true,
-    type:          true,
-    situation:     true,
-    specialite:    true,
-    responsables:  true,
-    surveillances: true,
-    matiere: {
-      select: { id: true, nom_matiere: true, coefficient: true },
-    },
-  },
-  orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
-});
+      where  : { situation: niveau },
+      select : {
+        date         : true,
+        heureDebut   : true,
+        heureFin     : true,
+        salle        : true,
+        type         : true,
+        situation    : true,
+        specialite   : true,
+        responsables : true,
+        surveillances: true,
+        matiere      : { select: { id: true, nom_matiere: true, coefficient: true } },
+      },
+      orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+    });
+
+    // ✅ Résoudre responsables et surveillances en noms
+    const examensResolus = examens.map((examen) => ({
+      ...examen,
+      responsables : resolveProfs(examen.responsables),   // ✅ auth_ids → noms
+      surveillances: resolveProfs(examen.surveillances),  // ✅ auth_ids → noms
+    }));
+
     result[niveau] = {
       emploi_du_temps: this.groupEmploiBySpecAndDay(emplois),
-      examens:         this.groupExamenBySpec(examens),
+      examens        : this.groupExamenBySpec(examensResolus),
     };
   }
 
   return {
     agent: {
-      nom:               agent.nom,
-      prenom:            agent.prenom,
+      nom              : agent.nom,
+      prenom           : agent.prenom,
       niveaux_autorises: niveauxAutorises,
       cycle_responsable: agent.cycle_responsable,
     },
@@ -1121,34 +1144,53 @@ async getExamens(authId: string) {
   const niveauxAutorises = agent.niveaux_autorises;
   const result: Record<string, any> = {};
 
+  // ✅ Charger tous les profs une seule fois
+  const tousLesProfesseurs = await this.prisma.professeur.findMany({
+    select: { auth_id: true, nom: true, prenom: true },
+  });
+
+  const profMap = new Map(
+    tousLesProfesseurs
+      .filter((p) => p.auth_id)
+      .map((p) => [p.auth_id as string, { nom: p.nom, prenom: p.prenom }]),
+  );
+
+  const resolveProfs = (authIds: string[]) =>
+    authIds.map((id) => profMap.get(id) ?? { nom: id, prenom: '' });
+
   for (const niveau of niveauxAutorises) {
     const examens = await this.prisma.examen.findMany({
-      where: { situation: niveau },
-      select: {
-        id:            true,
-        date:          true,
-        heureDebut:    true,
-        heureFin:      true,
-        salle:         true,
-        type:          true,
-        situation:     true,
-        specialite:    true,
-        responsables:  true,
+      where  : { situation: niveau },
+      select : {
+        id           : true,
+        date         : true,
+        heureDebut   : true,
+        heureFin     : true,
+        salle        : true,
+        type         : true,
+        situation    : true,
+        specialite   : true,
+        responsables : true,
         surveillances: true,
-        matiere: {
-          select: { id: true, nom_matiere: true, coefficient: true },
-        },
+        matiere      : { select: { id: true, nom_matiere: true, coefficient: true } },
       },
       orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
     });
 
-    result[niveau] = this.groupExamenBySpec(examens);
+    // ✅ Résoudre auth_ids → noms
+    const examensResolus = examens.map((examen) => ({
+      ...examen,
+      responsables : resolveProfs(examen.responsables),
+      surveillances: resolveProfs(examen.surveillances),
+    }));
+
+    result[niveau] = this.groupExamenBySpec(examensResolus);
   }
 
   return {
     agent: {
-      nom:               agent.nom,
-      prenom:            agent.prenom,
+      nom              : agent.nom,
+      prenom           : agent.prenom,
       niveaux_autorises: niveauxAutorises,
       cycle_responsable: agent.cycle_responsable,
     },
@@ -1498,7 +1540,7 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
           gte: new Date(`${dateStr}T00:00:00.000Z`),
           lte: new Date(`${dateStr}T23:59:59.999Z`),
         },
-        typeSeance: 'EXAMEN',
+        typeSeance: 'EMD',
         heureDebut: heureDebutStr,
         groupe    : 0,
       },
@@ -1594,7 +1636,7 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
         gte: new Date(`${dateStr}T00:00:00.000Z`),
         lte: new Date(`${dateStr}T23:59:59.999Z`),
       },
-      typeSeance: 'EXAMEN',
+      typeSeance: 'EMD',
       heureDebut: heureDebutStr,
       groupe    : 0,
     },
@@ -1740,6 +1782,7 @@ async getHistoriqueAbsencesExamen(
     where: {
       situation: { in: niveaux },
       groupe   : 0,   // convention = examen (étudiants mélangés)
+      typeSeance: 'EMD', 
     },
     include: {
       matiere: { select: { nom_matiere: true } },

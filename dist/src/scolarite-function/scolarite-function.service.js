@@ -879,6 +879,21 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         const agent = await this.getScolariteAgent(authId);
         const niveauxAutorises = agent.niveaux_autorises;
         const result = {};
+        const tousLesProfesseurs = await this.prisma.professeur.findMany({
+            select: {
+                auth_id: true,
+                nom: true,
+                prenom: true,
+            },
+        });
+        const profMap = new Map(tousLesProfesseurs
+            .filter((p) => p.auth_id)
+            .map((p) => [p.auth_id, { nom: p.nom, prenom: p.prenom }]));
+        const resolveProfs = (authIds) => authIds
+            .map((id) => {
+            const prof = profMap.get(id);
+            return prof ? { nom: prof.nom, prenom: prof.prenom } : { nom: id, prenom: '' };
+        });
         for (const niveau of niveauxAutorises) {
             const emplois = await this.prisma.emploi_du_temps.findMany({
                 where: { situation: niveau },
@@ -891,15 +906,8 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                     situation: true,
                     specialite: true,
                     groupe: true,
-                    matiere: {
-                        select: { nom_matiere: true, coefficient: true },
-                    },
-                    professeur: {
-                        select: {
-                            nom: true,
-                            prenom: true,
-                        },
-                    },
+                    matiere: { select: { nom_matiere: true, coefficient: true } },
+                    professeur: { select: { nom: true, prenom: true } },
                 },
                 orderBy: [{ jour: 'asc' }, { heureDebut: 'asc' }],
             });
@@ -915,15 +923,18 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                     specialite: true,
                     responsables: true,
                     surveillances: true,
-                    matiere: {
-                        select: { id: true, nom_matiere: true, coefficient: true },
-                    },
+                    matiere: { select: { id: true, nom_matiere: true, coefficient: true } },
                 },
                 orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
             });
+            const examensResolus = examens.map((examen) => ({
+                ...examen,
+                responsables: resolveProfs(examen.responsables),
+                surveillances: resolveProfs(examen.surveillances),
+            }));
             result[niveau] = {
                 emploi_du_temps: this.groupEmploiBySpecAndDay(emplois),
-                examens: this.groupExamenBySpec(examens),
+                examens: this.groupExamenBySpec(examensResolus),
             };
         }
         return {
@@ -940,6 +951,13 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         const agent = await this.getScolariteAgent(authId);
         const niveauxAutorises = agent.niveaux_autorises;
         const result = {};
+        const tousLesProfesseurs = await this.prisma.professeur.findMany({
+            select: { auth_id: true, nom: true, prenom: true },
+        });
+        const profMap = new Map(tousLesProfesseurs
+            .filter((p) => p.auth_id)
+            .map((p) => [p.auth_id, { nom: p.nom, prenom: p.prenom }]));
+        const resolveProfs = (authIds) => authIds.map((id) => profMap.get(id) ?? { nom: id, prenom: '' });
         for (const niveau of niveauxAutorises) {
             const examens = await this.prisma.examen.findMany({
                 where: { situation: niveau },
@@ -954,13 +972,16 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                     specialite: true,
                     responsables: true,
                     surveillances: true,
-                    matiere: {
-                        select: { id: true, nom_matiere: true, coefficient: true },
-                    },
+                    matiere: { select: { id: true, nom_matiere: true, coefficient: true } },
                 },
                 orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
             });
-            result[niveau] = this.groupExamenBySpec(examens);
+            const examensResolus = examens.map((examen) => ({
+                ...examen,
+                responsables: resolveProfs(examen.responsables),
+                surveillances: resolveProfs(examen.surveillances),
+            }));
+            result[niveau] = this.groupExamenBySpec(examensResolus);
         }
         return {
             agent: {
@@ -1222,7 +1243,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                         gte: new Date(`${dateStr}T00:00:00.000Z`),
                         lte: new Date(`${dateStr}T23:59:59.999Z`),
                     },
-                    typeSeance: 'EXAMEN',
+                    typeSeance: 'EMD',
                     heureDebut: heureDebutStr,
                     groupe: 0,
                 },
@@ -1310,7 +1331,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                     gte: new Date(`${dateStr}T00:00:00.000Z`),
                     lte: new Date(`${dateStr}T23:59:59.999Z`),
                 },
-                typeSeance: 'EXAMEN',
+                typeSeance: 'EMD',
                 heureDebut: heureDebutStr,
                 groupe: 0,
             },
@@ -1421,6 +1442,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             where: {
                 situation: { in: niveaux },
                 groupe: 0,
+                typeSeance: 'EMD',
             },
             include: {
                 matiere: { select: { nom_matiere: true } },
