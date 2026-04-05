@@ -1,4 +1,4 @@
-import { CreateAbsenceExamenDto, FilterEmploiDto } from './dto/update-scolarite-function.dto';
+import { CreateAbsenceExamenDto, FilterEmploiDto, RepondreContactDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
 import { UploadedFileInfo } from '../common/interfaces/uploaded-file.interface';
@@ -345,5 +345,34 @@ export declare class ScolariteFunctionService {
         message: string;
         id: number;
         nbAbsents: number;
+    }>;
+    getHistoriqueMessagesAdmin(authId: string, search?: string): Promise<{
+        total: number;
+        nbNonLus: number;
+        messages: {
+            id: number;
+            nom: string;
+            prenom: string;
+            sujet: string;
+            apercu: string;
+            statut: string;
+            user: string;
+            createdAt: Date;
+        }[];
+    }>;
+    getDetailMessageAdmin(authId: string, contactId: number): Promise<{
+        id: number;
+        nom: string;
+        prenom: string;
+        sujet: string;
+        description: string;
+        fileUrls: string[];
+        statut: string;
+        user: string;
+        createdAt: Date;
+    }>;
+    repondreAdmin(authId: string, contactId: number, dto: RepondreContactDto): Promise<{
+        message: string;
+        reponseId: number;
     }>;
 }

@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateAbsenceExamenDto = exports.FilterEmploiDto = exports.UpdateScolariteFunctionDto = void 0;
+exports.RepondreContactDto = exports.CreateAbsenceExamenDto = exports.FilterEmploiDto = exports.UpdateScolariteFunctionDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const create_scolarite_function_dto_1 = require("./create-scolarite-function.dto");
 const class_validator_1 = require("class-validator");
@@ -61,4 +61,21 @@ __decorate([
     (0, class_validator_1.IsArray)(),
     __metadata("design:type", Array)
 ], CreateAbsenceExamenDto.prototype, "presences", void 0);
+class RepondreContactDto {
+    titre;
+    description;
+}
+exports.RepondreContactDto = RepondreContactDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'Réponse à votre message' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], RepondreContactDto.prototype, "titre", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'Bonjour, nous avons résolu le problème...' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], RepondreContactDto.prototype, "description", void 0);
 //# sourceMappingURL=update-scolarite-function.dto.js.map

@@ -1,5 +1,5 @@
 import { ScolariteFunctionService } from './scolarite-function.service';
-import { CreateAbsenceExamenDto, FilterEmploiDto } from './dto/update-scolarite-function.dto';
+import { CreateAbsenceExamenDto, FilterEmploiDto, RepondreContactDto } from './dto/update-scolarite-function.dto';
 export declare class ScolariteFunctionController {
     private readonly scolariteFunctionService;
     constructor(scolariteFunctionService: ScolariteFunctionService);
@@ -327,5 +327,34 @@ export declare class ScolariteFunctionController {
         message: string;
         id: number;
         nbAbsents: number;
+    }>;
+    getHistoriqueAdmin(req: any, search?: string): Promise<{
+        total: number;
+        nbNonLus: number;
+        messages: {
+            id: number;
+            nom: string;
+            prenom: string;
+            sujet: string;
+            apercu: string;
+            statut: string;
+            user: string;
+            createdAt: Date;
+        }[];
+    }>;
+    getDetailAdmin(req: any, contactId: number): Promise<{
+        id: number;
+        nom: string;
+        prenom: string;
+        sujet: string;
+        description: string;
+        fileUrls: string[];
+        statut: string;
+        user: string;
+        createdAt: Date;
+    }>;
+    repondreAdmin(req: any, contactId: number, dto: RepondreContactDto): Promise<{
+        message: string;
+        reponseId: number;
     }>;
 }

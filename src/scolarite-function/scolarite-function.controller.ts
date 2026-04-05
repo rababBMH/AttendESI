@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete,HttpCode,
   HttpStatus,  UseGuards, Req, Query, Put, UseInterceptors, UploadedFiles, ParseIntPipe, BadRequestException } from '@nestjs/common';
 import { ScolariteFunctionService } from './scolarite-function.service';
 import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
-import {   CreateAbsenceExamenDto, FilterEmploiDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
+import {   CreateAbsenceExamenDto, FilterEmploiDto, RepondreContactDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/scolarite-supabase.guard';
 import { ModifierAppelDto } from '../absence/dto/create-absence.dto';
@@ -424,6 +424,54 @@ async modifierAbsences(
   return this.scolariteFunctionService.modifierAbsencesExamen(
     req.user.id,
     absenceId,
+    dto,
+  );
+}
+
+// Liste messages admin
+@Get('contact-admin/historique')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Scolarité : messages reçus de l\'admin' })
+@ApiQuery({ name: 'search', required: false })
+async getHistoriqueAdmin(
+  @Req() req,
+  @Query('search') search?: string,
+) {
+  return this.scolariteFunctionService.getHistoriqueMessagesAdmin(
+    req.user.id,
+    search?.trim(),
+  );
+}
+
+// Détail message admin
+@Get('contact-admin/historique/:contactId')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Scolarité : détail d\'un message admin' })
+async getDetailAdmin(
+  @Req() req,
+  @Param('contactId', ParseIntPipe) contactId: number,
+) {
+  return this.scolariteFunctionService.getDetailMessageAdmin(
+    req.user.id,
+    contactId,
+  );
+}
+
+// Répondre à l'admin
+@Post('contact-admin/repondre/:contactId')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Scolarité : répondre à l\'admin' })
+async repondreAdmin(
+  @Req() req,
+  @Param('contactId', ParseIntPipe) contactId: number,
+  @Body() dto: RepondreContactDto,
+) {
+  return this.scolariteFunctionService.repondreAdmin(
+    req.user.id,
+    contactId,
     dto,
   );
 }

@@ -536,6 +536,10 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 authId,
                 role,
                 fileUrls,
+                statut: 'non_lu',
+                user: role === 'admin' ? 'admin' :
+                    role === 'admin_scolarite' ? 'service scolarite' :
+                        role,
             },
         });
         return {
@@ -1761,6 +1765,137 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             message: 'Absence modifiée avec succès',
             id: updated.id,
             nbAbsents: absences.length,
+        };
+    }
+    async getHistoriqueMessagesAdmin(authId, search) {
+        const scolarite = await this.prisma.serviceScolarite.findFirst({
+            where: { auth_id: authId },
+            select: { id: true, nom: true, prenom: true },
+        });
+        if (!scolarite)
+            throw new common_1.NotFoundException('Compte scolarité introuvable');
+        const contacts = await this.prisma.$queryRaw `
+    SELECT id, sujet, description, "senderName", auth_id,
+           COALESCE(role, 'admin')     AS role,
+           file_urls,
+           COALESCE(statut, 'non_lu') AS statut,
+           "user",
+           "createdAt"
+    FROM contact_admin
+    WHERE "user" = 'admin'          -- ✅ messages envoyés par admin
+    ORDER BY 
+      CASE WHEN COALESCE(statut, 'non_lu') = 'non_lu' THEN 0 ELSE 1 END,
+      "createdAt" DESC
+  `;
+        const admins = await this.prisma.admin.findMany({
+            select: { auth_id: true, nom: true, prenom: true },
+        });
+        const adminMap = new Map(admins
+            .filter((a) => a.auth_id)
+            .map((a) => [a.auth_id, { nom: a.nom, prenom: a.prenom }]));
+        let result = contacts.map((c) => {
+            const admin = adminMap.get(c.auth_id);
+            return {
+                id: c.id,
+                nom: admin?.nom ?? c.senderName.split(' ')[0] ?? '',
+                prenom: admin?.prenom ?? c.senderName.split(' ')[1] ?? '',
+                sujet: c.sujet,
+                apercu: c.description.length > 60
+                    ? c.description.substring(0, 60) + '.......'
+                    : c.description,
+                statut: c.statut,
+                user: c.user,
+                createdAt: c.createdAt,
+            };
+        });
+        if (search?.trim()) {
+            const terms = search.trim().toLowerCase().split(/\s+/);
+            result = result.filter((r) => {
+                const fullName = `${r.nom} ${r.prenom}`.toLowerCase();
+                return terms.every((t) => fullName.includes(t));
+            });
+        }
+        const nbNonLus = result.filter((r) => r.statut === 'non_lu').length;
+        return {
+            total: result.length,
+            nbNonLus,
+            messages: result,
+        };
+    }
+    async getDetailMessageAdmin(authId, contactId) {
+        const scolarite = await this.prisma.serviceScolarite.findFirst({
+            where: { auth_id: authId },
+            select: { id: true },
+        });
+        if (!scolarite)
+            throw new common_1.NotFoundException('Compte scolarité introuvable');
+        const contacts = await this.prisma.$queryRaw `
+    SELECT id, sujet, description, "senderName", auth_id,
+           COALESCE(role, 'admin')     AS role,
+           file_urls,
+           COALESCE(statut, 'non_lu') AS statut,
+           "user",
+           "createdAt"
+    FROM contact_admin
+    WHERE id     = ${contactId}
+      AND "user" = 'admin'
+    LIMIT 1
+  `;
+        if (!contacts.length)
+            throw new common_1.NotFoundException('Message introuvable');
+        const contact = contacts[0];
+        if (contact.statut === 'non_lu') {
+            await this.prisma.contact_admin.update({
+                where: { id: Number(contactId) },
+                data: { statut: 'LU' },
+            });
+        }
+        const admin = await this.prisma.admin.findFirst({
+            where: { auth_id: contact.auth_id },
+            select: { nom: true, prenom: true },
+        });
+        return {
+            id: contact.id,
+            nom: admin?.nom ?? contact.senderName,
+            prenom: admin?.prenom ?? '',
+            sujet: contact.sujet,
+            description: contact.description,
+            fileUrls: contact.file_urls,
+            statut: 'LU',
+            user: contact.user,
+            createdAt: contact.createdAt,
+        };
+    }
+    async repondreAdmin(authId, contactId, dto) {
+        const scolarite = await this.prisma.serviceScolarite.findFirst({
+            where: { auth_id: authId },
+            select: { nom: true, prenom: true, auth_id: true },
+        });
+        if (!scolarite)
+            throw new common_1.NotFoundException('Compte scolarité introuvable');
+        const contacts = await this.prisma.$queryRaw `
+    SELECT id FROM contact_admin 
+    WHERE id = ${contactId} 
+      AND "user" = 'admin'
+    LIMIT 1
+  `;
+        if (!contacts.length)
+            throw new common_1.NotFoundException('Message introuvable');
+        const reponse = await this.prisma.contact_admin.create({
+            data: {
+                sujet: `RE: ${dto.titre}`,
+                description: dto.description,
+                senderName: `${scolarite.nom} ${scolarite.prenom}`,
+                authId: scolarite.auth_id ?? authId,
+                role: 'admin_scolarite',
+                fileUrls: [],
+                statut: 'non_lu',
+                user: 'service scolarite',
+            },
+        });
+        return {
+            message: 'Réponse envoyée avec succès',
+            reponseId: reponse.id,
         };
     }
 };

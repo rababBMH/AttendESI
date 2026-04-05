@@ -12,4 +12,8 @@ export declare class CreateAbsenceExamenDto {
     absences: string[];
     presences: string[];
 }
+export declare class RepondreContactDto {
+    titre: string;
+    description: string;
+}
 export {};

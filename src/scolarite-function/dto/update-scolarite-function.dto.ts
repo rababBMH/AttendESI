@@ -32,3 +32,15 @@ export class CreateAbsenceExamenDto {
   @IsArray()
   presences: string[]; // auth_ids des présents
 }
+
+export class RepondreContactDto {
+  @ApiProperty({ example: 'Réponse à votre message' })
+  @IsString()
+  @IsNotEmpty()
+  titre: string;
+
+  @ApiProperty({ example: 'Bonjour, nous avons résolu le problème...' })
+  @IsString()
+  @IsNotEmpty()
+  description: string;
+}

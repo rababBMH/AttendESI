@@ -166,6 +166,15 @@ let ScolariteFunctionController = class ScolariteFunctionController {
     async modifierAbsences(req, absenceId, dto) {
         return this.scolariteFunctionService.modifierAbsencesExamen(req.user.id, absenceId, dto);
     }
+    async getHistoriqueAdmin(req, search) {
+        return this.scolariteFunctionService.getHistoriqueMessagesAdmin(req.user.id, search?.trim());
+    }
+    async getDetailAdmin(req, contactId) {
+        return this.scolariteFunctionService.getDetailMessageAdmin(req.user.id, contactId);
+    }
+    async repondreAdmin(req, contactId, dto) {
+        return this.scolariteFunctionService.repondreAdmin(req.user.id, contactId, dto);
+    }
 };
 exports.ScolariteFunctionController = ScolariteFunctionController;
 __decorate([
@@ -490,6 +499,41 @@ __decorate([
     __metadata("design:paramtypes", [Object, Number, Object]),
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "modifierAbsences", null);
+__decorate([
+    (0, common_1.Get)('contact-admin/historique'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : messages reçus de l\'admin' }),
+    (0, swagger_1.ApiQuery)({ name: 'search', required: false }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('search')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "getHistoriqueAdmin", null);
+__decorate([
+    (0, common_1.Get)('contact-admin/historique/:contactId'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : détail d\'un message admin' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('contactId', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Number]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "getDetailAdmin", null);
+__decorate([
+    (0, common_1.Post)('contact-admin/repondre/:contactId'),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Scolarité : répondre à l\'admin' }),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('contactId', common_1.ParseIntPipe)),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Number, update_scolarite_function_dto_1.RepondreContactDto]),
+    __metadata("design:returntype", Promise)
+], ScolariteFunctionController.prototype, "repondreAdmin", null);
 exports.ScolariteFunctionController = ScolariteFunctionController = __decorate([
     (0, swagger_1.ApiTags)('Scolarité-function'),
     (0, common_1.Controller)('scolarite'),

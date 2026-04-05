@@ -5,6 +5,7 @@ export declare class ContacterAdminController {
     constructor(contacterAdminService: ContacterAdminService);
     sendToAdmin(dto: CreateContacterAdminDto, req: any): Promise<{
         role: string;
+        user: string;
         description: string;
         id: number;
         createdAt: Date;
@@ -12,9 +13,11 @@ export declare class ContacterAdminController {
         senderName: string;
         authId: string;
         fileUrls: string[];
+        statut: string;
     }>;
     sendToProfAdmin(dto: CreateContacterAdminDto, req: any): Promise<{
         role: string;
+        user: string;
         description: string;
         id: number;
         createdAt: Date;
@@ -22,5 +25,6 @@ export declare class ContacterAdminController {
         senderName: string;
         authId: string;
         fileUrls: string[];
+        statut: string;
     }>;
 }

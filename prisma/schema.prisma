@@ -127,7 +127,8 @@ model contact_admin {
   role String
    fileUrls  String[]  @map("file_urls")  // ✅ stockage des fichiers
   createdAt    DateTime @default(now())
-
+  statut      String   @default("NON_LU")
+  user String
 }
 
 model Justificatif {
