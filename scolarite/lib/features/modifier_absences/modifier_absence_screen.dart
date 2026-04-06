@@ -10,6 +10,8 @@ import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/widgets/buttons.dart';
 import 'package:scolarite/features/modifier_absences/cubit/absence_modif_cubit.dart';
 import 'package:scolarite/features/modifier_absences/cubit/absence_modif_state.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modif_liste_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modif_liste_state.dart';
 import 'package:scolarite/features/modifier_absences/modifier_absences_detail.dart';
 
 class ModifierAbsenceScreen extends StatefulWidget {
@@ -63,7 +65,6 @@ class _ModifierAbsenceScreenState extends State<ModifierAbsenceScreen> {
             child: selectedView == "list"
                 ? BlocBuilder<AbsenceModifCubit, AbsenceModifState>(
                     builder: (context, state) {
-                      /// 🔄 LOADING
                       if (state is AbsenceModifLoadingState) {
                         return const Center(
                           child: CircularProgressIndicator(
@@ -72,22 +73,24 @@ class _ModifierAbsenceScreenState extends State<ModifierAbsenceScreen> {
                         );
                       }
 
-                      /// ❌ ERROR
                       if (state is AbsenceModifErrorState) {
                         ShowSnackBar.showAnimatedSnackDialog(
                           context: context,
                           message: state.error,
                           type: AnimatedSnackBarType.error,
                         );
-                        return const SizedBox();
+                        return const SizedBox(
+                          width: double.infinity,
+                          height: double.infinity,
+                        );
                       }
 
-                      /// ✅ SUCCESS
                       if (state is AbsenceModifSuccessState) {
                         final data = state.data;
                         absences = (data.absences ?? [])
                             .map(
                               (e) => {
+                                "absenceId": e.absenceId,
                                 "salle": e.salle,
                                 "niveau": e.niveau,
                                 "module": e.module,
@@ -97,21 +100,54 @@ class _ModifierAbsenceScreenState extends State<ModifierAbsenceScreen> {
                             )
                             .toList();
 
-                        if (isFirstLoad) {
-                          filteredAbsences = absences;
-                          isFirstLoad = false;
-                        }
+                        // Utilise addPostFrameCallback pour éviter setState pendant le build
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (_searchController.text.isEmpty) {
+                            setState(() {
+                              filteredAbsences = absences;
+                            });
+                          } else {
+                            _filterBySalle(_searchController.text);
+                          }
+                        });
+
                         return _buildListView();
                       }
 
                       return const SizedBox();
                     },
                   )
-                : ModifierAbsencesDetail(
-                    onCancel: () {
-                      setState(() {
-                        selectedView = "list";
-                      });
+                : BlocConsumer<ModifListeCubit, ModifListeState>(
+                    listener: (context, state) {
+                      if (state is ModifListeErrorState) {
+                        ShowSnackBar.showAnimatedSnackDialog(
+                          context: context,
+                          message: state.error,
+                          type: AnimatedSnackBarType.error,
+                        );
+                      }
+                    },
+                    builder: (context, state) {
+                      if (state is ModifListeLoadingState) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: Color(0xff6095E8),
+                          ),
+                        );
+                      }
+
+                      if (state is ModifListeSuccessState) {
+                        return ModifierAbsencesDetail(
+                          data: state.data,
+                          absenceId: state.data.absenceId,
+                          onCancel: () {
+                            setState(() {
+                              selectedView = "list";
+                            });
+                          },
+                        );
+                      }
+                      return const SizedBox();
                     },
                   ),
           ),
@@ -241,8 +277,13 @@ class _ModifierAbsenceScreenState extends State<ModifierAbsenceScreen> {
                                     title: 'Modifier',
                                     icon: Icons.edit_outlined,
                                     onPressed: () {
+                                      final absenceId = item["absenceId"];
+
+                                      context
+                                          .read<ModifListeCubit>()
+                                          .getModifListe(absenceId);
+
                                       setState(() {
-                                        selectedItem = item;
                                         selectedView = "detail";
                                       });
                                     },

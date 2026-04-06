@@ -35,4 +35,11 @@ class EndPoints {
   static const absenceValider = "/scolarite/absence-examen/valider";
 
   static const getAbsences = "/scolarite/absence-examen/historique";
+  static String getModifListe(int absenceId) =>
+      "/scolarite/absence-examen/modifier/$absenceId";
+
+  static String ModifAbsences(int absenceId) =>
+      "/scolarite/absence-examen/modifier/$absenceId";
+
+  static const getNotifications = "/scolarite/contact-admin/messages-admin";
 }

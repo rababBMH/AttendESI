@@ -1,21 +1,58 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/widgets/buttons.dart';
+import 'package:scolarite/features/modifier_absences/cubit/absence_modif_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modifier_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modifier_state.dart';
+import 'package:scolarite/features/modifier_absences/models/absence_modif_models.dart';
 
 class ModifierAbsencesDetail extends StatefulWidget {
-   final VoidCallback onCancel;
-  const ModifierAbsencesDetail({super.key, required this.onCancel});
+  final VoidCallback onCancel;
+  final ModifListeModel data;
+  final int? absenceId;
+  const ModifierAbsencesDetail({
+    super.key,
+    required this.data,
+    required this.onCancel,
+    this.absenceId,
+  });
 
   @override
   State<ModifierAbsencesDetail> createState() => _ModifierAbsencesDetailState();
 }
 
 class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
+  List<String> absentsIds = [];
+  List<String> presentsIds = [];
   @override
   void initState() {
     super.initState();
+
+    students = widget.data.etudiants!
+        .map(
+          (e) => {
+            "nom": e.nom,
+            "prenom": e.prenom,
+            "authId": e.authId,
+            "present": e.statut == "PRESENT",
+          },
+        )
+        .toList();
+    for (var s in students) {
+      final id = s["authId"] ?? "";
+
+      if (s["present"] == true) {
+        presentsIds.add(id);
+      } else {
+        absentsIds.add(id);
+      }
+    }
     filteredStudents = students;
   }
 
@@ -36,17 +73,10 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
 
   List<Map<String, dynamic>> filteredStudents = [];
   final TextEditingController _searchController = TextEditingController();
-  List<Map<String, dynamic>> students = [
-    {"nom": "El Mansouri", "prenom": "Amine", "present": true},
-    {"nom": "Abid", "prenom": "saadia", "present": true},
-    {"nom": "Benali", "prenom": "Youssef", "present": true},
-    {"nom": "Kazi", "prenom": "Mohammed", "present": true},
-    {"nom": "Idrissi", "prenom": "Khouloud", "present": false},
-    {"nom": "Idrissi", "prenom": "Khouloud", "present": false},
-    {"nom": "Idrissi", "prenom": "Khouloud", "present": false},
-  ];
+  List<Map<String, dynamic>> students = [];
   @override
   Widget build(BuildContext context) {
+    final isLoading = ModifierState is ModifierLoadingState;
     return Column(
       children: [
         Row(
@@ -66,12 +96,17 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                 ),
                 HeightSpace(12),
                 Text(
-                  "           1CS-Salle A2-Analyse Numerique", //variable
+                  "           ${widget.data.niveau}-${widget.data.salle}-${widget.data.module}",
                   style: AppStyles.black45Bold12,
                 ),
               ],
             ),
-            Text('Lundi 10 Mai 2026', style: AppStyles.grey13w700), //variable
+            Text(
+              widget.data.date != null
+                  ? DateFormat('yyyy-MM-dd').format(widget.data.date!)
+                  : '',
+              style: AppStyles.grey13w700,
+            ),
           ],
         ),
         HeightSpace(30),
@@ -130,8 +165,14 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                           icon: Icons.person_outline_outlined,
                           onPressed: () {
                             setState(() {
+                              absentsIds.clear();
+                              presentsIds.clear();
+
                               for (var s in students) {
                                 s["present"] = true;
+
+                                final id = s["authId"] ?? "";
+                                presentsIds.add(id);
                               }
                             });
                           },
@@ -142,8 +183,14 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                           icon: Icons.person_off_outlined,
                           onPressed: () {
                             setState(() {
+                              absentsIds.clear();
+                              presentsIds.clear();
+
                               for (var s in students) {
                                 s["present"] = false;
+
+                                final id = s["authId"] ?? "";
+                                absentsIds.add(id);
                               }
                             });
                           },
@@ -197,6 +244,18 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                                         onChanged: (val) {
                                           setState(() {
                                             student["present"] = val;
+
+                                            final id = student["authId"] ?? "";
+
+                                            if (val == true) {
+                                              //  présent
+                                              presentsIds.add(id);
+                                              absentsIds.remove(id);
+                                            } else {
+                                              // absent
+                                              absentsIds.add(id);
+                                              presentsIds.remove(id);
+                                            }
                                           });
                                         },
                                         activeColor: Colors.white,
@@ -253,17 +312,53 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                       title: "Annuler",
                       backgroundColor: Color(0xffFAFCFE),
                       textColor: Color(0xff123A7A),
-                      onPressed:
-                        widget.onCancel
-                     
+                      onPressed: widget.onCancel,
                     ),
                     WidthSpace(20),
-                    bottomButton(
-                      title: "Modifier",
-                      backgroundColor: Color(0xff1E3A8A),
-                      textColor: Color(0xffFAFCFE),
-                      onPressed: () {
-                        // action valider
+                    BlocConsumer<ModifierCubit, ModifierState>(
+                      listener: (context, state) {
+                        if (state is ModifierErrorState) {
+                          ShowSnackBar.showAnimatedSnackDialog(
+                            context: context,
+                            message: state.error,
+                            type: AnimatedSnackBarType.error,
+                          );
+                        }
+
+                        if (state is ModifierSuccessState) {
+                          ShowSnackBar.showAnimatedSnackDialog(
+                            context: context,
+                            message:
+                                state.data.message ?? "Modification réussie",
+                            type: AnimatedSnackBarType.success,
+                          );
+                          context.read<AbsenceModifCubit>().getAbsences();
+
+                          widget.onCancel();
+                        }
+                      },
+                      builder: (context, state) {
+                        return bottomButton(
+                          title: isLoading ? "Modification..." : "Modifier",
+                          icon: Icons.check,
+                          onPressed: isLoading
+                              ? () {}
+                              : () {
+                                  final body = ModifAbsence(
+                                    absences: absentsIds,
+                                    presences: presentsIds,
+                                  );
+
+                                  context
+                                      .read<ModifierCubit>()
+                                      .modifierAbsences(
+                                        absenceId: widget.absenceId ?? 0,
+                                        body: body,
+                                      );
+                                },
+                          backgroundColor: Color(0xff6095E8),
+                          textColor: Colors.white,
+                        );
                       },
                     ),
                   ],

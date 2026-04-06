@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,9 +33,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
 
   List<Map<String, dynamic>> students = [];
   List<Map<String, dynamic>> filteredStudents = [];
-
   final TextEditingController _searchController = TextEditingController();
-
   bool _initialized = false;
 
   @override
@@ -100,7 +97,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
             if (state is AbsenceSuccess) {
               final data = state.data;
 
-              // ✅ INIT UNE SEULE FOIS
+              // INIT UNE SEULE FOIS
               if (!_initialized) {
                 students =
                     data.etudiants?.map((e) {

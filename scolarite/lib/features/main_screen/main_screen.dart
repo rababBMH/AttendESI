@@ -13,15 +13,20 @@ import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/absences_screen.dart';
 import 'package:scolarite/features/absences/cubit/absences_cubit.dart';
+import 'package:scolarite/features/absences/cubit/absences_validate_cubit.dart';
 import 'package:scolarite/features/absences/cubit/filtre_cubit.dart';
 import 'package:scolarite/features/contact_admin/contact_admin_screen.dart';
 import 'package:scolarite/features/dashboard/dashboard_screen.dart';
+import 'package:scolarite/features/historique_notification/cubit/notif_cubit.dart';
+import 'package:scolarite/features/historique_notification/historique_notification_screen.dart';
 import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
 import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
 import 'package:scolarite/features/justificatifs/justicatifs_screen.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_state.dart';
 import 'package:scolarite/features/modifier_absences/cubit/absence_modif_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modif_liste_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modifier_cubit.dart';
 import 'package:scolarite/features/modifier_absences/modifier_absence_screen.dart';
 import 'package:scolarite/features/planning/cubit/exam_cubit.dart';
 import 'package:scolarite/features/planning/cubit/planning_cubit.dart';
@@ -53,6 +58,7 @@ class _MainScreenState extends State<MainScreen> {
     "Modifier Absence",
     "Profil",
     "Contacter Admin",
+    "Historique de Notifications",
   ];
 
   final List<String> menuImages = [
@@ -63,6 +69,7 @@ class _MainScreenState extends State<MainScreen> {
     "assets/icons/modifier.png",
     "assets/icons/user.png",
     "assets/icons/mail.png",
+    "assets/icons/historique.png",
   ];
 
   Widget getPage() {
@@ -89,18 +96,21 @@ class _MainScreenState extends State<MainScreen> {
           child: PlanningScreen(),
         );
       case 3:
-        return  MultiBlocProvider(
+        return MultiBlocProvider(
           providers: [
-            BlocProvider(create: (_) => sl<FiltreCubit>()..getFiltres(),),
+            BlocProvider(create: (_) => sl<FiltreCubit>()..getFiltres()),
             BlocProvider(create: (_) => sl<AbsenceCubit>()),
+            BlocProvider(create: (_) => sl<AbsencesValidateCubit>()),
           ],
           child: AbsencesScreen(),
         );
-    
+
       case 4:
-       return  MultiBlocProvider(
+        return MultiBlocProvider(
           providers: [
             BlocProvider(create: (_) => sl<AbsenceModifCubit>()),
+            BlocProvider(create: (_) => sl<ModifListeCubit>()),
+            BlocProvider(create: (_) => sl<ModifierCubit>()),
           ],
           child: ModifierAbsenceScreen(),
         );
@@ -108,6 +118,11 @@ class _MainScreenState extends State<MainScreen> {
         return ProfileScreen();
       case 6:
         return ContactAdminScreen();
+      case 7:
+        return BlocProvider(
+          create: (context) => sl<NotifCubit>()..getNotifications(),
+          child: HistoriqueNotificationScreen(),
+        );
       default:
         return const Center(child: Text("Page"));
     }
@@ -159,7 +174,7 @@ class _MainScreenState extends State<MainScreen> {
                 children: [
                   // SIDEBAR
                   Container(
-                    width: 230.w,
+                    width: 250.w,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFFDCE8F7), Color(0xFFBFD4F2)],
@@ -198,7 +213,7 @@ class _MainScreenState extends State<MainScreen> {
                               final isSelected = selectedIndex == index;
 
                               return Padding(
-                                padding: EdgeInsets.all(6.w),
+                                padding: EdgeInsets.all(2.w),
 
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(12.r),
@@ -214,7 +229,7 @@ class _MainScreenState extends State<MainScreen> {
                                       width: 270.w,
                                       height: 55.h,
                                       padding: EdgeInsets.symmetric(
-                                        horizontal: 20.w,
+                                        horizontal: 15.w,
                                         vertical: 10.h,
                                       ),
                                       decoration: BoxDecoration(

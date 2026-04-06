@@ -12,6 +12,8 @@ import 'package:scolarite/features/dashboard/cubit/bar_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/cards_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/pie_cubit.dart';
 import 'package:scolarite/features/dashboard/repo/dashboard_repo.dart';
+import 'package:scolarite/features/historique_notification/cubit/notif_cubit.dart';
+import 'package:scolarite/features/historique_notification/repo/notif_repo.dart';
 import 'package:scolarite/features/justificatifs/cubit/deaitls_cubit.dart';
 import 'package:scolarite/features/justificatifs/cubit/justificatif_cubit.dart';
 import 'package:scolarite/features/justificatifs/cubit/refus_cubit.dart';
@@ -22,6 +24,8 @@ import 'package:scolarite/features/login/repo/auth_api.dart';
 import 'package:scolarite/features/main_screen/cubit/logout_cubit.dart';
 import 'package:scolarite/features/main_screen/repo/logout_api.dart';
 import 'package:scolarite/features/modifier_absences/cubit/absence_modif_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modif_liste_cubit.dart';
+import 'package:scolarite/features/modifier_absences/cubit/modifier_cubit.dart';
 import 'package:scolarite/features/modifier_absences/repo/absence_modif_repo.dart';
 import 'package:scolarite/features/planning/cubit/exam_cubit.dart';
 import 'package:scolarite/features/planning/cubit/planning_cubit.dart';
@@ -76,5 +80,10 @@ void setupServiceLocator() {
   
   sl.registerLazySingleton<AbsenceModifApi>(() => AbsenceModifApi(sl<DioHelper>()));
   sl.registerFactory<AbsenceModifCubit>(() => AbsenceModifCubit(sl()));
+   sl.registerFactory<ModifListeCubit>(() => ModifListeCubit(sl()));
+    sl.registerFactory<ModifierCubit>(() => ModifierCubit(sl()));
+
+ sl.registerLazySingleton<NotifApi>(() => NotifApi(sl<DioHelper>()));
+  sl.registerFactory<NotifCubit>(() => NotifCubit(sl()));
 
 }

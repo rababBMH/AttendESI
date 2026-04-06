@@ -28,7 +28,7 @@ class ProfileScreen extends StatelessWidget {
 
                 BlocBuilder<ProfileCubit, ProfileState>(
                   builder: (context, state) {
-                    /// 🔄 LOADING
+                  
                     if (state is ProfileLoadingState) {
                       return const Center(
                         child: CircularProgressIndicator(
@@ -37,7 +37,6 @@ class ProfileScreen extends StatelessWidget {
                       );
                     }
 
-                    /// ❌ ERROR
                     if (state is ProfileErrorState) {
                       ShowSnackBar.showAnimatedSnackDialog(
                         context: context,
@@ -46,8 +45,6 @@ class ProfileScreen extends StatelessWidget {
                       );
                       return const SizedBox(width: double.infinity);
                     }
-
-                    /// ✅ SUCCESS
                     if (state is ProfileSuccessState) {
                       final profile = state.profile;
 
