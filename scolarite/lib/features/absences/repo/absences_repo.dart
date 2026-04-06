@@ -70,6 +70,9 @@ class AbsenceApi {
       if (e.response?.statusCode == 401) {
         return Left("Session expirée. Veuillez vous reconnecter.");
       }
+      if (e.response?.statusCode == 409) {
+        return Left("Cette feuille de présence a déja été validée");
+      }
       if (e.response?.statusCode == 404) {
         return Left("Aucun étudiant trouvé.");
       }

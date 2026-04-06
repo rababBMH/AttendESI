@@ -17,11 +17,12 @@ import 'package:scolarite/features/absences/widgets/buttons.dart';
 class MarquerAbsences extends StatefulWidget {
   final VoidCallback onCancel;
   final String situation;
-
+  final VoidCallback onSuccess;
   const MarquerAbsences({
     super.key,
     required this.onCancel,
     required this.situation,
+    required this.onSuccess,
   });
 
   @override
@@ -42,15 +43,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
 
     _searchController.clear();
     _initialized = false;
-
-    context.read<AbsenceCubit>().getEtudiantsAbsence(
-      situation: widget.situation,
-      matiereId: "1",
-      salle: "TP07",
-      date: "2026-03-30",
-      specialite: "ISI",
-    );
-
     context.read<AbsencesValidateCubit>();
   }
 
@@ -71,6 +63,8 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
             message: validateState.message,
             type: AnimatedSnackBarType.success,
           );
+
+          widget.onSuccess();
         }
 
         if (validateState is AbsencesValidateError) {
@@ -91,7 +85,12 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
             }
 
             if (state is AbsenceError) {
-              return Center(child: Text(state.error));
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.error,
+                type: AnimatedSnackBarType.error,
+              );
+              return SizedBox(width: double.infinity, height: double.infinity);
             }
 
             if (state is AbsenceSuccess) {
@@ -178,7 +177,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    /// SEARCH (LOCAL FILTER ONLY)
                     Container(
                       height: 50.h,
                       width: 300.w,
@@ -287,13 +285,14 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                 /// LIST
                 Expanded(
                   child: filteredStudents.isEmpty
-                      ? const Center(child: Text("Aucun étudiant trouvé"))
+                      ? const Center(child: Text(""))
                       : ListView.builder(
                           itemCount: filteredStudents.length,
                           itemBuilder: (context, index) {
                             final student = filteredStudents[index];
 
                             return Column(
+                              key: ValueKey(student["matricule"]),
                               children: [
                                 Row(
                                   children: [
@@ -311,6 +310,9 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                           Transform.scale(
                                             scale: 0.75,
                                             child: Switch(
+                                              key: ValueKey(
+                                                student["matricule"],
+                                              ), 
                                               activeColor: Colors.white,
                                               activeTrackColor: const Color(
                                                 0xffA5D6A7,
@@ -322,33 +324,8 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                               value: student["present"],
                                               onChanged: (val) {
                                                 setState(() {
-                                                  final matricule =
-                                                      student["matricule"];
-
-                                                  final realIndex = students
-                                                      .indexWhere(
-                                                        (s) =>
-                                                            s["matricule"] ==
-                                                            matricule,
-                                                      );
-
-                                                  if (realIndex != -1) {
-                                                    students[realIndex]["present"] =
-                                                        val;
-                                                  }
-
-                                                  final filteredIndex =
-                                                      filteredStudents
-                                                          .indexWhere(
-                                                            (s) =>
-                                                                s["matricule"] ==
-                                                                matricule,
-                                                          );
-
-                                                  if (filteredIndex != -1) {
-                                                    filteredStudents[filteredIndex]["present"] =
-                                                        val;
-                                                  }
+                                                
+                                                  student["present"] = val;
                                                 });
                                               },
                                             ),

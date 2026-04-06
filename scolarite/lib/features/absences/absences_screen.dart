@@ -1,3 +1,4 @@
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,9 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:scolarite/core/assets/images.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/utils/service_locator.dart';
+import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/bottons.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/absences/cubit/absences_cubit.dart';
+import 'package:scolarite/features/absences/cubit/absences_state.dart';
 import 'package:scolarite/features/absences/cubit/absences_validate_cubit.dart';
 import 'package:scolarite/features/absences/cubit/filtre_cubit.dart';
 import 'package:scolarite/features/absences/cubit/filtre_state.dart';
@@ -55,74 +58,107 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                           showStudents = false;
                         });
                       },
+                      onSuccess: () {
+                        setState(() {
+                          showStudents = false;
+                        });
+                      },
                       situation: niveau!,
                     ),
                   )
-                : BlocConsumer<FiltreCubit, FiltreState>(
-                    listener: (context, state) {
-                      if (state is FiltreError) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(state.error)));
-                      }
-                    },
-                    builder: (context, state) {
-                      if (state is FiltreLoading) {
-                        return const Center(
-                          child: CircularProgressIndicator(
-                            color: Color(0xff6095E8),
-                          ),
-                        );
-                      }
+                : MultiBlocListener(
+                    listeners: [
+                      BlocListener<AbsenceCubit, AbsenceState>(
+                        listener: (context, state) {
+                          if (state is AbsenceSuccess) {
+                            setState(() {
+                              showStudents = true;
+                            });
+                          }
 
-                      if (state is FiltreSuccess) {
-                        final filtres = state.filtres;
-                        final niveauxList = filtres.niveaux ?? [];
+                          if (state is AbsenceError) {
+                            ShowSnackBar.showAnimatedSnackDialog(
+                              context: context,
+                              message: state.error,
+                              type: AnimatedSnackBarType.error,
+                            );
+                          }
+                        },
+                      ),
+                      BlocListener<FiltreCubit, FiltreState>(
+                        listener: (context, state) {
+                          if (state is FiltreError) {
+                            ShowSnackBar.showAnimatedSnackDialog(
+                              context: context,
+                              message: state.error,
+                              type: AnimatedSnackBarType.error,
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                    child: BlocBuilder<FiltreCubit, FiltreState>(
+                      builder: (context, state) {
+                        if (state is FiltreLoading) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: Color(0xff6095E8),
+                            ),
+                          );
+                        }
 
-                        /// init niveau AVANT utilisation
-                        niveau ??= niveauxList.isNotEmpty
-                            ? niveauxList.first
-                            : null;
+                        if (state is FiltreSuccess) {
+                          final filtres = state.filtres;
+                          final niveauxList = filtres.niveaux ?? [];
 
-                        final modulesList =
-                            filtres.matieresByNiveau?[niveau]
-                                ?.map((e) => e.nom ?? "")
-                                .toList() ??
-                            [];
+                          niveau ??= niveauxList.isNotEmpty
+                              ? niveauxList.first
+                              : null;
 
-                        final sallesList = filtres.salles ?? [];
+                          final modulesList =
+                              filtres.matieresByNiveau?[niveau]
+                                  ?.map((e) => e.nom ?? "")
+                                  .toList() ??
+                              [];
 
-                        final datesList =
-                            filtres.dates
-                                ?.map((e) => DateFormat("dd/MM/yyyy").format(e))
-                                .toList() ??
-                            [];
+                          final sallesList = filtres.salles ?? [];
 
-                        final specialitesList =
-                            filtres.specialitesByNiveau?[niveau] ?? [];
+                          final datesList =
+                              filtres.dates
+                                  ?.map(
+                                    (e) => DateFormat("dd/MM/yyyy").format(e),
+                                  )
+                                  .toList() ??
+                              [];
 
-                        module ??= modulesList.isNotEmpty
-                            ? modulesList.first
-                            : null;
-                        salle ??= sallesList.isNotEmpty
-                            ? sallesList.first
-                            : null;
-                        date ??= datesList.isNotEmpty ? datesList.first : null;
-                        specialite ??= specialitesList.isNotEmpty
-                            ? specialitesList.first
-                            : null;
-                        return _buildFiltersPageWithData(
-                          filtres,
-                          niveauxList,
-                          modulesList,
-                          sallesList,
-                          datesList,
-                          specialitesList,
-                        );
-                      }
+                          final specialitesList =
+                              filtres.specialitesByNiveau?[niveau] ?? [];
 
-                      return const SizedBox(); // initial
-                    },
+                          module ??= modulesList.isNotEmpty
+                              ? modulesList.first
+                              : null;
+                          salle ??= sallesList.isNotEmpty
+                              ? sallesList.first
+                              : null;
+                          date ??= datesList.isNotEmpty
+                              ? datesList.first
+                              : null;
+                          specialite ??= specialitesList.isNotEmpty
+                              ? specialitesList.first
+                              : null;
+                          return _buildFiltersPageWithData(
+                            filtres,
+                            niveauxList,
+                            modulesList,
+                            sallesList,
+                            datesList,
+                            specialitesList,
+                          );
+                        }
+
+                        return const SizedBox();
+                      },
+                    ),
                   ),
           ),
         ],
@@ -131,7 +167,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
   }
 
   Widget _buildFiltersPageWithData(
-    FiltreModel filtres, 
+    FiltreModel filtres,
     List<String> niveauxList,
     List<String> modulesList,
     List<String> sallesList,
@@ -207,8 +243,6 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                             if (val != null) {
                               setState(() {
                                 niveau = val;
-
-                                /// reset dépendants
                                 module = null;
                                 specialite = null;
                               });
@@ -308,10 +342,6 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                           ).format(DateFormat("dd/MM/yyyy").parse(date!)),
                           specialite: specialite,
                         );
-
-                        setState(() {
-                          showStudents = true;
-                        });
                       },
                       radius: 22.r,
                       width: 250.w,
