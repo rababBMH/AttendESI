@@ -1,5 +1,5 @@
 import { ScolariteFunctionService } from './scolarite-function.service';
-import { CreateAbsenceExamenDto, FilterEmploiDto, RepondreContactDto } from './dto/update-scolarite-function.dto';
+import { CreateAbsenceExamenDto, FilterEmploiDto } from './dto/update-scolarite-function.dto';
 export declare class ScolariteFunctionController {
     private readonly scolariteFunctionService;
     constructor(scolariteFunctionService: ScolariteFunctionService);
@@ -195,23 +195,7 @@ export declare class ScolariteFunctionController {
         specialites: string[];
     }>;
     getEtudiantsExamen(req: any, situation: string, matiereId: string, salle: string, date: string, specialite?: string, search?: string): Promise<{
-        entete: string;
-        examen: {
-            id: number;
-            matiere: string;
-            salle: string;
-            date: string;
-            heureDebut: string;
-            heureFin: string;
-        };
-        dejaValide: boolean;
-        stats: {
-            totalInscrits: number;
-            totalAbsents: number;
-        };
-        etudiants: any[];
-        message: string;
-    } | {
+        message?: string;
         entete: string;
         examen: {
             id: number;
@@ -228,14 +212,13 @@ export declare class ScolariteFunctionController {
         };
         etudiants: {
             num: number;
-            auth_id: string;
-            nom: string;
-            prenom: string;
-            matricule: string;
-            specialite: string;
+            auth_id: any;
+            nom: any;
+            prenom: any;
+            matricule: any;
+            specialite: any;
             statut: string;
         }[];
-        message?: undefined;
     }>;
     validerAbsencesExamen(req: any, dto: CreateAbsenceExamenDto): Promise<{
         message: string;
@@ -328,6 +311,21 @@ export declare class ScolariteFunctionController {
         id: number;
         nbAbsents: number;
     }>;
+    getHistoriqueMessagesAdmin(req: any, search?: string): Promise<{
+        total: number;
+        nbNonLus: number;
+        messages: {
+            id: number;
+            nom: string;
+            prenom: string;
+            sujet: string;
+            description: string;
+            fileUrls: string[];
+            statut: string;
+            user: string;
+            createdAt: Date;
+        }[];
+    }>;
     getHistoriqueAdmin(req: any, search?: string): Promise<{
         total: number;
         nbNonLus: number;
@@ -352,9 +350,5 @@ export declare class ScolariteFunctionController {
         statut: string;
         user: string;
         createdAt: Date;
-    }>;
-    repondreAdmin(req: any, contactId: number, dto: RepondreContactDto): Promise<{
-        message: string;
-        reponseId: number;
     }>;
 }

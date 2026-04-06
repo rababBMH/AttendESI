@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, NotFoundException, HttpStatus  } from '@nestjs/common';
 import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
 import { CreateAbsenceExamenDto, FilterEmploiDto,   RepondreContactDto,   UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
@@ -376,79 +376,70 @@ async getAbsencesDashboard(authId: string) {
 // ─── 2. GRAPHIQUE BARRES ──────────────────────────────────────────────────
 async getGraphiqueAbsences(authId: string, niveau?: string) {
   const niveauxVisibles = await this.getNiveauxVisibles(authId);
-
-  // ✅ Si niveau passé n'appartient pas aux niveaux autorisés → on l'ignore
   const niveauValide = niveau && niveauxVisibles.includes(niveau) ? niveau : null;
   const niveauxGraphique = niveauValide ? [niveauValide] : niveauxVisibles;
 
-  const matiereIdsGraphique = await this.getMatiereIds(niveauxGraphique);
-
-  if (matiereIdsGraphique.length === 0) {
-    return {
-      niveau_filtre:       niveauValide ?? 'Tous',  // ✅ null → 'Tous'
-      niveaux_disponibles: niveauxVisibles,
-      total_absences:      0,
-      graphique_absences:  [],
-    };
-  }
-
-  // ✅ Récupérer les authIds des étudiants des niveaux visibles uniquement
+  // ✅ Étudiants du niveau filtré
   const authIdsVisibles = await this.prisma.etudiant
     .findMany({
-      where: { situation: { in: niveauxGraphique } },
+      where : { situation: { in: niveauxGraphique } },
       select: { auth_id: true },
     })
     .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id));
 
-  const absencesGroupees = await this.prisma.absence.groupBy({
-    by: ['matiereId'],
-    where: { matiereId: { in: matiereIdsGraphique } },
-    _count: { _all: true },
-    orderBy: { _count: { matiereId: 'desc' } },
+  if (authIdsVisibles.length === 0) {
+    return {
+      niveau_filtre       : niveauValide ?? 'Tous',
+      niveaux_disponibles : niveauxVisibles,
+      total_absences      : 0,
+      graphique_absences  : [],
+    };
+  }
+
+  // ✅ Toutes les matières (sans filtre niveau) pour chercher les absences réelles
+  const toutesLesMatieres = await this.prisma.matiere.findMany({
+    select: { id: true, nom_matiere: true, situation: true },
   });
 
-  // ✅ Filtrer les absences pour ne compter que les étudiants autorisés
-  const absencesParMatiere: { matiereId: number; count: number }[] = [];
-  for (const a of absencesGroupees) {
+  const absencesParMatiere: { matiereId: number; nom: string; count: number }[] = [];
+
+  for (const matiere of toutesLesMatieres) {
     const rows = await this.prisma.absence.findMany({
-      where: { matiereId: a.matiereId },
+      where : { matiereId: matiere.id },
       select: { absences: true },
     });
+
+    // ✅ Compter uniquement les absences des étudiants du niveau
     const count = rows.reduce(
       (total, row) =>
         total + row.absences.filter((id) => authIdsVisibles.includes(id)).length,
       0,
     );
-    if (count > 0) absencesParMatiere.push({ matiereId: a.matiereId, count });
+
+    if (count > 0) {
+      absencesParMatiere.push({ matiereId: matiere.id, nom: matiere.nom_matiere, count });
+    }
   }
 
-  // ✅ Trier par count desc
   absencesParMatiere.sort((a, b) => b.count - a.count);
-
   const totalAbsencesGraphique = absencesParMatiere.reduce((s, a) => s + a.count, 0);
 
-  const graphiqueAbsences: { matiere: string; count: number; pourcentage: string }[] = [];
-  for (const a of absencesParMatiere) {
-    const matiere = await this.prisma.matiere.findUnique({
-      where: { id: a.matiereId },
-      select: { nom_matiere: true },
-    });
-    const pct =
-      totalAbsencesGraphique > 0
-        ? ((a.count / totalAbsencesGraphique) * 100).toFixed(1)
-        : '0.0';
-    graphiqueAbsences.push({
-      matiere:     matiere?.nom_matiere ?? 'Inconnue',
-      count:       a.count,
+  const graphiqueAbsences = absencesParMatiere.map((a) => {
+    const pct = totalAbsencesGraphique > 0
+      ? ((a.count / totalAbsencesGraphique) * 100).toFixed(1)
+      : '0.0';
+    return {
+      matiere    : a.nom,
+      count      : a.count,
       pourcentage: `${pct}%`,
-    });
-  }
+    };
+  });
 
   return {
-    niveau_filtre:       niveauValide ?? 'Tous',  // ✅ jamais un niveau non autorisé
-    niveaux_disponibles: niveauxVisibles,          // ✅ toujours les niveaux du compte
-    total_absences:      totalAbsencesGraphique,
-    graphique_absences:  graphiqueAbsences,
+    niveau_filtre       : niveauValide ?? 'Tous',
+    niveaux_disponibles : niveauxVisibles,
+    total_absences      : totalAbsencesGraphique,
+    graphique_absences  : graphiqueAbsences,
   };
 }
   async getScolariteProfile(authId: string) {
@@ -1076,12 +1067,11 @@ async getAllPlanning(authId: string) {
   );
 
   // Helper : convertir liste d'auth_ids en liste de noms
-  const resolveProfs = (authIds: string[]) =>
-    authIds
-      .map((id) => {
-        const prof = profMap.get(id);
-        return prof ? { nom: prof.nom, prenom: prof.prenom } : { nom: id, prenom: '' };
-      });
+  const resolveProfs = (authIds: string[]): string[] =>
+  authIds.map((id) => {
+    const prof = profMap.get(id);
+    return prof ? `${prof.nom} ${prof.prenom}` : id;
+  });
 
   for (const niveau of niveauxAutorises) {
     const emplois = await this.prisma.emploi_du_temps.findMany({
@@ -1159,8 +1149,11 @@ async getExamens(authId: string) {
       .map((p) => [p.auth_id as string, { nom: p.nom, prenom: p.prenom }]),
   );
 
-  const resolveProfs = (authIds: string[]) =>
-    authIds.map((id) => profMap.get(id) ?? { nom: id, prenom: '' });
+  const resolveProfs = (authIds: string[]): string[] =>
+  authIds.map((id) => {
+    const prof = profMap.get(id);
+    return prof ? `${prof.nom} ${prof.prenom}` : id;
+  });
 
   for (const niveau of niveauxAutorises) {
     const examens = await this.prisma.examen.findMany({
@@ -1454,13 +1447,13 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
 
   const examens = await this.prisma.$queryRaw<
     {
-      id         : number;
-      heureDebut : Date;
-      heureFin   : Date;
-      salle      : string;
-      nom_matiere: string;
+      id          : number;
+      heureDebut  : Date;
+      heureFin    : Date;
+      salle       : string;
+      nom_matiere : string;
       responsables: string[];
-      specialite : string | null;
+      specialite  : string | null;
     }[]
   >`
     SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere, 
@@ -1491,50 +1484,78 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
   const heureDebutStr = toHHMM(examen.heureDebut);
   const heureFinStr   = toHHMM(examen.heureFin);
 
-  // ✅ Construire searchWhere
-  const terms = search?.trim().split(/\s+/) ?? [];
-  let searchWhere: any = {};
-
-  if (terms.length >= 2) {
-    searchWhere = {
-      OR: [
+  // ✅ Helper : lever une exception 409 si déjà validé
+  const checkDejaValide = (absenceExistante: any) => {
+    if (absenceExistante) {
+      throw new HttpException(
         {
-          nom   : { contains: terms[0], mode: 'insensitive' },
-          prenom: { contains: terms[1], mode: 'insensitive' },
+          statusCode: 409,
+          message   : 'Cette feuille de présence a déjà été validée.',
+          dejaValide: true,
         },
-        {
-          nom   : { contains: terms[1], mode: 'insensitive' },
-          prenom: { contains: terms[0], mode: 'insensitive' },
-        },
-      ],
-    };
-  } else if (terms.length === 1) {
-    searchWhere = {
-      OR: [
-        { nom   : { contains: terms[0], mode: 'insensitive' } },
-        { prenom: { contains: terms[0], mode: 'insensitive' } },
-      ],
-    };
-  }
+        HttpStatus.CONFLICT,
+      );
+    }
+  };
 
-  // ✅ CAS 1 : search actif → pas de retry, message si vide
+  // ✅ Helper : construire la réponse finale
+  const buildResponse = (etudiants: any[], extra?: { message?: string }) => {
+    const liste = etudiants.map((e, i) => ({
+      num       : i + 1,
+      auth_id   : e.auth_id,
+      nom       : e.nom,
+      prenom    : e.prenom,
+      matricule : e.matricule,
+      specialite: e.specialite,
+      statut    : 'PRESENT',
+    }));
+
+    return {
+      entete: `${situation}-${salle}-${examen.nom_matiere}`,
+      examen: {
+        id        : examen.id,
+        matiere   : examen.nom_matiere,
+        salle     : examen.salle,
+        date      : dateStr,
+        heureDebut: heureDebutStr,
+        heureFin  : heureFinStr,
+      },
+      dejaValide: false,
+      stats: {
+        totalInscrits: liste.length,
+        totalAbsents : 0,
+      },
+      etudiants: liste,
+      ...(extra?.message ? { message: extra.message } : {}),
+    };
+  };
+
+  // ✅ CAS 1 : search actif
   if (search?.trim()) {
-    const etudiants = await this.prisma.etudiant.findMany({
-      where: {
-        situation: situation,
-        ...(avecSpec && specialite ? { specialite } : {}),
-        ...searchWhere,
-      },
-      select : {
-        auth_id   : true,
-        nom       : true,
-        prenom    : true,
-        matricule : true,
-        groupe    : true,
-        specialite: true,
-      },
-      orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
-    });
+    const terms = search.trim().split(/\s+/);
+    let searchWhere: any = {};
+
+    if (terms.length >= 2) {
+      searchWhere = {
+        OR: [
+          {
+            nom   : { contains: terms[0], mode: 'insensitive' },
+            prenom: { contains: terms[1], mode: 'insensitive' },
+          },
+          {
+            nom   : { contains: terms[1], mode: 'insensitive' },
+            prenom: { contains: terms[0], mode: 'insensitive' },
+          },
+        ],
+      };
+    } else {
+      searchWhere = {
+        OR: [
+          { nom   : { contains: terms[0], mode: 'insensitive' } },
+          { prenom: { contains: terms[0], mode: 'insensitive' } },
+        ],
+      };
+    }
 
     const absenceExistante = await this.prisma.absence.findFirst({
       where: {
@@ -1550,56 +1571,51 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
       },
     });
 
+    // ✅ Lever 409 si déjà validé
+    checkDejaValide(absenceExistante);
+
+    const etudiants = await this.prisma.etudiant.findMany({
+      where: {
+        situation,
+        ...(avecSpec && specialite ? { specialite } : {}),
+        ...searchWhere,
+      },
+      select : {
+        auth_id   : true,
+        nom       : true,
+        prenom    : true,
+        matricule : true,
+        groupe    : true,
+        specialite: true,
+      },
+      orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
+    });
+
     if (etudiants.length === 0) {
-      return {
-        entete    : `${situation}-${salle}-${examen.nom_matiere}`,
-        examen: {
-          id        : examen.id,
-          matiere   : examen.nom_matiere,
-          salle     : examen.salle,
-          date      : dateStr,
-          heureDebut: heureDebutStr,
-          heureFin  : heureFinStr,
-        },
-        dejaValide: !!absenceExistante,
-        stats     : { totalInscrits: 0, totalAbsents: 0 },
-        etudiants : [],
-        message   : `Aucun étudiant trouvé pour "${search}"`, // ✅
-      };
+      return buildResponse([], { message: `Aucun étudiant trouvé pour "${search}"` });
     }
 
-    const liste = etudiants.map((e, i) => ({
-      num       : i + 1,
-      auth_id   : e.auth_id,
-      nom       : e.nom,
-      prenom    : e.prenom,
-      matricule : e.matricule,
-      specialite: e.specialite,
-      statut    : absenceExistante
-        ? absenceExistante.absences.includes(e.auth_id ?? '') ? 'ABSENT' : 'PRESENT'
-        : 'PRESENT',
-    }));
-
-    return {
-      entete: `${situation}-${salle}-${examen.nom_matiere}`,
-      examen: {
-        id        : examen.id,
-        matiere   : examen.nom_matiere,
-        salle     : examen.salle,
-        date      : dateStr,
-        heureDebut: heureDebutStr,
-        heureFin  : heureFinStr,
-      },
-      dejaValide: !!absenceExistante,
-      stats: {
-        totalInscrits: liste.length,
-        totalAbsents : liste.filter((e) => e.statut === 'ABSENT').length,
-      },
-      etudiants: liste,
-    };
+    return buildResponse(etudiants);
   }
 
-  // ✅ CAS 2 : pas de search → tous les étudiants, retry sans specialite si vide
+  // ✅ CAS 2 : pas de search → tous les étudiants
+  const absenceExistante = await this.prisma.absence.findFirst({
+    where: {
+      matiereId,
+      situation,
+      dateAbsence: {
+        gte: new Date(`${dateStr}T00:00:00.000Z`),
+        lte: new Date(`${dateStr}T23:59:59.999Z`),
+      },
+      typeSeance: 'EMD',
+      heureDebut: heureDebutStr,
+      groupe    : 0,
+    },
+  });
+
+  // ✅ Lever 409 si déjà validé
+  checkDejaValide(absenceExistante);
+
   let etudiants = await this.prisma.etudiant.findMany({
     where: {
       situation,
@@ -1632,49 +1648,7 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
     });
   }
 
-  const absenceExistante = await this.prisma.absence.findFirst({
-    where: {
-      matiereId,
-      situation,
-      dateAbsence: {
-        gte: new Date(`${dateStr}T00:00:00.000Z`),
-        lte: new Date(`${dateStr}T23:59:59.999Z`),
-      },
-      typeSeance: 'EMD',
-      heureDebut: heureDebutStr,
-      groupe    : 0,
-    },
-  });
-
-  const liste = etudiants.map((e, i) => ({
-    num       : i + 1,
-    auth_id   : e.auth_id,
-    nom       : e.nom,
-    prenom    : e.prenom,
-    matricule : e.matricule,
-    specialite: e.specialite,
-    statut    : absenceExistante
-      ? absenceExistante.absences.includes(e.auth_id ?? '') ? 'ABSENT' : 'PRESENT'
-      : 'PRESENT',
-  }));
-
-  return {
-    entete: `${situation}-${salle}-${examen.nom_matiere}`,
-    examen: {
-      id        : examen.id,
-      matiere   : examen.nom_matiere,
-      salle     : examen.salle,
-      date      : dateStr,
-      heureDebut: heureDebutStr,
-      heureFin  : heureFinStr,
-    },
-    dejaValide: !!absenceExistante,
-    stats: {
-      totalInscrits: liste.length,
-      totalAbsents : liste.filter((e) => e.statut === 'ABSENT').length,
-    },
-    etudiants: liste,
-  };
+  return buildResponse(etudiants);
 }
 
 async validerAbsencesExamen(authId: string, dto: CreateAbsenceExamenDto) {
@@ -1772,21 +1746,19 @@ async validerAbsencesExamen(authId: string, dto: CreateAbsenceExamenDto) {
   return { message: 'Absences enregistrées avec succès', id: created.id };
 }
 
+
 // Service — getHistoriqueAbsencesExamenDuJour (aujourd'hui fixe, filtre salle)
 async getHistoriqueAbsencesExamen(
-  authId    : string,
+  authId      : string,
   searchSalle?: string,
 ) {
   const niveaux = await this.getNiveauxVisibles(authId);
-  const today   = new Date().toISOString().split('T')[0];
 
-  // ✅ FIX : pas de filtre typeSeance — prendre tous les types (EMD, Test, EXAMEN...)
-  // ET pas de contrainte dateDebut/dateFin → toutes les absences groupe=0
   const absences = await this.prisma.absence.findMany({
     where: {
-      situation: { in: niveaux },
-      groupe   : 0,   // convention = examen (étudiants mélangés)
-      typeSeance: 'EMD', 
+      situation : { in: niveaux },
+      groupe    : 0,
+      typeSeance: 'EMD',
     },
     include: {
       matiere: { select: { nom_matiere: true } },
@@ -1798,30 +1770,35 @@ async getHistoriqueAbsencesExamen(
     absences.map(async (abs) => {
       const absDate = abs.dateAbsence.toISOString().split('T')[0];
 
+      // ✅ Filtre avec heureDebut pour matcher précisément l'examen
       const examens = await this.prisma.$queryRaw<
-        { id: number; salle: string }[]
-      >`
-        SELECT e.id, e.salle
-        FROM examen e
-        WHERE e."matiere_id" = ${abs.matiereId}
+          { id: number; salle: string }[]
+          >`
+          SELECT e.id, e.salle
+          FROM examen e
+          WHERE e."matiere_id" = ${abs.matiereId}
           AND e.situation    = ${abs.situation}
           AND e.date::text   = ${absDate}
-          ${abs.specialite
+          AND e."heureDebut" = ${abs.heureDebut}::time   -- ✅ cast text → time
+            ${abs.specialite
             ? Prisma.sql`AND e.specialite = ${abs.specialite}`
             : Prisma.empty}
-        LIMIT 1
-      `;
+            LIMIT 1
+          `;
+
+      // ✅ Tronquer HH:MM:SS → HH:MM pour l'affichage
+      const heureDebutFormatted = abs.heureDebut?.substring(0, 5) ?? '00:00';
 
       return {
         absenceId : abs.id,
         examenId  : examens[0]?.id    ?? null,
-        salle     : examens[0]?.salle ?? '—',
+        salle     : examens[0]?.salle ?? null,
         niveau    : abs.situation,
         module    : abs.matiere.nom_matiere,
         specialite: abs.specialite,
-        typeSeance: abs.typeSeance,  // ✅ EMD, etc.
+        typeSeance: abs.typeSeance,
         date      : absDate,
-        heureDebut: abs.heureDebut,
+        heureDebut: heureDebutFormatted,
         effectif  : abs.absences.length + abs.presences.length,
         nbAbsents : abs.absences.length,
       };
@@ -2175,7 +2152,80 @@ async getEtudiantsPourModification(
   };
 }
 
+async getHistoriqueMessages(authId: string, search?: string) {
+  const scolarite = await this.prisma.serviceScolarite.findFirst({
+    where : { auth_id: authId },
+    select: { id: true, nom: true, prenom: true },
+  });
+  if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
 
+  const contacts = await this.prisma.$queryRaw<
+    {
+      id         : number;
+      sujet      : string;
+      description: string;
+      senderName : string;
+      auth_id    : string;
+      role       : string | null;
+      file_urls  : string[];
+      statut     : string;
+      user       : string;
+      createdAt  : Date;
+    }[]
+  >`
+    SELECT id, sujet, description, "senderName", auth_id,
+           COALESCE(role, 'admin')     AS role,
+           file_urls,
+           COALESCE(statut, 'non_lu') AS statut,
+           "user",
+           "createdAt"
+    FROM contact_admin
+    WHERE "user" = 'admin'
+    ORDER BY
+      CASE WHEN COALESCE(statut, 'non_lu') = 'non_lu' THEN 0 ELSE 1 END,
+      "createdAt" DESC
+  `;
+
+  const admins = await this.prisma.admin.findMany({
+    select: { auth_id: true, nom: true, prenom: true },
+  });
+  const adminMap = new Map(
+    admins
+      .filter((a) => a.auth_id)
+      .map((a) => [a.auth_id as string, { nom: a.nom, prenom: a.prenom }]),
+  );
+
+  let result = contacts.map((c) => {
+    const admin = adminMap.get(c.auth_id);
+    return {
+      id         : c.id,
+      nom        : admin?.nom    ?? c.senderName.split(' ')[0] ?? '',
+      prenom     : admin?.prenom ?? c.senderName.split(' ')[1] ?? '',
+      sujet      : c.sujet,
+      description: c.description,
+      fileUrls   : c.file_urls,             // ✅ fichiers joints directement
+      statut     : c.statut,
+      user       : c.user,
+      createdAt  : c.createdAt,
+    };
+  });
+
+  if (search?.trim()) {
+    const terms = search.trim().toLowerCase().split(/\s+/);
+    result = result.filter((r) => {
+      const fullName = `${r.nom} ${r.prenom}`.toLowerCase();
+      return terms.every((t) => fullName.includes(t));
+    });
+  }
+
+  const nbNonLus = result.filter((r) => r.statut === 'non_lu').length;
+
+  return {
+    total   : result.length,
+    nbNonLus,
+    messages: result,
+  };
+}
 // ─── Historique des messages reçus de l'admin ────────────────────────────────
 async getHistoriqueMessagesAdmin(authId: string, search?: string) {
   const scolarite = await this.prisma.serviceScolarite.findFirst({
@@ -2317,46 +2367,46 @@ async getDetailMessageAdmin(authId: string, contactId: number) {
   };
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-async repondreAdmin(
-  authId   : string,
-  contactId: number,
-  dto      : RepondreContactDto,
-) {
-  const scolarite = await this.prisma.serviceScolarite.findFirst({
-    where : { auth_id: authId },
-    select: { nom: true, prenom: true, auth_id: true },
-  });
-  if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
+// // ─────────────────────────────────────────────────────────────────────────────
+// async repondreAdmin(
+//   authId   : string,
+//   contactId: number,
+//   dto      : RepondreContactDto,
+// ) {
+//   const scolarite = await this.prisma.serviceScolarite.findFirst({
+//     where : { auth_id: authId },
+//     select: { nom: true, prenom: true, auth_id: true },
+//   });
+//   if (!scolarite) throw new NotFoundException('Compte scolarité introuvable');
 
-  // ✅ Vérifier que le message existe et appartient à un admin
-  const contacts = await this.prisma.$queryRaw<
-    { id: number }[]
-  >`
-    SELECT id FROM contact_admin 
-    WHERE id = ${contactId} 
-      AND "user" = 'admin'
-    LIMIT 1
-  `;
-  if (!contacts.length) throw new NotFoundException('Message introuvable');
+//   // ✅ Vérifier que le message existe et appartient à un admin
+//   const contacts = await this.prisma.$queryRaw<
+//     { id: number }[]
+//   >`
+//     SELECT id FROM contact_admin 
+//     WHERE id = ${contactId} 
+//       AND "user" = 'admin'
+//     LIMIT 1
+//   `;
+//   if (!contacts.length) throw new NotFoundException('Message introuvable');
 
-  // ✅ Créer la réponse avec user = 'service scolarite'
-  const reponse = await this.prisma.contact_admin.create({
-    data: {
-      sujet      : `RE: ${dto.titre}`,
-      description: dto.description,
-      senderName : `${scolarite.nom} ${scolarite.prenom}`,
-      authId     : scolarite.auth_id ?? authId,
-      role       : 'admin_scolarite',
-      fileUrls   : [],
-      statut     : 'non_lu',
-      user       : 'service scolarite',  // ✅
-    },
-  });
+//   // ✅ Créer la réponse avec user = 'service scolarite'
+//   const reponse = await this.prisma.contact_admin.create({
+//     data: {
+//       sujet      : `RE: ${dto.titre}`,
+//       description: dto.description,
+//       senderName : `${scolarite.nom} ${scolarite.prenom}`,
+//       authId     : scolarite.auth_id ?? authId,
+//       role       : 'admin_scolarite',
+//       fileUrls   : [],
+//       statut     : 'non_lu',
+//       user       : 'service scolarite',  // ✅
+//     },
+//   });
 
-  return {
-    message  : 'Réponse envoyée avec succès',
-    reponseId: reponse.id,
-  };
-}
+//   return {
+//     message  : 'Réponse envoyée avec succès',
+//     reponseId: reponse.id,
+//   };
+// }
 }

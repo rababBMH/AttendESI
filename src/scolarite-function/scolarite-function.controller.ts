@@ -428,6 +428,17 @@ async modifierAbsences(
   );
 }
 
+@Get('contact-admin/messages-admin')
+@UseGuards(SupabaseScolariteGuard)
+@ApiBearerAuth()
+@ApiOperation({ summary: 'Scolarité : messages reçus de l\'admin' })
+@ApiQuery({ name: 'search', required: false })
+async getHistoriqueMessagesAdmin(
+  @Req() req,
+  @Query('search') search?: string,
+) {
+  return this.scolariteFunctionService.getHistoriqueMessages(req.user.id, search);
+}
 // Liste messages admin
 @Get('contact-admin/historique')
 @UseGuards(SupabaseScolariteGuard)
@@ -459,20 +470,20 @@ async getDetailAdmin(
   );
 }
 
-// Répondre à l'admin
-@Post('contact-admin/repondre/:contactId')
-@UseGuards(SupabaseScolariteGuard)
-@ApiBearerAuth()
-@ApiOperation({ summary: 'Scolarité : répondre à l\'admin' })
-async repondreAdmin(
-  @Req() req,
-  @Param('contactId', ParseIntPipe) contactId: number,
-  @Body() dto: RepondreContactDto,
-) {
-  return this.scolariteFunctionService.repondreAdmin(
-    req.user.id,
-    contactId,
-    dto,
-  );
-}
+// // Répondre à l'admin
+// @Post('contact-admin/repondre/:contactId')
+// @UseGuards(SupabaseScolariteGuard)
+// @ApiBearerAuth()
+// @ApiOperation({ summary: 'Scolarité : répondre à l\'admin' })
+// async repondreAdmin(
+//   @Req() req,
+//   @Param('contactId', ParseIntPipe) contactId: number,
+//   @Body() dto: RepondreContactDto,
+// ) {
+//   return this.scolariteFunctionService.repondreAdmin(
+//     req.user.id,
+//     contactId,
+//     dto,
+//   );
+// }
 }
