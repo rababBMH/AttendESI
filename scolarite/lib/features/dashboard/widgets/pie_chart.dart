@@ -101,6 +101,8 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
                   children: [
                     Text("ABSENCE PAR TYPE", style: AppStyles.grey13w700),
                     DropdownButton<int>(
+                      borderRadius: BorderRadius.circular(10.r),
+                      dropdownColor: Color(0xffF0F7FE),
                       value: selectedIndex,
                       underline: const SizedBox(),
                       icon: Icon(

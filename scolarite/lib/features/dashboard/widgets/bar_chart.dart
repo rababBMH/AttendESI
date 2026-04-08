@@ -181,6 +181,8 @@ class _AbsenceBarChartState extends State<AbsenceBarChart> {
                 children: [
                   Text(widget.title, style: AppStyles.grey13w700),
                   DropdownButton<int>(
+                    borderRadius: BorderRadius.circular(10.r),
+                    dropdownColor: Color(0xffF0F7FE),
                     value: context.watch<BarCubit>().selectedNiveauIndex,
                     onChanged: (value) {
                       if (value != null) {
