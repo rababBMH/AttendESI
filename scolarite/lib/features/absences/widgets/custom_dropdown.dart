@@ -16,7 +16,8 @@ class CustomDropdown extends StatelessWidget {
     this.value,
     this.hint,
     required this.items,
-    required this.onChanged, required this.enabled,
+    required this.onChanged,
+    required this.enabled,
   });
 
   @override
@@ -47,6 +48,7 @@ class CustomDropdown extends StatelessWidget {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
+              borderRadius: BorderRadius.circular(22.r),
               dropdownColor: Color(0xffF0F7FE),
               value: value,
               hint: Text(hint ?? "Sélectionner"),
@@ -56,7 +58,7 @@ class CustomDropdown extends StatelessWidget {
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w100,
               ),
-             onChanged: enabled ? onChanged : null,
+              onChanged: enabled ? onChanged : null,
               items: items
                   .map(
                     (item) => DropdownMenuItem(

@@ -89,10 +89,12 @@ class _PlanningScreenState extends State<PlanningScreen> {
           decoration: BoxDecoration(
             color: onChanged != null
                 ? const Color(0xffF0F6FC)
-                : Colors.grey.shade300,
+                : const Color.fromARGB(255, 235, 237, 238),
             borderRadius: BorderRadius.circular(12.r),
           ),
           child: DropdownButtonFormField<String>(
+            borderRadius: BorderRadius.circular(22.r),
+            dropdownColor: Color(0xffF0F7FE),
             value: safeValue,
             onChanged: onChanged,
             isExpanded: true,

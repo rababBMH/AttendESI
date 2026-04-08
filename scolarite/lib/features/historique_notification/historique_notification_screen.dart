@@ -59,7 +59,7 @@ class NotificationCard extends StatelessWidget {
             ),
             child: Text(
               data.message,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
