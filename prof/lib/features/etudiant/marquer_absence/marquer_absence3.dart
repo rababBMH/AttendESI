@@ -194,7 +194,7 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
                                   children: [
                                     HeightSpace(40),
                                     Text(
-                                      "Date de séance",
+                                      "Heure",
                                       style: AppStyles.blueA15w500.copyWith(
                                         fontSize: 18.sp,
                                         fontWeight: FontWeight.bold,

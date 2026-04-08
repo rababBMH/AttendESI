@@ -102,6 +102,33 @@ class _HomeState extends State<Home> {
                                 color: const Color(0xFF123A7A),
                               ),
                             ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: () {
+                          context.push(AppRoutes.notification);
+                        },
+                        child: Stack(
+                          children: [
+                            Icon(
+                              Icons.notifications_outlined,
+                              size: 28.sp,
+                              color: AppColors.blueColorA,
+                            ),
+                            Positioned(
+                              right: 0,
+                              top: 0,
+                              child: Container(
+                                width: 8.w,
+                                height: 8.w,
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -20,7 +20,7 @@ class EndPoints {
   static const exporterexel = "/absence/export-excel";
   static const marquerabsence = "/absence/marquerAbsences";
   static const marqueretudiant = "/absence/etudiants";
-  static const notification = "/notifications/my-inbox";
+  static const notification = "/notifications/my-inboxProf";
   static const stats = "/get-profile/dashboard/prof-stats";
   static const listetest = "/test/eligible-absents";
   static const remplacement = "/test/remplacement";

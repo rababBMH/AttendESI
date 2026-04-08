@@ -20,6 +20,8 @@ import 'package:prof/features/etudiant/repo/marquer_absence_api.dart';
 import 'package:prof/features/home/cubit/absence_cubit.dart';
 import 'package:prof/features/home/cubit/profile_cubit.dart';
 import 'package:prof/features/home/repo/home_repo.dart';
+import 'package:prof/features/notifications/cubit/notification_cubit.dart';
+import 'package:prof/features/notifications/repo/notification_repo.dart';
 import 'package:prof/features/planning/cubit/examen_cubit.dart';
 import 'package:prof/features/planning/cubit/remplacement_cubit.dart';
 
@@ -43,6 +45,9 @@ Future<void> setupServiceLocator() async {
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
   sl.registerLazySingleton<HomeRepo>(() => HomeRepo(sl<DioHelper>()));
+  sl.registerLazySingleton<NotificationRepo>(
+    () => NotificationRepo(sl<DioHelper>()),
+  );
   sl.registerLazySingleton<MarquerAbsenceApi>(
     () => MarquerAbsenceApi(sl<DioHelper>()),
   );
@@ -58,6 +63,7 @@ Future<void> setupServiceLocator() async {
   sl.registerFactory<SpecialiteCubit>(() => SpecialiteCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
   sl.registerFactory<ModuleCubit>(() => ModuleCubit(sl()));
+  sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl()));
   sl.registerFactory<GroupeCubit>(() => GroupeCubit(sl()));
   sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
   sl.registerFactory<ContactAdminCubit>(() => ContactAdminCubit(sl()));

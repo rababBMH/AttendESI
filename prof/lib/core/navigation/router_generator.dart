@@ -41,6 +41,9 @@ import 'package:prof/features/etudiant/modifier_absence/modifier_absence3.dart';
 
 import 'package:prof/features/home/profile_screen.dart';
 import 'package:prof/features/main_screen/main_screen.dart';
+import 'package:prof/features/notifications/cubit/notification_cubit.dart';
+import 'package:prof/features/notifications/notification_details.dart';
+import 'package:prof/features/notifications/notifications.dart';
 
 import 'package:prof/features/settings/change_password.dart';
 import 'package:prof/features/settings/contact_admin.dart';
@@ -433,7 +436,29 @@ class RouterGenerator {
         name: AppRoutes.etudiant,
         builder: (context, state) => Etudiant(),
       ),
+      GoRoute(
+        path: AppRoutes.notificationdetails,
+        name: AppRoutes.notificationdetails,
+        builder: (context, state) {
+          final args = state.extra as Map<String, dynamic>;
 
+          return NotificationDetails(
+            title: args['title'] ?? "Sans titre",
+            sender: args['sender'] ?? "Inconnu",
+
+            date: args['date'] ?? "",
+            message: args['message'] ?? "",
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.notification,
+        name: AppRoutes.notification,
+        builder: (context, state) => BlocProvider(
+          create: (context) => sl<NotificationsCubit>(),
+          child: const Notifications(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.profileScreen,
         name: AppRoutes.profileScreen,

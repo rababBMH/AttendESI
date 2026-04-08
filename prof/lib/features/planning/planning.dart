@@ -117,13 +117,20 @@ class _PlanningState extends State<Planning> {
               title2: "Vous n'avez pas de séances normales planifiées.",
             );
           }
-          return ListView.builder(
-            padding: EdgeInsets.only(top: 36.h),
-            itemCount: state.planning.length,
-            itemBuilder: (context, index) {
-              final dayData = state.planning[index];
-              return NormalCard(day: dayData.jour, sessions: dayData.seances);
+          return RefreshIndicator(
+            backgroundColor: AppColors.whiteColor,
+            color: const Color(0xFF0F6BFA),
+            onRefresh: () async {
+              context.read<SeanceNormaleCubit>().getAbsences();
             },
+            child: ListView.builder(
+              padding: EdgeInsets.only(top: 36.h),
+              itemCount: state.planning.length,
+              itemBuilder: (context, index) {
+                final dayData = state.planning[index];
+                return NormalCard(day: dayData.jour, sessions: dayData.seances);
+              },
+            ),
           );
         }
 
@@ -151,17 +158,24 @@ class _PlanningState extends State<Planning> {
               title2: "Aucun examen n'est planifié pour le moment.",
             );
           }
-          return ListView.builder(
-            padding: EdgeInsets.only(top: 36.h),
-            itemCount: state.exams.length,
-            itemBuilder: (context, index) {
-              final examDay = state.exams[index];
-              return ExamenCard(
-                day: examDay.jour,
-                date: DateFormat('dd/MM/yyyy').format(examDay.date),
-                sessions: examDay.activites,
-              );
+          return RefreshIndicator(
+            backgroundColor: AppColors.whiteColor,
+            color: const Color(0xFF0F6BFA),
+            onRefresh: () async {
+              context.read<ExamenCubit>().getExamen();
             },
+            child: ListView.builder(
+              padding: EdgeInsets.only(top: 36.h),
+              itemCount: state.exams.length,
+              itemBuilder: (context, index) {
+                final examDay = state.exams[index];
+                return ExamenCard(
+                  day: examDay.jour,
+                  date: DateFormat('dd/MM/yyyy').format(examDay.date),
+                  sessions: examDay.activites,
+                );
+              },
+            ),
           );
         }
 
@@ -189,17 +203,24 @@ class _PlanningState extends State<Planning> {
               title2: "Aucun examen n'est planifié pour le moment.",
             );
           }
-          return ListView.builder(
-            padding: EdgeInsets.only(top: 36.h),
-            itemCount: state.exams.length,
-            itemBuilder: (context, index) {
-              final examDay = state.exams[index];
-              return ExamenCard(
-                day: examDay.jour,
-                date: DateFormat('dd/MM/yyyy').format(examDay.date),
-                sessions: examDay.activites,
-              );
+          return RefreshIndicator(
+            color: const Color(0xFF0F6BFA),
+            backgroundColor: AppColors.whiteColor,
+            onRefresh: () async {
+              context.read<RemplacementCubit>().getExamenRemplacement();
             },
+            child: ListView.builder(
+              padding: EdgeInsets.only(top: 36.h),
+              itemCount: state.exams.length,
+              itemBuilder: (context, index) {
+                final examDay = state.exams[index];
+                return ExamenCard(
+                  day: examDay.jour,
+                  date: DateFormat('dd/MM/yyyy').format(examDay.date),
+                  sessions: examDay.activites,
+                );
+              },
+            ),
           );
         }
 
