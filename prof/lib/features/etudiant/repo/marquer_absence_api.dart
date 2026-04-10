@@ -325,15 +325,9 @@ class MarquerAbsenceApi {
       );
 
       if (response.statusCode == 200) {
-        final data = response.data;
-
-        if (data is List<int>) {
-          return Right(data);
-        } else if (data is Uint8List) {
-          return Right(data.toList());
-        } else {
-          return Left("Format de fichier invalide");
-        }
+        final raw = response.data;
+        final List<int> bytes = (raw as List).cast<int>();
+        return Right(bytes);
       }
       return Left("Une erreur inattendue est survenue");
     } on DioException catch (e) {

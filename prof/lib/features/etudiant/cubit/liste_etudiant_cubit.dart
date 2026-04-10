@@ -10,7 +10,6 @@ import 'package:prof/features/etudiant/repo/marquer_absence_api.dart';
 class ListeEtudiantCubit extends Cubit<ListeEtudiantState> {
   final MarquerAbsenceApi api;
 
-  // This holds our data regardless of the current 'status' state
   List<StudentModel> cachedStudents = [];
 
   ListeEtudiantCubit(this.api) : super(ListeEtudiantInitial());
@@ -29,7 +28,7 @@ class ListeEtudiantCubit extends Cubit<ListeEtudiantState> {
       matiereId: matiereId,
     );
     result.fold((left) => emit(ListeEtudiantError(left)), (right) {
-      cachedStudents = right; // Save data to cache
+      cachedStudents = right;
       emit(ListeEtudiantLoaded(right));
     });
   }
@@ -52,15 +51,28 @@ class ListeEtudiantCubit extends Cubit<ListeEtudiantState> {
     await result.fold((left) async => emit(ExportError(left)), (bytes) async {
       try {
         if (Platform.isAndroid) {
-          await Permission.storage.request();
+          // For Android 11+ (API 30+)
+          final manageStatus = await Permission.manageExternalStorage.request();
+          // For Android 10 and below
+          final storageStatus = await Permission.storage.request();
+
+          if ((manageStatus.isDenied || manageStatus.isPermanentlyDenied) &&
+              (storageStatus.isDenied || storageStatus.isPermanentlyDenied)) {
+            emit(ExportError("Permission de stockage refusée"));
+            return;
+          }
         }
 
-        Directory? dir = Platform.isAndroid
+        Directory dir = Platform.isAndroid
             ? Directory("/storage/emulated/0/Download")
             : await getApplicationDocumentsDirectory();
 
+        if (!await dir.exists()) {
+          await dir.create(recursive: true);
+        }
+
         final String fileName = 'liste_${niveau}_${specialite}_G${groupe}.xlsx';
-        final File file = File('${dir!.path}/$fileName');
+        final File file = File('${dir.path}/$fileName');
 
         await file.writeAsBytes(bytes);
         await OpenFile.open(file.path);
