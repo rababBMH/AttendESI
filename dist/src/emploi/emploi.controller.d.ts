@@ -4,36 +4,18 @@ export declare class EmploiController {
     constructor(emploiService: EmploiService);
     uploadFile(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
     getMySchedule(req: any): Promise<{
-        id: number;
         jour: string;
-        heureDebut: Date;
-        heureFin: Date;
-        salle: string;
-        typeSeance: string;
-        nomMatiere: string;
-        nomProfesseur: string;
+        seances: any[];
     }[]>;
     uploadExams(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
     getMyExams(req: any): Promise<{
-        id: number;
-        jour: string;
-        date: Date;
-        heureDebut: Date;
-        heureFin: Date;
-        salle: string;
-        type: string;
-        nomMatiere: string;
+        date: string;
+        examens: any[];
     }[]>;
     uploadExamsRemplacement(file: Express.Multer.File): Promise<import(".prisma/client").Prisma.BatchPayload>;
     getMyExamsRemplacement(req: any): Promise<{
-        id: number;
-        jour: string;
-        date: Date;
-        heureDebut: Date;
-        heureFin: Date;
-        salle: string;
-        type: string;
-        nomMatiere: string;
+        date: string;
+        remplacements: any[];
     }[]>;
     getProfessorSchedule(req: any): Promise<{
         jour: string;
