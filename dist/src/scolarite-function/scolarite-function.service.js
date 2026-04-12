@@ -1168,30 +1168,34 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         if (avecSpec && !specialite) {
             throw new common_1.BadRequestException(`Le niveau ${situation} nécessite une spécialité`);
         }
-        const examens = await this.prisma.$queryRaw(avecSpec && specialite
-            ? client_1.Prisma.sql `
-        SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
-               e.responsables, e.specialite
-        FROM examen e
-        JOIN matiere m ON m.id = e."matiere_id"
-        WHERE e."matiere_id" = ${matiereId}
-          AND e.salle        = ${salle}
-          AND e.situation    = ${situation}
-          AND e.date::text   = ${dateStr}
-          AND e.specialite   = ${specialite}
-        LIMIT 1
-      `
-            : client_1.Prisma.sql `
-        SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
-               e.responsables, e.specialite
-        FROM examen e
-        JOIN matiere m ON m.id = e."matiere_id"
-        WHERE e."matiere_id" = ${matiereId}
-          AND e.salle        = ${salle}
-          AND e.situation    = ${situation}
-          AND e.date::text   = ${dateStr}
-        LIMIT 1
-      `);
+        let examens;
+        if (avecSpec && specialite) {
+            examens = await this.prisma.$queryRaw `
+      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+             e.responsables, e.specialite
+      FROM examen e
+      JOIN matiere m ON m.id = e."matiere_id"
+      WHERE e."matiere_id" = ${matiereId}
+        AND e.salle        = ${salle}
+        AND e.situation    = ${situation}
+        AND e.date::text   = ${dateStr}
+        AND e.specialite   = ${specialite}
+      LIMIT 1
+    `;
+        }
+        else {
+            examens = await this.prisma.$queryRaw `
+      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+             e.responsables, e.specialite
+      FROM examen e
+      JOIN matiere m ON m.id = e."matiere_id"
+      WHERE e."matiere_id" = ${matiereId}
+        AND e.salle        = ${salle}
+        AND e.situation    = ${situation}
+        AND e.date::text   = ${dateStr}
+      LIMIT 1
+    `;
+        }
         if (!examens.length) {
             throw new common_1.NotFoundException('Aucun examen trouvé avec ces critères');
         }
@@ -1316,9 +1320,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             return buildResponse(etudiants);
         }
         const etudiants = await this.prisma.etudiant.findMany({
-            where: {
-                auth_id: { in: studentAuthIds },
-            },
+            where: { auth_id: { in: studentAuthIds } },
             select: {
                 auth_id: true,
                 nom: true,

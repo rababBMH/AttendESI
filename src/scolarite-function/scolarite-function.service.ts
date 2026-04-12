@@ -1444,8 +1444,8 @@ async getEtudiantsPourExamen(
     throw new BadRequestException(`Le niveau ${situation} nécessite une spécialité`);
   }
 
-  const examens = await this.prisma.$queryRaw<
-  {
+  // ✅ FIX : séparer les deux requêtes au lieu du ternaire dans $queryRaw
+  let examens: {
     id          : number;
     heureDebut  : Date;
     heureFin    : Date;
@@ -1453,33 +1453,34 @@ async getEtudiantsPourExamen(
     nom_matiere : string;
     responsables: string[];
     specialite  : string | null;
-  }[]
->(
-  avecSpec && specialite
-    ? Prisma.sql`
-        SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
-               e.responsables, e.specialite
-        FROM examen e
-        JOIN matiere m ON m.id = e."matiere_id"
-        WHERE e."matiere_id" = ${matiereId}
-          AND e.salle        = ${salle}
-          AND e.situation    = ${situation}
-          AND e.date::text   = ${dateStr}
-          AND e.specialite   = ${specialite}
-        LIMIT 1
-      `
-    : Prisma.sql`
-        SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
-               e.responsables, e.specialite
-        FROM examen e
-        JOIN matiere m ON m.id = e."matiere_id"
-        WHERE e."matiere_id" = ${matiereId}
-          AND e.salle        = ${salle}
-          AND e.situation    = ${situation}
-          AND e.date::text   = ${dateStr}
-        LIMIT 1
-      `
-);
+  }[];
+
+  if (avecSpec && specialite) {
+    examens = await this.prisma.$queryRaw<typeof examens>`
+      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+             e.responsables, e.specialite
+      FROM examen e
+      JOIN matiere m ON m.id = e."matiere_id"
+      WHERE e."matiere_id" = ${matiereId}
+        AND e.salle        = ${salle}
+        AND e.situation    = ${situation}
+        AND e.date::text   = ${dateStr}
+        AND e.specialite   = ${specialite}
+      LIMIT 1
+    `;
+  } else {
+    examens = await this.prisma.$queryRaw<typeof examens>`
+      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+             e.responsables, e.specialite
+      FROM examen e
+      JOIN matiere m ON m.id = e."matiere_id"
+      WHERE e."matiere_id" = ${matiereId}
+        AND e.salle        = ${salle}
+        AND e.situation    = ${situation}
+        AND e.date::text   = ${dateStr}
+      LIMIT 1
+    `;
+  }
 
   if (!examens.length) {
     throw new NotFoundException('Aucun examen trouvé avec ces critères');
@@ -1508,7 +1509,6 @@ async getEtudiantsPourExamen(
     }
   };
 
-  // Récupérer les auth_ids depuis SalleExamen (sans date)
   const salleExamen = await this.prisma.salleExamen.findFirst({
     where: {
       salleName : salle,
@@ -1517,7 +1517,6 @@ async getEtudiantsPourExamen(
     },
   });
 
-  // Fallback sans spécialité (sans date)
   const studentAuthIds: string[] =
     salleExamen?.studentAuthIds ??
     (avecSpec && specialite
@@ -1565,6 +1564,7 @@ async getEtudiantsPourExamen(
     };
   };
 
+  // ✅ FIX : utiliser dateStr (date de l'examen) ici car on cherche l'absence liée à CET examen
   const absenceExistante = await this.prisma.absence.findFirst({
     where: {
       matiereId,
@@ -1581,7 +1581,6 @@ async getEtudiantsPourExamen(
 
   checkDejaValide(absenceExistante);
 
-  // CAS 1 : search actif
   if (search?.trim()) {
     const terms = search.trim().split(/\s+/);
     let searchWhere: any = {};
@@ -1631,11 +1630,8 @@ async getEtudiantsPourExamen(
     return buildResponse(etudiants);
   }
 
-  // CAS 2 : tous les étudiants de la salle
   const etudiants = await this.prisma.etudiant.findMany({
-    where: {
-      auth_id: { in: studentAuthIds },
-    },
+    where: { auth_id: { in: studentAuthIds } },
     select : {
       auth_id   : true,
       nom       : true,
