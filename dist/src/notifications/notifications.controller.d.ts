@@ -14,4 +14,11 @@ export declare class NotificationsController {
         targetSituation: string | null;
         isGlobal: boolean;
     }[]>;
+    findAllForProf(req: any): Promise<{
+        id: number;
+        title: string;
+        content: string;
+        sender: string;
+        date: Date;
+    }[]>;
 }

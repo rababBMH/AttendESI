@@ -17,4 +17,11 @@ export declare class NotificationsService {
         targetSituation: string | null;
         isGlobal: boolean;
     }[]>;
+    getProfessorNotifications(profAuthId: string): Promise<{
+        id: number;
+        title: string;
+        content: string;
+        sender: string;
+        date: Date;
+    }[]>;
 }

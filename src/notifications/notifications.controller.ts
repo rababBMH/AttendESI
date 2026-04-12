@@ -4,6 +4,7 @@ import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 
 @Controller('notifications')
 export class NotificationsController {
@@ -26,5 +27,14 @@ export class NotificationsController {
   @UseGuards(SupabaseAuthGuard)
   async findAll(@Req() req) {
     return this.notificationsService.getHistory(req.user.id);
+  }
+
+  @Get('my-inboxProf')
+  @ApiBearerAuth()
+  @ApiResponse({ status: 201, description: 'Historique de Notifications :' })
+  @ApiResponse({ status: 401, description: 'Non autorisé.' })
+  @UseGuards(SupabaseProfGuard)
+  async findAllForProf(@Req() req) {
+    return this.notificationsService.getProfessorNotifications(req.user.id);
   }
 }

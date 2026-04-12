@@ -75,4 +75,27 @@ async getHistory(studentAuthId: string) {
     orderBy: { createdAt: 'desc' }
   });
 }
+async getProfessorNotifications(profAuthId: string) {
+  // البحث فقط في عمود targetStudentId عن المعرف الخاص بالأستاذ
+  const notifications = await this.prisma.notification.findMany({
+    where: {
+      targetStudentId: {
+        has: profAuthId // Prisma "has" يتحقق من وجود العنصر داخل المصفوفة
+      }
+    },
+    orderBy: {
+      createdAt: 'desc' // ترتيب التنبيهات من الأحدث إلى الأقدم
+    },
+  });
+
+  // تنسيق البيانات لتناسب واجهة العرض في Flutter
+  return notifications.map(notif => ({
+    id: notif.id,
+    title: notif.title,
+    content: notif.content,
+    sender: "Administration",
+    date: notif.createdAt,
+    
+  }));
+}
 }

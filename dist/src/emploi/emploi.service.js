@@ -92,21 +92,13 @@ let EmploiService = class EmploiService {
                 situation: student.situation,
                 AND: [
                     {
-                        OR: [
-                            { section: student.section },
-                            { section: null }
-                        ]
+                        OR: [{ section: student.section }, { section: null }]
                     },
                     {
-                        OR: [
-                            { specialite: student.specialite },
-                            { specialite: null }
-                        ]
+                        OR: [{ specialite: student.specialite }, { specialite: null }]
                     },
                     {
-                        groupe: {
-                            has: String(student.groupe)
-                        }
+                        groupe: { has: String(student.groupe) }
                     }
                 ]
             },
@@ -116,17 +108,29 @@ let EmploiService = class EmploiService {
             },
             orderBy: { heureDebut: 'asc' }
         });
-        return schedule.map(item => ({
-            id: item.id,
-            jour: item.jour,
-            heureDebut: item.heureDebut,
-            heureFin: item.heureFin,
-            salle: item.salle,
-            typeSeance: item.typeSeance,
-            nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
-            nomProfesseur: item.professeur
-                ? `M. ${item.professeur.nom} ${item.professeur.prenom}`.trim()
-                : 'Enseignant non assigné'
+        const daysOrder = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
+        const groupedSchedule = schedule.reduce((acc, item) => {
+            const day = item.jour;
+            if (!acc[day])
+                acc[day] = [];
+            acc[day].push({
+                id: item.id,
+                heureDebut: item.heureDebut,
+                heureFin: item.heureFin,
+                salle: item.salle,
+                typeSeance: item.typeSeance,
+                nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+                nomProfesseur: item.professeur
+                    ? `M. ${item.professeur.nom} ${item.professeur.prenom}`.trim()
+                    : 'Enseignant non assigné'
+            });
+            return acc;
+        }, {});
+        return daysOrder
+            .filter(day => groupedSchedule[day] && groupedSchedule[day].length > 0)
+            .map(day => ({
+            jour: day,
+            seances: groupedSchedule[day]
         }));
     }
     parseTime(value) {
@@ -228,27 +232,26 @@ let EmploiService = class EmploiService {
                 },
             },
             include: {
-                matiere: {
-                    select: {
-                        nom_matiere: true,
-                    }
-                }
+                matiere: { select: { nom_matiere: true } }
             },
             orderBy: { date: 'asc' }
         });
-        const getDayName = (date) => {
-            const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-            return days[date.getDay()];
-        };
-        return exams.map(item => ({
-            id: item.id,
-            jour: getDayName(new Date(item.date)),
-            date: item.date,
-            heureDebut: item.heureDebut,
-            heureFin: item.heureFin,
-            salle: item.salle,
-            type: item.type,
-            nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+        const groupedExams = exams.reduce((acc, exam) => {
+            const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
+            if (!acc[dateKey])
+                acc[dateKey] = [];
+            acc[dateKey].push({
+                id: exam.id,
+                heureDebut: exam.heureDebut,
+                heureFin: exam.heureFin,
+                salle: exam.salle,
+                nomMatiere: exam.matiere?.nom_matiere || 'Matière inconnue',
+            });
+            return acc;
+        }, {});
+        return Object.keys(groupedExams).map(date => ({
+            date: date,
+            examens: groupedExams[date]
         }));
     }
     async getStudentExamsRemplacement(studentId) {
@@ -273,27 +276,30 @@ let EmploiService = class EmploiService {
                 },
             },
             include: {
-                matiere: {
-                    select: {
-                        nom_matiere: true,
-                    }
-                }
+                matiere: { select: { nom_matiere: true } }
             },
             orderBy: { date: 'asc' }
         });
-        const getDayName = (date) => {
-            const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-            return days[date.getDay()];
-        };
-        return exams.map(item => ({
-            id: item.id,
-            jour: getDayName(new Date(item.date)),
-            date: item.date,
-            heureDebut: item.heureDebut,
-            heureFin: item.heureFin,
-            salle: item.salle,
-            type: item.type,
-            nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+        const groupedRemplacements = exams.reduce((acc, item) => {
+            const dateKey = new Date(item.date).toLocaleDateString('en-CA');
+            if (!acc[dateKey])
+                acc[dateKey] = [];
+            const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+            const dayName = days[new Date(item.date).getDay()];
+            acc[dateKey].push({
+                id: item.id,
+                jourNom: dayName,
+                heureDebut: item.heureDebut,
+                heureFin: item.heureFin,
+                salle: item.salle,
+                type: item.type,
+                nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+            });
+            return acc;
+        }, {});
+        return Object.keys(groupedRemplacements).map(date => ({
+            date: date,
+            remplacements: groupedRemplacements[date]
         }));
     }
     async getProfessorSchedule(authId) {

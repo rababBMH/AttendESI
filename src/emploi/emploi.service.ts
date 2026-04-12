@@ -47,7 +47,7 @@ return await this.prisma.emploi_du_temps.createMany({
 async getStudentSchedule(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentId },
-    select: { situation: true, specialite: true, groupe: true ,section: true }
+    select: { situation: true, specialite: true, groupe: true, section: true }
   });
 
   if (!student) throw new NotFoundException('Étudiant non trouvé');
@@ -55,29 +55,17 @@ async getStudentSchedule(studentId: string) {
   const schedule = await this.prisma.emploi_du_temps.findMany({
     where: {
       situation: student.situation,
-      
       AND: [
-      {
-        // شرط القسم (القسم الخاص بالطالب أو حصة عامة لجميع الأقسام)
-        OR: [
-          { section: student.section },
-          { section: null }
-        ]
-      },
-      {
-        // شرط التخصص (تخصص الطالب أو جذع مشترك null)
-        OR: [
-          { specialite: student.specialite },
-          { specialite: null }
-        ]
-      },
-      {
-        // شرط المجموعة (يجب أن يكون رقم مجموعة الطالب موجوداً في المصفوفة)
-        groupe: {
-          has: String(student.groupe) 
+        {
+          OR: [{ section: student.section }, { section: null }]
+        },
+        {
+          OR: [{ specialite: student.specialite }, { specialite: null }]
+        },
+        {
+          groupe: { has: String(student.groupe) }
         }
-      }
-    ]
+      ]
     },
     include: {
       matiere: { select: { nom_matiere: true } },
@@ -86,18 +74,35 @@ async getStudentSchedule(studentId: string) {
     orderBy: { heureDebut: 'asc' }
   });
 
-  return schedule.map(item => ({
-    id: item.id,
-    jour: item.jour,
-    heureDebut: item.heureDebut,
-    heureFin: item.heureFin,
-    salle: item.salle,
-    typeSeance: item.typeSeance,
-    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
-    nomProfesseur: item.professeur 
-      ? `M. ${item.professeur.nom} ${item.professeur.prenom}`.trim() 
-      : 'Enseignant non assigné'
-  }));
+  // تحديد ترتيب الأيام لضمان عرضها بشكل صحيح في Flutter
+  const daysOrder = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi'];
+
+  // منطق التجميع حسب اليوم
+  const groupedSchedule = schedule.reduce((acc: Record<string, any[]>, item) => {
+    const day = item.jour;
+    if (!acc[day]) acc[day] = [];
+
+    acc[day].push({
+      id: item.id,
+      heureDebut: item.heureDebut,
+      heureFin: item.heureFin,
+      salle: item.salle,
+      typeSeance: item.typeSeance,
+      nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+      nomProfesseur: item.professeur 
+        ? `M. ${item.professeur.nom} ${item.professeur.prenom}`.trim() 
+        : 'Enseignant non assigné'
+    });
+    return acc;
+  }, {});
+
+  // تحويل النتيجة إلى مصفوفة مرتبة مع حذف الأيام التي ليس بها حصص
+  return daysOrder
+    .filter(day => groupedSchedule[day] && groupedSchedule[day].length > 0)
+    .map(day => ({
+      jour: day,
+      seances: groupedSchedule[day]
+    }));
 }
 ////////////emploi examen//////////////
   // src/examen/examen.service.ts
@@ -213,7 +218,6 @@ async getStudentExams(studentId: string) {
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
-      
       type: 'EMD', 
       OR: [
         { specialite: student.specialite },
@@ -224,29 +228,33 @@ async getStudentExams(studentId: string) {
       },
     },
     include: {
-      matiere: {
-        select: {
-          nom_matiere: true,
-        }
-      }
+      matiere: { select: { nom_matiere: true } }
     },
     orderBy: { date: 'asc' }
   });
 
-  const getDayName = (date: Date): string => {
-    const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-    return days[date.getDay()];
-  };
+  // منطق التجميع حسب التاريخ
+  const groupedExams = exams.reduce((acc: Record<string, any[]>, exam) => {
+    // استخدام toLocaleDateString('en-CA') لضمان بقاء التاريخ صحيحاً بتوقيت الجزائر (YYYY-MM-DD)
+    const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
+    
+    if (!acc[dateKey]) acc[dateKey] = [];
 
-  return exams.map(item => ({
-    id: item.id,
-    jour: getDayName(new Date(item.date)),
-    date: item.date, 
-    heureDebut: item.heureDebut,
-    heureFin: item.heureFin,
-    salle: item.salle,
-    type: item.type,
-    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+    acc[dateKey].push({
+      id: exam.id,
+      heureDebut: exam.heureDebut,
+      heureFin: exam.heureFin,
+      salle: exam.salle,
+      nomMatiere: exam.matiere?.nom_matiere || 'Matière inconnue',
+      // يمكنك إضافة معلومات إضافية هنا مثل نوع التقييم
+    });
+    return acc;
+  }, {});
+
+  // تحويل الكائن إلى مصفوفة مرتبة تناسب الـ Frontend
+  return Object.keys(groupedExams).map(date => ({
+    date: date,
+    examens: groupedExams[date]
   }));
 }
 
@@ -264,7 +272,6 @@ async getStudentExamsRemplacement(studentId: string) {
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
-      
       type: 'REMPLACEMENT',
       OR: [
         { specialite: student.specialite },
@@ -275,32 +282,39 @@ async getStudentExamsRemplacement(studentId: string) {
       },
     },
     include: {
-      matiere: {
-        select: {
-          nom_matiere: true,
-        }
-      }
+      matiere: { select: { nom_matiere: true } }
     },
     orderBy: { date: 'asc' }
   });
 
-  const getDayName = (date: Date): string => {
-    const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-    return days[date.getDay()];
-  };
+  // منطق التجميع حسب التاريخ
+  const groupedRemplacements = exams.reduce((acc: Record<string, any[]>, item) => {
+    // استخدام 'en-CA' لضمان صيغة YYYY-MM-DD بالتوقيت المحلي لـ ESI-SBA
+    const dateKey = new Date(item.date).toLocaleDateString('en-CA');
+    
+    if (!acc[dateKey]) acc[dateKey] = [];
 
-  return exams.map(item => ({
-    id: item.id,
-    jour: getDayName(new Date(item.date)),
-    date: item.date,
-    heureDebut: item.heureDebut,
-    heureFin: item.heureFin,
-    salle: item.salle,
-    type: item.type,
-    nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const dayName = days[new Date(item.date).getDay()];
+
+    acc[dateKey].push({
+      id: item.id,
+      jourNom: dayName,
+      heureDebut: item.heureDebut,
+      heureFin: item.heureFin,
+      salle: item.salle,
+      type: item.type,
+      nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+    });
+    return acc;
+  }, {});
+
+  // تحويل الكائن إلى مصفوفة مرتبة للـ Frontend مع الحفاظ على مفتاح التاريخ
+  return Object.keys(groupedRemplacements).map(date => ({
+    date: date,
+    remplacements: groupedRemplacements[date]
   }));
 }
-
 /////////emploi de prof////////
 async getProfessorSchedule(authId: string) {
   const professor = await this.prisma.professeur.findUnique({
