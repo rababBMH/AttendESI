@@ -194,9 +194,15 @@ class _JustificatifDetailState extends State<JustificatifDetail> {
                               widget.justificatif.absence?.type ?? "",
                             ),
                             _row(
-                              "Date d'absence :",
+                              "Date de début d'absence :",
                               formatDate(
                                 widget.justificatif.absence?.dateAbsenceDebut,
+                              ),
+                            ),
+                            _row(
+                              "date de fin d'absence :",
+                              formatDate(
+                                widget.justificatif.absence?.dateAbsenceFin,
                               ),
                             ),
                             _row(

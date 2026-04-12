@@ -49,7 +49,7 @@ class AbsenceApi {
   }) async {
     try {
       final response = await dioHelper.getrequest(
-        endpoints: EndPoints.absenceEtudiants, // ajoute cet endpoint
+        endpoints: EndPoints.absenceEtudiants,
         queryParameters: {
           "situation": situation,
           "matiereId": matiereId,
