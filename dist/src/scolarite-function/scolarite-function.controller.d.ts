@@ -275,9 +275,17 @@ export declare class ScolariteFunctionController {
             totalInscrits: number;
             totalAbsents: number;
         };
-        etudiants: any[];
-        message: string;
+        etudiants: {
+            num: number;
+            auth_id: string;
+            nom: string;
+            prenom: string;
+            matricule: string;
+            specialite: string;
+            statut: string;
+        }[];
     } | {
+        message: string;
         entete: string;
         absenceId: number;
         examenId: number;
@@ -301,7 +309,6 @@ export declare class ScolariteFunctionController {
             specialite: string;
             statut: string;
         }[];
-        message?: undefined;
     }>;
     modifierAbsences(req: any, absenceId: number, dto: {
         absences: string[];

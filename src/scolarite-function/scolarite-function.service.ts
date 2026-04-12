@@ -1425,8 +1425,7 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
   }
 
   // ─── Liste des étudiants pour un examen ──────────────────────────────────
-
-  async getEtudiantsPourExamen(
+async getEtudiantsPourExamen(
   authId    : string,
   situation : string,
   matiereId : number,
@@ -1446,29 +1445,41 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
   }
 
   const examens = await this.prisma.$queryRaw<
-    {
-      id          : number;
-      heureDebut  : Date;
-      heureFin    : Date;
-      salle       : string;
-      nom_matiere : string;
-      responsables: string[];
-      specialite  : string | null;
-    }[]
-  >`
-    SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere, 
-           e.responsables, e.specialite
-    FROM examen e
-    JOIN matiere m ON m.id = e."matiere_id"
-    WHERE e."matiere_id" = ${matiereId}
-      AND e.salle        = ${salle}
-      AND e.situation    = ${situation}
-      AND e.date::text   = ${dateStr}
-      ${avecSpec && specialite
-        ? Prisma.sql`AND e.specialite = ${specialite}`
-        : Prisma.empty}
-    LIMIT 1
-  `;
+  {
+    id          : number;
+    heureDebut  : Date;
+    heureFin    : Date;
+    salle       : string;
+    nom_matiere : string;
+    responsables: string[];
+    specialite  : string | null;
+  }[]
+>(
+  avecSpec && specialite
+    ? Prisma.sql`
+        SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+               e.responsables, e.specialite
+        FROM examen e
+        JOIN matiere m ON m.id = e."matiere_id"
+        WHERE e."matiere_id" = ${matiereId}
+          AND e.salle        = ${salle}
+          AND e.situation    = ${situation}
+          AND e.date::text   = ${dateStr}
+          AND e.specialite   = ${specialite}
+        LIMIT 1
+      `
+    : Prisma.sql`
+        SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+               e.responsables, e.specialite
+        FROM examen e
+        JOIN matiere m ON m.id = e."matiere_id"
+        WHERE e."matiere_id" = ${matiereId}
+          AND e.salle        = ${salle}
+          AND e.situation    = ${situation}
+          AND e.date::text   = ${dateStr}
+        LIMIT 1
+      `
+);
 
   if (!examens.length) {
     throw new NotFoundException('Aucun examen trouvé avec ces critères');
@@ -1484,7 +1495,6 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
   const heureDebutStr = toHHMM(examen.heureDebut);
   const heureFinStr   = toHHMM(examen.heureFin);
 
-  // ✅ Helper : lever une exception 409 si déjà validé
   const checkDejaValide = (absenceExistante: any) => {
     if (absenceExistante) {
       throw new HttpException(
@@ -1498,7 +1508,32 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
     }
   };
 
-  // ✅ Helper : construire la réponse finale
+  // Récupérer les auth_ids depuis SalleExamen (sans date)
+  const salleExamen = await this.prisma.salleExamen.findFirst({
+    where: {
+      salleName : salle,
+      situation,
+      ...(avecSpec && specialite ? { specialite } : {}),
+    },
+  });
+
+  // Fallback sans spécialité (sans date)
+  const studentAuthIds: string[] =
+    salleExamen?.studentAuthIds ??
+    (avecSpec && specialite
+      ? (
+          await this.prisma.salleExamen.findFirst({
+            where: { salleName: salle, situation },
+          })
+        )?.studentAuthIds ?? []
+      : []);
+
+  if (studentAuthIds.length === 0) {
+    throw new NotFoundException(
+      `Aucun étudiant affecté à la salle ${salle} pour ${situation}`,
+    );
+  }
+
   const buildResponse = (etudiants: any[], extra?: { message?: string }) => {
     const liste = etudiants.map((e, i) => ({
       num       : i + 1,
@@ -1507,7 +1542,7 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
       prenom    : e.prenom,
       matricule : e.matricule,
       specialite: e.specialite,
-      statut    : 'PRESENT',
+      statut    : 'ABSENT',
     }));
 
     return {
@@ -1530,7 +1565,23 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
     };
   };
 
-  // ✅ CAS 1 : search actif
+  const absenceExistante = await this.prisma.absence.findFirst({
+    where: {
+      matiereId,
+      situation,
+      dateAbsence: {
+        gte: new Date(`${dateStr}T00:00:00.000Z`),
+        lte: new Date(`${dateStr}T23:59:59.999Z`),
+      },
+      typeSeance: 'EMD',
+      heureDebut: heureDebutStr,
+      groupe    : 0,
+    },
+  });
+
+  checkDejaValide(absenceExistante);
+
+  // CAS 1 : search actif
   if (search?.trim()) {
     const terms = search.trim().split(/\s+/);
     let searchWhere: any = {};
@@ -1557,27 +1608,9 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
       };
     }
 
-    const absenceExistante = await this.prisma.absence.findFirst({
-      where: {
-        matiereId,
-        situation,
-        dateAbsence: {
-          gte: new Date(`${dateStr}T00:00:00.000Z`),
-          lte: new Date(`${dateStr}T23:59:59.999Z`),
-        },
-        typeSeance: 'EMD',
-        heureDebut: heureDebutStr,
-        groupe    : 0,
-      },
-    });
-
-    // ✅ Lever 409 si déjà validé
-    checkDejaValide(absenceExistante);
-
     const etudiants = await this.prisma.etudiant.findMany({
       where: {
-        situation,
-        ...(avecSpec && specialite ? { specialite } : {}),
+        auth_id: { in: studentAuthIds },
         ...searchWhere,
       },
       select : {
@@ -1598,28 +1631,10 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
     return buildResponse(etudiants);
   }
 
-  // ✅ CAS 2 : pas de search → tous les étudiants
-  const absenceExistante = await this.prisma.absence.findFirst({
+  // CAS 2 : tous les étudiants de la salle
+  const etudiants = await this.prisma.etudiant.findMany({
     where: {
-      matiereId,
-      situation,
-      dateAbsence: {
-        gte: new Date(`${dateStr}T00:00:00.000Z`),
-        lte: new Date(`${dateStr}T23:59:59.999Z`),
-      },
-      typeSeance: 'EMD',
-      heureDebut: heureDebutStr,
-      groupe    : 0,
-    },
-  });
-
-  // ✅ Lever 409 si déjà validé
-  checkDejaValide(absenceExistante);
-
-  let etudiants = await this.prisma.etudiant.findMany({
-    where: {
-      situation,
-      ...(avecSpec && specialite ? { specialite } : {}),
+      auth_id: { in: studentAuthIds },
     },
     select : {
       auth_id   : true,
@@ -1632,25 +1647,12 @@ async getEmploiDuTemps(authId: string, filters?: FilterEmploiDto) {
     orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
   });
 
-  // ✅ Retry sans specialite si aucun étudiant trouvé
-  if (etudiants.length === 0 && specialite) {
-    etudiants = await this.prisma.etudiant.findMany({
-      where  : { situation },
-      select : {
-        auth_id   : true,
-        nom       : true,
-        prenom    : true,
-        matricule : true,
-        groupe    : true,
-        specialite: true,
-      },
-      orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
-    });
-  }
-
   return buildResponse(etudiants);
 }
 
+
+
+  
 async validerAbsencesExamen(authId: string, dto: CreateAbsenceExamenDto) {
   const { situation, examenId } = dto;
 
@@ -1754,11 +1756,21 @@ async getHistoriqueAbsencesExamen(
 ) {
   const niveaux = await this.getNiveauxVisibles(authId);
 
+  // ✅ Bornes de aujourd'hui
+  const today    = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
   const absences = await this.prisma.absence.findMany({
     where: {
-      situation : { in: niveaux },
-      groupe    : 0,
-      typeSeance: 'EMD',
+      situation  : { in: niveaux },
+      groupe     : 0,
+      typeSeance : 'EMD',
+      dateAbsence: {
+        gte: today,    // ✅ >= aujourd'hui 00:00:00
+        lt : tomorrow, // ✅ <  demain    00:00:00
+      },
     },
     include: {
       matiere: { select: { nom_matiere: true } },
@@ -1770,7 +1782,6 @@ async getHistoriqueAbsencesExamen(
     absences.map(async (abs) => {
       const absDate = abs.dateAbsence.toISOString().split('T')[0];
 
-      // ✅ Filtre avec heureDebut pour matcher précisément l'examen
       const examens = await this.prisma.$queryRaw<
           { id: number; salle: string }[]
           >`
@@ -1779,14 +1790,13 @@ async getHistoriqueAbsencesExamen(
           WHERE e."matiere_id" = ${abs.matiereId}
           AND e.situation    = ${abs.situation}
           AND e.date::text   = ${absDate}
-          AND e."heureDebut" = ${abs.heureDebut}::time   -- ✅ cast text → time
+          AND e."heureDebut" = ${abs.heureDebut}::time
             ${abs.specialite
             ? Prisma.sql`AND e.specialite = ${abs.specialite}`
             : Prisma.empty}
             LIMIT 1
           `;
 
-      // ✅ Tronquer HH:MM:SS → HH:MM pour l'affichage
       const heureDebutFormatted = abs.heureDebut?.substring(0, 5) ?? '00:00';
 
       return {
@@ -1808,7 +1818,7 @@ async getHistoriqueAbsencesExamen(
   // ✅ Filtre par salle
   const filtered = searchSalle?.trim()
     ? rows.filter((r) =>
-        r.salle.toLowerCase().includes(searchSalle.trim().toLowerCase()),
+        r.salle?.toLowerCase().includes(searchSalle.trim().toLowerCase()),
       )
     : rows;
 
@@ -1947,28 +1957,82 @@ async getEtudiantsPourModification(
   if (!niveaux.includes(abs.situation)) {
     throw new ForbiddenException(`Accès refusé au niveau ${abs.situation}`);
   }
+  if (abs.typeSeance !== 'EMD') {
+    throw new BadRequestException(
+      `Cette fonction est réservée aux examens (EMD). TypeSeance reçu : ${abs.typeSeance}`,
+    );
+  }
 
-  const absDate = abs.dateAbsence.toISOString().split('T')[0];
+  const absDate    = abs.dateAbsence.toISOString().split('T')[0];
+  const absDateObj = new Date(absDate);
+  const isEMD      = abs.typeSeance === 'EMD';
 
-  const examens = await this.prisma.$queryRaw<
-    { id: number; salle: string }[]
-  >`
-    SELECT e.id, e.salle
-    FROM examen e
-    WHERE e."matiere_id" = ${abs.matiereId}
-      AND e.situation    = ${abs.situation}
-      AND e.date::text   = ${absDate}
-      ${abs.specialite
-        ? Prisma.sql`AND e.specialite = ${abs.specialite}`
-        : Prisma.empty}
-    LIMIT 1
-  `;
+  // ─────────────────────────────────────────────────────────────
+  // 1. EXAMEN
+  // ─────────────────────────────────────────────────────────────
+  const examen = await this.prisma.examen.findFirst({
+    where: {
+      matiereId : abs.matiereId,
+      situation : abs.situation,
+      date      : absDateObj,
+      ...(abs.specialite ? { specialite: abs.specialite } : {}),
+    },
+  });
 
-  const salle = examens[0]?.salle ?? '—';
+  const salle = examen?.salle ?? '—';
 
-  // ✅ Construire searchWhere
+  // ─────────────────────────────────────────────────────────────
+  // 2. SALLE EXAMEN (sans date)
+  // ─────────────────────────────────────────────────────────────
+  let studentAuthIds: string[] = [];
+
+  if (isEMD && examen) {
+    const salleExamen = await this.prisma.salleExamen.findFirst({
+      where: {
+        salleName : salle,
+        situation : abs.situation,
+        ...(abs.specialite ? { specialite: abs.specialite } : {}),
+      },
+    });
+
+    studentAuthIds = salleExamen?.studentAuthIds ?? [];
+
+    // Fallback sans spécialité (sans date)
+    if (studentAuthIds.length === 0 && abs.specialite) {
+      const fallback = await this.prisma.salleExamen.findFirst({
+        where: {
+          salleName : salle,
+          situation : abs.situation,
+        },
+      });
+      studentAuthIds = fallback?.studentAuthIds ?? [];
+    }
+
+    if (studentAuthIds.length === 0) {
+      throw new NotFoundException(
+        `Aucune affectation de salle trouvée pour "${salle}" ` +
+        `(${abs.situation}${abs.specialite ? ' / ' + abs.specialite : ''}).` +
+        ` Veuillez d'abord affecter les étudiants à cette salle.`,
+      );
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 3. BASE WHERE
+  // ─────────────────────────────────────────────────────────────
+  const baseWhere: Prisma.etudiantWhereInput =
+    isEMD && studentAuthIds.length > 0
+      ? { auth_id: { in: studentAuthIds } }
+      : {
+          situation : abs.situation,
+          ...(abs.specialite ? { specialite: abs.specialite } : {}),
+        };
+
+  // ─────────────────────────────────────────────────────────────
+  // 4. SEARCH WHERE
+  // ─────────────────────────────────────────────────────────────
   const terms = search?.trim().split(/\s+/) ?? [];
-  let searchWhere: any = {};
+  let searchWhere: Prisma.etudiantWhereInput = {};
 
   if (terms.length >= 2) {
     searchWhere = {
@@ -1992,78 +2056,16 @@ async getEtudiantsPourModification(
     };
   }
 
-  // ✅ CAS 1 : recherche active → chercher UNIQUEMENT dans ce niveau, pas de retry
-  if (search?.trim()) {
-    const etudiants = await this.prisma.etudiant.findMany({
-      where: {
-        situation: abs.situation,
-        ...(abs.specialite ? { specialite: abs.specialite } : {}),
-        ...searchWhere,
-      },
-      select : {
-        auth_id   : true,
-        nom       : true,
-        prenom    : true,
-        matricule : true,
-        specialite: true,
-      },
-      orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
-    });
+  // ─────────────────────────────────────────────────────────────
+  // 5. REQUÊTE ETUDIANTS
+  // ─────────────────────────────────────────────────────────────
+  const whereClause: Prisma.etudiantWhereInput =
+    search?.trim()
+      ? { AND: [baseWhere, searchWhere] }
+      : baseWhere;
 
-    // ✅ Si aucun résultat → message clair, pas de retry
-    if (etudiants.length === 0) {
-      return {
-        entete    : `${abs.situation}-${salle}-${abs.matiere.nom_matiere}`,
-        absenceId : abs.id,
-        examenId  : examens[0]?.id ?? null,
-        salle,
-        niveau    : abs.situation,
-        module    : abs.matiere.nom_matiere,
-        specialite: abs.specialite,
-        date      : absDate,
-        heureDebut: abs.heureDebut,
-        typeSeance: abs.typeSeance,
-        stats     : { totalInscrits: 0, totalAbsents: 0 },
-        etudiants : [],
-        message   : `Aucun étudiant trouvé pour "${search}"`, // ✅
-      };
-    }
-
-    const liste = etudiants.map((e, index) => ({
-      num       : index + 1,
-      auth_id   : e.auth_id,
-      nom       : e.nom,
-      prenom    : e.prenom,
-      matricule : e.matricule,
-      specialite: e.specialite,
-      statut    : abs.absences.includes(e.auth_id ?? '') ? 'ABSENT' : 'PRESENT',
-    }));
-
-    return {
-      entete    : `${abs.situation}-${salle}-${abs.matiere.nom_matiere}`,
-      absenceId : abs.id,
-      examenId  : examens[0]?.id ?? null,
-      salle,
-      niveau    : abs.situation,
-      module    : abs.matiere.nom_matiere,
-      specialite: abs.specialite,
-      date      : absDate,
-      heureDebut: abs.heureDebut,
-      typeSeance: abs.typeSeance,
-      stats: {
-        totalInscrits: liste.length,
-        totalAbsents : liste.filter((e) => e.statut === 'ABSENT').length,
-      },
-      etudiants: liste,
-    };
-  }
-
-  // ✅ CAS 2 : pas de recherche → tous les étudiants, retry sans specialite si vide
-  let etudiants = await this.prisma.etudiant.findMany({
-    where: {
-      situation: abs.situation,
-      ...(abs.specialite ? { specialite: abs.specialite } : {}),
-    },
+  const etudiants = await this.prisma.etudiant.findMany({
+    where  : whereClause,
     select : {
       auth_id   : true,
       nom       : true,
@@ -2074,21 +2076,9 @@ async getEtudiantsPourModification(
     orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
   });
 
-  // Retry sans specialite si aucun résultat
-  if (etudiants.length === 0 && abs.specialite) {
-    etudiants = await this.prisma.etudiant.findMany({
-      where  : { situation: abs.situation },
-      select : {
-        auth_id   : true,
-        nom       : true,
-        prenom    : true,
-        matricule : true,
-        specialite: true,
-      },
-      orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
-    });
-  }
-
+  // ─────────────────────────────────────────────────────────────
+  // 6. MAPPING + STATS
+  // ─────────────────────────────────────────────────────────────
   const liste = etudiants.map((e, index) => ({
     num       : index + 1,
     auth_id   : e.auth_id,
@@ -2099,10 +2089,10 @@ async getEtudiantsPourModification(
     statut    : abs.absences.includes(e.auth_id ?? '') ? 'ABSENT' : 'PRESENT',
   }));
 
-  return {
+  const base = {
     entete    : `${abs.situation}-${salle}-${abs.matiere.nom_matiere}`,
     absenceId : abs.id,
-    examenId  : examens[0]?.id ?? null,
+    examenId  : examen?.id ?? null,
     salle,
     niveau    : abs.situation,
     module    : abs.matiere.nom_matiere,
@@ -2116,6 +2106,12 @@ async getEtudiantsPourModification(
     },
     etudiants: liste,
   };
+
+  if (search?.trim() && liste.length === 0) {
+    return { ...base, message: `Aucun étudiant trouvé pour "${search}"` };
+  }
+
+  return base;
 }
 
  async modifierAbsencesExamen(

@@ -59,10 +59,17 @@ private async syncTable(modelName: string, role: string) {
 
       
       if (error && error.message.includes('already been registered')) {
-        const { data: userList } = await this.supabase.client.auth.admin.listUsers();
-        const existingUser = userList.users.find(u => u.email === record.email);
-        userId = existingUser?.id;
-      }
+  const { data: userList } = await this.supabase.client.auth.admin.listUsers();
+  const existingUser = (userList?.users ?? []).find(
+    (u: { email?: string; id: string }) => u.email === record.email
+  );
+  userId = existingUser?.id;
+}
+// if (error && error.message.includes('already been registered')) {
+//         const { data: userList } = await this.supabase.client.auth.admin.listUsers();
+//         const existingUser = userList.users.find(u => u.email === record.email);
+//         userId = existingUser?.id;
+//       }
 
       // app.service.ts
 
