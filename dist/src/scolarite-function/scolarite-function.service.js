@@ -1164,6 +1164,10 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         if (!niveaux.includes(situation)) {
             throw new common_1.ForbiddenException(`Vous n'avez pas accès au niveau ${situation}`);
         }
+        const aujourdHui = new Date().toISOString().substring(0, 10);
+        if (dateStr !== aujourdHui) {
+            throw new common_1.BadRequestException(`Cet examen est prévu le ${dateStr}, pas aujourd'hui (${aujourdHui})`);
+        }
         const avecSpec = this.niveauUtiliseSpecialite(situation);
         if (avecSpec && !specialite) {
             throw new common_1.BadRequestException(`Le niveau ${situation} nécessite une spécialité`);

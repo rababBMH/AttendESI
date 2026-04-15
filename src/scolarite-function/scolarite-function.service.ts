@@ -1438,6 +1438,14 @@ async getEtudiantsPourExamen(
   if (!niveaux.includes(situation)) {
     throw new ForbiddenException(`Vous n'avez pas accès au niveau ${situation}`);
   }
+  
+  // ✅ Vérification que l'examen se passe aujourd'hui
+const aujourdHui = new Date().toISOString().substring(0, 10); // "YYYY-MM-DD"
+if (dateStr !== aujourdHui) {
+  throw new BadRequestException(
+    `Cet examen est prévu le ${dateStr}, pas aujourd'hui (${aujourdHui})`,
+  );
+}
 
   const avecSpec = this.niveauUtiliseSpecialite(situation);
   if (avecSpec && !specialite) {
