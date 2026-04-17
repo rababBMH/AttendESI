@@ -13,7 +13,6 @@ export class GetProfileService {
       select: {
         nom: true,
         prenom: true,
-        photo_url: true,
         willaya_naiss: true,
         date_naissance: true,
         situation: true,
@@ -35,7 +34,6 @@ export class GetProfileService {
       select: {
         nom: true,
         prenom: true,
-        photo_url: true,
         willaya_naiss: true,
         date_naissance: true,
         description: true,

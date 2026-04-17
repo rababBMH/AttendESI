@@ -25,6 +25,7 @@ const emploi_module_1 = require("./emploi/emploi.module");
 const absence_module_1 = require("./absence/absence.module");
 const test_module_1 = require("./test/test.module");
 const scolarite_function_module_1 = require("./scolarite-function/scolarite-function.module");
+const admin_module_1 = require("./admin/admin.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -32,7 +33,7 @@ exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [auth_module_1.AuthModule, config_1.ConfigModule.forRoot({
                 isGlobal: true,
-            }), auth_prof_module_1.AuthProfModule, scolarite_function_module_1.ScolariteFunctionModule, auth_service_de_scolarite_module_1.AuthServiceDeScolariteModule, auth_admin_module_1.AuthAdminModule, get_profile_module_1.GetProfileModule, notifications_module_1.NotificationsModule, contacter_admin_module_1.ContacterAdminModule, justificatifs_module_1.JustificatifsModule, emploi_module_1.EmploiModule, absence_module_1.AbsenceModule, test_module_1.TestModule],
+            }), auth_prof_module_1.AuthProfModule, scolarite_function_module_1.ScolariteFunctionModule, auth_service_de_scolarite_module_1.AuthServiceDeScolariteModule, auth_admin_module_1.AuthAdminModule, get_profile_module_1.GetProfileModule, notifications_module_1.NotificationsModule, contacter_admin_module_1.ContacterAdminModule, justificatifs_module_1.JustificatifsModule, emploi_module_1.EmploiModule, absence_module_1.AbsenceModule, test_module_1.TestModule, admin_module_1.AdminModule],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService, supabase_service_1.SupabaseService, prisma_service_1.PrismaService],
     })

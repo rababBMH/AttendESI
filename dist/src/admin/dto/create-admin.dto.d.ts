@@ -1,0 +1,59 @@
+export declare class CreateAdminDto {
+}
+export declare class ArchiveStudentDto {
+    authId: string;
+}
+export declare class UpdateEtudiantDto {
+    nom?: string;
+    prenom?: string;
+    email?: string;
+    password?: string;
+    niveau?: string;
+    specialite?: string;
+    groupe?: number;
+    matricule?: string;
+    maladeCr?: boolean;
+}
+export declare class CreateEtudiantDto {
+    nom: string;
+    prenom: string;
+    email?: string;
+    password: string;
+    niveau: string;
+    specialite?: string;
+    groupe: number;
+    matricule: string;
+    maladeCr?: boolean;
+    dateNaissance?: Date;
+    willayaNaiss?: string;
+}
+export declare class CreateProfDto {
+    nom: string;
+    prenom: string;
+    email: string;
+    password: string;
+    dateNaissance: Date;
+    willayaNaiss: string;
+    description: string;
+}
+export declare class UpdateProfDto {
+    nom?: string;
+    prenom?: string;
+    email?: string;
+    password?: string;
+    description?: boolean;
+}
+export declare class CreateScolariteDto {
+    nom: string;
+    prenom: string;
+    email: string;
+    password: string;
+    cycle?: string;
+}
+export declare class UpdateScolariteDto {
+    nom?: string;
+    prenom?: string;
+    email?: string;
+    password?: string;
+    cycle?: string;
+}

@@ -16,10 +16,11 @@ import { EmploiModule } from './emploi/emploi.module';
 import { AbsenceModule } from './absence/absence.module';
 import { TestModule } from './test/test.module';
 import { ScolariteFunctionModule } from './scolarite-function/scolarite-function.module';
+import { AdminModule } from './admin/admin.module';
 @Module({
   imports: [AuthModule,ConfigModule.forRoot({
     isGlobal: true,
-  }), AuthProfModule,ScolariteFunctionModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule, TestModule],
+  }), AuthProfModule,ScolariteFunctionModule, AuthServiceDeScolariteModule, AuthAdminModule, GetProfileModule, NotificationsModule, ContacterAdminModule, JustificatifsModule, EmploiModule, AbsenceModule, TestModule, AdminModule],
   controllers: [AppController],
   providers: [AppService,SupabaseService,PrismaService],
 })

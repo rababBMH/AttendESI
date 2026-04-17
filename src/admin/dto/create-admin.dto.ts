@@ -1,0 +1,176 @@
+import { ApiProperty } from "@nestjs/swagger";
+import { IsEmail, IsNotEmpty, IsString, IsEnum, MinLength, IsOptional } from 'class-validator';
+export class CreateAdminDto {}
+export class ArchiveStudentDto {
+  @ApiProperty({ 
+    example: 'user-uuid-123', 
+    description: 'L\'identifiant unique (auth_id) de l\'étudiant (professeur)' 
+  })
+  authId: string;
+}
+export class UpdateEtudiantDto {
+  @ApiProperty({ required: false })
+  nom?: string;
+
+  @ApiProperty({ required: false })
+  prenom?: string;
+
+  @ApiProperty({ required: false })
+  email?: string;
+
+  @ApiProperty({ required: false, description: 'Le nouveau mot de passe (optionnel)' })
+  password?: string; // هذا الحقل سيذهب لـ Supabase فقط
+
+  @ApiProperty({ required: false })
+  niveau?: string;
+
+  @ApiProperty({ required: false })
+  specialite?: string;
+
+  @ApiProperty({ required: false })
+  groupe?: number;
+
+  @ApiProperty({ required: false })
+  matricule?: string;
+
+  @ApiProperty({ required: false })
+  maladeCr?: boolean;
+}
+
+export class CreateEtudiantDto {
+  @ApiProperty({ required: true })
+  nom: string;
+
+  @ApiProperty({ required: true })
+  prenom: string;
+
+  @ApiProperty({ required: true })
+  email?: string;
+
+  @ApiProperty({ required: true, description: 'Le nouveau mot de passe (optionnel)' })
+  password: string; // هذا الحقل سيذهب لـ Supabase فقط
+
+  @ApiProperty({ required: true })
+  niveau: string;
+
+  @ApiProperty({ required: false })
+  specialite?: string;
+
+  @ApiProperty({ required: true })
+  groupe: number;
+
+  @ApiProperty({ required: true })
+  matricule: string;
+
+  @ApiProperty({ required: false })
+  maladeCr?: boolean;
+
+  @ApiProperty({ required: true })
+  dateNaissance?: Date;
+
+  @ApiProperty({ required: true })
+  willayaNaiss?: string;
+}
+
+export class CreateProfDto {
+  @ApiProperty({ required: true })
+  nom: string;
+
+  @ApiProperty({ required: true })
+  prenom: string;
+
+  @ApiProperty({ required: true })
+  email: string;
+
+  @ApiProperty({ required: true, description: 'Le  mot de passe (optionnel)' })
+  password: string; 
+
+  
+  @ApiProperty({ required: true })
+  dateNaissance: Date;
+
+  @ApiProperty({ required: true })
+  willayaNaiss: string;
+
+  @ApiProperty({ required: true })
+  description :string;
+}
+
+export class UpdateProfDto {
+  @ApiProperty({ required: false })
+  nom?: string;
+
+  @ApiProperty({ required: false })
+  prenom?: string;
+
+  @ApiProperty({ required: false })
+  email?: string;
+
+  @ApiProperty({ required: false, description: 'Le nouveau mot de passe (optionnel)' })
+  password?: string; 
+
+  @ApiProperty({ required: false })
+  description?: boolean;
+}
+
+export class CreateScolariteDto {
+  @ApiProperty({ required: true })
+  @IsString()
+  @IsNotEmpty()
+  nom: string;
+
+  @ApiProperty({ required: true })
+  @IsString()
+  @IsNotEmpty()
+  prenom: string;
+  
+  @ApiProperty({ required: true })
+  @IsEmail({}, { message: 'Email invalide' })
+  email: string;
+
+  @ApiProperty({ required: true })
+  @IsString()
+  @MinLength(8, { message: 'Le mot de passe doit contenir au moins 8 caractères' })
+  password: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsEnum(['preparatoire', 'superieure'])
+  cycle?: string;
+
+  // @ApiProperty({ required: true })
+  // @IsString()
+  // @IsNotEmpty()
+  // niveau: string; // سيتم التحقق من تطابقه مع السيكل داخل الخدمة كما فعلتِ
+}
+
+export class UpdateScolariteDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  nom?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  prenom?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @MinLength(8)
+  password?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsEnum(['preparatoire', 'superieure'])
+  cycle?: string;
+
+  // @IsOptional()
+  // @IsString()
+  // niveau?: string;
+}

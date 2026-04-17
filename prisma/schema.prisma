@@ -24,30 +24,37 @@ model etudiant {
   role         String
   nom          String
   prenom      String
-  photo_url String?
   etablissement String @default("ESI-SBA")
   situation    String
   groupe       Int
   section     String
-  ca_abond     String? 
-  date_retraite DateTime?
   specialite   String? 
-  obs          String? @default("")
   willaya_naiss String
   commune      String
-  wilaya_bac   String
-  postal Int?
-  groupe_sanguin String?
-  sexe String
-  moy_bac Float
-  serie_bac String
   date_naissance DateTime
   maladeCr  Boolean @default(false)
   justificatifs  Justificatif[] @relation("JustificatifEtudiant")
   matricule  String
 }
 
+model Archive {
+  id           Int      @id @default(autoincrement())
+  authId      String?  @unique
+  nom          String
+  prenom       String
+  email        String   @unique
+  matricule    String   @unique
+  situation    String   // المستوى الأخير (5CS, etc.)
+  specialite   String?
+  groupe       Int?
+  dateArchived DateTime @default(now()) // تاريخ النقل للأرشيف
+  section String?
+  willaya_naiss String?
+  commune String?
+  date_naissance DateTime?
+  maladeCr Boolean
 
+}
 model professeur {
   id_prof      Int       @id @default(autoincrement())
   auth_id   String?  @unique
@@ -56,12 +63,12 @@ model professeur {
   email        String    @unique
   role         String
   description  String?  
-  photo_url    String
   willaya_naiss String
   date_naissance DateTime
   matieres     Matiere[] 
   emploisDuTemps   emploi_du_temps[]
   emplois      EmploiDuTemps[]
+  OnDelete     Cascade
 }
 
 model ServiceScolarite {
@@ -164,8 +171,8 @@ model emploi_du_temps {
   section   String?
   matiereId   Int      @map("matiere_id")
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
-  professeurId String?    @map("auth_prof") 
-  professeur   professeur? @relation(fields: [professeurId], references: [auth_id])
+  professeurId String?    @map("auth_prof")  
+  professeur   professeur? @relation(fields: [professeurId], references: [auth_id] ,onDelete: Cascade)
   updatedAt   DateTime @updatedAt
 }
 
@@ -195,7 +202,7 @@ model absence {
   situation    String
   groupe       Int
   specialite   String?
-  profAuthId   String
+  profAuthId   String   
   typeSeance   String   @default("Séance normal") @map("type_seance") // ✅ NOUVEAU
   heureDebut   String
   //type_seance  String
@@ -243,4 +250,18 @@ model EmploiDuTemps {
 
   // ✅ Table DB différente de emploi_du_temps
   @@map("emploi_du_temps_new")
+}
+
+model ArchiveEnseignant {
+  id           Int      @id @default(autoincrement())
+  authId       String?  @map("auth_id") @unique
+  nom          String
+  prenom       String
+  email        String   @unique
+  date_naissance DateTime
+  willaya_naiss  String
+  description   String
+  dateArchived DateTime @default(now()) @map("date_archive")
+
+  @@map("ArchiveEnseignant")
 }

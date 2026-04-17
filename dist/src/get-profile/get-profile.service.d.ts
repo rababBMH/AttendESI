@@ -7,7 +7,6 @@ export declare class GetProfileService {
     getStudentProfile(authId: string): Promise<{
         nom: string;
         prenom: string;
-        photo_url: string;
         situation: string;
         groupe: number;
         specialite: string;
@@ -18,7 +17,6 @@ export declare class GetProfileService {
         description: string;
         nom: string;
         prenom: string;
-        photo_url: string;
         willaya_naiss: string;
         date_naissance: Date;
     }>;
