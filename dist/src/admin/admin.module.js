@@ -17,7 +17,7 @@ let AdminModule = class AdminModule {
 exports.AdminModule = AdminModule;
 exports.AdminModule = AdminModule = __decorate([
     (0, common_1.Module)({
-        controllers: [admin_controller_1.AdminController, admin_controller_1.AdminControllerEtudiants, admin_controller_1.AdminControllerEnseignants, admin_controller_1.AdminControllerScolarite, admin_controller_1.AdminControllerEmploi, admin_controller_1.AdminControllerExclusion, admin_controller_1.AdminControllerProfil, admin_controller_1.AdminControllerNotification],
+        controllers: [admin_controller_1.AdminController, admin_controller_1.AdminControllerEtudiants, admin_controller_1.AdminControllerEnseignants, admin_controller_1.AdminControllerScolarite, admin_controller_1.AdminControllerEmploi, admin_controller_1.AdminControllerExclusion, admin_controller_1.AdminControllerProfil, admin_controller_1.AdminControllerNotification, admin_controller_1.AdminControllerSearch],
         providers: [admin_service_1.AdminService, prisma_service_1.PrismaService, supabase_service_1.SupabaseService],
     })
 ], AdminModule);
