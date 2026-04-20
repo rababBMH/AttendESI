@@ -35,6 +35,7 @@ export declare class CreateProfDto {
     dateNaissance: Date;
     willayaNaiss: string;
     description: string;
+    modules: string[];
 }
 export declare class UpdateProfDto {
     nom?: string;
@@ -56,4 +57,13 @@ export declare class UpdateScolariteDto {
     email?: string;
     password?: string;
     cycle?: string;
+}
+export declare class SendReplyDto {
+    targetAuthId: string;
+    titre: string;
+    message: string;
+}
+export declare class ExclusionActionDto {
+    studentAuthId: string;
+    matiereId: number;
 }

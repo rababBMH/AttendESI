@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, BadRequestException, InternalServerErrorException, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, BadRequestException, InternalServerErrorException, UseGuards, Req, HttpException, HttpStatus } from '@nestjs/common';
 import { AdminService } from './admin.service';
-import { ArchiveStudentDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
+import { ArchiveStudentDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, ExclusionActionDto, SendReplyDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
 import { PrismaService } from '../prisma.service';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAdminGuard } from '../auth-admin/auth/admin-supabase.guard';
@@ -353,4 +353,157 @@ export class AdminController {
       throw new BadRequestException(error);
     }
   }
+  }
+
+
+  // ========== Emploi ==========
+  @UseGuards(SupabaseAdminGuard)
+  @ApiBearerAuth()
+  @Controller('admin/Emploi')
+  export class AdminControllerEmploi {
+    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
+  @Get('admin/affichage/:niveau')
+  @ApiOperation({ summary: "Affichage emploi pour admin (regroupé par niveau)" })
+  @ApiResponse({ status: 200, description: "Emploi récupéré avec succès." })
+  @ApiResponse({ status: 401, description: "Non autorisé." })
+async getForAdmin(@Param('niveau') niveau: string) {
+  // L'admin de l'ESI-SBA voit tout le niveau d'un coup
+  return await this.adminService.getEmploiRegroupe(niveau);
 }
+
+
+
+  @Get('examens/:niveau')
+  @ApiOperation({ summary: "Récupérer les examens (EMD, Remplacement) d'un niveau" })
+  @ApiResponse({ status: 200, description: "Examens récupérés avec succès." })
+  @ApiResponse({ status: 401, description: "Non autorisé." })
+  async getExamens(@Param('niveau') niveau: string) {
+    // سيقوم بجلب كافة الامتحانات (EMD, Remplacement) للمستوى المحدد
+    return await this.adminService.getExamensRegroupes(niveau);
+  }
+
+  @Get('examensRemplacement/:niveau')
+  @ApiOperation({ summary: "Récupérer les examens de remplacement d'un niveau" })
+  @ApiResponse({ status: 200, description: "Examens de remplacement récupérés avec succès." })
+  @ApiResponse({ status: 401, description: "Non autorisé." })
+  async getExamensRemplacement(@Param('niveau') niveau: string) {
+    // سيقوم بجلب كافة الامتحانات (EMD, Remplacement) للمستوى المحدد
+    return await this.adminService.getExamensRegroupesRemp(niveau);
+  }
+}
+ 
+// ========== Exclusion ==========
+  @UseGuards(SupabaseAdminGuard)
+  @ApiBearerAuth()
+  @Controller('admin/Exclusion')
+  export class AdminControllerExclusion {
+    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
+  @Get('alerte-liste')
+  @ApiOperation({ summary: 'Liste des étudiants ayant atteint le seuil d absences' })
+  @ApiResponse({ status: 200, description: 'Liste d alerte récupérée.' })
+  @ApiResponse({ status: 401, description: 'Non autorisé.' })
+  async getAlerteListe() {
+    // استدعاء الدالة التي قمنا ببرمجتها سابقاً
+    return await this.adminService.getEtudiantsEnAlerteExclusion();
+  }
+
+@Post('configurer-seuil')
+@ApiOperation({ summary: 'Mettre à jour le seuil d exclusion pour tous les modules , si la methode choisi est absences justifie+non justifies la valeur est true,sinon false' })
+@ApiResponse({ status: 200, description: 'Seuil mis à jour.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
+async configureSeuil(
+  @Body() config: { seuil: number; methode: boolean }
+) {
+  return await this.adminService.updateGlobalExclusionConfig(
+    config.seuil, 
+    config.methode
+  );
+}
+@Get('dossier/:authId/:matiereId')
+@ApiOperation({ summary: "Récupérer le dossier d'exclusion d'un étudiant pour une matière" })
+@ApiResponse({ status: 200, description: "Dossier d'exclusion récupéré." })
+@ApiResponse({ status: 401, description: "Non autorisé." })
+async getDossier(@Param('authId') authId: string, @Param('matiereId') stringMatiereId: string) {
+  return await this.adminService.getDossierExclusionEtudiant(authId, parseInt(stringMatiereId));
+}
+
+@Post('prononcer-exclusion')
+@ApiOperation({ summary: 'Marquer un étudiant comme exclu' })
+@ApiResponse({ status: 200, description: 'Exclusion prononcée avec succès.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
+async postExclusion(
+  @Body() body: ExclusionActionDto // تم التغيير هنا
+) {
+  return await this.adminService.prononcerExclusion(
+    body.studentAuthId, 
+    body.matiereId
+  );
+}
+
+@Post('accorder-derogation')
+@ApiOperation({ summary: 'Accorder une dérogation' })
+@ApiResponse({ status: 200, description: 'Dérogation accordée.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
+async postDerogation(
+  @Body() body: ExclusionActionDto // تم التغيير هنا أيضاً
+) {
+  return await this.adminService.accorderDerogation(
+    body.studentAuthId, 
+    body.matiereId
+  );
+}
+  }
+
+  // ========== Profil ==========
+  @UseGuards(SupabaseAdminGuard)
+  @ApiBearerAuth()
+  @Controller('admin/profil')
+  export class AdminControllerProfil {
+    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
+  @Get('profile')
+  @ApiOperation({ summary: 'Récupérer les informations du profil de l admin' })
+  @ApiResponse({ status: 200, description: 'Profil admin récupéré.' })
+  @ApiResponse({ status: 401, description: 'Non autorisé.' })
+  async getProfile(@Req() req) {
+    const AdminAuthId = req.user.id;
+    return await this.adminService.getAdminProfile(AdminAuthId);
+}
+  }
+  // ========== Notification ==========
+  @UseGuards(SupabaseAdminGuard)
+  @ApiBearerAuth()
+  @Controller('admin/notification')
+  export class AdminControllerNotification {
+    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
+  @Get('')
+@ApiOperation({ summary: 'Récupérer l historique des messages envoyés à l admin' })
+@ApiResponse({ status: 200, description: 'Historique notifications récupéré.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
+async getNotifications() {
+  return await this.adminService.getUnreadNotifications();
+}
+
+@Patch('mark-read/:id')
+@ApiOperation({ summary: 'Changer le statut du message en lu' })
+@ApiResponse({ status: 200, description: 'Notification marquée comme lue.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
+async updateStatus(@Param('id') id: string) {
+  return await this.adminService.markAsRead(parseInt(id));
+}
+
+@Post('envoyer-notification-personnelle')
+@ApiOperation({ summary: 'Envoyer une notification personnelle / réponse' })
+@ApiResponse({ status: 200, description: 'Notification envoyée.' })
+@ApiResponse({ status: 401, description: 'Non autorisé.' })
+async sendPrivateReply(@Body() body: SendReplyDto,@Req() req) { // استخدام الـ DTO هنا
+  console.log('Body reçu:', body );
+  const  AdminAuthId = req.user.id;// سطر للتأكد في الـ Terminal
+  return await this.adminService.respondAndNotify(
+    body.targetAuthId,
+    body.titre,
+    body.message,
+    AdminAuthId
+  );
+}
+}
+

@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateScolariteDto = exports.CreateScolariteDto = exports.UpdateProfDto = exports.CreateProfDto = exports.CreateEtudiantDto = exports.UpdateEtudiantDto = exports.ArchiveStudentDto = exports.CreateAdminDto = void 0;
+exports.ExclusionActionDto = exports.SendReplyDto = exports.UpdateScolariteDto = exports.CreateScolariteDto = exports.UpdateProfDto = exports.CreateProfDto = exports.CreateEtudiantDto = exports.UpdateEtudiantDto = exports.ArchiveStudentDto = exports.CreateAdminDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateAdminDto {
@@ -140,6 +140,7 @@ class CreateProfDto {
     dateNaissance;
     willayaNaiss;
     description;
+    modules;
 }
 exports.CreateProfDto = CreateProfDto;
 __decorate([
@@ -155,7 +156,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateProfDto.prototype, "email", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ required: true, description: 'Le  mot de passe (optionnel)' }),
+    (0, swagger_1.ApiProperty)({ required: true, description: 'Le mot de passe' }),
     __metadata("design:type", String)
 ], CreateProfDto.prototype, "password", void 0);
 __decorate([
@@ -170,6 +171,10 @@ __decorate([
     (0, swagger_1.ApiProperty)({ required: true }),
     __metadata("design:type", String)
 ], CreateProfDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true, example: ['Architecture', 'IOW'] }),
+    __metadata("design:type", Array)
+], CreateProfDto.prototype, "modules", void 0);
 class UpdateProfDto {
     nom;
     prenom;
@@ -273,4 +278,45 @@ __decorate([
     (0, class_validator_1.IsEnum)(['preparatoire', 'superieure']),
     __metadata("design:type", String)
 ], UpdateScolariteDto.prototype, "cycle", void 0);
+class SendReplyDto {
+    targetAuthId;
+    titre;
+    message;
+}
+exports.SendReplyDto = SendReplyDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true, description: 'L\'identifiant unique (auth_id) de la cible (étudiant ou professeur)' }),
+    __metadata("design:type", String)
+], SendReplyDto.prototype, "targetAuthId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true, description: 'Le titre de la notification' }),
+    __metadata("design:type", String)
+], SendReplyDto.prototype, "titre", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true, description: 'Le message de la notification' }),
+    __metadata("design:type", String)
+], SendReplyDto.prototype, "message", void 0);
+class ExclusionActionDto {
+    studentAuthId;
+    matiereId;
+}
+exports.ExclusionActionDto = ExclusionActionDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: '86f2911a-5e60-4e44-b89e-3b7165378c60',
+        description: 'ID Auth de l étudiant'
+    }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], ExclusionActionDto.prototype, "studentAuthId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        example: 12,
+        description: 'ID de la matière concernée'
+    }),
+    (0, class_validator_1.IsNumber)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", Number)
+], ExclusionActionDto.prototype, "matiereId", void 0);
 //# sourceMappingURL=create-admin.dto.js.map

@@ -12,7 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AdminControllerScolarite = exports.AdminControllerEnseignants = exports.AdminControllerEtudiants = exports.AdminController = void 0;
+exports.AdminControllerNotification = exports.AdminControllerProfil = exports.AdminControllerExclusion = exports.AdminControllerEmploi = exports.AdminControllerScolarite = exports.AdminControllerEnseignants = exports.AdminControllerEtudiants = exports.AdminController = void 0;
 const common_1 = require("@nestjs/common");
 const admin_service_1 = require("./admin.service");
 const create_admin_dto_1 = require("./dto/create-admin.dto");
@@ -527,4 +527,223 @@ exports.AdminControllerScolarite = AdminControllerScolarite = __decorate([
     (0, common_1.Controller)('admin/scolarite'),
     __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
 ], AdminControllerScolarite);
+let AdminControllerEmploi = class AdminControllerEmploi {
+    adminService;
+    prisma;
+    constructor(adminService, prisma) {
+        this.adminService = adminService;
+        this.prisma = prisma;
+    }
+    async getForAdmin(niveau) {
+        return await this.adminService.getEmploiRegroupe(niveau);
+    }
+    async getExamens(niveau) {
+        return await this.adminService.getExamensRegroupes(niveau);
+    }
+    async getExamensRemplacement(niveau) {
+        return await this.adminService.getExamensRegroupesRemp(niveau);
+    }
+};
+exports.AdminControllerEmploi = AdminControllerEmploi;
+__decorate([
+    (0, common_1.Get)('admin/affichage/:niveau'),
+    (0, swagger_1.ApiOperation)({ summary: "Affichage emploi pour admin (regroupé par niveau)" }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: "Emploi récupéré avec succès." }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: "Non autorisé." }),
+    __param(0, (0, common_1.Param)('niveau')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerEmploi.prototype, "getForAdmin", null);
+__decorate([
+    (0, common_1.Get)('examens/:niveau'),
+    (0, swagger_1.ApiOperation)({ summary: "Récupérer les examens (EMD, Remplacement) d'un niveau" }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: "Examens récupérés avec succès." }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: "Non autorisé." }),
+    __param(0, (0, common_1.Param)('niveau')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerEmploi.prototype, "getExamens", null);
+__decorate([
+    (0, common_1.Get)('examensRemplacement/:niveau'),
+    (0, swagger_1.ApiOperation)({ summary: "Récupérer les examens de remplacement d'un niveau" }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: "Examens de remplacement récupérés avec succès." }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: "Non autorisé." }),
+    __param(0, (0, common_1.Param)('niveau')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerEmploi.prototype, "getExamensRemplacement", null);
+exports.AdminControllerEmploi = AdminControllerEmploi = __decorate([
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Controller)('admin/Emploi'),
+    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+], AdminControllerEmploi);
+let AdminControllerExclusion = class AdminControllerExclusion {
+    adminService;
+    prisma;
+    constructor(adminService, prisma) {
+        this.adminService = adminService;
+        this.prisma = prisma;
+    }
+    async getAlerteListe() {
+        return await this.adminService.getEtudiantsEnAlerteExclusion();
+    }
+    async configureSeuil(config) {
+        return await this.adminService.updateGlobalExclusionConfig(config.seuil, config.methode);
+    }
+    async getDossier(authId, stringMatiereId) {
+        return await this.adminService.getDossierExclusionEtudiant(authId, parseInt(stringMatiereId));
+    }
+    async postExclusion(body) {
+        return await this.adminService.prononcerExclusion(body.studentAuthId, body.matiereId);
+    }
+    async postDerogation(body) {
+        return await this.adminService.accorderDerogation(body.studentAuthId, body.matiereId);
+    }
+};
+exports.AdminControllerExclusion = AdminControllerExclusion;
+__decorate([
+    (0, common_1.Get)('alerte-liste'),
+    (0, swagger_1.ApiOperation)({ summary: 'Liste des étudiants ayant atteint le seuil d absences' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste d alerte récupérée.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AdminControllerExclusion.prototype, "getAlerteListe", null);
+__decorate([
+    (0, common_1.Post)('configurer-seuil'),
+    (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le seuil d exclusion pour tous les modules , si la methode choisi est absences justifie+non justifies la valeur est true,sinon false' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Seuil mis à jour.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerExclusion.prototype, "configureSeuil", null);
+__decorate([
+    (0, common_1.Get)('dossier/:authId/:matiereId'),
+    (0, swagger_1.ApiOperation)({ summary: "Récupérer le dossier d'exclusion d'un étudiant pour une matière" }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: "Dossier d'exclusion récupéré." }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: "Non autorisé." }),
+    __param(0, (0, common_1.Param)('authId')),
+    __param(1, (0, common_1.Param)('matiereId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerExclusion.prototype, "getDossier", null);
+__decorate([
+    (0, common_1.Post)('prononcer-exclusion'),
+    (0, swagger_1.ApiOperation)({ summary: 'Marquer un étudiant comme exclu' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Exclusion prononcée avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_admin_dto_1.ExclusionActionDto]),
+    __metadata("design:returntype", Promise)
+], AdminControllerExclusion.prototype, "postExclusion", null);
+__decorate([
+    (0, common_1.Post)('accorder-derogation'),
+    (0, swagger_1.ApiOperation)({ summary: 'Accorder une dérogation' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Dérogation accordée.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_admin_dto_1.ExclusionActionDto]),
+    __metadata("design:returntype", Promise)
+], AdminControllerExclusion.prototype, "postDerogation", null);
+exports.AdminControllerExclusion = AdminControllerExclusion = __decorate([
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Controller)('admin/Exclusion'),
+    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+], AdminControllerExclusion);
+let AdminControllerProfil = class AdminControllerProfil {
+    adminService;
+    prisma;
+    constructor(adminService, prisma) {
+        this.adminService = adminService;
+        this.prisma = prisma;
+    }
+    async getProfile(req) {
+        const AdminAuthId = req.user.id;
+        return await this.adminService.getAdminProfile(AdminAuthId);
+    }
+};
+exports.AdminControllerProfil = AdminControllerProfil;
+__decorate([
+    (0, common_1.Get)('profile'),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer les informations du profil de l admin' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Profil admin récupéré.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerProfil.prototype, "getProfile", null);
+exports.AdminControllerProfil = AdminControllerProfil = __decorate([
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Controller)('admin/profil'),
+    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+], AdminControllerProfil);
+let AdminControllerNotification = class AdminControllerNotification {
+    adminService;
+    prisma;
+    constructor(adminService, prisma) {
+        this.adminService = adminService;
+        this.prisma = prisma;
+    }
+    async getNotifications() {
+        return await this.adminService.getUnreadNotifications();
+    }
+    async updateStatus(id) {
+        return await this.adminService.markAsRead(parseInt(id));
+    }
+    async sendPrivateReply(body, req) {
+        console.log('Body reçu:', body);
+        const AdminAuthId = req.user.id;
+        return await this.adminService.respondAndNotify(body.targetAuthId, body.titre, body.message, AdminAuthId);
+    }
+};
+exports.AdminControllerNotification = AdminControllerNotification;
+__decorate([
+    (0, common_1.Get)(''),
+    (0, swagger_1.ApiOperation)({ summary: 'Récupérer l historique des messages envoyés à l admin' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Historique notifications récupéré.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AdminControllerNotification.prototype, "getNotifications", null);
+__decorate([
+    (0, common_1.Patch)('mark-read/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Changer le statut du message en lu' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Notification marquée comme lue.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerNotification.prototype, "updateStatus", null);
+__decorate([
+    (0, common_1.Post)('envoyer-notification-personnelle'),
+    (0, swagger_1.ApiOperation)({ summary: 'Envoyer une notification personnelle / réponse' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Notification envoyée.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_admin_dto_1.SendReplyDto, Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerNotification.prototype, "sendPrivateReply", null);
+exports.AdminControllerNotification = AdminControllerNotification = __decorate([
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Controller)('admin/notification'),
+    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+], AdminControllerNotification);
 //# sourceMappingURL=admin.controller.js.map

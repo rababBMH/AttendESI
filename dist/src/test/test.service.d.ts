@@ -42,6 +42,7 @@ export declare class TestService {
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
+        fcmToken: string | null;
     }[]>;
     createRemplacement(dto: any, profAuthId: string): Promise<{
         type: string;

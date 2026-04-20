@@ -35,6 +35,7 @@ model etudiant {
   maladeCr  Boolean @default(false)
   justificatifs  Justificatif[] @relation("JustificatifEtudiant")
   matricule  String
+  fcmToken String? @map("fcm_token")
 }
 
 model Archive {
@@ -65,6 +66,7 @@ model professeur {
   description  String?  
   willaya_naiss String
   date_naissance DateTime
+  fcmToken String? @map("fcm_token")
   matieres     Matiere[] 
   emploisDuTemps   emploi_du_temps[]
   emplois      EmploiDuTemps[]
@@ -99,6 +101,7 @@ model Matiere {
   nombre_exclus Int       @default(5)
   professors_auth_ids  String[] @default([])
   specialite  String[] @default([])
+  Methode_calcule Boolean @default(true)
   professeurs professeur[] 
   emploisDuTemps  emploi_du_temps[]
   examens Examen[]
@@ -132,7 +135,7 @@ model contact_admin {
   senderName   String
   authId String  @map("auth_id")
   role String
-   fileUrls  String[]  @map("file_urls")  // ✅ stockage des fichiers
+  fileUrls  String[]  @map("file_urls")  // ✅ stockage des fichiers
   createdAt    DateTime @default(now())
   statut      String   @default("non_lu")
   user String
@@ -276,4 +279,15 @@ model SalleExamen {
   //date           DateTime  @db.Date
   @@map("SalleExamen")
 
+}
+
+model ExclusionRecord {
+  id          Int      @id @default(autoincrement())
+  studentAuthId   String   @map("student_auth_id")
+  matiereId   Int      @map("matiere_id")
+  status      String   @default("EN_ATTENTE") // EN_ATTENTE, EXCLU, DEROGATION
+  dateDecision DateTime @default(now())
+
+  @@unique([studentAuthId, matiereId]) // لضمان سجل واحد لكل طالب في كل مادة
+  @@map("exclusion_record")
 }

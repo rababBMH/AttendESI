@@ -4,6 +4,8 @@ import { CreateAdminDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, U
 import { PrismaService } from '../prisma.service';
 import { User } from '@supabase/supabase-js';
 import { createClient ,SupabaseClient} from '@supabase/supabase-js';
+import { group } from 'node:console';
+import { firebaseAdmin } from '../config/firebase.config';
 const supabaseAdmin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 @Injectable()
 export class AdminService {
@@ -559,25 +561,56 @@ async createProf(data: CreateProfDto) {
     const { data: authUser, error: authError } = await this.supabaseAdmin.auth.admin.createUser({
       email: data.email,
       password: data.password,
-      email_confirm: true, // تفعيل الحساب تلقائياً
+      email_confirm: true,
       user_metadata: { role: 'PROF' }
     });
 
     if (authError) throw new Error(`Erreur Supabase: ${authError.message}`);
 
-    // 2. إنشاء سجل الطالب في Prisma باستخدام الـ id القادم من Supabase
+    const authId = authUser.user.id;
+
+    // 2. إنشاء سجل الأستاذ في Prisma
     const prof = await tx.professeur.create({
       data: {
-        auth_id: authUser.user.id, // الربط بين النظامين
+        auth_id: authId,
         nom: data.nom,
         prenom: data.prenom,
         email: data.email,
-        willaya_naiss: data.willayaNaiss || "Unknown",
-        date_naissance: data.dateNaissance ? new Date(data.dateNaissance) : new Date(),
+        willaya_naiss: data.willayaNaiss,
+        date_naissance: new Date(data.dateNaissance),
         role: 'PROF',
         description: data.description,
       },
     });
+
+    // 3. الربط التلقائي في جدول المواد (Matiere)
+    // نبحث عن كل مادة موجودة في قائمة modules المرسلة
+    if (data.modules && data.modules.length > 0) {
+      await tx.matiere.updateMany({
+        where: {
+          nom_matiere: { in: data.modules } // المقارنة باسم المادة
+        },
+        data: {
+          // إضافة الـ auth_id الخاص بالأستاذ إلى المصفوفة الموجودة في المادة
+          professors_auth_ids: {
+            push: authId
+          }
+        }
+      });
+
+      // إقامة العلاقة العكسية (إذا كنت تستخدم العلاقات المباشرة في Prisma)
+      await tx.professeur.update({
+        where: { auth_id: authId },
+        data: {
+          matieres: {
+            connect: (await tx.matiere.findMany({
+              where: { nom_matiere: { in: data.modules } },
+              select: { id: true }
+            })).map(m => ({ id: m.id }))
+          }
+        }
+      });
+    }
 
     return prof;
   });
@@ -744,6 +777,516 @@ async deleteScolarite(auth_id: string) {
 
     // Suppression des données locales
     return await tx.serviceScolarite.delete({ where: { auth_id } });
+  });
+}
+
+async getEmploiRegroupe(niveau: string) {
+  const seances = await this.prisma.emploi_du_temps.findMany({
+    where: {
+      situation: niveau ,
+    },
+    select: {
+      id: true,
+      jour: true,
+      heureDebut: true,
+      heureFin: true,
+      salle: true,
+      specialite: true,
+      typeSeance: true,
+      groupe: true,
+      section: true,
+      // نختار فقط الأسماء لتبسيط الاستجابة
+      matiere: {
+        select: { nom_matiere: true }
+      },
+      professeur: {
+        select: { nom: true, prenom: true }
+      }
+    },
+    orderBy: [
+      { jour: 'asc' },
+      { heureDebut: 'asc' },
+    ],
+  });
+
+  // التجميع حسب اليوم (Grouping)
+  return seances.reduce((acc, seance) => {
+    const jour = seance.jour;
+    
+    // تنسيق البيانات لتكون بسيطة (فقط الأسماء)
+    const formattedSeance = {
+      id: seance.id,
+      jour: seance.jour,
+      section: seance.section || 'N/A',
+      groupe: seance.groupe || 'N/A',
+      heure: `${this.formatTime(seance.heureDebut)} - ${this.formatTime(seance.heureFin)}`,
+      matiere: seance.matiere.nom_matiere,
+      professeur: seance.professeur ? `${seance.professeur.nom} ${seance.professeur.prenom}` : 'N/A',
+      salle: seance.salle,
+      specialite: seance.specialite || 'Tronc Commun',
+      type: seance.typeSeance
+    };
+
+    if (!acc[jour]) {
+      acc[jour] = [];
+    }
+    acc[jour].push(formattedSeance);
+    return acc;
+  }, {});
+}
+
+
+
+async getExamensRegroupes(niveau: string) {
+  // 1. جلب الامتحانات (EMD فقط) وجلب الأساتذة في وقت واحد
+  const [examens, professeurs] = await Promise.all([
+    this.prisma.examen.findMany({
+      where: { 
+        situation: niveau,
+        type: 'EMD' 
+      },
+      include: { matiere: { select: { nom_matiere: true } } },
+      orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+    }),
+    this.prisma.professeur.findMany({
+      select: { auth_id: true, nom: true, prenom: true }
+    })
+  ]);
+
+  // 2. إنشاء قاموس الأساتذة (الإصلاح: نستخدم كائن عادي {})
+  const profMap: Record<string, string> = {};
+  professeurs.forEach(p => {
+    if (p.auth_id) {
+      profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
+    }
+  });
+
+  // 3. تجميع البيانات وتنسيقها
+  return examens.reduce((acc: Record<string, any[]>, examen) => {
+    // حل مشكلة الـ Index: نستخدم unknown كجسر
+    const dateKey = (examen.date.toISOString().split('T') as unknown) as string;
+
+    const formattedExamen = {
+      matiere: examen.matiere.nom_matiere,
+      horaire: `${this.formatTime(examen.heureDebut)} - ${this.formatTime(examen.heureFin)}`,
+      salle: examen.salle,
+      type: examen.type,
+      specialite: examen.specialite || 'Tronc Commun',
+      
+      // تحويل الـ auth_id إلى الاسم الكامل (الاسم + اللقب)
+      responsables: examen.responsables.map(id => profMap[id] || id),
+      surveillants: examen.surveillances.map(id => profMap[id] || id)
+    };
+
+    if (!acc[dateKey]) {
+      acc[dateKey] = [];
+    }
+    
+    acc[dateKey].push(formattedExamen);
+    return acc;
+  }, {} as Record<string, any[]>);
+}
+
+private formatTime(time: Date): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC'
+  }).format(time);
+}
+
+async getExamensRegroupesRemp(niveau: string) {
+  // 1. جلب الامتحانات (EMD فقط) وجلب الأساتذة في وقت واحد
+  const [examens, professeurs] = await Promise.all([
+    this.prisma.examen.findMany({
+      where: { 
+        situation: niveau,
+        type: 'REMPLACEMENT' 
+      },
+      include: { matiere: { select: { nom_matiere: true } } },
+      orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+    }),
+    this.prisma.professeur.findMany({
+      select: { auth_id: true, nom: true, prenom: true }
+    })
+  ]);
+
+  // 2. إنشاء قاموس الأساتذة (الإصلاح: نستخدم كائن عادي {})
+  const profMap: Record<string, string> = {};
+  professeurs.forEach(p => {
+    if (p.auth_id) {
+      profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
+    }
+  });
+
+  // 3. تجميع البيانات وتنسيقها
+  return examens.reduce((acc: Record<string, any[]>, examen) => {
+    // حل مشكلة الـ Index: نستخدم unknown كجسر
+    const dateKey = (examen.date.toISOString().split('T') as unknown) as string;
+
+    const formattedExamen = {
+      matiere: examen.matiere.nom_matiere,
+      horaire: `${this.formatTime(examen.heureDebut)} - ${this.formatTime(examen.heureFin)}`,
+      salle: examen.salle,
+      type: examen.type,
+      specialite: examen.specialite || 'Tronc Commun',
+      
+      // تحويل الـ auth_id إلى الاسم الكامل (الاسم + اللقب)
+      responsables: examen.responsables.map(id => profMap[id] || id),
+      surveillants: examen.surveillances.map(id => profMap[id] || id)
+    };
+
+    if (!acc[dateKey]) {
+      acc[dateKey] = [];
+    }
+    
+    acc[dateKey].push(formattedExamen);
+    return acc;
+  }, {} as Record<string, any[]>);
+}
+
+
+async getEtudiantsEnAlerteExclusion() {
+  // 1. Récupération des matières et des justificatifs validés
+  const [matieres, justificatifs, decisions] = await Promise.all([
+    this.prisma.matiere.findMany({
+      select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
+    }),
+    this.prisma.justificatif.findMany({ where: { status: 'VALIDE' } }),
+    this.prisma.exclusionRecord.findMany() // Récupération des décisions déjà prises
+  ]);
+
+  const alertes = [];
+
+  for (const matiere of matieres) {
+    const seances = await this.prisma.absence.findMany({
+      where: { matiereId: matiere.id },
+      select: { absences: true, dateAbsence: true }
+    });
+
+    const absenceCounter: Record<string, number> = {};
+
+    seances.forEach(seance => {
+      seance.absences.forEach(authId => {
+        const isJustified = justificatifs.some(j => 
+          j.studentAuthId === authId && 
+          j.matiereIds.includes(matiere.id) &&
+          seance.dateAbsence >= j.dateAbsenceDebut && 
+          seance.dateAbsence <= j.dateAbsenceFin
+        );
+
+        if (matiere.Methode_calcule || !isJustified) {
+          absenceCounter[authId] = (absenceCounter[authId] || 0) + 1;
+        }
+      });
+    });
+
+    for (const [authId, count] of Object.entries(absenceCounter)) {
+      if (count >= matiere.nombre_exclus) {
+        const etudiant = await this.prisma.etudiant.findUnique({
+          where: { auth_id: authId },
+          select: { nom: true, prenom: true, situation: true, specialite: true, groupe: true, maladeCr: true }
+        });
+
+        if (etudiant) {
+          // Chercher si une décision existe déjà dans la table SQL
+          const decisionExistante = decisions.find(d => 
+            d.studentAuthId === authId && d.matiereId === matiere.id
+          );
+
+          alertes.push({
+            authId: authId,
+            nom: etudiant.nom,
+            prenom: etudiant.prenom,
+            niveau: etudiant.situation,
+            specialite: etudiant.specialite || '-',
+            groupe: etudiant.groupe,
+            module: matiere.nom_matiere,
+            matiereId: matiere.id, // Affichage de l'ID demandé
+            nbAbsences: count,
+            hasMaladieChronique: etudiant.maladeCr,
+            // LOGIQUE : Si l'étudiant n'existe pas dans exclusion_record -> 'En Attente'
+            statut: decisionExistante ? decisionExistante.status : 'En Attente'
+          });
+        }
+      }
+    }
+  }
+
+  // Retourne la config de la première matière et la liste
+  return {
+    configGenerale: matieres.length > 0 ? {
+      seuil: matieres[0].nombre_exclus,
+      methode: matieres[0].Methode_calcule
+    } : null,
+    etudiantsEnAlerte: alertes
+  };
+}
+
+async updateGlobalExclusionConfig(newSeuil: number, newMethode: boolean) {
+  // تحديث كافة المواد في جدول matiere
+  // نستخدم updateMany لتغيير الإعدادات للجميع مرة واحدة
+  const updateResult = await this.prisma.matiere.updateMany({
+    data: {
+      nombre_exclus: newSeuil,
+      Methode_calcule: newMethode,
+    },
+  });
+
+  return {
+    success: true,
+    message: `Configuration mise à jour pour ${updateResult.count} modules.`,
+    newSeuil,
+    newMethode: newMethode ? 'Justifiée + Non Justifiée' : 'Uniquement Non Justifiée'
+  };
+}
+
+async getDossierExclusionEtudiant(authId: string, matiereId: number) {
+  const [etudiant, matiere, seances, justificatifs] = await Promise.all([
+    this.prisma.etudiant.findUnique({ where: { auth_id: authId } }),
+    this.prisma.matiere.findUnique({ where: { id: matiereId } }),
+    this.prisma.absence.findMany({
+      where: { matiereId: matiereId, absences: { has: authId } },
+      orderBy: { dateAbsence: 'desc' }
+    }),
+    this.prisma.justificatif.findMany({
+      where: { studentAuthId: authId, status: 'VALIDE', matiereIds: { has: matiereId } }
+    })
+  ]);
+
+  const historique = await Promise.all(seances.map(async (seance) => {
+    const isJustified = justificatifs.some(j => 
+      seance.dateAbsence >= j.dateAbsenceDebut && seance.dateAbsence <= j.dateAbsenceFin
+    );
+
+    // تحويل اليوم للفرنسية
+    const joursSemaine = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+    const jourNom = joursSemaine[seance.dateAbsence.getDay()];
+
+    // جلب كل الحصص لهذه المادة واليوم والوضعية
+    const emploisPossibles = await this.prisma.emploi_du_temps.findMany({
+      where: {
+        matiereId: matiereId,
+        jour: { equals: jourNom, mode: 'insensitive' }, // مطابقة غير حساسة لحالة الأحرف
+        situation: seance.situation,
+      }
+    });
+
+    const emploiMatch = emploisPossibles.find(e => {
+      // 1. التأكد من الفوج
+      const isSameGroup = e.groupe.some(g => g.trim() === seance.groupe.toString());
+      if (!isSameGroup) return false;
+
+      // 2. مقارنة الوقت (الساعة والدقائق) بغض النظر عن الـ UTC/Local
+      const formatTime = (d: Date) => {
+        // نأخذ الساعات والدقائق الخام
+        const hh = d.getHours().toString().padStart(2, '0');
+        const mm = d.getMinutes().toString().padStart(2, '0');
+        const hhUTC = d.getUTCHours().toString().padStart(2, '0');
+        const mmUTC = d.getUTCMinutes().toString().padStart(2, '0');
+        
+        // نرجع المصفوفتين لنجرب المطابقة مع أي منهما
+        return [`${hh}:${mm}`, `${hhUTC}:${mmUTC}`];
+      };
+
+      const [localTime, utcTime] = formatTime(e.heureDebut);
+      
+      // إذا طابق الوقت المحلي أو توقيت UTC
+      return localTime === seance.heureDebut || utcTime === seance.heureDebut;
+    });
+
+    let heureFinStr = "--:--";
+    if (emploiMatch && emploiMatch.heureFin) {
+      // نستخدم نفس المنطق لاستخراج وقت النهاية
+      const h = emploiMatch.heureFin.getHours().toString().padStart(2, '0');
+      const m = emploiMatch.heureFin.getMinutes().toString().padStart(2, '0');
+      heureFinStr = `${h}:${m}`;
+    }
+
+    return {
+      date: seance.dateAbsence.toLocaleDateString('fr-FR'),
+      intervalleHeure: `${seance.heureDebut}---${heureFinStr}`, 
+      isJustified: isJustified
+    };
+  }));
+
+  return {
+    nomComplet: `${etudiant.nom} ${etudiant.prenom}`,
+    module: matiere.nom_matiere,
+    absJustifiee: historique.filter(h => h.isJustified).length,
+    absNonJustifiee: historique.filter(h => !h.isJustified).length,
+    historique: historique,
+    maladeCr: etudiant.maladeCr
+  };
+}
+
+async prononcerExclusion(studentAuthId: string, matiereId: number) {
+  try {
+    const decision = await this.prisma.exclusionRecord.upsert({
+      where: {
+        // نستخدم القيد الفريد الذي أنشأناه في SQL
+        studentAuthId_matiereId: {
+          studentAuthId: studentAuthId,
+          matiereId: matiereId,
+        },
+      },
+      update: {
+        status: 'EXCLU',
+        dateDecision: new Date(),
+      },
+      create: {
+        studentAuthId: studentAuthId,
+        matiereId: matiereId,
+        status: 'EXCLU',
+      },
+    });
+
+    return {
+      success: true,
+      message: "L'étudiant a été marqué comme exclu avec succès.",
+      data: decision,
+    };
+  } catch (error) {
+    throw new Error("Erreur lors de la prononciation de l'exclusion : " + error);
+  }
+}
+
+async accorderDerogation(studentAuthId: string, matiereId: number) {
+  return await this.prisma.exclusionRecord.upsert({
+    where: {
+      studentAuthId_matiereId: {
+        studentAuthId: studentAuthId,
+        matiereId: matiereId,
+      },
+    },
+    update: { status: 'DEROGATION', dateDecision: new Date() },
+    create: {
+      studentAuthId: studentAuthId,
+      matiereId: matiereId,
+      status: 'DEROGATION',
+    },
+  });
+}
+
+async getAdminProfile(authId: string) {
+  const admin = await this.prisma.admin.findUnique({
+    where: { auth_id: authId },
+    select: {
+      nom: true,
+      prenom: true,
+    }
+  });
+
+  if (!admin) throw new Error("Profil Admin introuvable");
+
+  return {
+    nomComplet: `${admin.prenom} ${admin.nom}`, // الترتيب كما في الصورة: Djamel Ben Saber
+  };
+}
+
+async getUnreadNotifications() {
+  const notifications = await this.prisma.contact_admin.findMany({
+    where: {
+      statut: "non_lu" // جلب الرسائل التي لم تُقرأ فقط
+    },
+    orderBy: {
+      createdAt: 'desc'
+    },
+    select: {
+      id: true,
+      senderName: true,
+      description: true,
+      sujet: true,
+      createdAt: true,
+      role: true
+    }
+  });
+
+  return notifications.map(notif => ({
+    id: notif.id,
+    senderName: notif.senderName,
+    message: notif.description,
+    sujet: notif.sujet,
+    role: notif.role,
+    date: notif.createdAt.toLocaleDateString('fr-FR')
+  }));
+}
+
+async markAsRead(id: number) {
+  return await this.prisma.contact_admin.update({
+    where: { id: id },
+    data: { statut: "lu" }
+  });
+}
+
+async getFcmToken(authId: string): Promise<string | null> {
+  // التأكد من أن القيمة المرسلة هي فعلاً النص المطلوب وليست كائناً
+  const cleanAuthId = String(authId).trim();
+
+  try {
+    // جربي استخدام findFirst بدلاً من findUnique لتجنب قيود الـ Strict UUID في بعض نسخ Prisma
+    const student = await this.prisma.etudiant.findFirst({
+      where: { 
+        auth_id: {
+          equals: cleanAuthId,
+          mode: 'insensitive' // لتجنب مشاكل حالة الأحرف
+        }
+      },
+      select: { fcmToken: true }
+    });
+
+    if (student) return student.fcmToken;
+
+    // البحث في جدول الأساتذة بنفس الطريقة
+    const prof = await this.prisma.professeur.findFirst({
+      where: { 
+        auth_id: {
+          equals: cleanAuthId,
+          mode: 'insensitive'
+        }
+      },
+      select: { fcmToken: true }
+    });
+
+    return prof?.fcmToken || null;
+  } catch (error) {
+    console.error("Erreur de typage détectée:", error);
+    return null;
+  }
+}
+
+async respondAndNotify(targetAuthId: string, title: string, content: string,auth_sender) {
+  const token = await this.getFcmToken(targetAuthId);
+
+  // تنسيق الرسالة
+  const notificationTitle = `${title}`;
+  const notificationContent = `${content}`;
+
+  // إرسال عبر Firebase
+  if (token) {
+    const fcmMessage = {
+      notification: { title: notificationTitle, body: notificationContent },
+      token: token,
+      data: { type: 'ADMIN_REPLY' },
+    };
+
+    try {
+      await firebaseAdmin.messaging().send(fcmMessage); // السطر المطلوب
+    } catch (error) {
+      console.error("Firebase Error:", error);
+    }
+  }
+
+  // حفظ في جدول Notification (باستخدام الموديل الخاص بك)
+  return await this.prisma.notification.create({
+    data: {
+      title: notificationTitle,
+      content: notificationContent,
+      from: 'Service Administration',
+      auth_sender: auth_sender, // معرف الأدمن
+      targetStudentId: [targetAuthId],
+      isGlobal: false,
+    },
   });
 }
 }

@@ -40,14 +40,14 @@ export declare class AdminService {
         maladieCr: boolean;
     }[]>;
     archiveStudent(authId: string): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number | null;
         email: string;
+        id: number;
         nom: string;
         prenom: string;
+        situation: string;
+        groupe: number | null;
         section: string | null;
+        specialite: string | null;
         willaya_naiss: string | null;
         commune: string | null;
         date_naissance: Date | null;
@@ -67,50 +67,52 @@ export declare class AdminService {
         archiveDate: string;
     }[]>;
     restoreStudent(authId: string): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number;
         email: string;
-        auth_id: string | null;
         role: string;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         etablissement: string;
+        situation: string;
+        groupe: number;
         section: string;
+        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
+        fcmToken: string | null;
     }>;
     updateEtudiantWithPassword(authId: string, updateData: any): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number;
         email: string;
-        auth_id: string | null;
         role: string;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         etablissement: string;
+        situation: string;
+        groupe: number;
         section: string;
+        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
+        fcmToken: string | null;
     }>;
     updateEtudiantArchivees(authId: string, updateData: any): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number | null;
         email: string;
+        id: number;
         nom: string;
         prenom: string;
+        situation: string;
+        groupe: number | null;
         section: string | null;
+        specialite: string | null;
         willaya_naiss: string | null;
         commune: string | null;
         date_naissance: Date | null;
@@ -120,101 +122,107 @@ export declare class AdminService {
         dateArchived: Date;
     }>;
     createEtudiant(data: CreateEtudiantDto): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number;
         email: string;
-        auth_id: string | null;
         role: string;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         etablissement: string;
+        situation: string;
+        groupe: number;
         section: string;
+        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
+        fcmToken: string | null;
     }>;
     getAllEnseignantsWithModules(): Promise<{
         modules: string;
         email: string;
-        auth_id: string | null;
         role: string;
+        description: string | null;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
+        fcmToken: string | null;
         id_prof: number;
-        description: string | null;
     }[]>;
     getEnseignantsArchivesWithModules(): Promise<{
         modules: string;
-        id: number;
         email: string;
+        description: string;
+        id: number;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         authId: string | null;
         dateArchived: Date;
-        description: string;
     }[]>;
     archiveEnseignant(auth_id: string): Promise<{
         email: string;
-        auth_id: string | null;
         role: string;
+        description: string | null;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
+        fcmToken: string | null;
         id_prof: number;
-        description: string | null;
     }>;
     restoreEnseignant(auth_id: string): Promise<{
         email: string;
-        auth_id: string | null;
         role: string;
+        description: string | null;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
+        fcmToken: string | null;
         id_prof: number;
-        description: string | null;
     }>;
     createProf(data: CreateProfDto): Promise<{
         email: string;
-        auth_id: string | null;
         role: string;
+        description: string | null;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
+        fcmToken: string | null;
         id_prof: number;
-        description: string | null;
     }>;
     updateProfArchivees(authId: string, updateData: any): Promise<{
-        id: number;
         email: string;
+        description: string;
+        id: number;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         authId: string | null;
         dateArchived: Date;
-        description: string;
     }>;
     updateProfWithPassword(authId: string, updateData: any): Promise<{
         email: string;
-        auth_id: string | null;
         role: string;
+        description: string | null;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
+        fcmToken: string | null;
         id_prof: number;
-        description: string | null;
     }>;
     getAllScolariteMembers(): Promise<{
         email: string;
@@ -225,23 +233,106 @@ export declare class AdminService {
     }[]>;
     createScolarite(data: CreateScolariteDto): Promise<any>;
     updateScolarite(auth_id: string, updateData: UpdateScolariteDto): Promise<{
-        id: string;
         email: string;
-        auth_id: string | null;
         role: string;
+        id: string;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         niveaux_autorises: string[];
         cycle_responsable: string | null;
     }>;
     deleteScolarite(auth_id: string): Promise<{
-        id: string;
         email: string;
-        auth_id: string | null;
         role: string;
+        id: string;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         niveaux_autorises: string[];
         cycle_responsable: string | null;
+    }>;
+    getEmploiRegroupe(niveau: string): Promise<{}>;
+    getExamensRegroupes(niveau: string): Promise<Record<string, any[]>>;
+    private formatTime;
+    getExamensRegroupesRemp(niveau: string): Promise<Record<string, any[]>>;
+    getEtudiantsEnAlerteExclusion(): Promise<{
+        configGenerale: {
+            seuil: number;
+            methode: boolean;
+        };
+        etudiantsEnAlerte: any[];
+    }>;
+    updateGlobalExclusionConfig(newSeuil: number, newMethode: boolean): Promise<{
+        success: boolean;
+        message: string;
+        newSeuil: number;
+        newMethode: string;
+    }>;
+    getDossierExclusionEtudiant(authId: string, matiereId: number): Promise<{
+        nomComplet: string;
+        module: string;
+        absJustifiee: number;
+        absNonJustifiee: number;
+        historique: {
+            date: string;
+            intervalleHeure: string;
+            isJustified: boolean;
+        }[];
+        maladeCr: boolean;
+    }>;
+    prononcerExclusion(studentAuthId: string, matiereId: number): Promise<{
+        success: boolean;
+        message: string;
+        data: {
+            id: number;
+            status: string;
+            studentAuthId: string;
+            matiereId: number;
+            dateDecision: Date;
+        };
+    }>;
+    accorderDerogation(studentAuthId: string, matiereId: number): Promise<{
+        id: number;
+        status: string;
+        studentAuthId: string;
+        matiereId: number;
+        dateDecision: Date;
+    }>;
+    getAdminProfile(authId: string): Promise<{
+        nomComplet: string;
+    }>;
+    getUnreadNotifications(): Promise<{
+        id: number;
+        senderName: string;
+        message: string;
+        sujet: string;
+        role: string;
+        date: string;
+    }[]>;
+    markAsRead(id: number): Promise<{
+        role: string;
+        user: string;
+        description: string;
+        id: number;
+        createdAt: Date;
+        sujet: string;
+        senderName: string;
+        authId: string;
+        fileUrls: string[];
+        statut: string;
+    }>;
+    getFcmToken(authId: string): Promise<string | null>;
+    respondAndNotify(targetAuthId: string, title: string, content: string, auth_sender: any): Promise<{
+        title: string;
+        id: number;
+        content: string;
+        createdAt: Date;
+        from: string;
+        auth_sender: string;
+        targetStudentId: string[];
+        targetGroup: number[];
+        targetSituation: string | null;
+        isGlobal: boolean;
     }>;
 }

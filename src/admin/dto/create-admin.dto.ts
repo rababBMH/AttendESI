@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEmail, IsNotEmpty, IsString, IsEnum, MinLength, IsOptional } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, IsEnum, MinLength, IsOptional, IsNumber } from 'class-validator';
 export class CreateAdminDto {}
 export class ArchiveStudentDto {
   @ApiProperty({ 
@@ -82,10 +82,9 @@ export class CreateProfDto {
   @ApiProperty({ required: true })
   email: string;
 
-  @ApiProperty({ required: true, description: 'Le  mot de passe (optionnel)' })
+  @ApiProperty({ required: true, description: 'Le mot de passe' })
   password: string; 
 
-  
   @ApiProperty({ required: true })
   dateNaissance: Date;
 
@@ -93,9 +92,12 @@ export class CreateProfDto {
   willayaNaiss: string;
 
   @ApiProperty({ required: true })
-  description :string;
-}
+  description: string;
 
+  // الحقل الجديد لاستقبال قائمة المواد
+  @ApiProperty({ required: true, example: ['Architecture', 'IOW'] })
+  modules: string[]; 
+}
 export class UpdateProfDto {
   @ApiProperty({ required: false })
   nom?: string;
@@ -173,4 +175,34 @@ export class UpdateScolariteDto {
   // @IsOptional()
   // @IsString()
   // niveau?: string;
+}
+
+// create-notification.dto.ts
+export class SendReplyDto {
+  @ApiProperty({ required: true, description: 'L\'identifiant unique (auth_id) de la cible (étudiant ou professeur)' })
+  targetAuthId: string;
+
+  @ApiProperty({ required: true, description: 'Le titre de la notification' })
+  titre: string;
+
+  @ApiProperty({ required: true, description: 'Le message de la notification' })
+  message: string;
+}
+
+export class ExclusionActionDto {
+  @ApiProperty({ 
+    example: '86f2911a-5e60-4e44-b89e-3b7165378c60', 
+    description: 'ID Auth de l étudiant' 
+  })
+  @IsString()
+  @IsNotEmpty()
+  studentAuthId: string;
+
+  @ApiProperty({ 
+    example: 12, 
+    description: 'ID de la matière concernée' 
+  })
+  @IsNumber()
+  @IsNotEmpty()
+  matiereId: number;
 }

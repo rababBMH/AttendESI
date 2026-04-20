@@ -13,6 +13,7 @@ exports.AdminService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma.service");
 const supabase_js_1 = require("@supabase/supabase-js");
+const firebase_config_1 = require("../config/firebase.config");
 const supabaseAdmin = (0, supabase_js_1.createClient)(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 let AdminService = class AdminService {
     prisma;
@@ -450,18 +451,42 @@ let AdminService = class AdminService {
             });
             if (authError)
                 throw new Error(`Erreur Supabase: ${authError.message}`);
+            const authId = authUser.user.id;
             const prof = await tx.professeur.create({
                 data: {
-                    auth_id: authUser.user.id,
+                    auth_id: authId,
                     nom: data.nom,
                     prenom: data.prenom,
                     email: data.email,
-                    willaya_naiss: data.willayaNaiss || "Unknown",
-                    date_naissance: data.dateNaissance ? new Date(data.dateNaissance) : new Date(),
+                    willaya_naiss: data.willayaNaiss,
+                    date_naissance: new Date(data.dateNaissance),
                     role: 'PROF',
                     description: data.description,
                 },
             });
+            if (data.modules && data.modules.length > 0) {
+                await tx.matiere.updateMany({
+                    where: {
+                        nom_matiere: { in: data.modules }
+                    },
+                    data: {
+                        professors_auth_ids: {
+                            push: authId
+                        }
+                    }
+                });
+                await tx.professeur.update({
+                    where: { auth_id: authId },
+                    data: {
+                        matieres: {
+                            connect: (await tx.matiere.findMany({
+                                where: { nom_matiere: { in: data.modules } },
+                                select: { id: true }
+                            })).map(m => ({ id: m.id }))
+                        }
+                    }
+                });
+            }
             return prof;
         });
     }
@@ -589,6 +614,417 @@ let AdminService = class AdminService {
                 await this.supabaseAdmin.auth.admin.deleteUser(member.auth_id);
             }
             return await tx.serviceScolarite.delete({ where: { auth_id } });
+        });
+    }
+    async getEmploiRegroupe(niveau) {
+        const seances = await this.prisma.emploi_du_temps.findMany({
+            where: {
+                situation: niveau,
+            },
+            select: {
+                id: true,
+                jour: true,
+                heureDebut: true,
+                heureFin: true,
+                salle: true,
+                specialite: true,
+                typeSeance: true,
+                groupe: true,
+                section: true,
+                matiere: {
+                    select: { nom_matiere: true }
+                },
+                professeur: {
+                    select: { nom: true, prenom: true }
+                }
+            },
+            orderBy: [
+                { jour: 'asc' },
+                { heureDebut: 'asc' },
+            ],
+        });
+        return seances.reduce((acc, seance) => {
+            const jour = seance.jour;
+            const formattedSeance = {
+                id: seance.id,
+                jour: seance.jour,
+                section: seance.section || 'N/A',
+                groupe: seance.groupe || 'N/A',
+                heure: `${this.formatTime(seance.heureDebut)} - ${this.formatTime(seance.heureFin)}`,
+                matiere: seance.matiere.nom_matiere,
+                professeur: seance.professeur ? `${seance.professeur.nom} ${seance.professeur.prenom}` : 'N/A',
+                salle: seance.salle,
+                specialite: seance.specialite || 'Tronc Commun',
+                type: seance.typeSeance
+            };
+            if (!acc[jour]) {
+                acc[jour] = [];
+            }
+            acc[jour].push(formattedSeance);
+            return acc;
+        }, {});
+    }
+    async getExamensRegroupes(niveau) {
+        const [examens, professeurs] = await Promise.all([
+            this.prisma.examen.findMany({
+                where: {
+                    situation: niveau,
+                    type: 'EMD'
+                },
+                include: { matiere: { select: { nom_matiere: true } } },
+                orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+            }),
+            this.prisma.professeur.findMany({
+                select: { auth_id: true, nom: true, prenom: true }
+            })
+        ]);
+        const profMap = {};
+        professeurs.forEach(p => {
+            if (p.auth_id) {
+                profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
+            }
+        });
+        return examens.reduce((acc, examen) => {
+            const dateKey = examen.date.toISOString().split('T');
+            const formattedExamen = {
+                matiere: examen.matiere.nom_matiere,
+                horaire: `${this.formatTime(examen.heureDebut)} - ${this.formatTime(examen.heureFin)}`,
+                salle: examen.salle,
+                type: examen.type,
+                specialite: examen.specialite || 'Tronc Commun',
+                responsables: examen.responsables.map(id => profMap[id] || id),
+                surveillants: examen.surveillances.map(id => profMap[id] || id)
+            };
+            if (!acc[dateKey]) {
+                acc[dateKey] = [];
+            }
+            acc[dateKey].push(formattedExamen);
+            return acc;
+        }, {});
+    }
+    formatTime(time) {
+        return new Intl.DateTimeFormat('fr-FR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'UTC'
+        }).format(time);
+    }
+    async getExamensRegroupesRemp(niveau) {
+        const [examens, professeurs] = await Promise.all([
+            this.prisma.examen.findMany({
+                where: {
+                    situation: niveau,
+                    type: 'REMPLACEMENT'
+                },
+                include: { matiere: { select: { nom_matiere: true } } },
+                orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
+            }),
+            this.prisma.professeur.findMany({
+                select: { auth_id: true, nom: true, prenom: true }
+            })
+        ]);
+        const profMap = {};
+        professeurs.forEach(p => {
+            if (p.auth_id) {
+                profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
+            }
+        });
+        return examens.reduce((acc, examen) => {
+            const dateKey = examen.date.toISOString().split('T');
+            const formattedExamen = {
+                matiere: examen.matiere.nom_matiere,
+                horaire: `${this.formatTime(examen.heureDebut)} - ${this.formatTime(examen.heureFin)}`,
+                salle: examen.salle,
+                type: examen.type,
+                specialite: examen.specialite || 'Tronc Commun',
+                responsables: examen.responsables.map(id => profMap[id] || id),
+                surveillants: examen.surveillances.map(id => profMap[id] || id)
+            };
+            if (!acc[dateKey]) {
+                acc[dateKey] = [];
+            }
+            acc[dateKey].push(formattedExamen);
+            return acc;
+        }, {});
+    }
+    async getEtudiantsEnAlerteExclusion() {
+        const [matieres, justificatifs, decisions] = await Promise.all([
+            this.prisma.matiere.findMany({
+                select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
+            }),
+            this.prisma.justificatif.findMany({ where: { status: 'VALIDE' } }),
+            this.prisma.exclusionRecord.findMany()
+        ]);
+        const alertes = [];
+        for (const matiere of matieres) {
+            const seances = await this.prisma.absence.findMany({
+                where: { matiereId: matiere.id },
+                select: { absences: true, dateAbsence: true }
+            });
+            const absenceCounter = {};
+            seances.forEach(seance => {
+                seance.absences.forEach(authId => {
+                    const isJustified = justificatifs.some(j => j.studentAuthId === authId &&
+                        j.matiereIds.includes(matiere.id) &&
+                        seance.dateAbsence >= j.dateAbsenceDebut &&
+                        seance.dateAbsence <= j.dateAbsenceFin);
+                    if (matiere.Methode_calcule || !isJustified) {
+                        absenceCounter[authId] = (absenceCounter[authId] || 0) + 1;
+                    }
+                });
+            });
+            for (const [authId, count] of Object.entries(absenceCounter)) {
+                if (count >= matiere.nombre_exclus) {
+                    const etudiant = await this.prisma.etudiant.findUnique({
+                        where: { auth_id: authId },
+                        select: { nom: true, prenom: true, situation: true, specialite: true, groupe: true, maladeCr: true }
+                    });
+                    if (etudiant) {
+                        const decisionExistante = decisions.find(d => d.studentAuthId === authId && d.matiereId === matiere.id);
+                        alertes.push({
+                            authId: authId,
+                            nom: etudiant.nom,
+                            prenom: etudiant.prenom,
+                            niveau: etudiant.situation,
+                            specialite: etudiant.specialite || '-',
+                            groupe: etudiant.groupe,
+                            module: matiere.nom_matiere,
+                            matiereId: matiere.id,
+                            nbAbsences: count,
+                            hasMaladieChronique: etudiant.maladeCr,
+                            statut: decisionExistante ? decisionExistante.status : 'En Attente'
+                        });
+                    }
+                }
+            }
+        }
+        return {
+            configGenerale: matieres.length > 0 ? {
+                seuil: matieres[0].nombre_exclus,
+                methode: matieres[0].Methode_calcule
+            } : null,
+            etudiantsEnAlerte: alertes
+        };
+    }
+    async updateGlobalExclusionConfig(newSeuil, newMethode) {
+        const updateResult = await this.prisma.matiere.updateMany({
+            data: {
+                nombre_exclus: newSeuil,
+                Methode_calcule: newMethode,
+            },
+        });
+        return {
+            success: true,
+            message: `Configuration mise à jour pour ${updateResult.count} modules.`,
+            newSeuil,
+            newMethode: newMethode ? 'Justifiée + Non Justifiée' : 'Uniquement Non Justifiée'
+        };
+    }
+    async getDossierExclusionEtudiant(authId, matiereId) {
+        const [etudiant, matiere, seances, justificatifs] = await Promise.all([
+            this.prisma.etudiant.findUnique({ where: { auth_id: authId } }),
+            this.prisma.matiere.findUnique({ where: { id: matiereId } }),
+            this.prisma.absence.findMany({
+                where: { matiereId: matiereId, absences: { has: authId } },
+                orderBy: { dateAbsence: 'desc' }
+            }),
+            this.prisma.justificatif.findMany({
+                where: { studentAuthId: authId, status: 'VALIDE', matiereIds: { has: matiereId } }
+            })
+        ]);
+        const historique = await Promise.all(seances.map(async (seance) => {
+            const isJustified = justificatifs.some(j => seance.dateAbsence >= j.dateAbsenceDebut && seance.dateAbsence <= j.dateAbsenceFin);
+            const joursSemaine = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+            const jourNom = joursSemaine[seance.dateAbsence.getDay()];
+            const emploisPossibles = await this.prisma.emploi_du_temps.findMany({
+                where: {
+                    matiereId: matiereId,
+                    jour: { equals: jourNom, mode: 'insensitive' },
+                    situation: seance.situation,
+                }
+            });
+            const emploiMatch = emploisPossibles.find(e => {
+                const isSameGroup = e.groupe.some(g => g.trim() === seance.groupe.toString());
+                if (!isSameGroup)
+                    return false;
+                const formatTime = (d) => {
+                    const hh = d.getHours().toString().padStart(2, '0');
+                    const mm = d.getMinutes().toString().padStart(2, '0');
+                    const hhUTC = d.getUTCHours().toString().padStart(2, '0');
+                    const mmUTC = d.getUTCMinutes().toString().padStart(2, '0');
+                    return [`${hh}:${mm}`, `${hhUTC}:${mmUTC}`];
+                };
+                const [localTime, utcTime] = formatTime(e.heureDebut);
+                return localTime === seance.heureDebut || utcTime === seance.heureDebut;
+            });
+            let heureFinStr = "--:--";
+            if (emploiMatch && emploiMatch.heureFin) {
+                const h = emploiMatch.heureFin.getHours().toString().padStart(2, '0');
+                const m = emploiMatch.heureFin.getMinutes().toString().padStart(2, '0');
+                heureFinStr = `${h}:${m}`;
+            }
+            return {
+                date: seance.dateAbsence.toLocaleDateString('fr-FR'),
+                intervalleHeure: `${seance.heureDebut}---${heureFinStr}`,
+                isJustified: isJustified
+            };
+        }));
+        return {
+            nomComplet: `${etudiant.nom} ${etudiant.prenom}`,
+            module: matiere.nom_matiere,
+            absJustifiee: historique.filter(h => h.isJustified).length,
+            absNonJustifiee: historique.filter(h => !h.isJustified).length,
+            historique: historique,
+            maladeCr: etudiant.maladeCr
+        };
+    }
+    async prononcerExclusion(studentAuthId, matiereId) {
+        try {
+            const decision = await this.prisma.exclusionRecord.upsert({
+                where: {
+                    studentAuthId_matiereId: {
+                        studentAuthId: studentAuthId,
+                        matiereId: matiereId,
+                    },
+                },
+                update: {
+                    status: 'EXCLU',
+                    dateDecision: new Date(),
+                },
+                create: {
+                    studentAuthId: studentAuthId,
+                    matiereId: matiereId,
+                    status: 'EXCLU',
+                },
+            });
+            return {
+                success: true,
+                message: "L'étudiant a été marqué comme exclu avec succès.",
+                data: decision,
+            };
+        }
+        catch (error) {
+            throw new Error("Erreur lors de la prononciation de l'exclusion : " + error);
+        }
+    }
+    async accorderDerogation(studentAuthId, matiereId) {
+        return await this.prisma.exclusionRecord.upsert({
+            where: {
+                studentAuthId_matiereId: {
+                    studentAuthId: studentAuthId,
+                    matiereId: matiereId,
+                },
+            },
+            update: { status: 'DEROGATION', dateDecision: new Date() },
+            create: {
+                studentAuthId: studentAuthId,
+                matiereId: matiereId,
+                status: 'DEROGATION',
+            },
+        });
+    }
+    async getAdminProfile(authId) {
+        const admin = await this.prisma.admin.findUnique({
+            where: { auth_id: authId },
+            select: {
+                nom: true,
+                prenom: true,
+            }
+        });
+        if (!admin)
+            throw new Error("Profil Admin introuvable");
+        return {
+            nomComplet: `${admin.prenom} ${admin.nom}`,
+        };
+    }
+    async getUnreadNotifications() {
+        const notifications = await this.prisma.contact_admin.findMany({
+            where: {
+                statut: "non_lu"
+            },
+            orderBy: {
+                createdAt: 'desc'
+            },
+            select: {
+                id: true,
+                senderName: true,
+                description: true,
+                sujet: true,
+                createdAt: true,
+                role: true
+            }
+        });
+        return notifications.map(notif => ({
+            id: notif.id,
+            senderName: notif.senderName,
+            message: notif.description,
+            sujet: notif.sujet,
+            role: notif.role,
+            date: notif.createdAt.toLocaleDateString('fr-FR')
+        }));
+    }
+    async markAsRead(id) {
+        return await this.prisma.contact_admin.update({
+            where: { id: id },
+            data: { statut: "lu" }
+        });
+    }
+    async getFcmToken(authId) {
+        const cleanAuthId = String(authId).trim();
+        try {
+            const student = await this.prisma.etudiant.findFirst({
+                where: {
+                    auth_id: {
+                        equals: cleanAuthId,
+                        mode: 'insensitive'
+                    }
+                },
+                select: { fcmToken: true }
+            });
+            if (student)
+                return student.fcmToken;
+            const prof = await this.prisma.professeur.findFirst({
+                where: {
+                    auth_id: {
+                        equals: cleanAuthId,
+                        mode: 'insensitive'
+                    }
+                },
+                select: { fcmToken: true }
+            });
+            return prof?.fcmToken || null;
+        }
+        catch (error) {
+            console.error("Erreur de typage détectée:", error);
+            return null;
+        }
+    }
+    async respondAndNotify(targetAuthId, title, content, auth_sender) {
+        const token = await this.getFcmToken(targetAuthId);
+        const notificationTitle = `${title}`;
+        const notificationContent = `${content}`;
+        if (token) {
+            const fcmMessage = {
+                notification: { title: notificationTitle, body: notificationContent },
+                token: token,
+                data: { type: 'ADMIN_REPLY' },
+            };
+            try {
+                await firebase_config_1.firebaseAdmin.messaging().send(fcmMessage);
+            }
+            catch (error) {
+                console.error("Firebase Error:", error);
+            }
+        }
+        return await this.prisma.notification.create({
+            data: {
+                title: notificationTitle,
+                content: notificationContent,
+                from: 'Service Administration',
+                auth_sender: auth_sender,
+                targetStudentId: [targetAuthId],
+                isGlobal: false,
+            },
         });
     }
 };

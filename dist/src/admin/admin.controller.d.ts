@@ -1,5 +1,5 @@
 import { AdminService } from './admin.service';
-import { ArchiveStudentDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
+import { ArchiveStudentDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, ExclusionActionDto, SendReplyDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
 import { PrismaService } from '../prisma.service';
 export declare class AdminController {
     private readonly adminService;
@@ -46,14 +46,14 @@ export declare class AdminControllerEtudiants {
         maladieCr: boolean;
     }[]>;
     archiveStudent(archiveDto: ArchiveStudentDto): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number | null;
         email: string;
+        id: number;
         nom: string;
         prenom: string;
+        situation: string;
+        groupe: number | null;
         section: string | null;
+        specialite: string | null;
         willaya_naiss: string | null;
         commune: string | null;
         date_naissance: Date | null;
@@ -73,32 +73,33 @@ export declare class AdminControllerEtudiants {
         archiveDate: string;
     }[]>;
     restore(archiveDto: ArchiveStudentDto): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number;
         email: string;
-        auth_id: string | null;
         role: string;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         etablissement: string;
+        situation: string;
+        groupe: number;
         section: string;
+        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
+        fcmToken: string | null;
     }>;
     deleteFromArchive(archiveDto: ArchiveStudentDto): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number | null;
         email: string;
+        id: number;
         nom: string;
         prenom: string;
+        situation: string;
+        groupe: number | null;
         section: string | null;
+        specialite: string | null;
         willaya_naiss: string | null;
         commune: string | null;
         date_naissance: Date | null;
@@ -108,57 +109,59 @@ export declare class AdminControllerEtudiants {
         dateArchived: Date;
     }>;
     deleteStudent(archiveDto: ArchiveStudentDto): Promise<{
-        id: number;
-        situation: string;
-        specialite: string | null;
-        groupe: number;
         email: string;
-        auth_id: string | null;
         role: string;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         etablissement: string;
+        situation: string;
+        groupe: number;
         section: string;
+        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
+        fcmToken: string | null;
     }>;
     updateEtudiant(authId: string, updateData: UpdateEtudiantDto): Promise<{
         success: boolean;
         message: string;
         data: {
-            id: number;
-            situation: string;
-            specialite: string | null;
-            groupe: number;
             email: string;
-            auth_id: string | null;
             role: string;
+            id: number;
+            auth_id: string | null;
             nom: string;
             prenom: string;
             etablissement: string;
+            situation: string;
+            groupe: number;
             section: string;
+            specialite: string | null;
             willaya_naiss: string;
             commune: string;
             date_naissance: Date;
             maladeCr: boolean;
             matricule: string;
+            fcmToken: string | null;
         };
     }>;
     updateEtudiantArchivees(authId: string, updateData: UpdateEtudiantDto): Promise<{
         success: boolean;
         message: string;
         data: {
-            id: number;
-            situation: string;
-            specialite: string | null;
-            groupe: number | null;
             email: string;
+            id: number;
             nom: string;
             prenom: string;
+            situation: string;
+            groupe: number | null;
             section: string | null;
+            specialite: string | null;
             willaya_naiss: string | null;
             commune: string | null;
             date_naissance: Date | null;
@@ -172,22 +175,23 @@ export declare class AdminControllerEtudiants {
         success: boolean;
         message: string;
         data: {
-            id: number;
-            situation: string;
-            specialite: string | null;
-            groupe: number;
             email: string;
-            auth_id: string | null;
             role: string;
+            id: number;
+            auth_id: string | null;
             nom: string;
             prenom: string;
             etablissement: string;
+            situation: string;
+            groupe: number;
             section: string;
+            specialite: string | null;
             willaya_naiss: string;
             commune: string;
             date_naissance: Date;
             maladeCr: boolean;
             matricule: string;
+            fcmToken: string | null;
         };
     }>;
 }
@@ -198,28 +202,29 @@ export declare class AdminControllerEnseignants {
     getEnseignants(): Promise<{
         modules: string;
         email: string;
-        auth_id: string | null;
         role: string;
+        description: string | null;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
+        fcmToken: string | null;
         id_prof: number;
-        description: string | null;
     }[]>;
     getArchivesProf(): Promise<{
         success: boolean;
         data: {
             modules: string;
-            id: number;
             email: string;
+            description: string;
+            id: number;
             nom: string;
             prenom: string;
             willaya_naiss: string;
             date_naissance: Date;
             authId: string | null;
             dateArchived: Date;
-            description: string;
         }[];
     }>;
     archiveEnseignant(archiveDto: ArchiveStudentDto): Promise<{
@@ -229,14 +234,15 @@ export declare class AdminControllerEnseignants {
         message: string;
         data: {
             email: string;
-            auth_id: string | null;
             role: string;
+            description: string | null;
+            auth_id: string | null;
             nom: string;
             prenom: string;
             willaya_naiss: string;
             date_naissance: Date;
+            fcmToken: string | null;
             id_prof: number;
-            description: string | null;
         };
     }>;
     createProf(createData: CreateProfDto): Promise<{
@@ -244,29 +250,30 @@ export declare class AdminControllerEnseignants {
         message: string;
         data: {
             email: string;
-            auth_id: string | null;
             role: string;
+            description: string | null;
+            auth_id: string | null;
             nom: string;
             prenom: string;
             willaya_naiss: string;
             date_naissance: Date;
+            fcmToken: string | null;
             id_prof: number;
-            description: string | null;
         };
     }>;
     updateProfArchivees(authId: string, updateData: UpdateProfDto): Promise<{
         success: boolean;
         message: string;
         data: {
-            id: number;
             email: string;
+            description: string;
+            id: number;
             nom: string;
             prenom: string;
             willaya_naiss: string;
             date_naissance: Date;
             authId: string | null;
             dateArchived: Date;
-            description: string;
         };
     }>;
     updateProf(authId: string, updateData: UpdateProfDto): Promise<{
@@ -274,37 +281,39 @@ export declare class AdminControllerEnseignants {
         message: string;
         data: {
             email: string;
-            auth_id: string | null;
             role: string;
+            description: string | null;
+            auth_id: string | null;
             nom: string;
             prenom: string;
             willaya_naiss: string;
             date_naissance: Date;
+            fcmToken: string | null;
             id_prof: number;
-            description: string | null;
         };
     }>;
     deleteProFromArchive(archiveDto: ArchiveStudentDto): Promise<{
-        id: number;
         email: string;
+        description: string;
+        id: number;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         authId: string | null;
         dateArchived: Date;
-        description: string;
     }>;
     deleteProf(archiveDto: ArchiveStudentDto): Promise<{
         email: string;
-        auth_id: string | null;
         role: string;
+        description: string | null;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
+        fcmToken: string | null;
         id_prof: number;
-        description: string | null;
     }>;
 }
 export declare class AdminControllerScolarite {
@@ -330,10 +339,10 @@ export declare class AdminControllerScolarite {
         success: boolean;
         message: string;
         data: {
-            id: string;
             email: string;
-            auth_id: string | null;
             role: string;
+            id: string;
+            auth_id: string | null;
             nom: string;
             prenom: string;
             niveaux_autorises: string[];
@@ -343,5 +352,109 @@ export declare class AdminControllerScolarite {
     deleteScolarite(authId: string): Promise<{
         success: boolean;
         message: string;
+    }>;
+}
+export declare class AdminControllerEmploi {
+    private readonly adminService;
+    private readonly prisma;
+    constructor(adminService: AdminService, prisma: PrismaService);
+    getForAdmin(niveau: string): Promise<{}>;
+    getExamens(niveau: string): Promise<Record<string, any[]>>;
+    getExamensRemplacement(niveau: string): Promise<Record<string, any[]>>;
+}
+export declare class AdminControllerExclusion {
+    private readonly adminService;
+    private readonly prisma;
+    constructor(adminService: AdminService, prisma: PrismaService);
+    getAlerteListe(): Promise<{
+        configGenerale: {
+            seuil: number;
+            methode: boolean;
+        };
+        etudiantsEnAlerte: any[];
+    }>;
+    configureSeuil(config: {
+        seuil: number;
+        methode: boolean;
+    }): Promise<{
+        success: boolean;
+        message: string;
+        newSeuil: number;
+        newMethode: string;
+    }>;
+    getDossier(authId: string, stringMatiereId: string): Promise<{
+        nomComplet: string;
+        module: string;
+        absJustifiee: number;
+        absNonJustifiee: number;
+        historique: {
+            date: string;
+            intervalleHeure: string;
+            isJustified: boolean;
+        }[];
+        maladeCr: boolean;
+    }>;
+    postExclusion(body: ExclusionActionDto): Promise<{
+        success: boolean;
+        message: string;
+        data: {
+            id: number;
+            status: string;
+            studentAuthId: string;
+            matiereId: number;
+            dateDecision: Date;
+        };
+    }>;
+    postDerogation(body: ExclusionActionDto): Promise<{
+        id: number;
+        status: string;
+        studentAuthId: string;
+        matiereId: number;
+        dateDecision: Date;
+    }>;
+}
+export declare class AdminControllerProfil {
+    private readonly adminService;
+    private readonly prisma;
+    constructor(adminService: AdminService, prisma: PrismaService);
+    getProfile(req: any): Promise<{
+        nomComplet: string;
+    }>;
+}
+export declare class AdminControllerNotification {
+    private readonly adminService;
+    private readonly prisma;
+    constructor(adminService: AdminService, prisma: PrismaService);
+    getNotifications(): Promise<{
+        id: number;
+        senderName: string;
+        message: string;
+        sujet: string;
+        role: string;
+        date: string;
+    }[]>;
+    updateStatus(id: string): Promise<{
+        role: string;
+        user: string;
+        description: string;
+        id: number;
+        createdAt: Date;
+        sujet: string;
+        senderName: string;
+        authId: string;
+        fileUrls: string[];
+        statut: string;
+    }>;
+    sendPrivateReply(body: SendReplyDto, req: any): Promise<{
+        title: string;
+        id: number;
+        content: string;
+        createdAt: Date;
+        from: string;
+        auth_sender: string;
+        targetStudentId: string[];
+        targetGroup: number[];
+        targetSituation: string | null;
+        isGlobal: boolean;
     }>;
 }
