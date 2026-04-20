@@ -220,33 +220,51 @@ let AbsenceService = class AbsenceService {
             orderBy: { nom_matiere: 'asc' },
         });
     }
-    async getEtudiantsAppel(niveau, specialite, groupe) {
-        const niveauDecoded = decodeURIComponent(niveau).trim();
-        const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
-        return this.prisma.etudiant.findMany({
-            where: {
-                situation: {
-                    equals: niveauDecoded,
-                    mode: 'insensitive',
+    async getEtudiantsAppel(niveau, specialite, groupe, matiereId) {
+        try {
+            const niveauDecoded = decodeURIComponent(niveau).trim();
+            const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
+            const excludedRecords = await this.prisma.exclusionRecord.findMany({
+                where: {
+                    matiereId: Number(matiereId),
+                    status: 'EXCLU'
                 },
-                specialite: specialiteDecoded
-                    ? { equals: specialiteDecoded, mode: 'insensitive' }
-                    : null,
-                groupe: groupe,
-            },
-            select: {
-                nom: true,
-                prenom: true,
-                auth_id: true,
-                specialite: true,
-                situation: true,
-                groupe: true,
-                matricule: true,
-            },
-            orderBy: [
-                { nom: 'asc' },
-            ],
-        });
+                select: { studentAuthId: true }
+            });
+            const idsToExclude = excludedRecords.map(ex => ex.studentAuthId);
+            return await this.prisma.etudiant.findMany({
+                where: {
+                    situation: {
+                        equals: niveauDecoded,
+                        mode: 'insensitive'
+                    },
+                    specialite: specialiteDecoded
+                        ? { equals: specialiteDecoded, mode: 'insensitive' }
+                        : null,
+                    groupe: Number(groupe),
+                    auth_id: {
+                        notIn: idsToExclude
+                    }
+                },
+                select: {
+                    nom: true,
+                    prenom: true,
+                    auth_id: true,
+                    specialite: true,
+                    situation: true,
+                    groupe: true,
+                    matricule: true,
+                },
+                orderBy: [
+                    { nom: 'asc' },
+                    { prenom: 'asc' }
+                ],
+            });
+        }
+        catch (error) {
+            console.error("Erreur lors de la récupération de la liste d'appel:", error);
+            throw error;
+        }
     }
     async enregistrerAppelGlobal(matiereId, dateStr, absents, presents, groupe, niveau, specialite, profAuthId, heureDebut) {
         const dateAbsence = new Date(dateStr);

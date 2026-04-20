@@ -27,7 +27,7 @@ export declare class AbsenceService {
         id: number;
         nom_matiere: string;
     }[]>;
-    getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number): Promise<{
+    getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number, matiereId: number): Promise<{
         auth_id: string;
         nom: string;
         prenom: string;

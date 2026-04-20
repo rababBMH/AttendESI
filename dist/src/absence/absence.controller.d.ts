@@ -27,7 +27,7 @@ export declare class AbsenceController {
         id: number;
         nom_matiere: string;
     }[]>;
-    getEtudiants(niveau: string, specialite: string, groupe: string): Promise<{
+    getEtudiants(niveau: string, specialite: string, groupe: string, matiereId: number, req: any): Promise<{
         auth_id: string;
         nom: string;
         prenom: string;

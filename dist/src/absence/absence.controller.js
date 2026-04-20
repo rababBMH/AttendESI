@@ -41,9 +41,9 @@ let AbsenceController = class AbsenceController {
     async getMatieres(niveau, specialite, groupe, req) {
         return this.absenceService.getMatieresByNiveauGroupAndProf(niveau, specialite, groupe, req.user.id);
     }
-    async getEtudiants(niveau, specialite, groupe) {
+    async getEtudiants(niveau, specialite, groupe, matiereId, req) {
         const groupeNumber = parseInt(groupe, 10);
-        return this.absenceService.getEtudiantsAppel(niveau, specialite, groupeNumber);
+        return this.absenceService.getEtudiantsAppel(niveau, specialite, groupeNumber, matiereId);
     }
     async getListe(niveau, specialite, groupe, matiereId) {
         if (!niveau || !groupe || !matiereId) {
@@ -142,8 +142,10 @@ __decorate([
     __param(0, (0, common_1.Query)('niveau')),
     __param(1, (0, common_1.Query)('specialite')),
     __param(2, (0, common_1.Query)('groupe')),
+    __param(3, (0, common_1.Query)('matiereId')),
+    __param(4, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:paramtypes", [String, String, String, Number, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "getEtudiants", null);
 __decorate([

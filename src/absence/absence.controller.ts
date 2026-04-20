@@ -75,11 +75,13 @@ async getSpecs(@Req() req: any) {
   @ApiResponse({ status: 404, description: 'Aucun étudiant trouvé pour le groupe fourni.' })
   async getEtudiants(@Query('niveau') niveau: string,
   @Query('specialite') specialite: string,
-  @Query('groupe') groupe: string,) {
+  @Query('groupe') groupe: string,
+  @Query('matiereId') matiereId: number,
+  @Req() req) {
     const groupeNumber = parseInt(groupe, 10);
     return this.absenceService.getEtudiantsAppel(niveau,
     specialite,
-    groupeNumber);
+    groupeNumber,matiereId);
   }
 
   @Get('liste/:groupe/:matiereId')

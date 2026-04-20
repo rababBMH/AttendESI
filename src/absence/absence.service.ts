@@ -218,34 +218,63 @@ async getOnlyExistingSpecialites() {
     });
   }
 
-  async getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number) {
-    const niveauDecoded = decodeURIComponent(niveau).trim();
-    const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
+  async getEtudiantsAppel(
+    niveau: string, 
+    specialite: string | null, 
+    groupe: number, 
+    matiereId: number
+  ) {
+    try {
+      // 1. فك تشفير المعاملات وتنظيفها من الفراغات
+      const niveauDecoded = decodeURIComponent(niveau).trim();
+      const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
 
-    return this.prisma.etudiant.findMany({
-      where: {
-        situation: {
-          equals: niveauDecoded,
-          mode: 'insensitive',
+      // 2. جلب قائمة الـ auth_id للطلاب المستبعدين من هذه المادة تحديداً
+      const excludedRecords = await this.prisma.exclusionRecord.findMany({
+        where: { 
+          matiereId: Number(matiereId), // التأكد من أنه رقم
+          status: 'EXCLU' 
         },
-        specialite: specialiteDecoded
-          ? { equals: specialiteDecoded, mode: 'insensitive' }
-          : null,
-        groupe: groupe,
-      },
-      select: {
-        nom: true,
-        prenom: true,
-        auth_id: true,
-        specialite: true,
-        situation: true,
-        groupe: true,
-        matricule: true,
-      },
-      orderBy: [
-        { nom: 'asc' },
-      ],
-    });
+        select: { studentAuthId: true }
+      });
+
+      // تحويل النتيجة إلى مصفوفة من النصوص (Strings)
+      const idsToExclude = excludedRecords.map(ex => ex.studentAuthId);
+
+      // 3. جلب الطلاب الذين يستوفون الشروط مع استثناء المستبعدين
+      return await this.prisma.etudiant.findMany({
+        where: {
+          situation: { 
+            equals: niveauDecoded, 
+            mode: 'insensitive' 
+          },
+          specialite: specialiteDecoded 
+            ? { equals: specialiteDecoded, mode: 'insensitive' } 
+            : null,
+          groupe: Number(groupe),
+          // استثناء الطلاب الموجودين في قائمة المستبعدين
+          auth_id: { 
+            notIn: idsToExclude 
+          }
+        },
+        select: {
+          nom: true,
+          prenom: true,
+          auth_id: true,
+          specialite: true,
+          situation: true,
+          groupe: true,
+          matricule: true,
+        },
+        orderBy: [
+          { nom: 'asc' }, // ترتيب أبجدي حسب اللقب
+          { prenom: 'asc' } // ثم الاسم
+        ],
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération de la liste d'appel:", error);
+      throw error;
+    }
   }
 
   async enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null,profAuthId:string,heureDebut:string) {
