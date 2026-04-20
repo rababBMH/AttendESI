@@ -1027,6 +1027,174 @@ let AdminService = class AdminService {
             },
         });
     }
+    async searchEtudiants(query) {
+        const cleanQuery = query.trim();
+        return this.prisma.etudiant.findMany({
+            where: {
+                OR: [
+                    { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                    { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+                    {
+                        AND: [
+                            {
+                                nom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            },
+                            {
+                                prenom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            }
+                        ],
+                    },
+                ],
+            },
+            select: {
+                nom: true,
+                prenom: true,
+                email: true,
+                situation: true,
+                specialite: true,
+                groupe: true,
+                matricule: true,
+                date_naissance: true,
+                willaya_naiss: true,
+                maladeCr: true,
+                auth_id: true,
+            },
+        });
+    }
+    async searchEtudiantsArchives(query) {
+        const cleanQuery = query.trim();
+        return this.prisma.archive.findMany({
+            where: {
+                OR: [
+                    { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                    { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+                    {
+                        AND: [
+                            {
+                                nom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            },
+                            {
+                                prenom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            }
+                        ],
+                    },
+                ],
+            },
+            select: {
+                nom: true,
+                prenom: true,
+                email: true,
+                situation: true,
+                specialite: true,
+                groupe: true,
+                matricule: true,
+                date_naissance: true,
+                willaya_naiss: true,
+                maladeCr: true,
+                authId: true,
+            },
+        });
+    }
+    async searchEnseignants(query) {
+        const cleanQuery = query.trim();
+        const terms = cleanQuery.split(/\s+/);
+        const enseignants = await this.prisma.professeur.findMany({
+            where: {
+                OR: [
+                    { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                    { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+                    {
+                        AND: [
+                            {
+                                nom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            },
+                            {
+                                prenom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            }
+                        ],
+                    },
+                ],
+            },
+            orderBy: { nom: 'asc' }
+        });
+        const results = await Promise.all(enseignants.map(async (prof) => {
+            const matieres = await this.prisma.matiere.findMany({
+                where: {
+                    professors_auth_ids: {
+                        has: prof.auth_id,
+                    },
+                },
+                select: { nom_matiere: true },
+            });
+            return {
+                ...prof,
+                modules: matieres.map((m) => m.nom_matiere).join('\n'),
+            };
+        }));
+        return results;
+    }
+    async searchEnseignantsArchives(query) {
+        const cleanQuery = query.trim();
+        const terms = cleanQuery.split(/\s+/);
+        const enseignants = await this.prisma.archiveEnseignant.findMany({
+            where: {
+                OR: [
+                    { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                    { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+                    {
+                        AND: [
+                            {
+                                nom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            },
+                            {
+                                prenom: {
+                                    contains: cleanQuery,
+                                    mode: 'insensitive'
+                                }
+                            }
+                        ],
+                    },
+                ],
+            },
+            orderBy: { nom: 'asc' }
+        });
+        const results = await Promise.all(enseignants.map(async (prof) => {
+            const matieres = await this.prisma.matiere.findMany({
+                where: {
+                    professors_auth_ids: {
+                        has: prof.authId,
+                    },
+                },
+                select: { nom_matiere: true },
+            });
+            return {
+                ...prof,
+                modules: matieres.map((m) => m.nom_matiere).join('\n'),
+            };
+        }));
+        return results;
+    }
 };
 exports.AdminService = AdminService;
 exports.AdminService = AdminService = __decorate([

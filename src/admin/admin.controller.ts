@@ -505,5 +505,52 @@ async sendPrivateReply(@Body() body: SendReplyDto,@Req() req) { // استخدا�
     AdminAuthId
   );
 }
+
+
+// admin.controller.ts
+
+
 }
 
+ // ========== Recherche ==========
+  @UseGuards(SupabaseAdminGuard)
+  @ApiBearerAuth()
+  @Controller('admin/search')
+  export class AdminControllerSearch {
+    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
+    @Get('etudiants')
+@ApiOperation({ summary: 'Recherche des étudiants par nom/prénom' })
+@ApiResponse({ status: 200, description: 'Étudiants trouvés.' })
+@ApiResponse({ status: 404, description: 'Aucun étudiant trouvé.' })
+async findEtudiants(@Query('q') q: string) {
+  if (!q) return [];
+  return await this.adminService.searchEtudiants(q);
+}
+
+@Get('etudiantsArchives')
+@ApiOperation({ summary: 'Recherche des étudiants archives par nom/prénom' })
+@ApiResponse({ status: 200, description: 'Étudiants archivés trouvés.' })
+@ApiResponse({ status: 404, description: 'Aucun étudiant archivé trouvé.' })
+async findEtudiantsArchives(@Query('q') q: string) {
+  if (!q) return [];
+  return await this.adminService.searchEtudiantsArchives(q);
+}
+
+@Get('enseignants')
+@ApiOperation({ summary: 'Recherche des professeurs par nom/prénom' })
+@ApiResponse({ status: 200, description: 'Professeurs trouvés.' })
+@ApiResponse({ status: 404, description: 'Aucun professeur trouvé.' })
+async findEnseignants(@Query('q') q: string) {
+  if (!q) return [];
+  return await this.adminService.searchEnseignants(q);
+}
+
+@Get('enseignantsArchives')
+@ApiOperation({ summary: 'Recherche des professeurs archives par nom/prénom' })
+@ApiResponse({ status: 200, description: 'Professeurs archivés trouvés.' })
+@ApiResponse({ status: 404, description: 'Aucun professeur archivé trouvé.' })
+async findEnseignantsArchives(@Query('q') q: string) {
+  if (!q) return [];
+  return await this.adminService.searchEnseignantsArchives(q);
+}
+  }

@@ -1289,4 +1289,203 @@ async respondAndNotify(targetAuthId: string, title: string, content: string,auth
     },
   });
 }
+
+// admin.service.ts
+
+async searchEtudiants(query: string) {
+  const cleanQuery = query.trim();
+  
+  return this.prisma.etudiant.findMany({
+    where: {
+      OR: [
+        { nom: { contains: cleanQuery, mode: 'insensitive' } },
+        { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+        // في حال كان الاسم واللقب معاً في نص البحث
+        {
+          AND: [
+            { 
+  nom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
+},
+           { 
+  prenom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
 }
+          ],
+        },
+      ],
+    },
+    select: {
+      nom: true,
+      prenom: true,
+      email: true,
+      situation: true,
+      specialite: true,
+      groupe: true,
+      matricule: true,
+      date_naissance: true,
+      willaya_naiss: true,
+      maladeCr:true,
+      auth_id: true,
+    },
+  });
+}
+
+async searchEtudiantsArchives(query: string) {
+  const cleanQuery = query.trim();
+  
+  return this.prisma.archive.findMany({
+    where: {
+      OR: [
+        { nom: { contains: cleanQuery, mode: 'insensitive' } },
+        { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+        // في حال كان الاسم واللقب معاً في نص البحث
+        {
+          AND: [
+            { 
+  nom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
+},
+           { 
+  prenom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
+}
+          ],
+        },
+      ],
+    },
+    select: {
+      nom: true,
+      prenom: true,
+      email: true,
+      situation: true,
+      specialite: true,
+      groupe: true,
+      matricule: true,
+      date_naissance: true,
+      willaya_naiss: true,
+      maladeCr:true,
+      authId: true,
+    },
+  });
+}
+
+async searchEnseignants(query: string) {
+  const cleanQuery = query.trim();
+  const terms = cleanQuery.split(/\s+/);
+
+  // 1. البحث عن الأساتذة بناءً على الاسم أو اللقب
+  const enseignants = await this.prisma.professeur.findMany({
+    where: {
+      OR: [
+        { nom: { contains: cleanQuery, mode: 'insensitive' } },
+        { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+        // في حال كان الاسم واللقب معاً في نص البحث
+        {
+          AND: [
+            { 
+  nom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
+},
+           { 
+  prenom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
+}
+          ],
+        },
+      ],
+    },
+    orderBy: { nom: 'asc' }
+  });
+
+  // 2. ربط المواد لكل أستاذ وُجد في البحث
+  const results = await Promise.all(
+    enseignants.map(async (prof) => {
+      const matieres = await this.prisma.matiere.findMany({
+        where: {
+          professors_auth_ids: {
+            has: prof.auth_id, // البحث في المصفوفة اليدوية
+          },
+        },
+        select: { nom_matiere: true },
+      });
+
+      return {
+        ...prof,
+        // تجميع المواد في نص واحد للعرض
+        modules: matieres.map((m) => m.nom_matiere).join('\n'),
+      };
+    }),
+  );
+
+  return results;
+}
+
+async searchEnseignantsArchives(query: string) {
+  const cleanQuery = query.trim();
+  const terms = cleanQuery.split(/\s+/);
+
+  // 1. البحث عن الأساتذة بناءً على الاسم أو اللقب
+  const enseignants = await this.prisma.archiveEnseignant.findMany({
+    where: {
+      OR: [
+        { nom: { contains: cleanQuery, mode: 'insensitive' } },
+        { prenom: { contains: cleanQuery, mode: 'insensitive' } },
+        // في حال كان الاسم واللقب معاً في نص البحث
+        {
+          AND: [
+            { 
+  nom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
+},
+           { 
+  prenom: { 
+    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
+    mode: 'insensitive' 
+  } 
+}
+          ],
+        },
+      ],
+    },
+    orderBy: { nom: 'asc' }
+  });
+
+  // 2. ربط المواد لكل أستاذ وُجد في البحث
+  const results = await Promise.all(
+    enseignants.map(async (prof) => {
+      const matieres = await this.prisma.matiere.findMany({
+        where: {
+          professors_auth_ids: {
+            has: prof.authId, // البحث في المصفوفة اليدوية
+          },
+        },
+        select: { nom_matiere: true },
+      });
+
+      return {
+        ...prof,
+        // تجميع المواد في نص واحد للعرض
+        modules: matieres.map((m) => m.nom_matiere).join('\n'),
+      };
+    }),
+  );
+
+  return results;
+}
+}
+

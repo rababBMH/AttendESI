@@ -223,4 +223,6 @@ async getSpecs(@Req() req: any) {
 ) {
   return await this.absenceService.exportStatsToExcel(niveau, specialite, groupe, matiereId, res);
 }
+
+
 }

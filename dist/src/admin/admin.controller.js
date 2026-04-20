@@ -12,7 +12,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AdminControllerNotification = exports.AdminControllerProfil = exports.AdminControllerExclusion = exports.AdminControllerEmploi = exports.AdminControllerScolarite = exports.AdminControllerEnseignants = exports.AdminControllerEtudiants = exports.AdminController = void 0;
+exports.AdminControllerSearch = exports.AdminControllerNotification = exports.AdminControllerProfil = exports.AdminControllerExclusion = exports.AdminControllerEmploi = exports.AdminControllerScolarite = exports.AdminControllerEnseignants = exports.AdminControllerEtudiants = exports.AdminController = void 0;
 const common_1 = require("@nestjs/common");
 const admin_service_1 = require("./admin.service");
 const create_admin_dto_1 = require("./dto/create-admin.dto");
@@ -746,4 +746,79 @@ exports.AdminControllerNotification = AdminControllerNotification = __decorate([
     (0, common_1.Controller)('admin/notification'),
     __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
 ], AdminControllerNotification);
+let AdminControllerSearch = class AdminControllerSearch {
+    adminService;
+    prisma;
+    constructor(adminService, prisma) {
+        this.adminService = adminService;
+        this.prisma = prisma;
+    }
+    async findEtudiants(q) {
+        if (!q)
+            return [];
+        return await this.adminService.searchEtudiants(q);
+    }
+    async findEtudiantsArchives(q) {
+        if (!q)
+            return [];
+        return await this.adminService.searchEtudiantsArchives(q);
+    }
+    async findEnseignants(q) {
+        if (!q)
+            return [];
+        return await this.adminService.searchEnseignants(q);
+    }
+    async findEnseignantsArchives(q) {
+        if (!q)
+            return [];
+        return await this.adminService.searchEnseignantsArchives(q);
+    }
+};
+exports.AdminControllerSearch = AdminControllerSearch;
+__decorate([
+    (0, common_1.Get)('etudiants'),
+    (0, swagger_1.ApiOperation)({ summary: 'Recherche des étudiants par nom/prénom' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Étudiants trouvés.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun étudiant trouvé.' }),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerSearch.prototype, "findEtudiants", null);
+__decorate([
+    (0, common_1.Get)('etudiantsArchives'),
+    (0, swagger_1.ApiOperation)({ summary: 'Recherche des étudiants archives par nom/prénom' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Étudiants archivés trouvés.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun étudiant archivé trouvé.' }),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerSearch.prototype, "findEtudiantsArchives", null);
+__decorate([
+    (0, common_1.Get)('enseignants'),
+    (0, swagger_1.ApiOperation)({ summary: 'Recherche des professeurs par nom/prénom' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Professeurs trouvés.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun professeur trouvé.' }),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerSearch.prototype, "findEnseignants", null);
+__decorate([
+    (0, common_1.Get)('enseignantsArchives'),
+    (0, swagger_1.ApiOperation)({ summary: 'Recherche des professeurs archives par nom/prénom' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Professeurs archivés trouvés.' }),
+    (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun professeur archivé trouvé.' }),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerSearch.prototype, "findEnseignantsArchives", null);
+exports.AdminControllerSearch = AdminControllerSearch = __decorate([
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Controller)('admin/search'),
+    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+], AdminControllerSearch);
 //# sourceMappingURL=admin.controller.js.map
