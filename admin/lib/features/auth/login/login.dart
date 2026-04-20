@@ -40,7 +40,7 @@ class _LoginState extends State<Login> {
       body: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is SuccessState) {
-            context.go(AppRoutes.home);
+            context.goNamed(AppRoutes.mainscreen);
           }
           if (state is ErrorState) {
             ShowSnackBar.showAnimatedSnackDialog(

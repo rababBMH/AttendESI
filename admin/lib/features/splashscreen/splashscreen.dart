@@ -38,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(Duration(seconds: 3));
     sl<SecureStorage>().getaccessToken().then((value) {
       if (value != null && value.isNotEmpty) {
-        context.goNamed(AppRoutes.home);
+        context.goNamed(AppRoutes.mainscreen);
       } else {
         context.goNamed(AppRoutes.login);
       }

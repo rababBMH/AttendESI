@@ -5,5 +5,5 @@ class AppRoutes {
   static const String forgetpassword = "/forgetpassword";
   static const String otpcode = "/otpcode";
   static const String resetpassword = "/resetpassword";
-  static const String home = "/home";
+  static const String mainscreen = "/mainscreen";
 }
