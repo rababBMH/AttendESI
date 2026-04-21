@@ -6,6 +6,7 @@ import { User } from '@supabase/supabase-js';
 import { createClient ,SupabaseClient} from '@supabase/supabase-js';
 import { group } from 'node:console';
 import { firebaseAdmin } from '../config/firebase.config';
+import { auth } from 'firebase-admin';
 const supabaseAdmin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 @Injectable()
 export class AdminService {
@@ -1249,6 +1250,7 @@ async getUnreadNotifications() {
 
   return notifications.map(notif => ({
     id: notif.id,
+    authId: notif.authId,
     senderName: notif.senderName,
     message: notif.description,
     titre: notif.sujet,
