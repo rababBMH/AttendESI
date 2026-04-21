@@ -137,15 +137,10 @@ async getDashboardData(niveau: string = '1CPI', specialite: string | null = null
       // الأمراض المزمنة (كل المدرسة)
       this.prisma.etudiant.count({ where: { maladeCr: true } }),
       // المواد مع غياباتها (للمستوى المحدد فقط) لحساب الإقصاء
+      
       this.prisma.matiere.findMany({
-        where: { 
-          situation: niveau, 
-          specialite: specialite ? { has: specialite } : undefined 
-        },
-        include: { 
-          absences: { where: { typeSeance: "Séance normal" } } 
-        },
-      }),
+      include: { absences: { where: { typeSeance: "Séance normal" } } },
+    }),
     ]);
 
     // --- 3. حساب الأعداد والنسب المئوية (Trend) ---
@@ -185,21 +180,45 @@ if (countYesterday > 0) {
 
     // --- 4. حساب Proche Exclusion (ن - 1) للمستوى المحدد ---
     let nearExclusionCount = 0;
-    allMatieres.forEach((m) => {
-      const studentMap: Record<string, number> = {};
-      m.absences.forEach((rec) => {
-        rec.absences.forEach((id) => {
-          studentMap[id] = (studentMap[id] || 0) + 1;
-        });
-      });
 
-      Object.values(studentMap).forEach((count) => {
-        // إذا وصل الطالب للحد - 1 (مثلاً 4 من 5)
-        if (count >= m.nombre_exclus - 1 && count < m.nombre_exclus) {
-          nearExclusionCount++;
+  // --- 2. حساب Proche Exclusion لكل المدرسة ---
+  for (const m of allMatieres) {
+    // جلب المستبعدين لهذه المادة
+    const excludedRecords = await this.prisma.exclusionRecord.findMany({
+      where: { matiereId: m.id, status: "EXCLU" },
+      select: { studentAuthId: true }
+    });
+    const excludedSet = new Set(excludedRecords.map(e => e.studentAuthId));
+
+    // جلب التبريرات لهذه المادة
+    const approvedJustifs = await this.prisma.justificatif.findMany({
+      where: { status: "APPROUVÉ", matiereIds: { has: m.id } }
+    });
+
+    const studentAbsenceMap: Record<string, number> = {};
+
+    m.absences.forEach((rec) => {
+      rec.absences.forEach((studentId) => {
+        if (!excludedSet.has(studentId)) {
+          const hasValidJustification = approvedJustifs.some(j => 
+            j.studentAuthId === studentId &&
+            new Date(rec.dateAbsence) >= new Date(j.dateAbsenceDebut) &&
+            new Date(rec.dateAbsence) <= new Date(j.dateAbsenceFin)
+          );
+
+          if (m.Methode_calcule || !hasValidJustification) {
+            studentAbsenceMap[studentId] = (studentAbsenceMap[studentId] || 0) + 1;
+          }
         }
       });
     });
+
+    Object.values(studentAbsenceMap).forEach((count) => {
+      if (count >= m.nombre_exclus - 1 && count < m.nombre_exclus) {
+        nearExclusionCount++;
+      }
+    });
+  }
 
     // --- 5. جلب بيانات الرسم البياني ---
     const chartData = await this.getAbsencesByModules(niveau, specialite);

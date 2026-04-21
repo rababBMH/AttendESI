@@ -108,13 +108,7 @@ let AdminService = class AdminService {
             }),
             this.prisma.etudiant.count({ where: { maladeCr: true } }),
             this.prisma.matiere.findMany({
-                where: {
-                    situation: niveau,
-                    specialite: specialite ? { has: specialite } : undefined
-                },
-                include: {
-                    absences: { where: { typeSeance: "Séance normal" } }
-                },
+                include: { absences: { where: { typeSeance: "Séance normal" } } },
             }),
         ]);
         const countToday = absTodayRecs.reduce((sum, r) => sum + (r.absences?.length || 0), 0);
@@ -142,19 +136,34 @@ let AdminService = class AdminService {
             }
         }
         let nearExclusionCount = 0;
-        allMatieres.forEach((m) => {
-            const studentMap = {};
+        for (const m of allMatieres) {
+            const excludedRecords = await this.prisma.exclusionRecord.findMany({
+                where: { matiereId: m.id, status: "EXCLU" },
+                select: { studentAuthId: true }
+            });
+            const excludedSet = new Set(excludedRecords.map(e => e.studentAuthId));
+            const approvedJustifs = await this.prisma.justificatif.findMany({
+                where: { status: "APPROUVÉ", matiereIds: { has: m.id } }
+            });
+            const studentAbsenceMap = {};
             m.absences.forEach((rec) => {
-                rec.absences.forEach((id) => {
-                    studentMap[id] = (studentMap[id] || 0) + 1;
+                rec.absences.forEach((studentId) => {
+                    if (!excludedSet.has(studentId)) {
+                        const hasValidJustification = approvedJustifs.some(j => j.studentAuthId === studentId &&
+                            new Date(rec.dateAbsence) >= new Date(j.dateAbsenceDebut) &&
+                            new Date(rec.dateAbsence) <= new Date(j.dateAbsenceFin));
+                        if (m.Methode_calcule || !hasValidJustification) {
+                            studentAbsenceMap[studentId] = (studentAbsenceMap[studentId] || 0) + 1;
+                        }
+                    }
                 });
             });
-            Object.values(studentMap).forEach((count) => {
+            Object.values(studentAbsenceMap).forEach((count) => {
                 if (count >= m.nombre_exclus - 1 && count < m.nombre_exclus) {
                     nearExclusionCount++;
                 }
             });
-        });
+        }
         const chartData = await this.getAbsencesByModules(niveau, specialite);
         const allAttendanceRecords = await this.prisma.absence.findMany({
             where: { typeSeance: "Séance normal" }
