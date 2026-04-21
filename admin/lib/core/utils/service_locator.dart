@@ -23,6 +23,22 @@ void setupServiceLocator() {
   sl.registerSingleton<GoRouter>(RouterGenerator.routes);
   sl.registerSingleton<SecureStorage>(SecureStorage());
   sl.registerSingleton<DioHelper>(DioHelper());
+
+ /* // ✅ Fix : injecter le Bearer token sur chaque requête
+  sl<DioHelper>().dio!.interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        final bool needsToken = options.extra['needsToken'] ?? true;
+        if (needsToken) {
+          final String? token = await sl<SecureStorage>().getaccessToken();
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+        }
+        return handler.next(options);
+      },
+    ),
+  );*/
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<EtudiantRepo>(() => EtudiantRepo(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));

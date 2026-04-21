@@ -15,7 +15,7 @@ class ChartShimmer extends StatelessWidget {
           baseColor: const Color(0xFFDCE8F7),
           highlightColor: const Color(0xFFBFD4F2),
           child: Container(
-            height: 600.h,
+            height: 550.h,
             width: 980.w,
             padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
@@ -23,46 +23,57 @@ class ChartShimmer extends StatelessWidget {
               border: Border.all(color: const Color(0xff386BBC)),
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                HeightSpace(50),
-    
-                /// CHART
+                HeightSpace(10),
                 Container(
-                  decoration: BoxDecoration(
-                    border: Border(
-                      left: BorderSide(
-                        color: const Color(0xff386BBC),
-                        width: 2.w,
-                      ),
-                      bottom: BorderSide(
-                        color: const Color(0xff386BBC),
-                        width: 2.w,
+                  width: 300.w,
+                  height: 30.h,
+                  color: const Color(0xFFDCE8F7),
+                ),
+                HeightSpace(30),
+
+                /// CHART
+                Center(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(
+                          color: const Color(0xff386BBC),
+                          width: 2.w,
+                        ),
+                        bottom: BorderSide(
+                          color: const Color(0xff386BBC),
+                          width: 2.w,
+                        ),
                       ),
                     ),
-                  ),
-                  height: 300.h,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: List.generate(5, (index) {
-                      final height = (index + 1) * 40.0;
-                      return Container(
-                        width: 30.w,
-                        height: height.h,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF6095E8),
-                          borderRadius: BorderRadius.circular(4.r),
-                        ),
-                      );
-                    }),
+                    height: 350.h,
+                    width: 600.w,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: List.generate(5, (index) {
+                        final height = (index + 1) * 40.0;
+                        return Container(
+                          width: 30.w,
+                          height: height.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF6095E8),
+                            borderRadius: BorderRadius.circular(4.r),
+                          ),
+                        );
+                      }),
+                    ),
                   ),
                 ),
-    
-                HeightSpace(50),
-    
+
+                HeightSpace(30),
+
                 /// LEGEND
                 Row(
                   children: [
+                    WidthSpace(50),
                     Container(
                       width: 30.w,
                       height: 30.w,

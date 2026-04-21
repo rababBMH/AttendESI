@@ -13,14 +13,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? avatarUrl;
   final VoidCallback? onProfileTap;
   final bool isLoading;
-final bool showProfileSection;
+  final bool showProfileSection;
   const CustomAppBar({
     super.key,
     required this.title,
     this.userName,
     this.avatarUrl,
     this.onProfileTap,
-    this.isLoading = false, required this.showProfileSection,
+    this.isLoading = false,
+    required this.showProfileSection,
   });
 
   @override
@@ -30,7 +31,8 @@ final bool showProfileSection;
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
       scrolledUnderElevation: 0,
-
+      titleSpacing: 20.w,
+      centerTitle: false,
       shape: const Border(
         bottom: BorderSide(color: Color(0xFFEEEEEE), width: 1),
       ),
@@ -38,72 +40,85 @@ final bool showProfileSection;
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppStyles.blueBB30w800),
-          HeightSpace(20),
-          Text(_getFormattedDate(), style: AppStyles.grey15w700),
+          Text(
+            "   $title",
+            style: AppStyles.white24w700.copyWith(
+              color: const Color(0xFF0969BB),
+              fontSize: 23.sp,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          HeightSpace(8),
+          Text(
+            _getFormattedDate(),
+            style: AppStyles.white20w700.copyWith(
+              color: Color(0xFF828282),
+              fontSize: 13.sp,
+            ),
+          ),
         ],
       ),
 
-     actions: showProfileSection
-    ? [
-        Padding(
-          padding: EdgeInsets.only(right: 20.w),
-          child: InkWell(
-            hoverColor: Colors.transparent,
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            onTap: onProfileTap,
-            child: Row(
-              children: [
-                isLoading
-                    ? ShimmerEffect(
-                        baseColor: const Color(0xFFDCE8F7),
-                        highlightColor: const Color(0xFFBFD4F2),
-                        child: Container(
-                          width: 120.w,
-                          height: 20.h,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCE8F7),
-                            borderRadius: BorderRadius.circular(6.r),
-                          ),
-                        ),
-                      )
-                    : Text(
-                        userName ?? "Admin",
-                        style: AppStyles.blueDBw800,
-                      ),
+      actions: showProfileSection
+          ? [
+              Padding(
+                padding: EdgeInsets.only(right: 20.w),
+                child: InkWell(
+                  hoverColor: Colors.transparent,
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  onTap: onProfileTap,
+                  child: Row(
+                    children: [
+                      isLoading
+                          ? ShimmerEffect(
+                              baseColor: const Color(0xFFDCE8F7),
+                              highlightColor: const Color(0xFFBFD4F2),
+                              child: Container(
+                                width: 120.w,
+                                height: 20.h,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFDCE8F7),
+                                  borderRadius: BorderRadius.circular(6.r),
+                                ),
+                              ),
+                            )
+                          : Text(
+                              userName ?? "Admin",
+                              style: AppStyles.blueDBw800,
+                            ),
 
-                SizedBox(width: 10.w),
+                      SizedBox(width: 10.w),
 
-                isLoading
-                    ? ShimmerEffect(
-                        baseColor: const Color(0xFFDCE8F7),
-                        highlightColor: const Color(0xFFBFD4F2),
-                        child: Container(
-                          width: 70.r,
-                          height: 70.r,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFFDCE8F7),
-                          ),
-                        ),
-                      )
-                    : CircleAvatar(
-                        radius: 35.r,
-                        backgroundColor: const Color(0xFFDDE6F5),
-                        child: ClipOval(
-                          child: Image.asset(
-                            Images.profile,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-              ],
-            ),
-          ),
-        ),
-      ]
-    : [],
+                      isLoading
+                          ? ShimmerEffect(
+                              baseColor: const Color(0xFFDCE8F7),
+                              highlightColor: const Color(0xFFBFD4F2),
+                              child: Container(
+                                width: 70.r,
+                                height: 70.r,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFFDCE8F7),
+                                ),
+                              ),
+                            )
+                          : CircleAvatar(
+                              radius: 35.r,
+                              backgroundColor: const Color(0xFFDDE6F5),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  Images.profile,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                    ],
+                  ),
+                ),
+              ),
+            ]
+          : [],
     );
   }
 
@@ -113,5 +128,5 @@ final bool showProfileSection;
 
 String _getFormattedDate() {
   final now = DateTime.now();
-  return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
+  return DateFormat("    EEEE d MMMM yyyy", "fr_FR").format(now);
 }
