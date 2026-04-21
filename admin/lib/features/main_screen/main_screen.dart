@@ -1,6 +1,10 @@
 import 'package:admin/core/utils/service_locator.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
+import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
+import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
+import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
+import 'package:admin/features/historique_notification/historique_notification_screen.dart';
 import 'package:admin/features/main_screen/widget/side_bar.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
@@ -88,7 +92,16 @@ String? _adminName;
       case SidebarRoute.parametres:
         return const _PlaceholderPage(title: 'Paramètres');
       case SidebarRoute.historiqueNotification:
-        return const _PlaceholderPage(title: 'Historique de Notification');
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) => sl<GetNotificationsCubit>()..getNotifications(),
+      ),
+      BlocProvider(create: (_) => sl<MarkAsReadCubit>()),
+      BlocProvider(create: (_) => sl<SendNotificationCubit>()),
+    ],
+    child: const HistoriqueNotificationScreen(),
+  );
     }
   }
 }

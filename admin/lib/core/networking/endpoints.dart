@@ -7,9 +7,13 @@ class EndPoints {
   static const refreshtoken = "/auth-admin/refresh";
   static const getTableauBord = "/admin/dashboard/stats";
   static const getNiveaux = "/admin/dashboard/dashboard/filters/niveaux";
-  static const getSpecialites = "/admin/dashboard/dashboard/filters/specialites";
+  static const getSpecialites =
+      "/admin/dashboard/dashboard/filters/specialites";
   static const getChart = "/admin/dashboard/dashboard/absences-chart";
   static const getProfile = "/admin/profil/profile";
   static const listeetudiant = "/admin/etudiants/liste";
-
+  static const String getAdminNotifications = '/admin/notification';
+  static const String markNotificationRead = '/admin/notification/mark-read';
+  static const String sendPersonalNotification =
+      '/admin/notification/envoyer-notification-personnelle';
 }

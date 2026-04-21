@@ -7,6 +7,10 @@ import 'package:admin/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:admin/features/auth/otp/repo/otp_api.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/repo/etudiant_repo.dart';
+import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
+import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
+import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
+import 'package:admin/features/historique_notification/repo/notification_historique_repo.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
@@ -14,6 +18,7 @@ import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
 import 'package:admin/features/tableau_board/repo/profile_api.dart';
 import 'package:admin/features/tableau_board/repo/tableau_bord_api.dart';
+import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +29,7 @@ void setupServiceLocator() {
   sl.registerSingleton<SecureStorage>(SecureStorage());
   sl.registerSingleton<DioHelper>(DioHelper());
 
- /* // ✅ Fix : injecter le Bearer token sur chaque requête
+  /*// ✅ Fix : injecter le Bearer token sur chaque requête
   sl<DioHelper>().dio!.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
@@ -61,4 +66,17 @@ void setupServiceLocator() {
   sl.registerFactory<ChartCubit>(() => ChartCubit(sl<TableauBordApi>()));
   sl.registerLazySingleton(() => ProfilApi(sl()));
   sl.registerFactory(() => ProfileCubit(sl()));
+
+  sl.registerLazySingleton<NotificationHistoriqueRepo>(
+  () => NotificationHistoriqueRepo(sl<DioHelper>()),
+);
+sl.registerFactory<GetNotificationsCubit>(
+  () => GetNotificationsCubit(sl()),
+);
+sl.registerFactory<MarkAsReadCubit>(
+  () => MarkAsReadCubit(sl()),
+);
+sl.registerFactory<SendNotificationCubit>(
+  () => SendNotificationCubit(sl()),
+);
 }
