@@ -281,6 +281,9 @@ if (totalCheckIns > 0) {
       matricule: true,
       auth_id: true,
       maladeCr: true,
+      date_naissance: true,
+      willaya_naiss: true,
+      
     },
   });
 
@@ -296,6 +299,9 @@ if (totalCheckIns > 0) {
     matricule: s.matricule,
     authId: s.auth_id,
     maladieCr: s.maladeCr,
+    date_naissance: s.date_naissance,
+    willaya_naiss: s.willaya_naiss,
+    
   }));
 }
 
