@@ -6,6 +6,7 @@ import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard'
 import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
 import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
 import { EnseignantService } from '../auth-prof/auth-prof.service';
+import { SupabaseAdminGuard } from './auth/admin-supabase.guard';
 
 @Controller('auth-admin')
 export class AuthAdminController {
@@ -28,7 +29,7 @@ export class AuthAdminController {
   }
   
   @Post('logOut')
-  @UseGuards(SupabaseAuthGuard)
+  @UseGuards(SupabaseAdminGuard)
   @ApiOperation({ summary: 'Déconnexion de l\'utilisateur actuel' })
   @ApiResponse({ status: 200, description: 'Déconnexion réussie' })
   @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
