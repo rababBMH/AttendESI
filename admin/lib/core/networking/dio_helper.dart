@@ -8,37 +8,45 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class DioHelper {
   Dio? dio;
+  
   DioHelper() {
     dio ??= Dio(
       BaseOptions(baseUrl: EndPoints.baseUrl, receiveDataWhenStatusError: true),
     );
 
     dio!.interceptors.add(PrettyDioLogger());
+    dio!.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (RequestOptions options, RequestInterceptorHandler handler) async {
+          bool needsToken = options.extra['needsToken'] ?? true;
+          bool isTemporary = options.extra['isTemporary'] ?? false;
+
+          if (needsToken) {
+            String? token = isTemporary
+                ? await sl<SecureStorage>().getauthtoken()
+                : await sl<SecureStorage>().getaccessToken();
+
+            if (token != null) {
+              options.headers["Authorization"] = "Bearer $token";
+            }
+          }
+          return handler.next(options);
+        },
+      ),
+    );
 
     dio!.interceptors.add(
       InterceptorsWrapper(
         onError: (DioException e, ErrorInterceptorHandler handler) async {
-          // 1. Get flags from the request options
           bool isTemporary = e.requestOptions.extra['isTemporary'] ?? false;
           bool needsToken = e.requestOptions.extra['needsToken'] ?? true;
 
-          // 2. Only attempt refresh if:
-          // - It's a 401
-          // - It's NOT a public request (needsToken == true)
-          // - It's NOT a temporary token (isTemporary == false)
-          // - It's NOT already a retry
-          if (e.response?.statusCode == 401 &&
-              needsToken &&
-              !isTemporary &&
-              e.requestOptions.extra['isRetry'] != true) {
+          if (e.response?.statusCode == 401 && needsToken && !isTemporary && e.requestOptions.extra['isRetry'] != true) {
             try {
-              String? oldRefreshToken = await sl<SecureStorage>()
-                  .getrefreshToken();
-
+              String? oldRefreshToken = await sl<SecureStorage>().getrefreshToken();
               if (oldRefreshToken != null) {
                 Response? response = await refreshTokenMethod(oldRefreshToken);
-
-                if (response != null && response.statusCode == 201) {
+                if (response != null && (response.statusCode == 200 || response.statusCode == 201)) {
                   String newAccess = response.data['access_token'];
                   String newRefresh = response.data['refresh_token'];
 
@@ -53,11 +61,10 @@ class DioHelper {
                   return handler.resolve(retryResponse);
                 }
               }
+              await _logout();
+              return handler.reject(e);
             } catch (err) {
-              await sl<SecureStorage>().removeaccessToken();
-              await sl<SecureStorage>().removerefreshToken();
-              //navigate to login
-              sl<GoRouter>().pushReplacement(AppRoutes.login);
+              await _logout();
               return handler.next(e);
             }
           }
@@ -66,7 +73,13 @@ class DioHelper {
       ),
     );
   }
- // ------------------- GET avec support query params -------------------
+   Future<void> _logout() async {
+    await sl<SecureStorage>().removeaccessToken();
+    await sl<SecureStorage>().removerefreshToken();
+    sl<GoRouter>().pushReplacement(AppRoutes.login);
+  }
+
+  // ------------------- GET avec support query params -------------------
   Future<Response> getrequest({
     required String endpoints,
     Map<String, dynamic>? queryParameters, // <-- ajouté

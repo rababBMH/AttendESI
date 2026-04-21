@@ -25,14 +25,18 @@ class TableauBoardScreen extends StatefulWidget {
 }
 
 class _TableauBoardScreenState extends State<TableauBoardScreen> {
-  @override
-  void initState() {
-    super.initState();
+@override
+void initState() {
+  super.initState();
 
+  Future.microtask(() {
+    context.read<CardsCubit>().refreshCards();
     context.read<NiveauCubit>().getNiveaux();
     context.read<SpecialiteCubit>().getSpecialites();
-  }
-
+    context.read<ChartCubit>()
+        .getChart(niveau: "1CPI", specialite: null);
+  });
+}
   @override
   Widget build(BuildContext context) {
     return SafeArea(

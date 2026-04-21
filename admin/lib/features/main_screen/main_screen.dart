@@ -49,17 +49,16 @@ class _MinScreenState extends State<MainScreen> {
   return MultiBlocProvider(
     providers: [
       BlocProvider(
-        create: (context) => sl<CardsCubit>()..refreshCards(),
+        create: (context) => sl<CardsCubit>(),
       ),
       BlocProvider(
-        create: (context) => sl<NiveauCubit>()..getNiveaux(),
+        create: (context) => sl<NiveauCubit>(),
       ),
       BlocProvider(
-        create: (context) => sl<SpecialiteCubit>()..getSpecialites(),
+        create: (context) => sl<SpecialiteCubit>(),
       ),
       BlocProvider(
-        create: (context) => sl<ChartCubit>()
-          ..getChart(niveau: "2CS", specialite: "ISI"),
+        create: (context) => sl<ChartCubit>(),
       ),
     ],
     child: const TableauBoardScreen(),
