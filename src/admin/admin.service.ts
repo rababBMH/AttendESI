@@ -1241,7 +1241,7 @@ async getUnreadNotifications() {
       senderName: true,
       authId: true,
       description: true,
-      titre: true,
+      sujet: true,
       createdAt: true,
       role: true
     }
@@ -1251,7 +1251,7 @@ async getUnreadNotifications() {
     id: notif.id,
     senderName: notif.senderName,
     message: notif.description,
-    sujet: notif.sujet,
+    titre: notif.sujet,
     role: notif.role,
     date: notif.createdAt.toLocaleDateString('fr-FR')
   }));
