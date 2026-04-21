@@ -1,6 +1,8 @@
+import 'package:admin/core/utils/service_locator.dart';
+import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
 import 'package:admin/features/main_screen/widget/side_bar.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/chart_cubit.dart' show ChartCubit;
+import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
 import 'package:admin/features/tableau_board/tableau_board_screen.dart';
