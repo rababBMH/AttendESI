@@ -165,7 +165,7 @@ class StudentsTable extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           issick
-              ? Image.asset(Images.issick ,width: 25.w, height: 25.h)
+              ? Image.asset(Images.issick, width: 25.w, height: 25.h)
               : SizedBox(),
         ],
       ),
@@ -181,13 +181,13 @@ class StudentsTable extends StatelessWidget {
           const Color(0xFFE15252),
           onTap: () => onSupprimer?.call(student),
         ),
-        SizedBox(width: 5.w),
+        SizedBox(width: 20.w),
         _buildActionButton(
           "Modifier",
           const Color(0xFF0084FF),
           onTap: () => onModifier?.call(student),
         ),
-        SizedBox(width: 5.w),
+        SizedBox(width: 20.w),
         _buildActionButton(
           "Archiver",
           const Color(0xFF1565D8),
