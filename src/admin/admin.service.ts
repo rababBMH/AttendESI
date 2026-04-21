@@ -400,12 +400,7 @@ const restored = await tx.etudiant.create({
 }
 async updateEtudiantWithPassword(authId: string, updateData: any) {
   // 1. تحديث كلمة المرور في Supabase Auth (إذا تم إدخالها)
-  if (updateData.password) {
-    await supabaseAdmin.auth.admin.updateUserById(
-      authId,
-      { password: updateData.password }
-    );
-  }
+
 
   // 2. تحديث بقية البيانات في جدول etudiant (Prisma)
   return await this.prisma.etudiant.update({
@@ -685,13 +680,7 @@ async createProf(data: CreateProfDto) {
 
 async updateProfArchivees(authId: string, updateData: any) {
   // 1. تحديث كلمة المرور في Supabase Auth (إذا تم إدخالها)
-  if (updateData.password) {
-    await supabaseAdmin.auth.admin.updateUserById(
-      authId,
-      { password: updateData.password }
-    );
-  }
-
+  
   // 2. تحديث بقية البيانات في جدول etudiant (Prisma)
   return await this.prisma.archiveEnseignant.update({
     where: { authId: authId },

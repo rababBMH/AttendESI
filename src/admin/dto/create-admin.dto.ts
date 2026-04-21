@@ -18,9 +18,6 @@ export class UpdateEtudiantDto {
   @ApiProperty({ required: false })
   email?: string;
 
-  @ApiProperty({ required: false, description: 'Le nouveau mot de passe (optionnel)' })
-  password?: string; // هذا الحقل سيذهب لـ Supabase فقط
-
   @ApiProperty({ required: false })
   niveau?: string;
 
@@ -107,9 +104,6 @@ export class UpdateProfDto {
 
   @ApiProperty({ required: false })
   email?: string;
-
-  @ApiProperty({ required: false, description: 'Le nouveau mot de passe (optionnel)' })
-  password?: string; 
 
   @ApiProperty({ required: false })
   description?: boolean;
