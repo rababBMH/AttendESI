@@ -1,4 +1,3 @@
-import 'package:admin/core/utils/service_locator.dart';
 import 'package:admin/features/main_screen/widget/side_bar.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart' show ChartCubit;
@@ -29,7 +28,6 @@ class _MinScreenState extends State<MainScreen> {
       backgroundColor: const Color(0xFFF0F4FF),
       body: Row(
         children: [
-          // ✅ Sidebar — always visible, like an AppBar
           AttendESISidebar(
             selectedRoute: _currentRoute,
             onRouteSelected: (route) {
@@ -37,7 +35,6 @@ class _MinScreenState extends State<MainScreen> {
             },
           ),
 
-          // ✅ Page content — swaps when sidebar is tapped
           Expanded(child: _buildPage(_currentRoute)),
         ],
       ),
@@ -69,8 +66,7 @@ class _MinScreenState extends State<MainScreen> {
         
       
       case SidebarRoute.etudiant:
-        return const _PlaceholderPage(title: 'Etudiant');
-      // return const EtudiantPage(); ← swap when ready
+        return Etudiant();
       case SidebarRoute.enseignant:
         return const _PlaceholderPage(title: 'Enseignant');
       case SidebarRoute.serviceScolarite:
@@ -86,10 +82,6 @@ class _MinScreenState extends State<MainScreen> {
     }
   }
 }
-
-// ─────────────────────────────────────────────
-// Temporary placeholder — replace with real pages
-// ─────────────────────────────────────────────
 
 class _PlaceholderPage extends StatelessWidget {
   final String title;
