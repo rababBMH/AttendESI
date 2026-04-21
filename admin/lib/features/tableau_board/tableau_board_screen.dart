@@ -20,8 +20,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer_effect/shimmer_effect.dart';
 
 class TableauBoardScreen extends StatefulWidget {
-  final VoidCallback onProfileTap;
-
+  final Function(String adminName) onProfileTap;
   const TableauBoardScreen({super.key, required this.onProfileTap});
 
   @override
@@ -60,9 +59,12 @@ class _TableauBoardScreenState extends State<TableauBoardScreen> {
                   : "Admin";
               return CustomAppBar(
                 title: "Tableau de Bord",
-                onProfileTap: widget.onProfileTap,
+                onProfileTap: () {
+                  widget.onProfileTap(name);
+                },
                 userName: isLoading ? null : name,
                 isLoading: isLoading,
+                showProfileSection: true,
               );
             },
           ),

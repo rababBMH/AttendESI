@@ -25,6 +25,7 @@ class MainScreen extends StatefulWidget {
 
 class _MinScreenState extends State<MainScreen> {
   SidebarRoute _currentRoute = SidebarRoute.etudiant;
+  String? _adminName;
 
   @override
   Widget build(BuildContext context) {
@@ -57,16 +58,20 @@ class _MinScreenState extends State<MainScreen> {
             BlocProvider(create: (context) => sl<ProfileCubit>()),
           ],
           child: TableauBoardScreen(
-            onProfileTap: () {
+            onProfileTap: (adminName) {
               setState(() {
+                _adminName = adminName;
                 _currentRoute = SidebarRoute.profile;
               });
             },
           ),
         );
-      case SidebarRoute.profile:
-        return const ProfilScreen();
 
+      case SidebarRoute.profile:
+        return BlocProvider(
+          create: (_) => sl<ProfileCubit>()..refreshProfile(),
+          child: ProfilScreen(adminName: _adminName ?? ""),
+        );
       case SidebarRoute.etudiant:
         return Etudiant();
       case SidebarRoute.enseignant:

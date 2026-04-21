@@ -13,14 +13,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? avatarUrl;
   final VoidCallback? onProfileTap;
   final bool isLoading;
-
+final bool showProfileSection;
   const CustomAppBar({
     super.key,
     required this.title,
     this.userName,
     this.avatarUrl,
     this.onProfileTap,
-    this.isLoading = false,
+    this.isLoading = false, required this.showProfileSection,
   });
 
   @override
@@ -44,15 +44,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
 
-      actions: [
+     actions: showProfileSection
+    ? [
         Padding(
           padding: EdgeInsets.only(right: 20.w),
           child: InkWell(
+            hoverColor: Colors.transparent,
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
             onTap: onProfileTap,
             child: Row(
               children: [
-
-                ///  NAME
                 isLoading
                     ? ShimmerEffect(
                         baseColor: const Color(0xFFDCE8F7),
@@ -66,12 +68,13 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                           ),
                         ),
                       )
-                    : Text(userName ?? "Admin",
-                        style: AppStyles.blueDBw800),
+                    : Text(
+                        userName ?? "Admin",
+                        style: AppStyles.blueDBw800,
+                      ),
 
                 SizedBox(width: 10.w),
 
-                ///  AVATAR
                 isLoading
                     ? ShimmerEffect(
                         baseColor: const Color(0xFFDCE8F7),
@@ -99,13 +102,15 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
         ),
-      ],
+      ]
+    : [],
     );
   }
 
   @override
   Size get preferredSize => Size.fromHeight(126.h);
 }
+
 String _getFormattedDate() {
   final now = DateTime.now();
   return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
