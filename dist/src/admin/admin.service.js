@@ -26,7 +26,6 @@ let AdminService = class AdminService {
         const last7Days = new Date();
         last7Days.setDate(last7Days.getDate() - 7);
         last7Days.setHours(0, 0, 0, 0);
-        const today = new Date();
         const modules = await this.prisma.matiere.findMany({
             where: {
                 situation: niveau,
@@ -37,16 +36,42 @@ let AdminService = class AdminService {
                     where: {
                         dateAbsence: { gte: last7Days },
                         typeSeance: "Séance normal",
-                        situation: niveau,
-                        specialite: specialite,
                     },
                 },
+                _count: {
+                    select: {
+                        absences: {
+                            where: { dateAbsence: { gte: last7Days } }
+                        }
+                    }
+                }
             },
         });
-        return modules.map((m) => ({
-            module: m.nom_matiere,
-            count: m.absences.reduce((sum, rec) => sum + (rec.absences?.length || 0), 0),
+        const totalStudentsInCohort = await this.prisma.etudiant.count({
+            where: { situation: niveau, specialite: specialite }
+        });
+        const results = await Promise.all(modules.map(async (m) => {
+            const excludedCount = await this.prisma.exclusionRecord.count({
+                where: {
+                    matiereId: m.id,
+                    status: "EXCLU"
+                }
+            });
+            const activeStudents = totalStudentsInCohort - excludedCount;
+            const numberOfSessions = m.absences.length;
+            const totalAttendanceOpportunities = activeStudents * numberOfSessions;
+            const totalAbsences = m.absences.reduce((sum, rec) => sum + (rec.absences?.length || 0), 0);
+            let percentage = 0;
+            if (totalAttendanceOpportunities > 0) {
+                percentage = (totalAbsences / totalAttendanceOpportunities) * 100;
+            }
+            return {
+                module: m.nom_matiere,
+                percentage: parseFloat(percentage.toFixed(2)),
+                activeStudents: activeStudents
+            };
         }));
+        return results;
     }
     async getAvailableNiveaux() {
         const niveaus = await this.prisma.matiere.findMany({
@@ -665,11 +690,14 @@ let AdminService = class AdminService {
         }, {});
     }
     async getExamensRegroupes(niveau) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
         const [examens, professeurs] = await Promise.all([
             this.prisma.examen.findMany({
                 where: {
                     situation: niveau,
-                    type: 'EMD'
+                    type: 'EMD',
+                    date: { gte: today }
                 },
                 include: { matiere: { select: { nom_matiere: true } } },
                 orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
@@ -678,11 +706,12 @@ let AdminService = class AdminService {
                 select: { auth_id: true, nom: true, prenom: true }
             })
         ]);
+        if (examens.length === 0)
+            return [];
         const profMap = {};
         professeurs.forEach(p => {
-            if (p.auth_id) {
+            if (p.auth_id)
                 profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
-            }
         });
         return examens.reduce((acc, examen) => {
             const dateKey = examen.date.toISOString().split('T');
@@ -695,9 +724,8 @@ let AdminService = class AdminService {
                 responsables: examen.responsables.map(id => profMap[id] || id),
                 surveillants: examen.surveillances.map(id => profMap[id] || id)
             };
-            if (!acc[dateKey]) {
+            if (!acc[dateKey])
                 acc[dateKey] = [];
-            }
             acc[dateKey].push(formattedExamen);
             return acc;
         }, {});
@@ -710,11 +738,14 @@ let AdminService = class AdminService {
         }).format(time);
     }
     async getExamensRegroupesRemp(niveau) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
         const [examens, professeurs] = await Promise.all([
             this.prisma.examen.findMany({
                 where: {
                     situation: niveau,
-                    type: 'REMPLACEMENT'
+                    type: 'REMPLACEMENT',
+                    date: { gte: today }
                 },
                 include: { matiere: { select: { nom_matiere: true } } },
                 orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
@@ -723,11 +754,12 @@ let AdminService = class AdminService {
                 select: { auth_id: true, nom: true, prenom: true }
             })
         ]);
+        if (examens.length === 0)
+            return [];
         const profMap = {};
         professeurs.forEach(p => {
-            if (p.auth_id) {
+            if (p.auth_id)
                 profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
-            }
         });
         return examens.reduce((acc, examen) => {
             const dateKey = examen.date.toISOString().split('T');
@@ -740,9 +772,8 @@ let AdminService = class AdminService {
                 responsables: examen.responsables.map(id => profMap[id] || id),
                 surveillants: examen.surveillances.map(id => profMap[id] || id)
             };
-            if (!acc[dateKey]) {
+            if (!acc[dateKey])
                 acc[dateKey] = [];
-            }
             acc[dateKey].push(formattedExamen);
             return acc;
         }, {});

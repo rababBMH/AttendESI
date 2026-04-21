@@ -6,7 +6,8 @@ export declare class AdminService {
     constructor(prisma: PrismaService);
     getAbsencesByModules(niveau: string, specialite: string | null): Promise<{
         module: string;
-        count: number;
+        percentage: number;
+        activeStudents: number;
     }[]>;
     getAvailableNiveaux(): Promise<string[]>;
     getAvailableSpecialites(): Promise<string[]>;
@@ -24,7 +25,8 @@ export declare class AdminService {
         };
         chart: {
             module: string;
-            count: number;
+            percentage: number;
+            activeStudents: number;
         }[];
     }>;
     getOrderedStudents(): Promise<{
@@ -253,9 +255,9 @@ export declare class AdminService {
         cycle_responsable: string | null;
     }>;
     getEmploiRegroupe(niveau: string): Promise<{}>;
-    getExamensRegroupes(niveau: string): Promise<Record<string, any[]>>;
+    getExamensRegroupes(niveau: string): Promise<any[] | Record<string, any[]>>;
     private formatTime;
-    getExamensRegroupesRemp(niveau: string): Promise<Record<string, any[]>>;
+    getExamensRegroupesRemp(niveau: string): Promise<any[] | Record<string, any[]>>;
     getEtudiantsEnAlerteExclusion(): Promise<{
         configGenerale: {
             seuil: number;

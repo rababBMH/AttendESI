@@ -19,14 +19,16 @@ export declare class AdminController {
         };
         chart: {
             module: string;
-            count: number;
+            percentage: number;
+            activeStudents: number;
         }[];
     }>;
     getNiveaux(): Promise<string[]>;
     getSpecialites(): Promise<string[]>;
     getChartData(niveau: string, specialite: string | null): Promise<{
         module: string;
-        count: number;
+        percentage: number;
+        activeStudents: number;
     }[]>;
 }
 export declare class AdminControllerEtudiants {
@@ -359,8 +361,8 @@ export declare class AdminControllerEmploi {
     private readonly prisma;
     constructor(adminService: AdminService, prisma: PrismaService);
     getForAdmin(niveau: string): Promise<{}>;
-    getExamens(niveau: string): Promise<Record<string, any[]>>;
-    getExamensRemplacement(niveau: string): Promise<Record<string, any[]>>;
+    getExamens(niveau: string): Promise<any[] | Record<string, any[]>>;
+    getExamensRemplacement(niveau: string): Promise<any[] | Record<string, any[]>>;
 }
 export declare class AdminControllerExclusion {
     private readonly adminService;

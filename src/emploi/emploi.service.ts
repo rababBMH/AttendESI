@@ -215,6 +215,7 @@ async getStudentExams(studentId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  // 1. جلب الامتحانات القادمة فقط (بما في ذلك اليوم)
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
@@ -224,7 +225,7 @@ async getStudentExams(studentId: string) {
         { specialite: null } 
       ],
       date: {
-        gte: today,
+        gte: today, // أكبر من أو يساوي اليوم
       },
     },
     include: {
@@ -233,9 +234,14 @@ async getStudentExams(studentId: string) {
     orderBy: { date: 'asc' }
   });
 
-  // منطق التجميع حسب التاريخ
+  // 2. التحقق: إذا لم تكن هناك امتحانات قادمة، نرجع مصفوفة فارغة فوراً
+  // هذا سيمنع ظهور الجدول في الواجهة الأمامية
+  if (exams.length === 0) {
+    return []; 
+  }
+
+  // 3. منطق التجميع حسب التاريخ (يبقى كما هو)
   const groupedExams = exams.reduce((acc: Record<string, any[]>, exam) => {
-    // استخدام toLocaleDateString('en-CA') لضمان بقاء التاريخ صحيحاً بتوقيت الجزائر (YYYY-MM-DD)
     const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
     
     if (!acc[dateKey]) acc[dateKey] = [];
@@ -246,18 +252,15 @@ async getStudentExams(studentId: string) {
       heureFin: exam.heureFin,
       salle: exam.salle,
       nomMatiere: exam.matiere?.nom_matiere || 'Matière inconnue',
-      // يمكنك إضافة معلومات إضافية هنا مثل نوع التقييم
     });
     return acc;
   }, {});
 
-  // تحويل الكائن إلى مصفوفة مرتبة تناسب الـ Frontend
   return Object.keys(groupedExams).map(date => ({
     date: date,
     examens: groupedExams[date]
   }));
 }
-
 async getStudentExamsRemplacement(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentId },
@@ -269,6 +272,7 @@ async getStudentExamsRemplacement(studentId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  // 1. جلب امتحانات الاستدراك القادمة فقط
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
@@ -278,7 +282,7 @@ async getStudentExamsRemplacement(studentId: string) {
         { specialite: null }
       ],
       date: {
-        gte: today,
+        gte: today, // فلترة التواريخ المستقبلية فقط
       },
     },
     include: {
@@ -287,9 +291,13 @@ async getStudentExamsRemplacement(studentId: string) {
     orderBy: { date: 'asc' }
   });
 
-  // منطق التجميع حسب التاريخ
+  // 2. التحقق: إذا انتهت كل امتحانات الاستدراك، لا نرسل بيانات الجدول
+  if (exams.length === 0) {
+    return [];
+  }
+
+  // 3. منطق التجميع حسب التاريخ
   const groupedRemplacements = exams.reduce((acc: Record<string, any[]>, item) => {
-    // استخدام 'en-CA' لضمان صيغة YYYY-MM-DD بالتوقيت المحلي لـ ESI-SBA
     const dateKey = new Date(item.date).toLocaleDateString('en-CA');
     
     if (!acc[dateKey]) acc[dateKey] = [];
@@ -309,7 +317,7 @@ async getStudentExamsRemplacement(studentId: string) {
     return acc;
   }, {});
 
-  // تحويل الكائن إلى مصفوفة مرتبة للـ Frontend مع الحفاظ على مفتاح التاريخ
+  // تحويل الكائن إلى مصفوفة مرتبة للـ Frontend
   return Object.keys(groupedRemplacements).map(date => ({
     date: date,
     remplacements: groupedRemplacements[date]
@@ -369,31 +377,45 @@ async getProfessorSchedule(authId: string) {
     }));
 }
 async getProfessorExams(authId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   const exams = await this.prisma.examen.findMany({
     where: {
       AND: [
         { type: "EMD" },
-        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+        { date: { gte: today } } // فلترة الامتحانات القادمة فقط
       ],
     },
     include: { matiere: { select: { nom_matiere: true } } },
     orderBy: { date: 'asc' }
   });
+
+  // إذا لم توجد امتحانات مكلف بها في المستقبل، نرجع مصفوفة فارغة فوراً
+  if (exams.length === 0) return [];
 
   return this.formatAndGroupActivities(exams, authId);
 }
 
 async getProfessorRemplacements(authId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   const remplacements = await this.prisma.examen.findMany({
     where: {
       AND: [
         { type: "REMPLACEMENT" },
-        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+        { date: { gte: today } } // فلترة امتحانات الاستدراك القادمة فقط
       ],
     },
     include: { matiere: { select: { nom_matiere: true } } },
     orderBy: { date: 'asc' }
   });
+
+  // إذا انتهت كل مهام الاستدراك، لا نرسل بيانات للجدول
+  if (remplacements.length === 0) return [];
 
   return this.formatAndGroupActivities(remplacements, authId);
 }

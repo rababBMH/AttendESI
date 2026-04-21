@@ -15,35 +15,77 @@ export class AdminService {
     this.supabaseAdmin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
   }
 
-  async getAbsencesByModules(niveau: string, specialite: string | null) {
-    const last7Days = new Date();
-    last7Days.setDate(last7Days.getDate() - 7);
-    last7Days.setHours(0, 0, 0, 0);
-    const today = new Date();
-  
+async getAbsencesByModules(niveau: string, specialite: string | null) {
+  const last7Days = new Date();
+  last7Days.setDate(last7Days.getDate() - 7);
+  last7Days.setHours(0, 0, 0, 0);
 
-    // Extraction des modules selon le niveau/spécialité
-    const modules = await this.prisma.matiere.findMany({
-      where: {
-        situation: niveau,
-        specialite: specialite ? { has: specialite } : undefined,
-      },
-      include: {
-        absences: {
-          where: {
-            dateAbsence: { gte: last7Days },
-            typeSeance: "Séance normal",
-            situation: niveau,
-            specialite: specialite,
-          },
+  // 1. جلب المواد مع الغيابات والطلاب المستبعدين لكل مادة
+  const modules = await this.prisma.matiere.findMany({
+    where: {
+      situation: niveau,
+      specialite: specialite ? { has: specialite } : undefined,
+    },
+    include: {
+      absences: {
+        where: {
+          dateAbsence: { gte: last7Days },
+          typeSeance: "Séance normal",
         },
       },
+      // جلب سجلات الاستبعاد لهذه المادة
+      _count: {
+        select: {
+          absences: {
+            where: { dateAbsence: { gte: last7Days } }
+          }
+        }
+      }
+    },
+  });
+
+  // 2. جلب العدد الكلي للطلاب في هذا المستوى/التخصص
+  const totalStudentsInCohort = await this.prisma.etudiant.count({
+    where: { situation: niveau, specialite: specialite }
+  });
+
+  // 3. معالجة البيانات لحساب النسبة الدقيقة
+  const results = await Promise.all(modules.map(async (m) => {
+    // حساب عدد الطلاب المستبعدين من هذه المادة تحديداً
+    const excludedCount = await this.prisma.exclusionRecord.count({
+      where: {
+        matiereId: m.id,
+        status: "EXCLU"
+      }
     });
 
-    return modules.map((m) => ({
+    const activeStudents = totalStudentsInCohort - excludedCount;
+    
+    // حساب عدد الحصص التي تمت في هذا الأسبوع لهذه المادة
+    // (نفترض أن كل سجل في جدول absence يمثل حصة لمجموعة ما)
+    const numberOfSessions = m.absences.length; 
+
+    // إجمالي فرص الحضور = الطلاب النشطين × عدد الحصص
+    const totalAttendanceOpportunities = activeStudents * numberOfSessions;
+
+    // مجموع الغيابات الفعلية
+    const totalAbsences = m.absences.reduce((sum, rec) => sum + (rec.absences?.length || 0), 0);
+
+    // حساب النسبة المئوية
+    let percentage = 0;
+    if (totalAttendanceOpportunities > 0) {
+      percentage = (totalAbsences / totalAttendanceOpportunities) * 100;
+    }
+
+    return {
       module: m.nom_matiere,
-      count: m.absences.reduce((sum, rec) => sum + (rec.absences?.length || 0), 0),
-    }));}
+      percentage: parseFloat(percentage.toFixed(2)),
+      activeStudents: activeStudents // اختياري للتأكد
+    };
+  }));
+
+  return results;
+}
 
     // 1. دالة جلب المستويات المتاحة (1CPI, 2CPI, 1CS...)
   async getAvailableNiveaux() {
@@ -838,12 +880,16 @@ async getEmploiRegroupe(niveau: string) {
 
 
 async getExamensRegroupes(niveau: string) {
-  // 1. جلب الامتحانات (EMD فقط) وجلب الأساتذة في وقت واحد
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  // 1. جلب الامتحانات القادمة والأساتذة
   const [examens, professeurs] = await Promise.all([
     this.prisma.examen.findMany({
       where: { 
         situation: niveau,
-        type: 'EMD' 
+        type: 'EMD',
+        date: { gte: today } // فلترة الامتحانات القادمة فقط
       },
       include: { matiere: { select: { nom_matiere: true } } },
       orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
@@ -853,40 +899,32 @@ async getExamensRegroupes(niveau: string) {
     })
   ]);
 
-  // 2. إنشاء قاموس الأساتذة (الإصلاح: نستخدم كائن عادي {})
+  // 2. إذا انتهت الامتحانات، نرجع مصفوفة فارغة فوراً
+  if (examens.length === 0) return [];
+
   const profMap: Record<string, string> = {};
   professeurs.forEach(p => {
-    if (p.auth_id) {
-      profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
-    }
+    if (p.auth_id) profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
   });
 
   // 3. تجميع البيانات وتنسيقها
   return examens.reduce((acc: Record<string, any[]>, examen) => {
-    // حل مشكلة الـ Index: نستخدم unknown كجسر
-    const dateKey = (examen.date.toISOString().split('T') as unknown) as string;
-
+    const dateKey = (examen.date.toISOString().split('T') as unknown) as string; 
     const formattedExamen = {
       matiere: examen.matiere.nom_matiere,
       horaire: `${this.formatTime(examen.heureDebut)} - ${this.formatTime(examen.heureFin)}`,
       salle: examen.salle,
       type: examen.type,
       specialite: examen.specialite || 'Tronc Commun',
-      
-      // تحويل الـ auth_id إلى الاسم الكامل (الاسم + اللقب)
       responsables: examen.responsables.map(id => profMap[id] || id),
       surveillants: examen.surveillances.map(id => profMap[id] || id)
     };
 
-    if (!acc[dateKey]) {
-      acc[dateKey] = [];
-    }
-    
+    if (!acc[dateKey]) acc[dateKey] = [];
     acc[dateKey].push(formattedExamen);
     return acc;
   }, {} as Record<string, any[]>);
 }
-
 private formatTime(time: Date): string {
   return new Intl.DateTimeFormat('fr-FR', {
     hour: '2-digit',
@@ -896,12 +934,15 @@ private formatTime(time: Date): string {
 }
 
 async getExamensRegroupesRemp(niveau: string) {
-  // 1. جلب الامتحانات (EMD فقط) وجلب الأساتذة في وقت واحد
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   const [examens, professeurs] = await Promise.all([
     this.prisma.examen.findMany({
       where: { 
         situation: niveau,
-        type: 'REMPLACEMENT' 
+        type: 'REMPLACEMENT',
+        date: { gte: today } // فلترة الاستدراك القادم فقط
       },
       include: { matiere: { select: { nom_matiere: true } } },
       orderBy: [{ date: 'asc' }, { heureDebut: 'asc' }],
@@ -911,41 +952,30 @@ async getExamensRegroupesRemp(niveau: string) {
     })
   ]);
 
-  // 2. إنشاء قاموس الأساتذة (الإصلاح: نستخدم كائن عادي {})
+  if (examens.length === 0) return [];
+
   const profMap: Record<string, string> = {};
   professeurs.forEach(p => {
-    if (p.auth_id) {
-      profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
-    }
+    if (p.auth_id) profMap[p.auth_id] = `${p.nom} ${p.prenom}`;
   });
 
-  // 3. تجميع البيانات وتنسيقها
   return examens.reduce((acc: Record<string, any[]>, examen) => {
-    // حل مشكلة الـ Index: نستخدم unknown كجسر
-    const dateKey = (examen.date.toISOString().split('T') as unknown) as string;
-
+    const dateKey = (examen.date.toISOString().split('T') as unknown) as string; 
     const formattedExamen = {
       matiere: examen.matiere.nom_matiere,
       horaire: `${this.formatTime(examen.heureDebut)} - ${this.formatTime(examen.heureFin)}`,
       salle: examen.salle,
       type: examen.type,
       specialite: examen.specialite || 'Tronc Commun',
-      
-      // تحويل الـ auth_id إلى الاسم الكامل (الاسم + اللقب)
       responsables: examen.responsables.map(id => profMap[id] || id),
       surveillants: examen.surveillances.map(id => profMap[id] || id)
     };
 
-    if (!acc[dateKey]) {
-      acc[dateKey] = [];
-    }
-    
+    if (!acc[dateKey]) acc[dateKey] = [];
     acc[dateKey].push(formattedExamen);
     return acc;
   }, {} as Record<string, any[]>);
 }
-
-
 async getEtudiantsEnAlerteExclusion() {
   // 1. Récupération des matières et des justificatifs validés
   const [matieres, justificatifs, decisions] = await Promise.all([

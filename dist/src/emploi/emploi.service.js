@@ -236,6 +236,9 @@ let EmploiService = class EmploiService {
             },
             orderBy: { date: 'asc' }
         });
+        if (exams.length === 0) {
+            return [];
+        }
         const groupedExams = exams.reduce((acc, exam) => {
             const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
             if (!acc[dateKey])
@@ -280,6 +283,9 @@ let EmploiService = class EmploiService {
             },
             orderBy: { date: 'asc' }
         });
+        if (exams.length === 0) {
+            return [];
+        }
         const groupedRemplacements = exams.reduce((acc, item) => {
             const dateKey = new Date(item.date).toLocaleDateString('en-CA');
             if (!acc[dateKey])
@@ -348,29 +354,39 @@ let EmploiService = class EmploiService {
         }));
     }
     async getProfessorExams(authId) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
         const exams = await this.prisma.examen.findMany({
             where: {
                 AND: [
                     { type: "EMD" },
-                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+                    { date: { gte: today } }
                 ],
             },
             include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
+        if (exams.length === 0)
+            return [];
         return this.formatAndGroupActivities(exams, authId);
     }
     async getProfessorRemplacements(authId) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
         const remplacements = await this.prisma.examen.findMany({
             where: {
                 AND: [
                     { type: "REMPLACEMENT" },
-                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+                    { date: { gte: today } }
                 ],
             },
             include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
+        if (remplacements.length === 0)
+            return [];
         return this.formatAndGroupActivities(remplacements, authId);
     }
     async formatAndGroupActivities(activities, authId) {
