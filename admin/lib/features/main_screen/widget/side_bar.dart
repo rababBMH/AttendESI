@@ -37,6 +37,12 @@ class AttendESISidebar extends StatelessWidget {
       width: 312.w,
       height: double.infinity,
       decoration: BoxDecoration(
+        border: Border(
+          right: BorderSide(
+            color: Color(0xFFEEEEEE),
+            width: 1,
+          ),
+        ),
         color: Colors.white,
         boxShadow: [
           BoxShadow(

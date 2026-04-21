@@ -48,4 +48,32 @@ class AppStyles {
       fontWeight: FontWeight.w500,
     ),
   );
+  static TextStyle blueBB30w800 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 25.sp,
+      color: Color(0xff0969BB),
+      fontWeight: FontWeight.w800,
+    ),
+  );
+  static TextStyle grey15w700 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 15.sp,
+      color: Color(0xff828282),
+      fontWeight: FontWeight.w700,
+    ),
+  );
+  static TextStyle blueDBw800 = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 17.sp,
+      color: Color(0xff4B82DB),
+      fontWeight: FontWeight.w800,
+    ),
+  );
+  static TextStyle petitBlack = GoogleFonts.poppins(
+    textStyle: TextStyle(
+      fontSize: 13.sp,
+      color: const Color(0xff090909),
+      fontWeight: FontWeight.w600,
+    ),
+  );
 }

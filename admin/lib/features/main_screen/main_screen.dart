@@ -1,5 +1,12 @@
+import 'package:admin/core/utils/service_locator.dart';
 import 'package:admin/features/main_screen/widget/side_bar.dart';
+import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/chart_cubit.dart' show ChartCubit;
+import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
+import 'package:admin/features/tableau_board/tableau_board_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 // ── import your pages ──
 // import 'pages/etudiant_page.dart';
@@ -40,7 +47,27 @@ class _MinScreenState extends State<MainScreen> {
   Widget _buildPage(SidebarRoute route) {
     switch (route) {
       case SidebarRoute.tableauDeBord:
-        return const _PlaceholderPage(title: 'Tableau de Bord');
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (context) => sl<CardsCubit>()..refreshCards(),
+      ),
+      BlocProvider(
+        create: (context) => sl<NiveauCubit>()..getNiveaux(),
+      ),
+      BlocProvider(
+        create: (context) => sl<SpecialiteCubit>()..getSpecialites(),
+      ),
+      BlocProvider(
+        create: (context) => sl<ChartCubit>()
+          ..getChart(niveau: "2CS", specialite: "ISI"),
+      ),
+    ],
+    child: const TableauBoardScreen(),
+  );
+        
+        
+      
       case SidebarRoute.etudiant:
         return const _PlaceholderPage(title: 'Etudiant');
       // return const EtudiantPage(); ← swap when ready

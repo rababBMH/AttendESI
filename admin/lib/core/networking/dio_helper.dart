@@ -66,6 +66,27 @@ class DioHelper {
       ),
     );
   }
+ // ------------------- GET avec support query params -------------------
+  Future<Response> getrequest({
+    required String endpoints,
+    Map<String, dynamic>? queryParameters, // <-- ajouté
+  }) async {
+    try {
+      return await dio!.get(
+        endpoints,
+        queryParameters: queryParameters, // <-- passe les query params à Dio
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          extra: {'isTemporary': false, 'needsToken': true, 'isRetry': false},
+        ),
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
 
   // ------------------- POST WITH TOKEN (Access or Temporary) -------------------
   Future<Response> postrequestwhithtoken({

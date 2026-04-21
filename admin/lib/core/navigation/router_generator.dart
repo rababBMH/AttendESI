@@ -6,7 +6,6 @@ import 'package:admin/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:admin/features/auth/otp/forget_password.dart';
 import 'package:admin/features/auth/otp/otp_code.dart';
 import 'package:admin/features/auth/otp/reset_password.dart';
-import 'package:admin/features/home/home.dart';
 import 'package:admin/features/main_screen/main_screen.dart';
 import 'package:admin/features/splashscreen/splashscreen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
