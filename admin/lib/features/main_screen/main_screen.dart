@@ -60,6 +60,9 @@ class _MinScreenState extends State<MainScreen> {
         return const _PlaceholderPage(title: 'Paramètres');
       case SidebarRoute.historiqueNotification:
         return const _PlaceholderPage(title: 'Historique de Notification');
+      case SidebarRoute.profile:
+       
+        throw UnimplementedError();
     }
   }
 }

@@ -91,11 +91,6 @@ class DioHelper {
     }
   }
 
-  Future<void> _logout() async {
-    await sl<SecureStorage>().removeaccessToken();
-    await sl<SecureStorage>().removerefreshToken();
-    sl<GoRouter>().pushReplacement(AppRoutes.login);
-  }
 
   Future<Response> postrequestwhithtoken({
     required String endpoints,
@@ -188,23 +183,6 @@ class DioHelper {
     }
   }
 
-  // ------------------- GET WITH TOKEN -------------------
-  Future<Response> getrequest({required String endpoints}) async {
-    try {
-      return await dio!.get(
-        endpoints,
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-          },
-          extra: {'isTemporary': false, 'needsToken': true, 'isRetry': false},
-        ),
-      );
-    } catch (e) {
-      rethrow;
-    }
-  }
 
   // ------------------- REFRESH METHOD -------------------
   Future<Response?> refreshTokenMethod(String oldRefreshToken) async {

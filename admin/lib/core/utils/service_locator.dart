@@ -5,6 +5,15 @@ import 'package:admin/features/auth/login/cubit/auth_cubit.dart';
 import 'package:admin/features/auth/login/repo/auth_api.dart';
 import 'package:admin/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:admin/features/auth/otp/repo/otp_api.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/repo/etudiant_repo.dart';
+import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
+import 'package:admin/features/tableau_board/repo/profile_api.dart';
+import 'package:admin/features/tableau_board/repo/tableau_bord_api.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 

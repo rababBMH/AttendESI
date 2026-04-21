@@ -165,7 +165,7 @@ class StudentsTable extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           issick
-              ? Image.asset(Images.issick, width: 25.w, height: 25.h)
+              ? Image.asset(Images.issick ,width: 25.w, height: 25.h)
               : SizedBox(),
         ],
       ),
