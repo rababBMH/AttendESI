@@ -1239,8 +1239,9 @@ async getUnreadNotifications() {
     select: {
       id: true,
       senderName: true,
+      authId: true,
       description: true,
-      sujet: true,
+      titre: true,
       createdAt: true,
       role: true
     }
