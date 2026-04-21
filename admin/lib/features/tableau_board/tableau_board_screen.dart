@@ -7,6 +7,8 @@ import 'package:admin/features/tableau_board/cubit/cards_state.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_state.dart';
 import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/profile_state.dart';
 import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
 import 'package:admin/features/tableau_board/widget/bar_chart.dart';
 import 'package:admin/features/tableau_board/widget/chart_shimmer.dart';
@@ -18,34 +20,52 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer_effect/shimmer_effect.dart';
 
 class TableauBoardScreen extends StatefulWidget {
-  const TableauBoardScreen({super.key});
+  final VoidCallback onProfileTap;
+
+  const TableauBoardScreen({super.key, required this.onProfileTap});
 
   @override
   State<TableauBoardScreen> createState() => _TableauBoardScreenState();
 }
 
 class _TableauBoardScreenState extends State<TableauBoardScreen> {
-@override
-void initState() {
-  super.initState();
+  @override
+  void initState() {
+    super.initState();
 
-  Future.microtask(() {
-    context.read<CardsCubit>().refreshCards();
-    context.read<NiveauCubit>().getNiveaux();
-    context.read<SpecialiteCubit>().getSpecialites();
-    context.read<ChartCubit>()
-        .getChart(niveau: "1CPI", specialite: null);
-  });
-}
+    Future.microtask(() {
+      if (!mounted) return;
+
+      context.read<ProfileCubit>().refreshProfile();
+      context.read<CardsCubit>().refreshCards();
+      context.read<NiveauCubit>().getNiveaux();
+      context.read<SpecialiteCubit>().getSpecialites();
+      context.read<ChartCubit>().getChart(niveau: "1CPI", specialite: null);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
         backgroundColor: AppColors.backgroundColor,
-        appBar: CustomAppBar(
-          title: "Tableau de Bord",
-          userName: "Admin",
-          onProfileTap: () {},
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(126.h),
+          child: BlocBuilder<ProfileCubit, ProfileState>(
+            builder: (context, state) {
+              final bool isLoading = state is ProfileLoadingState;
+
+              final String name = state is ProfileSuccessState
+                  ? state.profile.nomComplet ?? "Admin"
+                  : "Admin";
+              return CustomAppBar(
+                title: "Tableau de Bord",
+                onProfileTap: widget.onProfileTap,
+                userName: isLoading ? null : name,
+                isLoading: isLoading,
+              );
+            },
+          ),
         ),
         body: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 30.h),
@@ -116,7 +136,7 @@ void initState() {
                 },
                 builder: (context, state) {
                   if (state is ChartLoading) {
-                    return const ChartShimmer(); 
+                    return const ChartShimmer();
                   }
 
                   if (state is ChartError) {

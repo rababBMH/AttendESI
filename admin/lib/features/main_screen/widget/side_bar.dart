@@ -15,6 +15,7 @@ enum SidebarRoute {
   exclusions,
   parametres,
   historiqueNotification,
+  profile,
 }
 
 // ─────────────────────────────────────────────

@@ -8,7 +8,9 @@ import 'package:admin/features/auth/otp/repo/otp_api.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
+import 'package:admin/features/tableau_board/repo/profile_api.dart';
 import 'package:admin/features/tableau_board/repo/tableau_bord_api.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -40,4 +42,6 @@ sl.registerFactory<SpecialiteCubit>(
 sl.registerFactory<ChartCubit>(
   () => ChartCubit(sl<TableauBordApi>()),
 );
+sl.registerLazySingleton(() => ProfilApi(sl()));
+sl.registerFactory(() => ProfileCubit(sl()));
 }

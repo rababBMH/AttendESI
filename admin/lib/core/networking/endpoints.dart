@@ -9,4 +9,5 @@ class EndPoints {
   static const getNiveaux = "/admin/dashboard/dashboard/filters/niveaux";
   static const getSpecialites = "/admin/dashboard/dashboard/filters/specialites";
   static const getChart = "/admin/dashboard/dashboard/absences-chart";
+  static const getProfile = "/admin/profil/profile";
 }

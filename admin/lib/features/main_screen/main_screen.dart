@@ -4,7 +4,9 @@ import 'package:admin/features/main_screen/widget/side_bar.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
+import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
+import 'package:admin/features/tableau_board/profil_screen.dart';
 import 'package:admin/features/tableau_board/tableau_board_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,26 +48,25 @@ class _MinScreenState extends State<MainScreen> {
   Widget _buildPage(SidebarRoute route) {
     switch (route) {
       case SidebarRoute.tableauDeBord:
-  return MultiBlocProvider(
-    providers: [
-      BlocProvider(
-        create: (context) => sl<CardsCubit>(),
-      ),
-      BlocProvider(
-        create: (context) => sl<NiveauCubit>(),
-      ),
-      BlocProvider(
-        create: (context) => sl<SpecialiteCubit>(),
-      ),
-      BlocProvider(
-        create: (context) => sl<ChartCubit>(),
-      ),
-    ],
-    child: const TableauBoardScreen(),
-  );
-        
-        
-      
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => sl<CardsCubit>()),
+            BlocProvider(create: (context) => sl<NiveauCubit>()),
+            BlocProvider(create: (context) => sl<SpecialiteCubit>()),
+            BlocProvider(create: (context) => sl<ChartCubit>()),
+            BlocProvider(create: (context) => sl<ProfileCubit>()),
+          ],
+          child: TableauBoardScreen(
+            onProfileTap: () {
+              setState(() {
+                _currentRoute = SidebarRoute.profile;
+              });
+            },
+          ),
+        );
+      case SidebarRoute.profile:
+        return const ProfilScreen();
+
       case SidebarRoute.etudiant:
         return Etudiant();
       case SidebarRoute.enseignant:

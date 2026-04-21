@@ -5,12 +5,14 @@ import 'package:intl/intl.dart';
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/widgets/spacing.dart';
+import 'package:shimmer_effect/shimmer_effect.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String? userName;
   final String? avatarUrl;
   final VoidCallback? onProfileTap;
+  final bool isLoading;
 
   const CustomAppBar({
     super.key,
@@ -18,6 +20,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.userName,
     this.avatarUrl,
     this.onProfileTap,
+    this.isLoading = false,
   });
 
   @override
@@ -27,7 +30,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
       scrolledUnderElevation: 0,
-      surfaceTintColor: Colors.transparent,
 
       shape: const Border(
         bottom: BorderSide(color: Color(0xFFEEEEEE), width: 1),
@@ -43,30 +45,60 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
 
       actions: [
-        if (userName != null)
-          Padding(
-            padding: EdgeInsets.only(right: 20.w),
-            child: InkWell(
-              hoverColor: Colors.transparent,
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              onTap: onProfileTap,
-              borderRadius: BorderRadius.circular(16.r),
-              child: Row(
-                children: [
-                  Text(userName!, style: AppStyles.blueDBw800),
-                  SizedBox(width: 10.w),
-                  CircleAvatar(
-                    radius: 35.r,
-                    backgroundColor: const Color(0xFFDDE6F5),
-                    child: ClipOval(
-                      child: Image.asset(Images.profile, fit: BoxFit.cover),
-                    ),
-                  ),
-                ],
-              ),
+        Padding(
+          padding: EdgeInsets.only(right: 20.w),
+          child: InkWell(
+            onTap: onProfileTap,
+            child: Row(
+              children: [
+
+                ///  NAME
+                isLoading
+                    ? ShimmerEffect(
+                        baseColor: const Color(0xFFDCE8F7),
+                        highlightColor: const Color(0xFFBFD4F2),
+                        child: Container(
+                          width: 120.w,
+                          height: 20.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDCE8F7),
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                        ),
+                      )
+                    : Text(userName ?? "Admin",
+                        style: AppStyles.blueDBw800),
+
+                SizedBox(width: 10.w),
+
+                ///  AVATAR
+                isLoading
+                    ? ShimmerEffect(
+                        baseColor: const Color(0xFFDCE8F7),
+                        highlightColor: const Color(0xFFBFD4F2),
+                        child: Container(
+                          width: 70.r,
+                          height: 70.r,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFFDCE8F7),
+                          ),
+                        ),
+                      )
+                    : CircleAvatar(
+                        radius: 35.r,
+                        backgroundColor: const Color(0xFFDDE6F5),
+                        child: ClipOval(
+                          child: Image.asset(
+                            Images.profile,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+              ],
             ),
           ),
+        ),
       ],
     );
   }
@@ -74,7 +106,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(126.h);
 }
-
 String _getFormattedDate() {
   final now = DateTime.now();
   return DateFormat("EEEE d MMMM yyyy", "fr_FR").format(now);
