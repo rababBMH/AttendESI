@@ -5,9 +5,14 @@ class EndPoints {
   static const verifyOtp = "/auth-admin/verify-otp";
   static const changepassword = "/auth-admin/reset-password";
   static const refreshtoken = "/auth-admin/refresh";
+<<<<<<< HEAD
   static const getTableauBord = "/admin/dashboard/stats";
   static const getNiveaux = "/admin/dashboard/dashboard/filters/niveaux";
   static const getSpecialites = "/admin/dashboard/dashboard/filters/specialites";
   static const getChart = "/admin/dashboard/dashboard/absences-chart";
   static const getProfile = "/admin/profil/profile";
+=======
+
+  static const listeetudiant = "/admin/etudiants/liste";
+>>>>>>> 3f9495c8 (etudiant table)
 }

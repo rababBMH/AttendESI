@@ -5,13 +5,6 @@ import 'package:admin/features/auth/login/cubit/auth_cubit.dart';
 import 'package:admin/features/auth/login/repo/auth_api.dart';
 import 'package:admin/features/auth/otp/cubit/otp_cubit.dart';
 import 'package:admin/features/auth/otp/repo/otp_api.dart';
-import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
-import 'package:admin/features/tableau_board/repo/profile_api.dart';
-import 'package:admin/features/tableau_board/repo/tableau_bord_api.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,27 +14,26 @@ void setupServiceLocator() {
   sl.registerSingleton<GoRouter>(RouterGenerator.routes);
   sl.registerSingleton<SecureStorage>(SecureStorage());
   sl.registerSingleton<DioHelper>(DioHelper());
-
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
+  sl.registerLazySingleton<EtudiantRepo>(() => EtudiantRepo(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
   /*
   sl.registerLazySingleton<HomeRepo>(() => HomeRepo(sl<DioHelper>()));
   sl.registerLazySingleton<CartRepo>(() => CartRepo(sl<DioHelper>()));
   */
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
+  sl.registerFactory<EtudiantCubit>(() => EtudiantCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
 
-  sl.registerLazySingleton<TableauBordApi>(() => TableauBordApi(sl<DioHelper>()));
+  sl.registerLazySingleton<TableauBordApi>(
+    () => TableauBordApi(sl<DioHelper>()),
+  );
   sl.registerFactory<CardsCubit>(() => CardsCubit(sl()));
-  sl.registerFactory<NiveauCubit>(
-  () => NiveauCubit(sl<TableauBordApi>()),
-);
-sl.registerFactory<SpecialiteCubit>(
-  () => SpecialiteCubit(sl<TableauBordApi>()),
-);
-sl.registerFactory<ChartCubit>(
-  () => ChartCubit(sl<TableauBordApi>()),
-);
-sl.registerLazySingleton(() => ProfilApi(sl()));
-sl.registerFactory(() => ProfileCubit(sl()));
+  sl.registerFactory<NiveauCubit>(() => NiveauCubit(sl<TableauBordApi>()));
+  sl.registerFactory<SpecialiteCubit>(
+    () => SpecialiteCubit(sl<TableauBordApi>()),
+  );
+  sl.registerFactory<ChartCubit>(() => ChartCubit(sl<TableauBordApi>()));
+  sl.registerLazySingleton(() => ProfilApi(sl()));
+  sl.registerFactory(() => ProfileCubit(sl()));
 }

@@ -1,13 +1,7 @@
 import 'package:admin/core/utils/service_locator.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
 import 'package:admin/features/main_screen/widget/side_bar.dart';
-import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
-import 'package:admin/features/tableau_board/cubit/specialite_cubit.dart';
-import 'package:admin/features/tableau_board/profil_screen.dart';
-import 'package:admin/features/tableau_board/tableau_board_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,7 +19,6 @@ class MainScreen extends StatefulWidget {
 
 class _MinScreenState extends State<MainScreen> {
   SidebarRoute _currentRoute = SidebarRoute.etudiant;
-  String? _adminName;
 
   @override
   Widget build(BuildContext context) {
@@ -49,31 +42,12 @@ class _MinScreenState extends State<MainScreen> {
   Widget _buildPage(SidebarRoute route) {
     switch (route) {
       case SidebarRoute.tableauDeBord:
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (context) => sl<CardsCubit>()),
-            BlocProvider(create: (context) => sl<NiveauCubit>()),
-            BlocProvider(create: (context) => sl<SpecialiteCubit>()),
-            BlocProvider(create: (context) => sl<ChartCubit>()),
-            BlocProvider(create: (context) => sl<ProfileCubit>()),
-          ],
-          child: TableauBoardScreen(
-            onProfileTap: (adminName) {
-              setState(() {
-                _adminName = adminName;
-                _currentRoute = SidebarRoute.profile;
-              });
-            },
-          ),
-        );
-
-      case SidebarRoute.profile:
-        return BlocProvider(
-          create: (_) => sl<ProfileCubit>()..refreshProfile(),
-          child: ProfilScreen(adminName: _adminName ?? ""),
-        );
+        return const _PlaceholderPage(title: 'Tableau de Bord');
       case SidebarRoute.etudiant:
-        return Etudiant();
+        return BlocProvider(
+          create: (context) => sl<EtudiantCubit>(),
+          child: const Etudiant(),
+        );
       case SidebarRoute.enseignant:
         return const _PlaceholderPage(title: 'Enseignant');
       case SidebarRoute.serviceScolarite:

@@ -5,13 +5,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class CreateAccountButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String text;
-  final IconData icon; // 1. Add the IconData parameter
+  final IconData icon;
 
   const CreateAccountButton({
     super.key,
     required this.onPressed,
     required this.text,
-    required this.icon, // 2. Make it required
+    required this.icon,
   });
 
   @override

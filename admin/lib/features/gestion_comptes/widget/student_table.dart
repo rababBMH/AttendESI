@@ -1,3 +1,4 @@
+import 'package:admin/core/assets/images.dart';
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +14,7 @@ class Student {
       matricule,
       dateNaissance,
       lieuNaissance;
-
+  final bool issick;
   Student({
     required this.nom,
     required this.prenom,
@@ -24,6 +25,7 @@ class Student {
     required this.matricule,
     required this.dateNaissance,
     required this.lieuNaissance,
+    required this.issick,
   });
 }
 
@@ -113,7 +115,7 @@ class StudentsTable extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _cell(s.nom, width: 120.w),
+          _cellnom(s.nom, width: 120.w, issick: s.issick),
           _cell(s.prenom, width: 120.w),
           _cell(s.email, width: 220.w),
           _cell(s.niveau, width: 100.w),
@@ -139,6 +141,33 @@ class StudentsTable extends StatelessWidget {
           fontWeight: isHeader ? FontWeight.bold : FontWeight.w500,
         ),
         overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget _cellnom(
+    String text, {
+    required double width,
+    bool isHeader = false,
+    required bool issick,
+  }) {
+    return SizedBox(
+      width: width,
+      child: Row(
+        children: [
+          Text(
+            text,
+            style: AppStyles.white20w700.copyWith(
+              color: isHeader ? const Color(0xFF7B7B7B) : AppColors.blackColor,
+              fontSize: isHeader ? 14.sp : 13.sp,
+              fontWeight: isHeader ? FontWeight.bold : FontWeight.w500,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+          issick
+              ? Image.asset(Images.issick, width: 25.w, height: 25.h)
+              : SizedBox(),
+        ],
       ),
     );
   }
