@@ -16,4 +16,6 @@ class EndPoints {
   static const String markNotificationRead = '/admin/notification/mark-read';
   static const String sendPersonalNotification =
       '/admin/notification/envoyer-notification-personnelle';
+  static const changeMdp = "/auth-admin/update-password";
+  static const logout = "/auth-admin/logOut";
 }

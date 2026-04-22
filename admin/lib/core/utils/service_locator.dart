@@ -11,6 +11,10 @@ import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dar
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
 import 'package:admin/features/historique_notification/repo/notification_historique_repo.dart';
+import 'package:admin/features/parametre/cubit/change_mdp_cubit.dart';
+import 'package:admin/features/parametre/cubit/logout_cubit.dart';
+import 'package:admin/features/parametre/repo/change_mdp_api.dart';
+import 'package:admin/features/parametre/repo/logout_api.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
@@ -29,7 +33,7 @@ void setupServiceLocator() {
   sl.registerSingleton<SecureStorage>(SecureStorage());
   sl.registerSingleton<DioHelper>(DioHelper());
 
-  /*// ✅ Fix : injecter le Bearer token sur chaque requête
+  // ✅ Fix : injecter le Bearer token sur chaque requête
   sl<DioHelper>().dio!.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
@@ -43,7 +47,7 @@ void setupServiceLocator() {
         return handler.next(options);
       },
     ),
-  );*/
+  );
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<EtudiantRepo>(() => EtudiantRepo(sl<DioHelper>()));
   sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
@@ -68,15 +72,17 @@ void setupServiceLocator() {
   sl.registerFactory(() => ProfileCubit(sl()));
 
   sl.registerLazySingleton<NotificationHistoriqueRepo>(
-  () => NotificationHistoriqueRepo(sl<DioHelper>()),
-);
-sl.registerFactory<GetNotificationsCubit>(
-  () => GetNotificationsCubit(sl()),
-);
-sl.registerFactory<MarkAsReadCubit>(
-  () => MarkAsReadCubit(sl()),
-);
-sl.registerFactory<SendNotificationCubit>(
-  () => SendNotificationCubit(sl()),
-);
+    () => NotificationHistoriqueRepo(sl<DioHelper>()),
+  );
+  sl.registerFactory<GetNotificationsCubit>(() => GetNotificationsCubit(sl()));
+  sl.registerFactory<MarkAsReadCubit>(() => MarkAsReadCubit(sl()));
+  sl.registerFactory<SendNotificationCubit>(() => SendNotificationCubit(sl()));
+
+  sl.registerLazySingleton<ChangePasswordApi>(
+    () => ChangePasswordApi(sl<DioHelper>()),
+  );
+  sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
+
+  sl.registerLazySingleton<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
+  sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
 }

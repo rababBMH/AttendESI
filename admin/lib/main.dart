@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('fr_FR',null);
+  await initializeDateFormatting('fr_FR', null);
   Intl.defaultLocale = 'fr_FR';
   setupServiceLocator();
   runApp(const MyApp());
@@ -25,7 +25,16 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       builder: (context, child) {
         return MaterialApp.router(
-          theme: ThemeData(scaffoldBackgroundColor: AppColors.whiteColor),
+          theme: ThemeData(
+            scaffoldBackgroundColor: AppColors.whiteColor,
+            textSelectionTheme: TextSelectionThemeData(
+              selectionColor: Color(
+                0xFF06A1F1,
+              ).withOpacity(0.3), // fond sélection
+              selectionHandleColor: Color(0xFF06A1F1), // curseur (poignées)
+              cursorColor: Color(0xFF0F6AFA), // curseur clignotant
+            ),
+          ),
           routerConfig: RouterGenerator.routes,
           debugShowCheckedModeBanner: false,
         );

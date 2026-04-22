@@ -73,7 +73,7 @@ class _NotificationReplyViewState extends State<NotificationReplyView> {
                       }
                       return null;
                     },
-                    cursorColor: Color(0xFF0969BB),
+
                     controller: _titreController,
                     style: TextStyle(
                       fontSize: 15.sp,
@@ -123,7 +123,7 @@ class _NotificationReplyViewState extends State<NotificationReplyView> {
                       }
                       return null;
                     },
-                    cursorColor: Color(0xFF0969BB),
+
                     controller: _descriptionController,
                     maxLines: 5,
                     style: TextStyle(

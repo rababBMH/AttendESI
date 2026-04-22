@@ -6,6 +6,9 @@ import 'package:admin/features/historique_notification/cubit/notification_cubit.
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
 import 'package:admin/features/historique_notification/historique_notification_screen.dart';
 import 'package:admin/features/main_screen/widget/side_bar.dart';
+import 'package:admin/features/parametre/cubit/change_mdp_cubit.dart';
+import 'package:admin/features/parametre/cubit/logout_cubit.dart';
+import 'package:admin/features/parametre/parametre_screen.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/niveau_cubit.dart';
@@ -30,7 +33,7 @@ class MainScreen extends StatefulWidget {
 
 class _MinScreenState extends State<MainScreen> {
   SidebarRoute _currentRoute = SidebarRoute.etudiant;
-String? _adminName;
+  String? _adminName;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,18 +93,24 @@ String? _adminName;
       case SidebarRoute.exclusions:
         return const _PlaceholderPage(title: 'Exclusions');
       case SidebarRoute.parametres:
-        return const _PlaceholderPage(title: 'Paramètres');
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<ChangePasswordCubit>()),
+            BlocProvider(create: (_) => sl<LogoutCubit>()),
+          ],
+          child: const ParametreScreen(),
+        );
       case SidebarRoute.historiqueNotification:
-  return MultiBlocProvider(
-    providers: [
-      BlocProvider(
-        create: (_) => sl<GetNotificationsCubit>()..getNotifications(),
-      ),
-      BlocProvider(create: (_) => sl<MarkAsReadCubit>()),
-      BlocProvider(create: (_) => sl<SendNotificationCubit>()),
-    ],
-    child: const HistoriqueNotificationScreen(),
-  );
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<GetNotificationsCubit>()..getNotifications(),
+            ),
+            BlocProvider(create: (_) => sl<MarkAsReadCubit>()),
+            BlocProvider(create: (_) => sl<SendNotificationCubit>()),
+          ],
+          child: const HistoriqueNotificationScreen(),
+        );
     }
   }
 }
