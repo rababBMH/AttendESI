@@ -18,4 +18,8 @@ class EndPoints {
       '/admin/notification/envoyer-notification-personnelle';
   static const changeMdp = "/auth-admin/update-password";
   static const logout = "/auth-admin/logOut";
+  static const archiveetudiant = "/admin/etudiants/archive";
+  static const deleteetudiant = "/admin/etudiants/delete";
+  static const updateEtudiant = "/admin/etudiants";
+  static const addetudiant = "/admin/etudiants/creerCompte";
 }

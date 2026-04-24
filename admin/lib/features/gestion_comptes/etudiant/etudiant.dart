@@ -1,12 +1,22 @@
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
+import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/spacing.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_state.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_state.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_state.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/models/add_etudiant.dart';
 import 'package:admin/features/gestion_comptes/etudiant/models/etudiant_model.dart';
+import 'package:admin/features/gestion_comptes/etudiant/models/modify_etudiant.dart';
 import 'package:admin/features/gestion_comptes/widget/boxes.dart';
 import 'package:admin/features/gestion_comptes/widget/search.dart';
 import 'package:admin/features/gestion_comptes/widget/student_table.dart';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -26,6 +36,129 @@ class _EtudiantState extends State<Etudiant> {
   void initState() {
     super.initState();
     context.read<EtudiantCubit>().loadEtudiants();
+  }
+
+  Future<bool> _confirm({
+    required String title,
+    required String message,
+    required Color confirmColor,
+    required String confirmLabel,
+  }) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.whiteColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        title: Text(
+          title,
+          style: AppStyles.black25w500.copyWith(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF1A1A2E),
+          ),
+        ),
+        content: Text(
+          message,
+          style: AppStyles.grey20w500.copyWith(
+            color: const Color(0xFF828282),
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        actionsPadding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              'Annuler',
+              style: AppStyles.grey20w500.copyWith(
+                color: const Color(0xFF828282),
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: confirmColor,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+            ),
+            child: Text(
+              confirmLabel,
+              style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _onSupprimer(EtudiantModel model) async {
+    final confirmed = await _confirm(
+      title: 'Supprimer l\'étudiant',
+      message:
+          'Êtes-vous sûr de vouloir supprimer ${model.fullName} ?\nCette action est irréversible.',
+      confirmColor: const Color(0xFFE15252),
+      confirmLabel: 'Supprimer',
+    );
+    if (!confirmed) return;
+    context.read<EtudiantCubit>().removeLocally(model.authId!);
+    await context.read<DeleteEtudiantCubit>().deleteEtudiant(model.authId!);
+    final deleteState = context.read<DeleteEtudiantCubit>().state;
+    if (deleteState is DeleteEtudiantError) {
+      context.read<EtudiantCubit>().rollback(model);
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: deleteState.message,
+        type: AnimatedSnackBarType.error,
+      );
+    } else {
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: '${model.fullName} a été supprimé.',
+        type: AnimatedSnackBarType.success,
+      );
+    }
+  }
+
+  Future<void> _onArchiver(EtudiantModel model) async {
+    final confirmed = await _confirm(
+      title: 'Archiver l\'étudiant',
+      message: 'Êtes-vous sûr de vouloir archiver ${model.fullName} ?',
+      confirmColor: const Color(0xFF1565D8),
+      confirmLabel: 'Archiver',
+    );
+    if (!confirmed) return;
+
+    context.read<EtudiantCubit>().removeLocally(model.authId!);
+
+    await context.read<ArchiveEtudiantCubit>().archiveEtudiant(model.authId!);
+
+    final archiveState = context.read<ArchiveEtudiantCubit>().state;
+    if (archiveState is ArchiveEtudiantError) {
+      context.read<EtudiantCubit>().rollback(model);
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+
+        message: archiveState.message,
+        type: AnimatedSnackBarType.error,
+      );
+    } else {
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: '${model.fullName} a été archivé.',
+        type: AnimatedSnackBarType.success,
+      );
+    }
   }
 
   @override
@@ -59,20 +192,20 @@ class _EtudiantState extends State<Etudiant> {
                     'fr_FR',
                   ).format(DateTime.now()),
                   style: AppStyles.white20w700.copyWith(
-                    color: Color(0xFF828282),
+                    color: const Color(0xFF828282),
                     fontSize: 13.sp,
                   ),
                 ),
               ],
             ),
-            Spacer(),
+            const Spacer(),
             Form(
               key: _formKey,
               child: CustomSearchField(
                 controller: _Controller,
                 width: 250.w,
                 onChanged: (value) {
-                  //  context.read<EtudiantCubit>().search(value);
+                  context.read<EtudiantCubit>().search(value);
                 },
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -96,7 +229,15 @@ class _EtudiantState extends State<Etudiant> {
                 children: [
                   WidthSpace(30),
                   CreateAccountButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (innerContext) => BlocProvider.value(
+                          value: context.read<AddEtudiantCubit>(),
+                          child: const AddEtudiantDialog(),
+                        ),
+                      );
+                    },
                     text: "Créer un compte",
                     icon: Icons.add,
                   ),
@@ -136,7 +277,6 @@ class _EtudiantState extends State<Etudiant> {
                       child: Column(
                         children: [
                           HeightSpace(300),
-
                           Text(
                             "Aucune liste d'étudiants pour le moment.",
                             style: AppStyles.grey20w500.copyWith(
@@ -149,16 +289,43 @@ class _EtudiantState extends State<Etudiant> {
                       ),
                     );
                   }
+
+                  final models = state.filtered;
+
                   return StudentsTable(
-                    students: state.filtered.map(_toStudent).toList(),
-                    onSupprimer: (student) {
-                      print("Supprimer: ${student.nom}");
+                    students: List.generate(
+                      models.length,
+                      (i) => _toStudent(models[i]),
+                    ),
+                    onSupprimer: (student) async {
+                      final index = models.indexWhere(
+                        (m) => m.email == student.email,
+                      );
+                      if (index == -1) return;
+                      await _onSupprimer(models[index]);
                     },
                     onModifier: (student) {
-                      print("Modifier: ${student.nom}");
+                      // Pre-fill logic: we find the model and pass it to the dialog
+                      final model = models.firstWhere(
+                        (m) => m.email == student.email,
+                      );
+                      showDialog(
+                        context: context,
+                        builder: (innerContext) => BlocProvider.value(
+                          value: context
+                              .read<
+                                UpdateEtudiantCubit
+                              >(), // Passes the cubit to the dialog
+                          child: ModifierEtudiantDialog(model: model),
+                        ),
+                      );
                     },
-                    onArchiver: (student) {
-                      print("Archiver: ${student.nom}");
+                    onArchiver: (student) async {
+                      final index = models.indexWhere(
+                        (m) => m.email == student.email,
+                      );
+                      if (index == -1) return;
+                      await _onArchiver(models[index]);
                     },
                   );
                 }
@@ -181,14 +348,12 @@ class _EtudiantState extends State<Etudiant> {
     specialite: e.specialite,
     groupe: 'Groupe ${e.groupe}',
     matricule: e.matricule,
-    dateNaissance: e.dateNaissance!,
-    lieuNaissance: e.wilaya!,
+    dateNaissance: e.dateNaissance ?? '',
+    lieuNaissance: e.wilaya ?? '',
   );
 }
 
-// ─────────────────────────────────────────────────────────────
-// Shimmer
-// ─────────────────────────────────────────────────────────────
+// --- SHIMMER & OTHER WIDGETS (KEEPING YOUR CODE) ---
 
 class _ShimmerBox extends StatefulWidget {
   final double width;
@@ -261,7 +426,6 @@ class _ShimmerBoxState extends State<_ShimmerBox>
 class _TableShimmer extends StatelessWidget {
   const _TableShimmer();
 
-  // Exact same column widths as StudentsTable
   static const double _totalWidth = 1500;
 
   @override
@@ -299,7 +463,6 @@ class _TableShimmer extends StatelessWidget {
 
   Widget _buildShimmerHeader() {
     return Container(
-      // identical to _buildHeader: vertical 18.h, horizontal 15.w
       padding: EdgeInsets.symmetric(vertical: 18.h, horizontal: 15.w),
       color: const Color(0xFFE4EEFA),
       child: Row(
@@ -324,7 +487,6 @@ class _TableShimmer extends StatelessWidget {
       width: width,
       child: Align(
         alignment: Alignment.centerLeft,
-        // matches 14.sp bold label height
         child: _ShimmerBox(width: width * 0.55, height: 18.h),
       ),
     );
@@ -358,23 +520,14 @@ class _ShimmerRow extends StatelessWidget {
               ],
             ),
           ),
-          // Prénom
           _rowCell(width: 120.w),
-          // Email
           _rowCell(width: 220.w, textWidth: 160.w),
-          // Niveau
           _rowCell(width: 100.w),
-          // Spécialité
           _rowCell(width: 150.w),
-          // Groupe
           _rowCell(width: 100.w),
-          // Matricule
           _rowCell(width: 130.w),
-          // Date Naissance
           _rowCell(width: 150.w),
-          // Lieu Naissance
           _rowCell(width: 150.w),
-          // Actions — matches padding: 7.w / 6.h on real buttons
           SizedBox(
             width: 220.w,
             child: Row(
@@ -400,84 +553,6 @@ class _ShimmerRow extends StatelessWidget {
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────
-// Empty state
-// ─────────────────────────────────────────────────────────────
-
-class _EmptyState extends StatelessWidget {
-  final bool isSearching;
-  const _EmptyState({required this.isSearching});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: 60.h, horizontal: 24.w),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0969BB).withOpacity(0.06),
-              blurRadius: 20,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 80.w,
-              height: 80.w,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF0F4FF),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isSearching
-                    ? Icons.search_off_rounded
-                    : Icons.people_outline_rounded,
-                size: 36.sp,
-                color: const Color(0xFF0969BB).withOpacity(0.45),
-              ),
-            ),
-            SizedBox(height: 20.h),
-            Text(
-              isSearching
-                  ? 'Aucun résultat trouvé'
-                  : "Aucune liste d'étudiants",
-              style: TextStyle(
-                color: const Color(0xFF1A1A2E),
-                fontSize: 17.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              isSearching
-                  ? "Aucun étudiant ne correspond à votre recherche.\nEssayez avec d'autres termes."
-                  : "Il n'y a aucun étudiant enregistré pour le moment.\nCommencez par créer ou importer des comptes.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: const Color(0xFF828282),
-                fontSize: 13.sp,
-                height: 1.65,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────
-// Error state
-// ─────────────────────────────────────────────────────────────
 
 class _ErrorState extends StatelessWidget {
   final String message;

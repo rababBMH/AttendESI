@@ -9,14 +9,12 @@ class EtudiantLoading extends EtudiantState {}
 class EtudiantLoaded extends EtudiantState {
   final List<EtudiantModel> etudiants;
 
-  /// Filtered list based on the current search query.
   final List<EtudiantModel> filtered;
 
   EtudiantLoaded({required this.etudiants, List<EtudiantModel>? filtered})
     : filtered = filtered ?? etudiants;
 }
 
-/// An error occurred while fetching data.
 class EtudiantError extends EtudiantState {
   final String message;
 

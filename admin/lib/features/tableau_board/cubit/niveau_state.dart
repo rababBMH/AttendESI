@@ -12,6 +12,5 @@ class NiveauSuccess extends NiveauState {
 
 class NiveauError extends NiveauState {
   final String error;
-
   NiveauError(this.error);
 }

@@ -91,7 +91,6 @@ class DioHelper {
     }
   }
 
-
   Future<Response> postrequestwhithtoken({
     required String endpoints,
     required dynamic data,
@@ -143,10 +142,14 @@ class DioHelper {
   }
 
   //--------------------Delete-----------------------------
-  Future<Response> deleterequest({required String endpoints}) async {
+  Future<Response> deleterequest({
+    required String endpoints,
+    dynamic data,
+  }) async {
     try {
       return await dio!.delete(
         endpoints,
+        data: data,
         options: Options(
           headers: {
             'Content-Type': 'application/json',
@@ -182,7 +185,6 @@ class DioHelper {
       rethrow;
     }
   }
-
 
   // ------------------- REFRESH METHOD -------------------
   Future<Response?> refreshTokenMethod(String oldRefreshToken) async {

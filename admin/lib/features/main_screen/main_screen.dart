@@ -1,5 +1,9 @@
 import 'package:admin/core/utils/service_locator.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
@@ -80,10 +84,17 @@ class _MinScreenState extends State<MainScreen> {
           child: ProfilScreen(adminName: _adminName ?? ""),
         );
       case SidebarRoute.etudiant:
-        return BlocProvider(
-          create: (context) => sl<EtudiantCubit>(),
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => sl<EtudiantCubit>()),
+            BlocProvider(create: (context) => sl<DeleteEtudiantCubit>()),
+            BlocProvider(create: (context) => sl<ArchiveEtudiantCubit>()),
+            BlocProvider(create: (context) => sl<UpdateEtudiantCubit>()),
+            BlocProvider(create: (context) => sl<AddEtudiantCubit>()),
+          ],
           child: const Etudiant(),
         );
+
       case SidebarRoute.enseignant:
         return const _PlaceholderPage(title: 'Enseignant');
       case SidebarRoute.serviceScolarite:
