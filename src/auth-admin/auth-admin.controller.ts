@@ -59,7 +59,7 @@ export class AuthAdminController {
 /////update password in settings////////
 @Post('update-password')
 @ApiBearerAuth()
-@UseGuards(SupabaseAuthGuard) 
+@UseGuards(SupabaseAdminGuard) 
 @ApiOperation({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' })
 @ApiResponse({ status: 201, description: 'Mot de passe mis à jour avec succès' })
 @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
