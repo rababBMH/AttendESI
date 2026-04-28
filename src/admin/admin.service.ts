@@ -21,7 +21,6 @@ async getAbsencesByModules(niveau: string, specialite: string | null) {
   last7Days.setDate(last7Days.getDate() - 7);
   last7Days.setHours(0, 0, 0, 0);
 
-  // 1. جلب المواد مع الغيابات والطلاب المستبعدين لكل مادة
   const modules = await this.prisma.matiere.findMany({
     where: {
       situation: niveau,
@@ -34,60 +33,49 @@ async getAbsencesByModules(niveau: string, specialite: string | null) {
           typeSeance: "Séance normal",
         },
       },
-      // جلب سجلات الاستبعاد لهذه المادة
-      _count: {
-        select: {
-          absences: {
-            where: { dateAbsence: { gte: last7Days } }
-          }
-        }
-      }
     },
   });
 
-  // 2. جلب العدد الكلي للطلاب في هذا المستوى/التخصص
   const totalStudentsInCohort = await this.prisma.etudiant.count({
     where: { situation: niveau, specialite: specialite }
   });
 
-  // 3. معالجة البيانات لحساب النسبة الدقيقة
   const results = await Promise.all(modules.map(async (m) => {
-    // حساب عدد الطلاب المستبعدين من هذه المادة تحديداً
     const excludedCount = await this.prisma.exclusionRecord.count({
-      where: {
-        matiereId: m.id,
-        status: "EXCLU"
-      }
+      where: { matiereId: m.id, status: "EXCLU" }
     });
 
     const activeStudents = totalStudentsInCohort - excludedCount;
+
+    // --- التصحيح هنا ---
+    // بدلاً من عدد السجلات الكلي، نحسب عدد الحصص الفريدة (Distinct) 
+    // لكل مجموعة. إذا كانت كل مجموعة تدرس حصة واحدة، نأخذ المتوسط أو الحد الأقصى.
     
-    // حساب عدد الحصص التي تمت في هذا الأسبوع لهذه المادة
-    // (نفترض أن كل سجل في جدول absence يمثل حصة لمجموعة ما)
-    const numberOfSessions = m.absences.length; 
+    const groups = [...new Set(m.absences.map(a => a.groupe))];
+    const sessionsPerGroup = groups.length > 0 ? m.absences.length / groups.length : 0;
 
-    // إجمالي فرص الحضور = الطلاب النشطين × عدد الحصص
-    const totalAttendanceOpportunities = activeStudents * numberOfSessions;
+    // إجمالي الفرص = عدد الطلاب النشطين * متوسط عدد الحصص للطالب الواحد
+    const totalAttendanceOpportunities = activeStudents * sessionsPerGroup;
 
-    // مجموع الغيابات الفعلية
     const totalAbsences = m.absences.reduce((sum, rec) => sum + (rec.absences?.length || 0), 0);
 
-    // حساب النسبة المئوية
     let percentage = 0;
-    if (totalAttendanceOpportunities > 0) {
+    if (totalAttendanceOpportunities > 0 && totalAbsences <= totalAttendanceOpportunities) {
       percentage = (totalAbsences / totalAttendanceOpportunities) * 100;
+    } else if (totalAbsences > totalAttendanceOpportunities && totalAttendanceOpportunities > 0) {
+       // حماية في حال وجود بيانات غريبة: النسبة لا تتجاوز 100%
+       percentage = 100;
     }
 
     return {
       module: m.nom_matiere,
       percentage: parseFloat(percentage.toFixed(2)),
-      activeStudents: activeStudents // اختياري للتأكد
+      activeStudents: activeStudents 
     };
   }));
 
   return results;
 }
-
     // 1. دالة جلب المستويات المتاحة (1CPI, 2CPI, 1CS...)
   async getAvailableNiveaux() {
     const niveaus = await this.prisma.matiere.findMany({

@@ -17,10 +17,10 @@ const common_1 = require("@nestjs/common");
 const auth_admin_service_1 = require("./auth-admin.service");
 const create_auth_admin_dto_1 = require("./dto/create-auth-admin.dto");
 const swagger_1 = require("@nestjs/swagger");
-const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const create_auth_dto_1 = require("../auth-student/dto/create-auth.dto");
 const create_auth_prof_dto_1 = require("../auth-prof/dto/create-auth-prof.dto");
 const auth_prof_service_1 = require("../auth-prof/auth-prof.service");
+const admin_supabase_guard_1 = require("./auth/admin-supabase.guard");
 let AuthAdminController = class AuthAdminController {
     authAdminService;
     enseignantService;
@@ -77,7 +77,7 @@ __decorate([
 ], AuthAdminController.prototype, "refresh", null);
 __decorate([
     (0, common_1.Post)('logOut'),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Déconnexion réussie' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),
@@ -115,7 +115,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)('update-password'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' }),
     (0, swagger_1.ApiResponse)({ status: 201, description: 'Mot de passe mis à jour avec succès' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),

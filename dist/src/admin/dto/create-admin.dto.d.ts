@@ -7,7 +7,6 @@ export declare class UpdateEtudiantDto {
     nom?: string;
     prenom?: string;
     email?: string;
-    password?: string;
     niveau?: string;
     specialite?: string;
     groupe?: number;
@@ -41,7 +40,6 @@ export declare class UpdateProfDto {
     nom?: string;
     prenom?: string;
     email?: string;
-    password?: string;
     description?: boolean;
 }
 export declare class CreateScolariteDto {

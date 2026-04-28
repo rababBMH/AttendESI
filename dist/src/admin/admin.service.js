@@ -38,13 +38,6 @@ let AdminService = class AdminService {
                         typeSeance: "Séance normal",
                     },
                 },
-                _count: {
-                    select: {
-                        absences: {
-                            where: { dateAbsence: { gte: last7Days } }
-                        }
-                    }
-                }
             },
         });
         const totalStudentsInCohort = await this.prisma.etudiant.count({
@@ -52,18 +45,19 @@ let AdminService = class AdminService {
         });
         const results = await Promise.all(modules.map(async (m) => {
             const excludedCount = await this.prisma.exclusionRecord.count({
-                where: {
-                    matiereId: m.id,
-                    status: "EXCLU"
-                }
+                where: { matiereId: m.id, status: "EXCLU" }
             });
             const activeStudents = totalStudentsInCohort - excludedCount;
-            const numberOfSessions = m.absences.length;
-            const totalAttendanceOpportunities = activeStudents * numberOfSessions;
+            const groups = [...new Set(m.absences.map(a => a.groupe))];
+            const sessionsPerGroup = groups.length > 0 ? m.absences.length / groups.length : 0;
+            const totalAttendanceOpportunities = activeStudents * sessionsPerGroup;
             const totalAbsences = m.absences.reduce((sum, rec) => sum + (rec.absences?.length || 0), 0);
             let percentage = 0;
-            if (totalAttendanceOpportunities > 0) {
+            if (totalAttendanceOpportunities > 0 && totalAbsences <= totalAttendanceOpportunities) {
                 percentage = (totalAbsences / totalAttendanceOpportunities) * 100;
+            }
+            else if (totalAbsences > totalAttendanceOpportunities && totalAttendanceOpportunities > 0) {
+                percentage = 100;
             }
             return {
                 module: m.nom_matiere,
@@ -211,6 +205,8 @@ let AdminService = class AdminService {
                 matricule: true,
                 auth_id: true,
                 maladeCr: true,
+                date_naissance: true,
+                willaya_naiss: true,
             },
         });
         return students.map((s) => ({
@@ -224,6 +220,8 @@ let AdminService = class AdminService {
             matricule: s.matricule,
             authId: s.auth_id,
             maladieCr: s.maladeCr,
+            date_naissance: s.date_naissance,
+            willaya_naiss: s.willaya_naiss,
         }));
     }
     async archiveStudent(authId) {
@@ -304,9 +302,6 @@ let AdminService = class AdminService {
         });
     }
     async updateEtudiantWithPassword(authId, updateData) {
-        if (updateData.password) {
-            await supabaseAdmin.auth.admin.updateUserById(authId, { password: updateData.password });
-        }
         return await this.prisma.etudiant.update({
             where: { auth_id: authId },
             data: {
@@ -525,9 +520,6 @@ let AdminService = class AdminService {
         });
     }
     async updateProfArchivees(authId, updateData) {
-        if (updateData.password) {
-            await supabaseAdmin.auth.admin.updateUserById(authId, { password: updateData.password });
-        }
         return await this.prisma.archiveEnseignant.update({
             where: { authId: authId },
             data: {
@@ -988,6 +980,7 @@ let AdminService = class AdminService {
             select: {
                 id: true,
                 senderName: true,
+                authId: true,
                 description: true,
                 sujet: true,
                 createdAt: true,
@@ -996,9 +989,10 @@ let AdminService = class AdminService {
         });
         return notifications.map(notif => ({
             id: notif.id,
+            authId: notif.authId,
             senderName: notif.senderName,
             message: notif.description,
-            sujet: notif.sujet,
+            titre: notif.sujet,
             role: notif.role,
             date: notif.createdAt.toLocaleDateString('fr-FR')
         }));

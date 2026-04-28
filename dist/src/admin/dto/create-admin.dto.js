@@ -30,7 +30,6 @@ class UpdateEtudiantDto {
     nom;
     prenom;
     email;
-    password;
     niveau;
     specialite;
     groupe;
@@ -50,10 +49,6 @@ __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     __metadata("design:type", String)
 ], UpdateEtudiantDto.prototype, "email", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ required: false, description: 'Le nouveau mot de passe (optionnel)' }),
-    __metadata("design:type", String)
-], UpdateEtudiantDto.prototype, "password", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     __metadata("design:type", String)
@@ -179,7 +174,6 @@ class UpdateProfDto {
     nom;
     prenom;
     email;
-    password;
     description;
 }
 exports.UpdateProfDto = UpdateProfDto;
@@ -195,10 +189,6 @@ __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     __metadata("design:type", String)
 ], UpdateProfDto.prototype, "email", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ required: false, description: 'Le nouveau mot de passe (optionnel)' }),
-    __metadata("design:type", String)
-], UpdateProfDto.prototype, "password", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     __metadata("design:type", Boolean)
