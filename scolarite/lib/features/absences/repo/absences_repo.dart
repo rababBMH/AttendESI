@@ -67,6 +67,9 @@ class AbsenceApi {
 
       return Left("Erreur lors de la récupération des étudiants.");
     } on DioException catch (e) {
+      if (e.response?.statusCode == 400) {
+        return Left("Cet examen n'est pas prévu pour aujourd'hui.");
+      }
       if (e.response?.statusCode == 401) {
         return Left("Session expirée. Veuillez vous reconnecter.");
       }
