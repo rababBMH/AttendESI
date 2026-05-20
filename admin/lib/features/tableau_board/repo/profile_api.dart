@@ -7,26 +7,27 @@ import 'package:dio/dio.dart';
 
 class ProfilApi {
   final DioHelper dioHelper;
+
   ProfilApi(this.dioHelper);
-   Future<Either<String, ProfilModel>> getProfile() async {
+
+  Future<Either<String, ProfilModel>> getProfile() async {
     try {
       final response = await dioHelper.getrequest(
         endpoints: EndPoints.getProfile,
       );
-      if (response.statusCode == 200) {
-        final profile = ProfilModel.fromJson(response.data);
-        return Right(profile);
-      }
-      return Left("Erreur lors de la récupération du profil.");
+
+      final profile = ProfilModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+
+      return Right(profile);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
-
 }

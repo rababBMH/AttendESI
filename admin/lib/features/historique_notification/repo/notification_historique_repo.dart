@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 class NotificationHistoriqueRepo {
   final DioHelper dioHelper;
+
   NotificationHistoriqueRepo(this.dioHelper);
 
   /// GET /admin/notification
@@ -14,21 +15,23 @@ class NotificationHistoriqueRepo {
       final response = await dioHelper.getrequest(
         endpoints: EndPoints.getAdminNotifications,
       );
-      if (response.statusCode == 200) {
-        final List data = response.data as List;
-        final notifications =
-            data.map((e) => NotificationModel.fromJson(e)).toList();
-        return Right(notifications);
-      }
-      return Left("Erreur lors de la récupération des notifications.");
+
+      final List<dynamic> jsonList = response.data as List<dynamic>;
+
+      final notifications = jsonList
+          .map(
+            (json) => NotificationModel.fromJson(json as Map<String, dynamic>),
+          )
+          .toList();
+
+      return Right(notifications);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
 
@@ -39,24 +42,25 @@ class NotificationHistoriqueRepo {
         endpoints: "${EndPoints.markNotificationRead}/$id",
         data: {},
       );
-      if (response.statusCode == 200) {
-        final detail = NotificationDetailModel.fromJson(response.data);
-        return Right(detail);
-      }
-      return Left("Erreur lors du marquage de la notification.");
+
+      final detail = NotificationDetailModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+
+      return Right(detail);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
 
   /// POST /admin/notification/envoyer-notification-personnelle
-  Future<Either<String, SendNotificationResponseModel>> sendPersonalNotification({
+  Future<Either<String, SendNotificationResponseModel>>
+  sendPersonalNotification({
     required String targetAuthId,
     required String titre,
     required String message,
@@ -71,19 +75,19 @@ class NotificationHistoriqueRepo {
           "message": message,
         },
       );
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final result = SendNotificationResponseModel.fromJson(response.data);
-        return Right(result);
-      }
-      return Left("Erreur lors de l'envoi de la notification.");
+
+      final result = SendNotificationResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+
+      return Right(result);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
 }

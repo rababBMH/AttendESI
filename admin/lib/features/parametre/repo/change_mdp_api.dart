@@ -5,9 +5,9 @@ import 'package:admin/core/utils/service_locator.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-
 class ChangePasswordApi {
   final DioHelper dioHelper;
+
   ChangePasswordApi(this.dioHelper);
 
   Future<Either<String, String>> updatePassword({
@@ -15,8 +15,9 @@ class ChangePasswordApi {
     required String newPassword,
   }) async {
     try {
-      // Check if token exists first
+      // Vérification du token
       final token = await sl<SecureStorage>().getaccessToken();
+
       if (token == null || token.isEmpty) {
         return Left("Vous devez être connecté pour changer le mot de passe");
       }
@@ -27,18 +28,14 @@ class ChangePasswordApi {
         isTemporary: false,
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        return Right(
-          response.data['message'] ?? "Mot de passe mis à jour avec succès",
-        );
-      }
-      return Left("Une erreur inattendue est survenue");
+      final message =
+          response.data['message'] ?? "Mot de passe mis à jour avec succès";
+
+      return Right(message);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter");
-      }
       final serverMessage =
-          e.response?.data['message'] ?? "probleme de connexion de serveur";
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
       return Left(serverMessage);
     } catch (e) {
       return Left("Une erreur inattendue est survenue");

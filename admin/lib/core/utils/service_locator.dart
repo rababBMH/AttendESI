@@ -3,14 +3,13 @@ import 'package:admin/core/networking/dio_helper.dart';
 import 'package:admin/core/utils/secire_storage.dart';
 import 'package:admin/features/auth/login/cubit/auth_cubit.dart';
 import 'package:admin/features/auth/login/repo/auth_api.dart';
-import 'package:admin/features/auth/otp/cubit/otp_cubit.dart';
-import 'package:admin/features/auth/otp/repo/otp_api.dart';
+import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
+import 'package:admin/features/emploi/repo/emploi_api.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
-
 import 'package:admin/features/gestion_comptes/etudiant/repo/etudiant_repo.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
@@ -55,7 +54,7 @@ void setupServiceLocator() {
   );
   sl.registerLazySingleton<AuthApi>(() => AuthApi(sl<DioHelper>()));
   sl.registerLazySingleton<EtudiantRepo>(() => EtudiantRepo(sl<DioHelper>()));
-  sl.registerLazySingleton<OtpApi>(() => OtpApi(sl<DioHelper>()));
+
   /*
   sl.registerLazySingleton<HomeRepo>(() => HomeRepo(sl<DioHelper>()));
   sl.registerLazySingleton<CartRepo>(() => CartRepo(sl<DioHelper>()));
@@ -64,7 +63,6 @@ void setupServiceLocator() {
   sl.registerFactory<EtudiantCubit>(() => EtudiantCubit(sl()));
   sl.registerFactory<DeleteEtudiantCubit>(() => DeleteEtudiantCubit(sl()));
   sl.registerFactory<ArchiveEtudiantCubit>(() => ArchiveEtudiantCubit(sl()));
-  sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
 
   sl.registerLazySingleton<TableauBordApi>(
     () => TableauBordApi(sl<DioHelper>()),
@@ -96,4 +94,8 @@ void setupServiceLocator() {
   );
   sl.registerLazySingleton<AddEtudiantCubit>(() => AddEtudiantCubit(sl()));
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
+
+  sl.registerLazySingleton<EmploiApi>(() => EmploiApi(sl<DioHelper>()));
+
+  sl.registerFactory<EmploiCubit>(() => EmploiCubit(sl()));
 }

@@ -1,4 +1,5 @@
 import 'package:admin/core/styling/app_colors.dart';
+import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/widgets/spacing.dart';
 import 'package:admin/features/main_screen/widget/custom_app_bar.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
@@ -164,59 +165,60 @@ class ErrorS extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 40.h),
-      child: Center(
-        child: Container(
-          width: 600.w,
-          height: 600.h,
-          padding: EdgeInsets.symmetric(vertical: 40.h, horizontal: 24.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0969BB).withOpacity(0.06),
-                blurRadius: 20,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.error_outline_rounded,
-                  size: 60.sp,
-                  color: Colors.red.withOpacity(0.7),
-                ),
-                SizedBox(height: 40.h),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: const Color(0xFF828282),
-                    fontSize: 13.sp,
-                    height: 1.6,
+      child: Column(
+        children: [
+          HeightSpace(100),
+          Center(
+            child: Container(
+              width: 250.w,
+              padding: EdgeInsets.symmetric(vertical: 40.h, horizontal: 24.w),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0969BB).withOpacity(0.06),
+                    blurRadius: 20,
+                    offset: const Offset(0, 4),
                   ),
-                ),
-                SizedBox(height: 80.h),
-                ElevatedButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Réessayer'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0969BB),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10.r),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: 42.sp,
+                    color: Colors.red.withOpacity(0.7),
+                  ),
+                  SizedBox(height: 16.h),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: AppStyles.grey20w500.copyWith(
+                      color: const Color(0xFF828282),
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: 20.h),
+                  ElevatedButton.icon(
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Réessayer'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0969BB),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

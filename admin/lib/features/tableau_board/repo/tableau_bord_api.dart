@@ -15,77 +15,84 @@ class TableauBordApi {
         endpoints: EndPoints.getTableauBord,
       );
 
-      if (response.statusCode == 200) {
-        final data = CardsModel.fromJson(response.data);
-        return Right(data);
-      }
+      final data = CardsModel.fromJson(response.data as Map<String, dynamic>);
 
-      return Left("Erreur lors de la récupération du tableau de bord.");
+      return Right(data);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
     }
   }
+
   Future<Either<String, List<String>>> getNiveaux() async {
-  try {
-    final response = await dioHelper.getrequest(
-      endpoints: EndPoints.getNiveaux,
-    );
-
-    if (response.statusCode == 200) {
-      return Right(List<String>.from(response.data));
-    }
-
-    return Left("Erreur chargement niveaux");
-  } on DioException {
-    return Left("Erreur réseau");
-  }
-}
-
-Future<Either<String, List<String>>> getSpecialites() async {
-  try {
-    final response = await dioHelper.getrequest(
-      endpoints: EndPoints.getSpecialites,
-    );
-
-    if (response.statusCode == 200) {
-      return Right(List<String>.from(response.data));
-    }
-
-    return Left("Erreur chargement spécialités");
-  } on DioException {
-    return Left("Erreur réseau");
-  }
-}Future<Either<String, List<ChartModel>>> getChart({
-  required String niveau,
-  String? specialite,
-}) async {
-  try {
-    final response = await dioHelper.getrequest(
-      endpoints: EndPoints.getChart,
-      queryParameters: {
-        "niveau": niveau,
-        if (specialite != null)
-          "specialite": specialite,
-      },
-    );
-
-    if (response.statusCode == 200) {
-      final List data = response.data;
-
-      return Right(
-        data.map((e) => ChartModel.fromJson(e)).toList(),
+    try {
+      final response = await dioHelper.getrequest(
+        endpoints: EndPoints.getNiveaux,
       );
-    }
 
-    return Left("Erreur chargement chart");
-  } on DioException {
-    return Left("Erreur réseau");
+      final niveaux = List<String>.from(response.data);
+
+      return Right(niveaux);
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
+    }
   }
-}
+
+  Future<Either<String, List<String>>> getSpecialites() async {
+    try {
+      final response = await dioHelper.getrequest(
+        endpoints: EndPoints.getSpecialites,
+      );
+
+      final specialites = List<String>.from(response.data);
+
+      return Right(specialites);
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
+    }
+  }
+
+  Future<Either<String, List<ChartModel>>> getChart({
+    required String niveau,
+    String? specialite,
+  }) async {
+    try {
+      final response = await dioHelper.getrequest(
+        endpoints: EndPoints.getChart,
+        queryParameters: {
+          "niveau": niveau,
+          if (specialite != null) "specialite": specialite,
+        },
+      );
+
+      final List<dynamic> jsonList = response.data as List<dynamic>;
+
+      final charts = jsonList
+          .map((json) => ChartModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+
+      return Right(charts);
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
+    }
+  }
 }

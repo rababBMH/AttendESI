@@ -114,25 +114,7 @@ class _LoginState extends State<Login> {
                           },
                         ),
 
-                        const HeightSpace(22),
-
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () {
-                              context.push(AppRoutes.forgetpassword);
-                            },
-                            child: Text(
-                              'Mot de passe oublié ?',
-                              style: AppStyles.black18w500.copyWith(
-                                color: Color(0xFF357AE9),
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const HeightSpace(139),
+                        const HeightSpace(162),
 
                         Center(
                           child: isLoading

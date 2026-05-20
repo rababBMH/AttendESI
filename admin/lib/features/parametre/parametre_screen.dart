@@ -173,6 +173,10 @@ class _ParametreScreenState extends State<ParametreScreen> {
                 message: state.message,
                 type: AnimatedSnackBarType.success,
               );
+              // Naviguer vers login après un court délai pour laisser le snackbar s'afficher
+              Future.delayed(const Duration(seconds: 2), () {
+                if (context.mounted) context.go('/login');
+              });
             } else if (state is ChangePasswordErrorState) {
               ShowSnackBar.showAnimatedSnackDialog(
                 context: context,
@@ -206,7 +210,10 @@ class _ParametreScreenState extends State<ParametreScreen> {
             padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 10.h),
             child: Column(
               children: [
-                // ── Boutons import ──
+                /////////////////////////////// ── Boutons import ──///////////////////////////////////////
+                ///////////////////////////////////////////////////////////////////////////////////////////
+                ///////////////////////////////////////////////////////////////////////////////////////////
+                //////////////////////////////////////////////////////////////////////////////////////////
                 Center(
                   child: Container(
                     width: 730.w,
@@ -220,7 +227,7 @@ class _ParametreScreenState extends State<ParametreScreen> {
                       children: [
                         SizedBox(
                           height: 70.h,
-                          width: 320.w,
+                          width: 310.w,
                           child: CreateAccountButton(
                             onPressed: () {},
                             text: "Importer fichier des Salles",
@@ -229,7 +236,7 @@ class _ParametreScreenState extends State<ParametreScreen> {
                         ),
                         SizedBox(
                           height: 70.h,
-                          width: 320.w,
+                          width: 310.w,
                           child: CreateAccountButton(
                             onPressed: () {},
                             text: "Importer fichier des Modules",

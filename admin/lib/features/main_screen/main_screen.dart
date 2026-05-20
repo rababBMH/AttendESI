@@ -1,4 +1,6 @@
 import 'package:admin/core/utils/service_locator.dart';
+import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
+import 'package:admin/features/emploi/emploi_screen.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
@@ -100,7 +102,10 @@ class _MinScreenState extends State<MainScreen> {
       case SidebarRoute.serviceScolarite:
         return const _PlaceholderPage(title: 'Service de Scolarité');
       case SidebarRoute.emploiDuTemps:
-        return const _PlaceholderPage(title: 'Emploi du Temps');
+        return BlocProvider(
+          create: (_) => sl<EmploiCubit>(),
+          child: const EmploiScreen(),
+        );
       case SidebarRoute.exclusions:
         return const _PlaceholderPage(title: 'Exclusions');
       case SidebarRoute.parametres:

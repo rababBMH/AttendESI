@@ -1,9 +1,6 @@
 class EndPoints {
   static const baseUrl = "https://attendesi.onrender.com";
   static const login = "/auth-admin/logIn";
-  static const sendOtp = "/auth-admin/send-otp";
-  static const verifyOtp = "/auth-admin/verify-otp";
-  static const changepassword = "/auth-admin/reset-password";
   static const refreshtoken = "/auth-admin/refresh";
   static const getTableauBord = "/admin/dashboard/stats";
   static const getNiveaux = "/admin/dashboard/dashboard/filters/niveaux";
@@ -22,4 +19,9 @@ class EndPoints {
   static const deleteetudiant = "/admin/etudiants/delete";
   static const updateEtudiant = "/admin/etudiants";
   static const addetudiant = "/admin/etudiants/creerCompte";
+
+  // Emploi
+static String emploiNormal(String niveau) => '/admin/Emploi/admin/affichage/$niveau';
+static String emploiExamens(String niveau) => '/admin/Emploi/examens/$niveau';
+static String emploiRemplacement(String niveau) => '/admin/Emploi/examensRemplacement/$niveau';
 }
