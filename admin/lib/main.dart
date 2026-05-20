@@ -5,9 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(
+    url: 'https://pyorzbawlhuoexnneino.supabase.co',
+    anonKey:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5b3J6YmF3bGh1b2V4bm5laW5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE2MjMwMjgsImV4cCI6MjA4NzE5OTAyOH0.xpxExEXzI2s4C11HS7VEd0xDf9bh-rvZ7PCXYRh4gqs',
+  );
   await initializeDateFormatting('fr_FR', null);
   Intl.defaultLocale = 'fr_FR';
   setupServiceLocator();

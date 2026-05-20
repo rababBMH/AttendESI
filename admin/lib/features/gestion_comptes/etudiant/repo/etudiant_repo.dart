@@ -27,6 +27,26 @@ class EtudiantRepo {
     }
   }
 
+  Future<Either<String, List<EtudiantModel>>> getarchiveEtudiants() async {
+    try {
+      final response = await dioHelper.getrequest(
+        endpoints: EndPoints.archiveetudiantliste,
+      );
+      final List<dynamic> jsonList = response.data as List<dynamic>;
+      final etudiants = jsonList
+          .map((json) => EtudiantModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+
+      return Right(etudiants);
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Problème de connexion au serveur";
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
+    }
+  }
+
   Future<Either<String, String>> deleteEtudiant(String authId) async {
     try {
       await dioHelper.deleterequest(
@@ -47,6 +67,23 @@ class EtudiantRepo {
     try {
       await dioHelper.postrequestwhithtoken(
         endpoints: EndPoints.archiveetudiant,
+        data: {"authId": authId},
+        isTemporary: false,
+      );
+      return Right("Étudiant archivé avec succès");
+    } on DioException catch (e) {
+      final serverMessage =
+          e.response?.data['message'] ?? "Erreur lors de l'archivage";
+      return Left(serverMessage);
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue");
+    }
+  }
+
+  Future<Either<String, String>> desarchiveEtudiant(String authId) async {
+    try {
+      await dioHelper.postrequestwhithtoken(
+        endpoints: EndPoints.desarchive,
         data: {"authId": authId},
         isTemporary: false,
       );

@@ -10,9 +10,9 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_st
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_state.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
-import 'package:admin/features/gestion_comptes/etudiant/models/add_etudiant.dart';
+import 'package:admin/features/gestion_comptes/widget/add_etudiant.dart';
 import 'package:admin/features/gestion_comptes/etudiant/models/etudiant_model.dart';
-import 'package:admin/features/gestion_comptes/etudiant/models/modify_etudiant.dart';
+import 'package:admin/features/gestion_comptes/widget/modify_etudiant.dart';
 import 'package:admin/features/gestion_comptes/widget/boxes.dart';
 import 'package:admin/features/gestion_comptes/widget/search.dart';
 import 'package:admin/features/gestion_comptes/widget/student_table.dart';
@@ -23,19 +23,28 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
 class Etudiant extends StatefulWidget {
-  const Etudiant({super.key});
+  final VoidCallback? onArchiveTap;
+  const Etudiant({super.key, required this.onArchiveTap});
   @override
   State<Etudiant> createState() => _EtudiantState();
 }
 
 class _EtudiantState extends State<Etudiant> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _Controller = TextEditingController();
+  final TextEditingController _controller = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+
+    // ✅ Single load on startup — cubit constructor no longer auto-loads
     context.read<EtudiantCubit>().loadEtudiants();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   Future<bool> _confirm({
@@ -111,8 +120,10 @@ class _EtudiantState extends State<Etudiant> {
       confirmLabel: 'Supprimer',
     );
     if (!confirmed) return;
+
     context.read<EtudiantCubit>().removeLocally(model.authId!);
     await context.read<DeleteEtudiantCubit>().deleteEtudiant(model.authId!);
+
     final deleteState = context.read<DeleteEtudiantCubit>().state;
     if (deleteState is DeleteEtudiantError) {
       context.read<EtudiantCubit>().rollback(model);
@@ -140,7 +151,6 @@ class _EtudiantState extends State<Etudiant> {
     if (!confirmed) return;
 
     context.read<EtudiantCubit>().removeLocally(model.authId!);
-
     await context.read<ArchiveEtudiantCubit>().archiveEtudiant(model.authId!);
 
     final archiveState = context.read<ArchiveEtudiantCubit>().state;
@@ -148,7 +158,6 @@ class _EtudiantState extends State<Etudiant> {
       context.read<EtudiantCubit>().rollback(model);
       ShowSnackBar.showAnimatedSnackDialog(
         context: context,
-
         message: archiveState.message,
         type: AnimatedSnackBarType.error,
       );
@@ -202,7 +211,7 @@ class _EtudiantState extends State<Etudiant> {
             Form(
               key: _formKey,
               child: CustomSearchField(
-                controller: _Controller,
+                controller: _controller,
                 width: 250.w,
                 onChanged: (value) {
                   context.read<EtudiantCubit>().search(value);
@@ -228,19 +237,29 @@ class _EtudiantState extends State<Etudiant> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   WidthSpace(30),
+
+                  // ✅ MultiBlocProvider: passes both AddEtudiantCubit + EtudiantCubit
                   CreateAccountButton(
                     onPressed: () {
                       showDialog(
                         context: context,
-                        builder: (innerContext) => BlocProvider.value(
-                          value: context.read<AddEtudiantCubit>(),
-                          child: const AddEtudiantDialog(),
+                        builder: (innerContext) => MultiBlocProvider(
+                          providers: [
+                            BlocProvider.value(
+                              value: context.read<AddEtudiantCubit>(),
+                            ),
+                            BlocProvider.value(
+                              value: context.read<EtudiantCubit>(),
+                            ),
+                          ],
+                          child: AddEtudiantDialog(),
                         ),
                       );
                     },
                     text: "Créer un compte",
                     icon: Icons.add,
                   ),
+
                   SizedBox(width: 10.w),
                   CreateAccountButton(
                     onPressed: () {},
@@ -249,7 +268,11 @@ class _EtudiantState extends State<Etudiant> {
                   ),
                   SizedBox(width: 10.w),
                   CreateAccountButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      if (widget.onArchiveTap != null) {
+                        widget.onArchiveTap!();
+                      }
+                    },
                     text: "Etudiant Archiver",
                     icon: Icons.person_outline,
                   ),
@@ -304,22 +327,28 @@ class _EtudiantState extends State<Etudiant> {
                       if (index == -1) return;
                       await _onSupprimer(models[index]);
                     },
+
+                    // ✅ MultiBlocProvider: passes both UpdateEtudiantCubit + EtudiantCubit
                     onModifier: (student) {
-                      // Pre-fill logic: we find the model and pass it to the dialog
                       final model = models.firstWhere(
                         (m) => m.email == student.email,
                       );
                       showDialog(
                         context: context,
-                        builder: (innerContext) => BlocProvider.value(
-                          value: context
-                              .read<
-                                UpdateEtudiantCubit
-                              >(), // Passes the cubit to the dialog
+                        builder: (innerContext) => MultiBlocProvider(
+                          providers: [
+                            BlocProvider.value(
+                              value: context.read<UpdateEtudiantCubit>(),
+                            ),
+                            BlocProvider.value(
+                              value: context.read<EtudiantCubit>(),
+                            ),
+                          ],
                           child: ModifierEtudiantDialog(model: model),
                         ),
                       );
                     },
+
                     onArchiver: (student) async {
                       final index = models.indexWhere(
                         (m) => m.email == student.email,
@@ -352,8 +381,6 @@ class _EtudiantState extends State<Etudiant> {
     lieuNaissance: e.wilaya ?? '',
   );
 }
-
-// --- SHIMMER & OTHER WIDGETS (KEEPING YOUR CODE) ---
 
 class _ShimmerBox extends StatefulWidget {
   final double width;

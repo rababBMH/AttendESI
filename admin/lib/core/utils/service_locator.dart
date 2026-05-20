@@ -7,6 +7,7 @@ import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
 import 'package:admin/features/emploi/repo/emploi_api.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
@@ -86,6 +87,7 @@ void setupServiceLocator() {
   sl.registerLazySingleton<ChangePasswordApi>(
     () => ChangePasswordApi(sl<DioHelper>()),
   );
+
   sl.registerFactory<ChangePasswordCubit>(() => ChangePasswordCubit(sl()));
 
   sl.registerLazySingleton<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
@@ -93,6 +95,7 @@ void setupServiceLocator() {
     () => UpdateEtudiantCubit(sl()),
   );
   sl.registerLazySingleton<AddEtudiantCubit>(() => AddEtudiantCubit(sl()));
+  sl.registerLazySingleton<Archeiveliste>(() => Archeiveliste(sl()));
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
 
   sl.registerLazySingleton<EmploiApi>(() => EmploiApi(sl<DioHelper>()));
