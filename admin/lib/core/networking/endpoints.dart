@@ -19,4 +19,11 @@ class EndPoints {
   static const deleteetudiant = "/admin/etudiants/delete";
   static const updateEtudiant = "/admin/etudiants";
   static const addetudiant = "/admin/etudiants/creerCompte";
+  static const archiveetudiantliste = "/admin/etudiants/archives";
+  static const desarchive = "/admin/etudiants/restore";
+  static String emploiNormal(String niveau) =>
+      '/admin/Emploi/admin/affichage/$niveau';
+  static String emploiExamens(String niveau) => '/admin/Emploi/examens/$niveau';
+  static String emploiRemplacement(String niveau) =>
+      '/admin/Emploi/examensRemplacement/$niveau';
 }

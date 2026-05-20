@@ -99,6 +99,5 @@ void setupServiceLocator() {
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
 
   sl.registerLazySingleton<EmploiApi>(() => EmploiApi(sl<DioHelper>()));
-
   sl.registerFactory<EmploiCubit>(() => EmploiCubit(sl()));
 }
