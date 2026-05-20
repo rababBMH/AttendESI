@@ -336,7 +336,11 @@ async getArchivedList() {
   });
 
   return archives.map(a => ({
+    authId: a.authId,
+    nom:a.nom,
+    prenom:a.prenom,
     fullName: `${a.nom} ${a.prenom}`,
+    niveau:a.situation,
     matricule: a.matricule,
     email: a.email,
     specialite: a.specialite,
@@ -473,13 +477,13 @@ async getAllEnseignantsWithModules() {
     orderBy: { nom: 'asc' }
   });
 
-  // 2. لكل أستاذ، سنبحث عن المواد التي يدرسها
+  // 2. لكل أستاذ، سنبحث عن المواد التي يدرسها ونركب بياناته
   const results = await Promise.all(
     enseignants.map(async (prof) => {
       const matieres = await this.prisma.matiere.findMany({
         where: {
           professors_auth_ids: {
-            has: prof.auth_id, // البحث عن الـ auth_id داخل المصفوفة
+            has: prof.auth_id, // البحث عن الـ auth_id داخل مصفوفة الأساتذة في المادة
           },
         },
         select: { nom_matiere: true },
@@ -487,12 +491,15 @@ async getAllEnseignantsWithModules() {
 
       return {
         ...prof,
-        // تحويل مصفوفة المواد إلى نص مفصول بأسطر كما في الصورة
+        // ✅ إضافة الاسم الكامل هنا داخل الـ map لكل أستاذ على حدة
+        fullname: `${prof.nom} ${prof.prenom}`,
+        // تحويل مصفوفة المواد إلى نص مفصول بأسطر لعرضه في الواجهة
         modules: matieres.map((m) => m.nom_matiere).join('\n'), 
       };
     }),
   );
 
+  // 3. إرجاع مصفوفة النتائج مباشرة
   return results;
 }
 
@@ -527,7 +534,8 @@ async getEnseignantsArchivesWithModules() {
 
         return {
           ...archivedProf,
-          modules: modulesList, // إضافة حقول المواد للنتيجة
+          fullname: `${archivedProf.nom} ${archivedProf.prenom}`,
+          modules: modulesList,
         };
       }),
     );
@@ -557,6 +565,7 @@ async archiveEnseignant(auth_id: string) {
         authId: enseignant.auth_id,
         nom: enseignant.nom,
         prenom: enseignant.prenom,
+        
         email: enseignant.email,
         date_naissance: enseignant.date_naissance,
         description: enseignant.description,
