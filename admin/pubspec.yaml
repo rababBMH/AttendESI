@@ -54,6 +54,7 @@ dependencies:
   intl: ^0.20.2
   shimmer_effect: ^1.0.4
   dropdown_button2: ^3.0.0
+  supabase_flutter: ^2.12.4
 
 dev_dependencies:
   flutter_test:

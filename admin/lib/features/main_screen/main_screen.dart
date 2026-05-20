@@ -1,10 +1,15 @@
 import 'package:admin/core/utils/service_locator.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
+
+import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_state.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
+import 'package:admin/features/gestion_comptes/widget/archeive_etudiant.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
@@ -92,7 +97,30 @@ class _MinScreenState extends State<MainScreen> {
             BlocProvider(create: (context) => sl<UpdateEtudiantCubit>()),
             BlocProvider(create: (context) => sl<AddEtudiantCubit>()),
           ],
-          child: const Etudiant(),
+          child: Etudiant(
+            onArchiveTap: () {
+              print("Navigating to Archive..."); // Check your console for this!
+
+              setState(() {
+                _currentRoute = SidebarRoute.archeivertudiant;
+              });
+            },
+          ),
+        );
+
+      case SidebarRoute.archeivertudiant:
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => sl<Archeiveliste>()),
+            BlocProvider(create: (context) => sl<DesarchiveCubit>()),
+          ],
+          child: ArcheiveEtuudiant(
+            onBack: () {
+              setState(() {
+                _currentRoute = SidebarRoute.etudiant;
+              });
+            },
+          ),
         );
 
       case SidebarRoute.enseignant:

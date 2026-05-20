@@ -9,6 +9,7 @@ import 'package:flutter_svg/svg.dart';
 enum SidebarRoute {
   tableauDeBord,
   etudiant,
+  archeivertudiant,
   enseignant,
   serviceScolarite,
   emploiDuTemps,
@@ -38,12 +39,7 @@ class AttendESISidebar extends StatelessWidget {
       width: 312.w,
       height: double.infinity,
       decoration: BoxDecoration(
-        border: Border(
-          right: BorderSide(
-            color: Color(0xFFEEEEEE),
-            width: 1,
-          ),
-        ),
+        border: Border(right: BorderSide(color: Color(0xFFEEEEEE), width: 1)),
         color: Colors.white,
         boxShadow: [
           BoxShadow(
@@ -78,7 +74,9 @@ class AttendESISidebar extends StatelessWidget {
             icon: Icons.school_outlined,
             label: 'Etudiant',
             route: SidebarRoute.etudiant,
-            selected: selectedRoute == SidebarRoute.etudiant,
+            selected:
+                selectedRoute == SidebarRoute.etudiant ||
+                selectedRoute == SidebarRoute.archeivertudiant,
             onTap: () => onRouteSelected(SidebarRoute.etudiant),
             isActive: true,
           ),

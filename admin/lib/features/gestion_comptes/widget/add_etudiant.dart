@@ -3,60 +3,42 @@ import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/Bottons.dart';
 import 'package:admin/core/widgets/spacing.dart';
-
-import 'package:admin/features/gestion_comptes/etudiant/models/etudiant_model.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
-import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_state.dart';
 
-class ModifierEtudiantDialog extends StatefulWidget {
-  final EtudiantModel model;
-  const ModifierEtudiantDialog({super.key, required this.model});
+import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_state.dart';
+
+class AddEtudiantDialog extends StatefulWidget {
+  const AddEtudiantDialog({super.key});
 
   @override
-  State<ModifierEtudiantDialog> createState() => _ModifierEtudiantDialogState();
+  State<AddEtudiantDialog> createState() => _AddEtudiantDialogState();
 }
 
-class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
+class _AddEtudiantDialogState extends State<AddEtudiantDialog> {
   final _formKey = GlobalKey<FormState>();
 
-  late TextEditingController _nomCtrl,
-      _prenomCtrl,
-      _emailCtrl,
-      _dateCtrl,
-      _matriculeCtrl,
-      _wilayaCtrl,
-      _niveauCtrl,
-      _groupeCtrl,
-      _specialiteCtrl;
+  final TextEditingController _nomCtrl = TextEditingController();
+  final TextEditingController _motdepasse = TextEditingController();
+  final TextEditingController _prenomCtrl = TextEditingController();
+  final TextEditingController _emailCtrl = TextEditingController();
+  final TextEditingController _dateCtrl = TextEditingController();
+  final TextEditingController _matriculeCtrl = TextEditingController();
+  final TextEditingController _wilayaCtrl = TextEditingController();
+  final TextEditingController _niveauCtrl = TextEditingController();
+  final TextEditingController _groupeCtrl = TextEditingController();
+  final TextEditingController _specialiteCtrl = TextEditingController();
 
-  late bool _isMalade;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _nomCtrl = TextEditingController(text: widget.model.nom);
-    _prenomCtrl = TextEditingController(text: widget.model.prenom);
-    _emailCtrl = TextEditingController(text: widget.model.email);
-    _dateCtrl = TextEditingController(text: widget.model.dateNaissance);
-    _matriculeCtrl = TextEditingController(text: widget.model.matricule);
-    _wilayaCtrl = TextEditingController(text: widget.model.wilaya);
-
-    _niveauCtrl = TextEditingController(text: widget.model.niveau);
-    _specialiteCtrl = TextEditingController(text: widget.model.specialite);
-    _groupeCtrl = TextEditingController(text: widget.model.groupe.toString());
-
-    _isMalade = widget.model.maladieCr;
-  }
+  bool _isMalade = false;
 
   @override
   void dispose() {
     _nomCtrl.dispose();
+    _motdepasse.dispose();
     _prenomCtrl.dispose();
     _emailCtrl.dispose();
     _dateCtrl.dispose();
@@ -77,11 +59,11 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            "Modification",
+            "Créer un compte",
             style: AppStyles.black18w500.copyWith(
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF333333),
+              color: const Color(0xFF333333),
             ),
           ),
           IconButton(
@@ -90,6 +72,7 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
           ),
         ],
       ),
+
       content: SizedBox(
         width: 550.w,
         child: Form(
@@ -110,6 +93,13 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                   children: [
                     Expanded(child: _buildField("Email", _emailCtrl)),
                     WidthSpace(20),
+                    Expanded(child: _buildField("Mot de passe", _motdepasse)),
+                  ],
+                ),
+                HeightSpace(18),
+
+                Row(
+                  children: [
                     Expanded(
                       child: _buildField(
                         "Date de naissance",
@@ -117,15 +107,8 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                         isDate: true,
                       ),
                     ),
-                  ],
-                ),
-                HeightSpace(18),
-
-                Row(
-                  children: [
-                    Expanded(child: _buildField("Matricule", _matriculeCtrl)),
                     WidthSpace(20),
-                    Expanded(child: _buildField("Niveau", _niveauCtrl)),
+                    Expanded(child: _buildField("Matricule", _matriculeCtrl)),
                   ],
                 ),
                 HeightSpace(18),
@@ -136,12 +119,19 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                       child: _buildField("Wilaya de naissance", _wilayaCtrl),
                     ),
                     WidthSpace(20),
-                    Expanded(child: _buildField("Groupe", _groupeCtrl)),
+                    Expanded(child: _buildField("Niveau", _niveauCtrl)),
                   ],
                 ),
                 HeightSpace(18),
 
-                _buildField("Spécialité", _specialiteCtrl),
+                Row(
+                  children: [
+                    Expanded(child: _buildField("Spécialité", _specialiteCtrl)),
+                    WidthSpace(20),
+                    Expanded(child: _buildField("Groupe", _groupeCtrl)),
+                  ],
+                ),
+
                 HeightSpace(20),
 
                 Row(
@@ -155,7 +145,8 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4.r),
                         ),
-                        onChanged: (v) => setState(() => _isMalade = v!),
+                        onChanged: (v) =>
+                            setState(() => _isMalade = v ?? false),
                       ),
                     ),
                     WidthSpace(10),
@@ -173,13 +164,15 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
           ),
         ),
       ),
+
       actionsPadding: EdgeInsets.only(bottom: 20.h),
       actions: [
         Center(
-          child: BlocConsumer<UpdateEtudiantCubit, EtudintupdateState>(
+          child: BlocConsumer<AddEtudiantCubit, AddEtudiantState>(
             listener: (context, state) {
-              if (state is EtudiantUpdateSuccess) {
+              if (state is AddEtudiantSuccess) {
                 Navigator.pop(context);
+                context.read<EtudiantCubit>().loadEtudiants();
                 ShowSnackBar.showAnimatedSnackDialog(
                   context: context,
                   message: state.message,
@@ -187,7 +180,7 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                 );
               }
 
-              if (state is EtudintupdateError) {
+              if (state is AddEtudiantError) {
                 ShowSnackBar.showAnimatedSnackDialog(
                   context: context,
                   message: state.message,
@@ -195,6 +188,7 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                 );
               }
             },
+
             builder: (context, state) {
               return Bottons(
                 onPress: () {
@@ -203,24 +197,24 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                       "nom": _nomCtrl.text.trim(),
                       "prenom": _prenomCtrl.text.trim(),
                       "email": _emailCtrl.text.trim(),
+                      "password": _motdepasse.text.trim(),
                       "dateNaissance": _dateCtrl.text.trim(),
                       "niveau": _niveauCtrl.text.trim(),
-                      "specialite": _specialiteCtrl.text.trim(),
+                      "specialite": _specialiteCtrl.text.trim().isEmpty
+                          ? null
+                          : _specialiteCtrl.text.trim(),
                       "groupe": int.tryParse(_groupeCtrl.text.trim()),
                       "matricule": _matriculeCtrl.text.trim(),
-                      "wilaya": _wilayaCtrl.text.trim(),
+                      "willaya_naiss": _wilayaCtrl.text.trim(),
                       "maladeCr": _isMalade,
                     };
 
-                    context.read<UpdateEtudiantCubit>().modifyEtudiant(
-                      widget.model.authId!,
-                      data,
-                    );
+                    context.read<AddEtudiantCubit>().addEtudiant(data);
                   }
                 },
-                isloading: state is EtudintupdateLoading,
-                title: "Enregistrer",
-                style: AppStyles.white20w700.copyWith(fontSize: 15.sp),
+                isloading: state is AddEtudiantLoading,
+                title: "Créer un compte",
+                style: AppStyles.white20w700,
               );
             },
           ),
@@ -247,8 +241,37 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
         HeightSpace(6),
         TextFormField(
           controller: ctrl,
-          readOnly: isDate,
+          readOnly: false, // ✅ always editable (NO calendar)
           cursorColor: AppColors.blueColorE,
+
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              if (label == "Spécialité") return null;
+              return "Champ obligatoire";
+            }
+
+            if (label == "Email") {
+              if (!value.endsWith("@esi-sba.dz")) {
+                return "Email doit finir par @esi-sba.dz";
+              }
+            }
+
+            if (label == "Mot de passe") {
+              if (value.length < 8) {
+                return "Min 8 caractères";
+              }
+            }
+
+            if (label == "Date de naissance") {
+              final regex = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+              if (!regex.hasMatch(value)) {
+                return "Format yyyy-mm-dd";
+              }
+            }
+
+            return null;
+          },
+
           decoration: InputDecoration(
             isDense: true,
             contentPadding: EdgeInsets.symmetric(

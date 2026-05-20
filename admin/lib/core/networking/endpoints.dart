@@ -22,4 +22,7 @@ class EndPoints {
   static const deleteetudiant = "/admin/etudiants/delete";
   static const updateEtudiant = "/admin/etudiants";
   static const addetudiant = "/admin/etudiants/creerCompte";
+  static const archiveetudiantliste = "/admin/etudiants/archives";
+
+  static const desarchive = "/admin/etudiants/restore";
 }
