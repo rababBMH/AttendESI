@@ -786,20 +786,29 @@ let AdminService = class AdminService {
         }, {});
     }
     async getEtudiantsEnAlerteExclusion() {
-        const [matieres, justificatifs, decisions] = await Promise.all([
+        const [matieres, justificatifs, decisions, utilisateurs] = await Promise.all([
             this.prisma.matiere.findMany({
                 select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
             }),
             this.prisma.justificatif.findMany({ where: { status: 'VALIDE' } }),
-            this.prisma.exclusionRecord.findMany()
+            this.prisma.exclusionRecord.findMany(),
+            this.prisma.professeur.findMany({
+                select: { auth_id: true, nom: true, prenom: true }
+            })
         ]);
+        const profMap = {};
+        utilisateurs.forEach(u => {
+            if (u.auth_id)
+                profMap[u.auth_id] = `${u.nom} ${u.prenom}`;
+        });
         const alertes = [];
         for (const matiere of matieres) {
             const seances = await this.prisma.absence.findMany({
                 where: { matiereId: matiere.id },
-                select: { absences: true, dateAbsence: true }
+                select: { absences: true, dateAbsence: true, profAuthId: true }
             });
             const absenceCounter = {};
+            const studentProfsMap = {};
             seances.forEach(seance => {
                 seance.absences.forEach(authId => {
                     const isJustified = justificatifs.some(j => j.studentAuthId === authId &&
@@ -808,6 +817,12 @@ let AdminService = class AdminService {
                         seance.dateAbsence <= j.dateAbsenceFin);
                     if (matiere.Methode_calcule || !isJustified) {
                         absenceCounter[authId] = (absenceCounter[authId] || 0) + 1;
+                        if (seance.profAuthId) {
+                            if (!studentProfsMap[authId]) {
+                                studentProfsMap[authId] = new Set();
+                            }
+                            studentProfsMap[authId].add(seance.profAuthId);
+                        }
                     }
                 });
             });
@@ -819,6 +834,8 @@ let AdminService = class AdminService {
                     });
                     if (etudiant) {
                         const decisionExistante = decisions.find(d => d.studentAuthId === authId && d.matiereId === matiere.id);
+                        const profIds = Array.from(studentProfsMap[authId] || []);
+                        const nomsProfs = profIds.map(id => profMap[id] || "Enseignant non identifié").join(' / ');
                         alertes.push({
                             authId: authId,
                             nom: etudiant.nom,
@@ -829,7 +846,8 @@ let AdminService = class AdminService {
                             module: matiere.nom_matiere,
                             matiereId: matiere.id,
                             nbAbsences: count,
-                            hasMaladieChronique: etudiant.maladeCr,
+                            maladeCr: etudiant.maladeCr,
+                            Enseignant: nomsProfs || "Non spécifié",
                             statut: decisionExistante ? decisionExistante.status : 'En Attente'
                         });
                     }
@@ -838,8 +856,8 @@ let AdminService = class AdminService {
         }
         return {
             configGenerale: matieres.length > 0 ? {
-                seuil: matieres[0].nombre_exclus,
-                methode: matieres[0].Methode_calcule
+                seuil: matieres.nombre_exclus,
+                methode: matieres.Methode_calcule
             } : null,
             etudiantsEnAlerte: alertes
         };

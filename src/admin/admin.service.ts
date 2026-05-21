@@ -990,24 +990,36 @@ async getExamensRegroupesRemp(niveau: string) {
   }, {} as Record<string, any[]>);
 }
 async getEtudiantsEnAlerteExclusion() {
-  // 1. Récupération des matières et des justificatifs validés
-  const [matieres, justificatifs, decisions] = await Promise.all([
+  // 1. Récupération des matières, justificatifs, décisions et profils des professeurs
+  const [matieres, justificatifs, decisions, utilisateurs] = await Promise.all([
     this.prisma.matiere.findMany({
       select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
     }),
     this.prisma.justificatif.findMany({ where: { status: 'VALIDE' } }),
-    this.prisma.exclusionRecord.findMany() // Récupération des décisions déjà prises
+    this.prisma.exclusionRecord.findMany(),
+    this.prisma.professeur.findMany({
+      
+      select: { auth_id: true, nom: true, prenom: true }
+    })
   ]);
+
+  // بناء خريطة لأسماء الأساتذة لسهولة الوصول إليها عبر الـ auth_id
+  const profMap: Record<string, string> = {};
+  utilisateurs.forEach(u => {
+    if (u.auth_id) profMap[u.auth_id] = `${u.nom} ${u.prenom}`;
+  });
 
   const alertes = [];
 
   for (const matiere of matieres) {
+    // جلب الحصص باستخدام الاسم الحقيقي للحقل في السكيما: profAuthId
     const seances = await this.prisma.absence.findMany({
       where: { matiereId: matiere.id },
-      select: { absences: true, dateAbsence: true }
+      select: { absences: true, dateAbsence: true, profAuthId: true } // 🌟 تم التصحيح هنا
     });
 
     const absenceCounter: Record<string, number> = {};
+    const studentProfsMap: Record<string, Set<string>> = {}; 
 
     seances.forEach(seance => {
       seance.absences.forEach(authId => {
@@ -1020,22 +1032,34 @@ async getEtudiantsEnAlerteExclusion() {
 
         if (matiere.Methode_calcule || !isJustified) {
           absenceCounter[authId] = (absenceCounter[authId] || 0) + 1;
+          
+          // تتبع الأستاذ الذي سجل الغياب الحالي باستخدام profAuthId
+          if (seance.profAuthId) { // 🌟 تم التصحيح هنا
+            if (!studentProfsMap[authId]) {
+              studentProfsMap[authId] = new Set<string>();
+            }
+            studentProfsMap[authId].add(seance.profAuthId); // 🌟 تم التصحيح هنا
+          }
         }
       });
     });
 
     for (const [authId, count] of Object.entries(absenceCounter)) {
       if (count >= matiere.nombre_exclus) {
+        // 🌟 الاستعلام المباشر من جدول etudiant لأن الحقول موجودة فيه مباشرة طبقاً للخطأ
         const etudiant = await this.prisma.etudiant.findUnique({
           where: { auth_id: authId },
           select: { nom: true, prenom: true, situation: true, specialite: true, groupe: true, maladeCr: true }
         });
 
         if (etudiant) {
-          // Chercher si une décision existe déjà dans la table SQL
           const decisionExistante = decisions.find(d => 
             d.studentAuthId === authId && d.matiereId === matiere.id
           );
+
+          // تحويل معرفات الأساتذة إلى أسماء كاملة
+          const profIds = Array.from(studentProfsMap[authId] || []);
+          const nomsProfs = profIds.map(id => profMap[id] || "Enseignant non identifié").join(' / ');
 
           alertes.push({
             authId: authId,
@@ -1045,10 +1069,10 @@ async getEtudiantsEnAlerteExclusion() {
             specialite: etudiant.specialite || '-',
             groupe: etudiant.groupe,
             module: matiere.nom_matiere,
-            matiereId: matiere.id, // Affichage de l'ID demandé
+            matiereId: matiere.id,
             nbAbsences: count,
-            hasMaladieChronique: etudiant.maladeCr,
-            // LOGIQUE : Si l'étudiant n'existe pas dans exclusion_record -> 'En Attente'
+            maladeCr: etudiant.maladeCr,
+            Enseignant: nomsProfs || "Non spécifié", 
             statut: decisionExistante ? decisionExistante.status : 'En Attente'
           });
         }
@@ -1056,16 +1080,15 @@ async getEtudiantsEnAlerteExclusion() {
     }
   }
 
-  // Retourne la config de la première matière et la liste
+  // 🌟 تصحيح جلب الـ Config من أول عنصر للمصفوفة matieres بدلاً من الكائن بأكمله
   return {
     configGenerale: matieres.length > 0 ? {
-      seuil: matieres[0].nombre_exclus,
-      methode: matieres[0].Methode_calcule
+      seuil: (matieres as any).nombre_exclus,
+      methode: (matieres as any).Methode_calcule
     } : null,
     etudiantsEnAlerte: alertes
   };
 }
-
 async updateGlobalExclusionConfig(newSeuil: number, newMethode: boolean) {
   // تحديث كافة المواد في جدول matiere
   // نستخدم updateMany لتغيير الإعدادات للجميع مرة واحدة
