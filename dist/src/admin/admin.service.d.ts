@@ -346,6 +346,7 @@ export declare class AdminService {
         isGlobal: boolean;
     }>;
     searchEtudiants(query: string): Promise<{
+        fullname: string;
         situation: string;
         specialite: string;
         groupe: number;
@@ -359,6 +360,7 @@ export declare class AdminService {
         matricule: string;
     }[]>;
     searchEtudiantsArchives(query: string): Promise<{
+        fullname: string;
         situation: string;
         specialite: string;
         groupe: number;
@@ -373,6 +375,7 @@ export declare class AdminService {
     }[]>;
     searchEnseignants(query: string): Promise<{
         modules: string;
+        fullname: string;
         email: string;
         auth_id: string | null;
         role: string;
@@ -386,6 +389,7 @@ export declare class AdminService {
     }[]>;
     searchEnseignantsArchives(query: string): Promise<{
         modules: string;
+        fullname: string;
         id: number;
         email: string;
         nom: string;

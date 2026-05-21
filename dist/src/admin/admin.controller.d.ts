@@ -473,6 +473,7 @@ export declare class AdminControllerSearch {
     private readonly prisma;
     constructor(adminService: AdminService, prisma: PrismaService);
     findEtudiants(q: string): Promise<{
+        fullname: string;
         situation: string;
         specialite: string;
         groupe: number;
@@ -486,6 +487,7 @@ export declare class AdminControllerSearch {
         matricule: string;
     }[]>;
     findEtudiantsArchives(q: string): Promise<{
+        fullname: string;
         situation: string;
         specialite: string;
         groupe: number;
@@ -500,6 +502,7 @@ export declare class AdminControllerSearch {
     }[]>;
     findEnseignants(q: string): Promise<{
         modules: string;
+        fullname: string;
         email: string;
         auth_id: string | null;
         role: string;
@@ -513,6 +516,7 @@ export declare class AdminControllerSearch {
     }[]>;
     findEnseignantsArchives(q: string): Promise<{
         modules: string;
+        fullname: string;
         id: number;
         email: string;
         nom: string;

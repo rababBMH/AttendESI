@@ -1012,10 +1012,10 @@ async getEtudiantsEnAlerteExclusion() {
   const alertes = [];
 
   for (const matiere of matieres) {
-    // جلب الحصص باستخدام الاسم الحقيقي للحقل في السكيما: profAuthId
+    
     const seances = await this.prisma.absence.findMany({
       where: { matiereId: matiere.id },
-      select: { absences: true, dateAbsence: true, profAuthId: true } // 🌟 تم التصحيح هنا
+      select: { absences: true, dateAbsence: true, profAuthId: true } 
     });
 
     const absenceCounter: Record<string, number> = {};
@@ -1033,12 +1033,12 @@ async getEtudiantsEnAlerteExclusion() {
         if (matiere.Methode_calcule || !isJustified) {
           absenceCounter[authId] = (absenceCounter[authId] || 0) + 1;
           
-          // تتبع الأستاذ الذي سجل الغياب الحالي باستخدام profAuthId
-          if (seance.profAuthId) { // 🌟 تم التصحيح هنا
+          
+          if (seance.profAuthId) { 
             if (!studentProfsMap[authId]) {
               studentProfsMap[authId] = new Set<string>();
             }
-            studentProfsMap[authId].add(seance.profAuthId); // 🌟 تم التصحيح هنا
+            studentProfsMap[authId].add(seance.profAuthId); 
           }
         }
       });
@@ -1046,7 +1046,7 @@ async getEtudiantsEnAlerteExclusion() {
 
     for (const [authId, count] of Object.entries(absenceCounter)) {
       if (count >= matiere.nombre_exclus) {
-        // 🌟 الاستعلام المباشر من جدول etudiant لأن الحقول موجودة فيه مباشرة طبقاً للخطأ
+       
         const etudiant = await this.prisma.etudiant.findUnique({
           where: { auth_id: authId },
           select: { nom: true, prenom: true, situation: true, specialite: true, groupe: true, maladeCr: true }
@@ -1057,7 +1057,7 @@ async getEtudiantsEnAlerteExclusion() {
             d.studentAuthId === authId && d.matiereId === matiere.id
           );
 
-          // تحويل معرفات الأساتذة إلى أسماء كاملة
+         
           const profIds = Array.from(studentProfsMap[authId] || []);
           const nomsProfs = profIds.map(id => profMap[id] || "Enseignant non identifié").join(' / ');
 
@@ -1080,7 +1080,7 @@ async getEtudiantsEnAlerteExclusion() {
     }
   }
 
-  // 🌟 تصحيح جلب الـ Config من أول عنصر للمصفوفة matieres بدلاً من الكائن بأكمله
+
   return {
     configGenerale: matieres.length > 0 ? {
       seuil: (matieres as any).nombre_exclus,
@@ -1090,8 +1090,7 @@ async getEtudiantsEnAlerteExclusion() {
   };
 }
 async updateGlobalExclusionConfig(newSeuil: number, newMethode: boolean) {
-  // تحديث كافة المواد في جدول matiere
-  // نستخدم updateMany لتغيير الإعدادات للجميع مرة واحدة
+  
   const updateResult = await this.prisma.matiere.updateMany({
     data: {
       nombre_exclus: newSeuil,
@@ -1125,27 +1124,27 @@ async getDossierExclusionEtudiant(authId: string, matiereId: number) {
       seance.dateAbsence >= j.dateAbsenceDebut && seance.dateAbsence <= j.dateAbsenceFin
     );
 
-    // تحويل اليوم للفرنسية
+    
     const joursSemaine = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
     const jourNom = joursSemaine[seance.dateAbsence.getDay()];
 
-    // جلب كل الحصص لهذه المادة واليوم والوضعية
+    
     const emploisPossibles = await this.prisma.emploi_du_temps.findMany({
       where: {
         matiereId: matiereId,
-        jour: { equals: jourNom, mode: 'insensitive' }, // مطابقة غير حساسة لحالة الأحرف
+        jour: { equals: jourNom, mode: 'insensitive' }, 
         situation: seance.situation,
       }
     });
 
     const emploiMatch = emploisPossibles.find(e => {
-      // 1. التأكد من الفوج
+     
       const isSameGroup = e.groupe.some(g => g.trim() === seance.groupe.toString());
       if (!isSameGroup) return false;
 
-      // 2. مقارنة الوقت (الساعة والدقائق) بغض النظر عن الـ UTC/Local
+     
       const formatTime = (d: Date) => {
-        // نأخذ الساعات والدقائق الخام
+        
         const hh = d.getHours().toString().padStart(2, '0');
         const mm = d.getMinutes().toString().padStart(2, '0');
         const hhUTC = d.getUTCHours().toString().padStart(2, '0');
@@ -1157,13 +1156,13 @@ async getDossierExclusionEtudiant(authId: string, matiereId: number) {
 
       const [localTime, utcTime] = formatTime(e.heureDebut);
       
-      // إذا طابق الوقت المحلي أو توقيت UTC
+      
       return localTime === seance.heureDebut || utcTime === seance.heureDebut;
     });
 
     let heureFinStr = "--:--";
     if (emploiMatch && emploiMatch.heureFin) {
-      // نستخدم نفس المنطق لاستخراج وقت النهاية
+      
       const h = emploiMatch.heureFin.getHours().toString().padStart(2, '0');
       const m = emploiMatch.heureFin.getMinutes().toString().padStart(2, '0');
       heureFinStr = `${h}:${m}`;
@@ -1190,7 +1189,7 @@ async prononcerExclusion(studentAuthId: string, matiereId: number) {
   try {
     const decision = await this.prisma.exclusionRecord.upsert({
       where: {
-        // نستخدم القيد الفريد الذي أنشأناه في SQL
+        
         studentAuthId_matiereId: {
           studentAuthId: studentAuthId,
           matiereId: matiereId,
@@ -1246,14 +1245,14 @@ async getAdminProfile(authId: string) {
   if (!admin) throw new Error("Profil Admin introuvable");
 
   return {
-    nomComplet: `${admin.prenom} ${admin.nom}`, // الترتيب كما في الصورة: Djamel Ben Saber
+    nomComplet: `${admin.prenom} ${admin.nom}`, 
   };
 }
 
 async getUnreadNotifications() {
   const notifications = await this.prisma.contact_admin.findMany({
     where: {
-      statut: "non_lu" // جلب الرسائل التي لم تُقرأ فقط
+      statut: "non_lu" 
     },
     orderBy: {
       createdAt: 'desc'
@@ -1288,16 +1287,16 @@ async markAsRead(id: number) {
 }
 
 async getFcmToken(authId: string): Promise<string | null> {
-  // التأكد من أن القيمة المرسلة هي فعلاً النص المطلوب وليست كائناً
+ 
   const cleanAuthId = String(authId).trim();
 
   try {
-    // جربي استخدام findFirst بدلاً من findUnique لتجنب قيود الـ Strict UUID في بعض نسخ Prisma
+   
     const student = await this.prisma.etudiant.findFirst({
       where: { 
         auth_id: {
           equals: cleanAuthId,
-          mode: 'insensitive' // لتجنب مشاكل حالة الأحرف
+          mode: 'insensitive' 
         }
       },
       select: { fcmToken: true }
@@ -1305,7 +1304,7 @@ async getFcmToken(authId: string): Promise<string | null> {
 
     if (student) return student.fcmToken;
 
-    // البحث في جدول الأساتذة بنفس الطريقة
+   
     const prof = await this.prisma.professeur.findFirst({
       where: { 
         auth_id: {
@@ -1363,26 +1362,16 @@ async respondAndNotify(targetAuthId: string, title: string, content: string,auth
 async searchEtudiants(query: string) {
   const cleanQuery = query.trim();
   
-  return this.prisma.etudiant.findMany({
+  // 1. استرجاع قائمة الطلاب النشطين من قاعدة البيانات
+  const etudiants = await this.prisma.etudiant.findMany({
     where: {
       OR: [
         { nom: { contains: cleanQuery, mode: 'insensitive' } },
         { prenom: { contains: cleanQuery, mode: 'insensitive' } },
-        // في حال كان الاسم واللقب معاً في نص البحث
         {
           AND: [
-            { 
-  nom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-},
-           { 
-  prenom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-}
+            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
           ],
         },
       ],
@@ -1397,35 +1386,31 @@ async searchEtudiants(query: string) {
       matricule: true,
       date_naissance: true,
       willaya_naiss: true,
-      maladeCr:true,
+      maladeCr: true,
       auth_id: true,
     },
   });
+
+  // 2. المرور على النتائج وتركيب حقل الـ fullname لكل طالب بأمان
+  return etudiants.map(etudiant => ({
+    ...etudiant,
+    fullname: `${etudiant.nom} ${etudiant.prenom}` // ✅ تم التركيب هنا بنجاح
+  }));
 }
 
 async searchEtudiantsArchives(query: string) {
   const cleanQuery = query.trim();
   
-  return this.prisma.archive.findMany({
+  // 1. استرجاع قائمة الطلاب المؤرشفين من قاعدة البيانات
+  const etudiantsArchives = await this.prisma.archive.findMany({
     where: {
       OR: [
         { nom: { contains: cleanQuery, mode: 'insensitive' } },
         { prenom: { contains: cleanQuery, mode: 'insensitive' } },
-        // في حال كان الاسم واللقب معاً في نص البحث
         {
           AND: [
-            { 
-  nom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-},
-           { 
-  prenom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-}
+            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
           ],
         },
       ],
@@ -1440,15 +1425,20 @@ async searchEtudiantsArchives(query: string) {
       matricule: true,
       date_naissance: true,
       willaya_naiss: true,
-      maladeCr:true,
-      authId: true,
+      maladeCr: true,
+      authId: true
+      // 🌟 أزلنا السطر الخاطئ من هنا
     },
   });
-}
 
+  // 2. المرور على النتائج وتركيب حقل الـ fullname لكل طالب مؤرشف بأمان
+  return etudiantsArchives.map(etudiant => ({
+    ...etudiant,
+    fullname: `${etudiant.nom} ${etudiant.prenom}` // ✅ يتم التركيب هنا داخل الـ memory بعد جلب البيانات
+  }));
+}
 async searchEnseignants(query: string) {
   const cleanQuery = query.trim();
-  const terms = cleanQuery.split(/\s+/);
 
   // 1. البحث عن الأساتذة بناءً على الاسم أو اللقب
   const enseignants = await this.prisma.professeur.findMany({
@@ -1456,21 +1446,10 @@ async searchEnseignants(query: string) {
       OR: [
         { nom: { contains: cleanQuery, mode: 'insensitive' } },
         { prenom: { contains: cleanQuery, mode: 'insensitive' } },
-        // في حال كان الاسم واللقب معاً في نص البحث
         {
           AND: [
-            { 
-  nom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-},
-           { 
-  prenom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-}
+            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
           ],
         },
       ],
@@ -1478,13 +1457,13 @@ async searchEnseignants(query: string) {
     orderBy: { nom: 'asc' }
   });
 
-  // 2. ربط المواد لكل أستاذ وُجد في البحث
+  // 2. ربط المواد لكل أستاذ وتركيب الاسم الكامل بشكل فردي
   const results = await Promise.all(
     enseignants.map(async (prof) => {
       const matieres = await this.prisma.matiere.findMany({
         where: {
           professors_auth_ids: {
-            has: prof.auth_id, // البحث في المصفوفة اليدوية
+            has: prof.auth_id,
           },
         },
         select: { nom_matiere: true },
@@ -1494,38 +1473,29 @@ async searchEnseignants(query: string) {
         ...prof,
         // تجميع المواد في نص واحد للعرض
         modules: matieres.map((m) => m.nom_matiere).join('\n'),
+        // 🌟 تركيب الاسم الكامل هنا لكل عنصر داخل المصفوفة بأمان
+        fullname: `${prof.nom} ${prof.prenom}` 
       };
     }),
   );
 
+  // 🌟 إرجاع مصفوفة النتائج مباشرة لتستقبليها في الـ Flutter كـ List
   return results;
 }
 
 async searchEnseignantsArchives(query: string) {
   const cleanQuery = query.trim();
-  const terms = cleanQuery.split(/\s+/);
 
-  // 1. البحث عن الأساتذة بناءً على الاسم أو اللقب
+  // 1. البحث عن الأساتذة المؤرشفين بناءً على الاسم أو اللقب
   const enseignants = await this.prisma.archiveEnseignant.findMany({
     where: {
       OR: [
         { nom: { contains: cleanQuery, mode: 'insensitive' } },
         { prenom: { contains: cleanQuery, mode: 'insensitive' } },
-        // في حال كان الاسم واللقب معاً في نص البحث
         {
           AND: [
-            { 
-  nom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-},
-           { 
-  prenom: { 
-    contains: cleanQuery, // هنا نمرر النص كاملاً وليس المصفوفة
-    mode: 'insensitive' 
-  } 
-}
+            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
           ],
         },
       ],
@@ -1533,13 +1503,14 @@ async searchEnseignantsArchives(query: string) {
     orderBy: { nom: 'asc' }
   });
 
-  // 2. ربط المواد لكل أستاذ وُجد في البحث
+  // 2. ربط المواد لكل أستاذ وُجد في الأرشيف وتركيب الاسم الكامل
   const results = await Promise.all(
     enseignants.map(async (prof) => {
       const matieres = await this.prisma.matiere.findMany({
         where: {
           professors_auth_ids: {
-            has: prof.authId, // البحث في المصفوفة اليدوية
+            // 🌟 تأكدي إن كان في جدول الأرشيف مكتوباً authId أو auth_id
+            has: prof.authId || (prof as any).auth_id, 
           },
         },
         select: { nom_matiere: true },
@@ -1549,10 +1520,13 @@ async searchEnseignantsArchives(query: string) {
         ...prof,
         // تجميع المواد في نص واحد للعرض
         modules: matieres.map((m) => m.nom_matiere).join('\n'),
+        // 🌟 تركيب الاسم الكامل بأمان لكل أستاذ مؤرشف داخل المصفوفة
+        fullname: `${prof.nom} ${prof.prenom}`
       };
     }),
   );
 
+  // إرجاع المصفوفة النظيفة مباشرة لتستقبليها كـ List في Flutter
   return results;
 }
 }

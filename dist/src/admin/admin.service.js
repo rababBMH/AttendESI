@@ -1087,25 +1087,15 @@ let AdminService = class AdminService {
     }
     async searchEtudiants(query) {
         const cleanQuery = query.trim();
-        return this.prisma.etudiant.findMany({
+        const etudiants = await this.prisma.etudiant.findMany({
             where: {
                 OR: [
                     { nom: { contains: cleanQuery, mode: 'insensitive' } },
                     { prenom: { contains: cleanQuery, mode: 'insensitive' } },
                     {
                         AND: [
-                            {
-                                nom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            },
-                            {
-                                prenom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            }
+                            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
                         ],
                     },
                 ],
@@ -1124,28 +1114,22 @@ let AdminService = class AdminService {
                 auth_id: true,
             },
         });
+        return etudiants.map(etudiant => ({
+            ...etudiant,
+            fullname: `${etudiant.nom} ${etudiant.prenom}`
+        }));
     }
     async searchEtudiantsArchives(query) {
         const cleanQuery = query.trim();
-        return this.prisma.archive.findMany({
+        const etudiantsArchives = await this.prisma.archive.findMany({
             where: {
                 OR: [
                     { nom: { contains: cleanQuery, mode: 'insensitive' } },
                     { prenom: { contains: cleanQuery, mode: 'insensitive' } },
                     {
                         AND: [
-                            {
-                                nom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            },
-                            {
-                                prenom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            }
+                            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
                         ],
                     },
                 ],
@@ -1161,13 +1145,16 @@ let AdminService = class AdminService {
                 date_naissance: true,
                 willaya_naiss: true,
                 maladeCr: true,
-                authId: true,
+                authId: true
             },
         });
+        return etudiantsArchives.map(etudiant => ({
+            ...etudiant,
+            fullname: `${etudiant.nom} ${etudiant.prenom}`
+        }));
     }
     async searchEnseignants(query) {
         const cleanQuery = query.trim();
-        const terms = cleanQuery.split(/\s+/);
         const enseignants = await this.prisma.professeur.findMany({
             where: {
                 OR: [
@@ -1175,18 +1162,8 @@ let AdminService = class AdminService {
                     { prenom: { contains: cleanQuery, mode: 'insensitive' } },
                     {
                         AND: [
-                            {
-                                nom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            },
-                            {
-                                prenom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            }
+                            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
                         ],
                     },
                 ],
@@ -1205,13 +1182,13 @@ let AdminService = class AdminService {
             return {
                 ...prof,
                 modules: matieres.map((m) => m.nom_matiere).join('\n'),
+                fullname: `${prof.nom} ${prof.prenom}`
             };
         }));
         return results;
     }
     async searchEnseignantsArchives(query) {
         const cleanQuery = query.trim();
-        const terms = cleanQuery.split(/\s+/);
         const enseignants = await this.prisma.archiveEnseignant.findMany({
             where: {
                 OR: [
@@ -1219,18 +1196,8 @@ let AdminService = class AdminService {
                     { prenom: { contains: cleanQuery, mode: 'insensitive' } },
                     {
                         AND: [
-                            {
-                                nom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            },
-                            {
-                                prenom: {
-                                    contains: cleanQuery,
-                                    mode: 'insensitive'
-                                }
-                            }
+                            { nom: { contains: cleanQuery, mode: 'insensitive' } },
+                            { prenom: { contains: cleanQuery, mode: 'insensitive' } }
                         ],
                     },
                 ],
@@ -1241,7 +1208,7 @@ let AdminService = class AdminService {
             const matieres = await this.prisma.matiere.findMany({
                 where: {
                     professors_auth_ids: {
-                        has: prof.authId,
+                        has: prof.authId || prof.auth_id,
                     },
                 },
                 select: { nom_matiere: true },
@@ -1249,6 +1216,7 @@ let AdminService = class AdminService {
             return {
                 ...prof,
                 modules: matieres.map((m) => m.nom_matiere).join('\n'),
+                fullname: `${prof.nom} ${prof.prenom}`
             };
         }));
         return results;
