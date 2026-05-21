@@ -18,7 +18,9 @@ class EndPoints {
   static const archiveetudiant = "/admin/etudiants/archive";
   static const deleteetudiant = "/admin/etudiants/delete";
   static const updateEtudiant = "/admin/etudiants";
+  static const updateprof = "/admin/enseignants";
   static const addetudiant = "/admin/etudiants/creerCompte";
+  static const addprof = "/admin/enseignants/creerCompte";
   static const archiveetudiantliste = "/admin/etudiants/archives";
   static const desarchive = "/admin/etudiants/restore";
   static String emploiNormal(String niveau) =>
@@ -26,4 +28,14 @@ class EndPoints {
   static String emploiExamens(String niveau) => '/admin/Emploi/examens/$niveau';
   static String emploiRemplacement(String niveau) =>
       '/admin/Emploi/examensRemplacement/$niveau';
+  static const search = "/admin/search/etudiants";
+  static const searcharcheive = "/admin/search/etudiantsArchives";
+
+  static const searchprof = "/admin/search/enseignants";
+  static const searchprofarcheive = "/admin/search/enseignantsArchives";
+  static const getprofs = "/admin/enseignants/liste";
+  static const supprimeprof = "/admin/enseignants/delete";
+  static const archeiveeprof = "/admin/enseignants/archive";
+  static const desarcheiveeprof = "/admin/enseignants/restore";
+  static const archeiveprofsliste = "/admin/enseignants/archives";
 }

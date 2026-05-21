@@ -10,6 +10,7 @@ enum SidebarRoute {
   tableauDeBord,
   etudiant,
   archeivertudiant,
+  archeiveprof,
   enseignant,
   serviceScolarite,
   emploiDuTemps,

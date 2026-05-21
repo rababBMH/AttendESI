@@ -4,12 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DesarchiveCubit extends Cubit<desarchiveEtudiantState> {
   final EtudiantRepo _repo;
-
   DesarchiveCubit(this._repo) : super(desarcheiveEtudiantInitial());
-
-  Future<void> archiveEtudiant(String authId) async {
+  Future<void> desarcheuveEtudiant(String authId) async {
     emit(desarcheiveEtudiantLoading());
-    final result = await _repo.archiveEtudiant(authId);
+    final result = await _repo.desarchiveEtudiant(authId);
     result.fold(
       (error) => emit(desarcheiveEtudiantError(error)),
       (_) => emit(desarcheiveEtudiantSuccess()),

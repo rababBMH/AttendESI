@@ -9,9 +9,16 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/repo/etudiant_repo.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/add_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/delete_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/repo/prof_repo.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
@@ -64,7 +71,7 @@ void setupServiceLocator() {
   sl.registerFactory<EtudiantCubit>(() => EtudiantCubit(sl()));
   sl.registerFactory<DeleteEtudiantCubit>(() => DeleteEtudiantCubit(sl()));
   sl.registerFactory<ArchiveEtudiantCubit>(() => ArchiveEtudiantCubit(sl()));
-
+  sl.registerLazySingleton<ProfRepo>(() => ProfRepo(sl<DioHelper>()));
   sl.registerLazySingleton<TableauBordApi>(
     () => TableauBordApi(sl<DioHelper>()),
   );
@@ -75,12 +82,14 @@ void setupServiceLocator() {
   );
   sl.registerFactory<ChartCubit>(() => ChartCubit(sl<TableauBordApi>()));
   sl.registerLazySingleton(() => ProfilApi(sl()));
+
   sl.registerFactory(() => ProfileCubit(sl()));
 
   sl.registerLazySingleton<NotificationHistoriqueRepo>(
     () => NotificationHistoriqueRepo(sl<DioHelper>()),
   );
   sl.registerFactory<GetNotificationsCubit>(() => GetNotificationsCubit(sl()));
+  sl.registerFactory<DeleteProfCubit>(() => DeleteProfCubit(sl()));
   sl.registerFactory<MarkAsReadCubit>(() => MarkAsReadCubit(sl()));
   sl.registerFactory<SendNotificationCubit>(() => SendNotificationCubit(sl()));
 
@@ -95,7 +104,12 @@ void setupServiceLocator() {
     () => UpdateEtudiantCubit(sl()),
   );
   sl.registerLazySingleton<AddEtudiantCubit>(() => AddEtudiantCubit(sl()));
-  sl.registerLazySingleton<Archeiveliste>(() => Archeiveliste(sl()));
+  sl.registerFactory<Archeiveliste>(() => Archeiveliste(sl()));
+  sl.registerFactory<UpdateProfCubit>(() => UpdateProfCubit(sl()));
+  sl.registerFactory<ProfCubit>(() => ProfCubit(sl()));
+  sl.registerFactory<AddProfCubit>(() => AddProfCubit(sl()));
+  sl.registerFactory<ArchiveProfCubit>(() => ArchiveProfCubit(sl()));
+  sl.registerFactory<DesarchiveCubit>(() => DesarchiveCubit(sl()));
   sl.registerFactory<LogoutCubit>(() => LogoutCubit(sl()));
 
   sl.registerLazySingleton<EmploiApi>(() => EmploiApi(sl<DioHelper>()));

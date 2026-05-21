@@ -1,7 +1,7 @@
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/spacing.dart';
-import 'package:admin/features/gestion_comptes/widget/boxes.dart';
+import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
 import 'package:admin/features/main_screen/widget/custom_app_bar.dart';
 import 'package:admin/features/parametre/cubit/change_mdp_cubit.dart';
 import 'package:admin/features/parametre/cubit/change_mdp_state.dart';
