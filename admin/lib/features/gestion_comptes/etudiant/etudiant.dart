@@ -178,6 +178,7 @@ class _EtudiantState extends State<Etudiant> {
         backgroundColor: AppColors.whiteColor,
         toolbarHeight: 125.h,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 20.w,
         title: Row(
@@ -381,7 +382,9 @@ class _EtudiantState extends State<Etudiant> {
     lieuNaissance: e.wilaya ?? '',
   );
 }
-
+////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////
 class _ShimmerBox extends StatefulWidget {
   final double width;
   final double height;

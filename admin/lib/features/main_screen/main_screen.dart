@@ -1,11 +1,11 @@
 import 'package:admin/core/utils/service_locator.dart';
 import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
 import 'package:admin/features/emploi/emploi_screen.dart';
+import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
+import 'package:admin/features/exclusion/exclusion_screen.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
-
-import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_state.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
@@ -29,11 +29,6 @@ import 'package:admin/features/tableau_board/profil_screen.dart';
 import 'package:admin/features/tableau_board/tableau_board_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-// ── import your pages ──
-// import 'pages/etudiant_page.dart';
-// import 'pages/tableau_de_bord_page.dart';
-// etc.
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -135,7 +130,12 @@ class _MinScreenState extends State<MainScreen> {
           child: const EmploiScreen(),
         );
       case SidebarRoute.exclusions:
-        return const _PlaceholderPage(title: 'Exclusions');
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<ExclusionCubit>()),
+          ],
+          child: const ExclusionScreen(),
+        );
       case SidebarRoute.parametres:
         return MultiBlocProvider(
           providers: [

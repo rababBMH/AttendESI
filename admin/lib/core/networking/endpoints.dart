@@ -26,4 +26,6 @@ class EndPoints {
   static String emploiExamens(String niveau) => '/admin/Emploi/examens/$niveau';
   static String emploiRemplacement(String niveau) =>
       '/admin/Emploi/examensRemplacement/$niveau';
+
+      static const String exclusionAlerteListe = '/admin/Exclusion/alerte-liste';
 }
