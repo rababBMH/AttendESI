@@ -503,7 +503,6 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         const finalDir = './uploads/contact/final';
         if (!fs.existsSync(finalDir))
             fs.mkdirSync(finalDir, { recursive: true });
-        const fileUrls = [];
         if (files && files.length > 0) {
             for (const file of files) {
                 const buffer = file.buffer;
@@ -516,8 +515,6 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 const ext = path.extname(file.originalname).toLowerCase();
                 const filename = `${(0, uuid_1.v4)()}${ext}`;
                 const filePath = path.join(finalDir, filename);
-                fs.writeFileSync(filePath, buffer);
-                fileUrls.push(`/uploads/contact/final/${filename}`);
             }
         }
         const contact = await this.prisma.contact_admin.create({
@@ -527,7 +524,6 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 senderName,
                 authId,
                 role,
-                fileUrls,
                 statut: 'non_lu',
                 user: role === 'admin' ? 'admin' :
                     role === 'admin_scolarite' ? 'service scolarite' :

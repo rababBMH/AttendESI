@@ -347,8 +347,8 @@ async getArchivedList() {
     groupe: a.groupe,
     maladieCr: a.maladeCr,
     date_naissance:a.date_naissance,
-    willaya_naiss: a.willaya_naiss,
-    
+    willaya_naiss: a.willaya_naiss,     
+    //archiveDate: a.dateArchived.toLocaleDateString('fr-FR'),
   }));
 }
 

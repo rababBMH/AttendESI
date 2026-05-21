@@ -61,14 +61,18 @@ export declare class AdminService {
         dateArchived: Date;
     }>;
     getArchivedList(): Promise<{
+        authId: string;
+        nom: string;
+        prenom: string;
         fullName: string;
+        niveau: string;
         matricule: string;
         email: string;
         specialite: string;
         groupe: number;
-        lastNiveau: string;
         maladieCr: boolean;
-        archiveDate: string;
+        date_naissance: Date;
+        willaya_naiss: string;
     }[]>;
     restoreStudent(authId: string): Promise<{
         email: string;
@@ -145,6 +149,7 @@ export declare class AdminService {
         fcmToken: string | null;
     }>;
     getAllEnseignantsWithModules(): Promise<{
+        fullname: string;
         modules: string;
         email: string;
         role: string;
@@ -158,6 +163,7 @@ export declare class AdminService {
         id_prof: number;
     }[]>;
     getEnseignantsArchivesWithModules(): Promise<{
+        fullname: string;
         modules: string;
         email: string;
         description: string;
@@ -324,7 +330,6 @@ export declare class AdminService {
         sujet: string;
         senderName: string;
         authId: string;
-        fileUrls: string[];
         statut: string;
     }>;
     getFcmToken(authId: string): Promise<string | null>;

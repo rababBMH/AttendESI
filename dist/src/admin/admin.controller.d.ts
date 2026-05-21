@@ -67,14 +67,18 @@ export declare class AdminControllerEtudiants {
         dateArchived: Date;
     }>;
     getArchives(): Promise<{
+        authId: string;
+        nom: string;
+        prenom: string;
         fullName: string;
+        niveau: string;
         matricule: string;
         email: string;
         specialite: string;
         groupe: number;
-        lastNiveau: string;
         maladieCr: boolean;
-        archiveDate: string;
+        date_naissance: Date;
+        willaya_naiss: string;
     }[]>;
     restore(archiveDto: ArchiveStudentDto): Promise<{
         email: string;
@@ -204,6 +208,7 @@ export declare class AdminControllerEnseignants {
     private readonly prisma;
     constructor(adminService: AdminService, prisma: PrismaService);
     getEnseignants(): Promise<{
+        fullname: string;
         modules: string;
         email: string;
         role: string;
@@ -219,6 +224,7 @@ export declare class AdminControllerEnseignants {
     getArchivesProf(): Promise<{
         success: boolean;
         data: {
+            fullname: string;
             modules: string;
             email: string;
             description: string;
@@ -447,7 +453,6 @@ export declare class AdminControllerNotification {
         sujet: string;
         senderName: string;
         authId: string;
-        fileUrls: string[];
         statut: string;
     }>;
     sendPrivateReply(body: SendReplyDto, req: any): Promise<{

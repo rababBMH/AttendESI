@@ -14,7 +14,6 @@ export declare class ContacterAdminService {
         sujet: string;
         senderName: string;
         authId: string;
-        fileUrls: string[];
         statut: string;
     }>;
     createProfRequest(dto: CreateContacterAdminDto, authId: string): Promise<{
@@ -26,7 +25,6 @@ export declare class ContacterAdminService {
         sujet: string;
         senderName: string;
         authId: string;
-        fileUrls: string[];
         statut: string;
     }>;
 }

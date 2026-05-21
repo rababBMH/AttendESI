@@ -259,14 +259,18 @@ let AdminService = class AdminService {
             orderBy: { dateArchived: 'desc' },
         });
         return archives.map(a => ({
+            authId: a.authId,
+            nom: a.nom,
+            prenom: a.prenom,
             fullName: `${a.nom} ${a.prenom}`,
+            niveau: a.situation,
             matricule: a.matricule,
             email: a.email,
             specialite: a.specialite,
             groupe: a.groupe,
-            lastNiveau: a.situation,
             maladieCr: a.maladeCr,
-            archiveDate: a.dateArchived.toLocaleDateString('fr-FR'),
+            date_naissance: a.date_naissance,
+            willaya_naiss: a.willaya_naiss,
         }));
     }
     async restoreStudent(authId) {
@@ -381,6 +385,7 @@ let AdminService = class AdminService {
             });
             return {
                 ...prof,
+                fullname: `${prof.nom} ${prof.prenom}`,
                 modules: matieres.map((m) => m.nom_matiere).join('\n'),
             };
         }));
@@ -410,6 +415,7 @@ let AdminService = class AdminService {
                 }
                 return {
                     ...archivedProf,
+                    fullname: `${archivedProf.nom} ${archivedProf.prenom}`,
                     modules: modulesList,
                 };
             }));

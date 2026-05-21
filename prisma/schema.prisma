@@ -135,7 +135,6 @@ model contact_admin {
   senderName   String
   authId String  @map("auth_id")
   role String
-  fileUrls  String[]  @map("file_urls")  // ✅ stockage des fichiers
   createdAt    DateTime @default(now())
   statut      String   @default("non_lu")
   user String

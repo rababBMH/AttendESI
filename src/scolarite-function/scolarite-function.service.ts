@@ -593,7 +593,7 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
     const finalDir = './uploads/contact/final';
     if (!fs.existsSync(finalDir)) fs.mkdirSync(finalDir, { recursive: true });
 
-    const fileUrls: string[] = [];
+    
 
     // ─── Traiter chaque fichier ────────────────────────────────
     if (files && files.length > 0) {
@@ -616,8 +616,7 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
         const filename = `${uuidv4()}${ext}`;
         const filePath = path.join(finalDir, filename);
 
-        fs.writeFileSync(filePath, buffer);
-        fileUrls.push(`/uploads/contact/final/${filename}`);
+       
       }
     }
 
@@ -629,7 +628,7 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
     senderName,
     authId,
     role,
-    fileUrls,
+    
     statut: 'non_lu',
     user  : role === 'admin'           ? 'admin'             :
             role === 'admin_scolarite' ? 'service scolarite' :
