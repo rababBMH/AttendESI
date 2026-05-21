@@ -616,12 +616,12 @@ __decorate([
 ], AdminControllerExclusion.prototype, "getAlerteListe", null);
 __decorate([
     (0, common_1.Post)('configurer-seuil'),
-    (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le seuil d exclusion pour tous les modules , si la methode choisi est absences justifie+non justifies la valeur est true,sinon false' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Seuil mis à jour.' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le seuil d exclusion pour tous les modules' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Seuil mis à jour avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [create_admin_dto_1.ConfigurerSeuilDto]),
     __metadata("design:returntype", Promise)
 ], AdminControllerExclusion.prototype, "configureSeuil", null);
 __decorate([

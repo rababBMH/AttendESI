@@ -8,6 +8,7 @@ export class AbsenceService {
   constructor(private prisma: PrismaService) {}
 
   async getAccueil(authId: string) {
+  // 1. جلب بيانات الطالب الأساسية
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: authId },
     select: {
@@ -26,33 +27,37 @@ export class AbsenceService {
   const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
   const dateFormatted = `${jours[today.getDay()]}, ${today.getDate()} ${mois[today.getMonth()]}`;
 
-  // جلب المواد الخاصة بوضعية وتخصص الطالب
-  const allMatieres = await this.prisma.matiere.findMany({
-    where: {
-      situation: student.situation,
-      OR: [
-        { specialite: { has: student.specialite } },
-        { specialite: { isEmpty: true } }
-      ]
-    }
-  });
-
-  // جلب سجلات الغيابات والمبررات المقبولة (Valide أو EN_COURS حسب منطقك)
-  const [absences, justificatifs] = await Promise.all([
+  // 2. جلب المواد، الغيابات، المبررات، وسجلات الإقصاء الخاصة بالطالب في خطوة واحدة (Promise.all)
+  const [allMatieres, absences, justificatifs, exclusionRecords] = await Promise.all([
+    this.prisma.matiere.findMany({
+      where: {
+        situation: student.situation,
+        OR: [
+          { specialite: { has: student.specialite } },
+          { specialite: { isEmpty: true } }
+        ]
+      }
+    }),
     this.prisma.absence.findMany({
       where: { absences: { has: authId } }
     }),
     this.prisma.justificatif.findMany({
       where: {
         studentAuthId: authId,
-        status: 'Valide' // تأكدي أن القيمة مطابقة لما في قاعدة البيانات (ربما VALIDE)
+        status: 'Valide' 
       }
+    }),
+    // 🌟 جلب جميع سجلات الإقصاء الخاصة بهذا الطالب لتفادي الحساب المتكرر
+    this.prisma.exclusionRecord.findMany({
+      where: { studentAuthId: authId }
     })
   ]);
 
   const taux_absence_par_module = allMatieres.map((matiere) => {
-   
+    // تصفية غيابات الطالب في هذه المادة
     const absencesMatiere = absences.filter((a) => a.matiereId === matiere.id);
+    
+    // تصفية الغيابات المبررة المقبولة
     const absencesJustifieesRecords = absencesMatiere.filter(absRecord => {
       return justificatifs.some(j => {
         const dateAbs = new Date(absRecord.dateAbsence);
@@ -67,14 +72,25 @@ export class AbsenceService {
 
     const totalAbsences = absencesMatiere.length;
     const absencesJustifiees = absencesJustifieesRecords.length;
-    const totalSeancesMatiere = matiere.nombre_exclus || 5;
+    const absencesNonJustifiees = totalAbsences - absencesJustifiees;
+
+    // 🌟 البحث عن سجل الإقصاء الخاص بهذه المادة بالتحديد لهذا الطالب
+    const recordMatiere = exclusionRecords.find(r => r.matiereId === matiere.id);
+    
+    // يكون الطالب مقصى فقط إذا كان السجل موجوداً وحالته "EXCLU"
+    const isExclus = recordMatiere?.status === 'EXCLU';
+
+    const totalSeancesMatiere = 5; // الحصص التقديرية للحساب المئوي في الواجهة
 
     return {
+      matiereId: matiere.id,
       matiere: matiere.nom_matiere,
       total_absences: totalAbsences,
       absences_justifiees: absencesJustifiees,
-      taux_total: Math.round(((totalAbsences - absencesJustifiees) / totalSeancesMatiere) * 100),
+      taux_total: Math.round((absencesNonJustifiees / totalSeancesMatiere) * 100),
       taux_justifie: Math.round((absencesJustifiees / totalSeancesMatiere) * 100),
+      is_exclus: isExclus, // 🌟 القيمة المنطقية بناءً على الجدول المخصص لـ الـ Flutter
+      status_exclusion: recordMatiere?.status ?? "AUCUN" // حقل إضافي اختياري لمعرفة الحالة بدقة (EXCLU, DEROGATION...)
     };
   });
 
@@ -89,7 +105,6 @@ export class AbsenceService {
     taux_absence_par_module,
   };
 }
-
   async getNiveaux(profAuthId: string) {
     const matieres = await this.prisma.matiere.findMany({
       where: {

@@ -244,6 +244,7 @@ async getSpecs(@Req() req: any) {
 }
   @UseGuards(SupabaseAuthGuard)
   @ApiBearerAuth()
+  @Post('qr/scanner')
   async scannerQR(
   @Body() dto: ScannerQrDto // 🌟 استخدام كلاس الـ DTO هنا ليتعرف عليه Swagger تلقائياً
 ) {

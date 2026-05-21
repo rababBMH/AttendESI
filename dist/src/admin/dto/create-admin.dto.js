@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ExclusionActionDto = exports.SendReplyDto = exports.UpdateScolariteDto = exports.CreateScolariteDto = exports.UpdateProfDto = exports.CreateProfDto = exports.CreateEtudiantDto = exports.UpdateEtudiantDto = exports.ArchiveStudentDto = exports.CreateAdminDto = void 0;
+exports.ConfigurerSeuilDto = exports.ExclusionActionDto = exports.SendReplyDto = exports.UpdateScolariteDto = exports.CreateScolariteDto = exports.UpdateProfDto = exports.CreateProfDto = exports.CreateEtudiantDto = exports.UpdateEtudiantDto = exports.ArchiveStudentDto = exports.CreateAdminDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateAdminDto {
@@ -309,4 +309,23 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", Number)
 ], ExclusionActionDto.prototype, "matiereId", void 0);
+class ConfigurerSeuilDto {
+    seuil;
+    methode;
+}
+exports.ConfigurerSeuilDto = ConfigurerSeuilDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Le nombre maximal d\'absences autorisé avant l\'exclusion',
+        example: 3
+    }),
+    __metadata("design:type", Number)
+], ConfigurerSeuilDto.prototype, "seuil", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'true = Absences justifiées + non justifiées | false = Uniquement non justifiées',
+        example: true
+    }),
+    __metadata("design:type", Boolean)
+], ConfigurerSeuilDto.prototype, "methode", void 0);
 //# sourceMappingURL=create-admin.dto.js.map

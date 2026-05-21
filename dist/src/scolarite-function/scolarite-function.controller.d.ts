@@ -1,4 +1,5 @@
 import { ScolariteFunctionService } from './scolarite-function.service';
+import { ModifierAbsenceExamenDto } from './dto/create-scolarite-function.dto';
 import { CreateAbsenceExamenDto, FilterEmploiDto } from './dto/update-scolarite-function.dto';
 export declare class ScolariteFunctionController {
     private readonly scolariteFunctionService;
@@ -102,8 +103,8 @@ export declare class ScolariteFunctionController {
         commentaire: string;
     }[]>;
     valider(id: number, commentaire?: string): Promise<{
-        studentAuthId: string;
         id: number;
+        createdAt: Date;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -111,12 +112,12 @@ export declare class ScolariteFunctionController {
         raison: string;
         fileUrl: string;
         status: string;
+        studentAuthId: string;
         commentaire: string;
-        createdAt: Date;
     }>;
     refuser(id: number, commentaire?: string): Promise<{
-        studentAuthId: string;
         id: number;
+        createdAt: Date;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -124,8 +125,8 @@ export declare class ScolariteFunctionController {
         raison: string;
         fileUrl: string;
         status: string;
+        studentAuthId: string;
         commentaire: string;
-        createdAt: Date;
     }>;
     getDetails(req: any, id: number): Promise<{
         id: number;
@@ -310,10 +311,7 @@ export declare class ScolariteFunctionController {
             statut: string;
         }[];
     }>;
-    modifierAbsences(req: any, absenceId: number, dto: {
-        absences: string[];
-        presences: string[];
-    }): Promise<{
+    modifierAbsences(req: any, absenceId: number, dto: ModifierAbsenceExamenDto): Promise<{
         message: string;
         id: number;
         nbAbsents: number;

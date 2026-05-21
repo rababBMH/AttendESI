@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, NotFoundException, HttpStatus  } from '@nestjs/common';
-import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
+import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto, ModifierAbsenceExamenDto } from './dto/create-scolarite-function.dto';
 import { CreateAbsenceExamenDto, FilterEmploiDto,   RepondreContactDto,   UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
@@ -2120,7 +2120,7 @@ async getEtudiantsPourModification(
  async modifierAbsencesExamen(
   authId: string,
   absenceId: number,
-  dto: { absences: string[]; presences: string[] },
+  dto: ModifierAbsenceExamenDto,
 ) {
   const absences = dto.absences.filter((id) => id && id.trim() !== '');
   const presences = dto.presences.filter((id) => id && id.trim() !== '');

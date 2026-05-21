@@ -48,6 +48,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ScolariteFunctionController = void 0;
 const common_1 = require("@nestjs/common");
 const scolarite_function_service_1 = require("./scolarite-function.service");
+const create_scolarite_function_dto_1 = require("./dto/create-scolarite-function.dto");
 const update_scolarite_function_dto_1 = require("./dto/update-scolarite-function.dto");
 const swagger_1 = require("@nestjs/swagger");
 const scolarite_supabase_guard_1 = require("../auth-service_de_scolarite/auth/scolarite-supabase.guard");
@@ -496,7 +497,7 @@ __decorate([
     __param(1, (0, common_1.Param)('absenceId', common_1.ParseIntPipe)),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Number, Object]),
+    __metadata("design:paramtypes", [Object, Number, create_scolarite_function_dto_1.ModifierAbsenceExamenDto]),
     __metadata("design:returntype", Promise)
 ], ScolariteFunctionController.prototype, "modifierAbsences", null);
 __decorate([

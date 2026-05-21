@@ -65,3 +65,7 @@ export declare class ExclusionActionDto {
     studentAuthId: string;
     matiereId: number;
 }
+export declare class ConfigurerSeuilDto {
+    seuil: number;
+    methode: boolean;
+}

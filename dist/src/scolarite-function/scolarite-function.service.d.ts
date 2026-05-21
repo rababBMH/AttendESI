@@ -1,3 +1,4 @@
+import { ModifierAbsenceExamenDto } from './dto/create-scolarite-function.dto';
 import { CreateAbsenceExamenDto, FilterEmploiDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
@@ -136,6 +137,7 @@ export declare class ScolariteFunctionService {
     }>;
     validerJustificatif(id: number, commentaire?: string): Promise<{
         id: number;
+        createdAt: Date;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -145,10 +147,10 @@ export declare class ScolariteFunctionService {
         status: string;
         studentAuthId: string;
         commentaire: string;
-        createdAt: Date;
     }>;
     refuserJustificatif(id: number, commentaire?: string): Promise<{
         id: number;
+        createdAt: Date;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -158,7 +160,6 @@ export declare class ScolariteFunctionService {
         status: string;
         studentAuthId: string;
         commentaire: string;
-        createdAt: Date;
     }>;
     private getScolariteAgent;
     getNiveauxAutorises(authId: string): Promise<string[]>;
@@ -328,10 +329,7 @@ export declare class ScolariteFunctionService {
             statut: string;
         }[];
     }>;
-    modifierAbsencesExamen(authId: string, absenceId: number, dto: {
-        absences: string[];
-        presences: string[];
-    }): Promise<{
+    modifierAbsencesExamen(authId: string, absenceId: number, dto: ModifierAbsenceExamenDto): Promise<{
         message: string;
         id: number;
         nbAbsents: number;

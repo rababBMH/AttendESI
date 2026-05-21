@@ -68,16 +68,16 @@ let AbsenceService = class AbsenceService {
         const jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
         const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
         const dateFormatted = `${jours[today.getDay()]}, ${today.getDate()} ${mois[today.getMonth()]}`;
-        const allMatieres = await this.prisma.matiere.findMany({
-            where: {
-                situation: student.situation,
-                OR: [
-                    { specialite: { has: student.specialite } },
-                    { specialite: { isEmpty: true } }
-                ]
-            }
-        });
-        const [absences, justificatifs] = await Promise.all([
+        const [allMatieres, absences, justificatifs, exclusionRecords] = await Promise.all([
+            this.prisma.matiere.findMany({
+                where: {
+                    situation: student.situation,
+                    OR: [
+                        { specialite: { has: student.specialite } },
+                        { specialite: { isEmpty: true } }
+                    ]
+                }
+            }),
             this.prisma.absence.findMany({
                 where: { absences: { has: authId } }
             }),
@@ -86,6 +86,9 @@ let AbsenceService = class AbsenceService {
                     studentAuthId: authId,
                     status: 'Valide'
                 }
+            }),
+            this.prisma.exclusionRecord.findMany({
+                where: { studentAuthId: authId }
             })
         ]);
         const taux_absence_par_module = allMatieres.map((matiere) => {
@@ -102,13 +105,19 @@ let AbsenceService = class AbsenceService {
             });
             const totalAbsences = absencesMatiere.length;
             const absencesJustifiees = absencesJustifieesRecords.length;
-            const totalSeancesMatiere = matiere.nombre_exclus || 5;
+            const absencesNonJustifiees = totalAbsences - absencesJustifiees;
+            const recordMatiere = exclusionRecords.find(r => r.matiereId === matiere.id);
+            const isExclus = recordMatiere?.status === 'EXCLU';
+            const totalSeancesMatiere = 5;
             return {
+                matiereId: matiere.id,
                 matiere: matiere.nom_matiere,
                 total_absences: totalAbsences,
                 absences_justifiees: absencesJustifiees,
-                taux_total: Math.round(((totalAbsences - absencesJustifiees) / totalSeancesMatiere) * 100),
+                taux_total: Math.round((absencesNonJustifiees / totalSeancesMatiere) * 100),
                 taux_justifie: Math.round((absencesJustifiees / totalSeancesMatiere) * 100),
+                is_exclus: isExclus,
+                status_exclusion: recordMatiere?.status ?? "AUCUN"
             };
         });
         return {

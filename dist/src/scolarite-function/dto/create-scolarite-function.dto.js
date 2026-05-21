@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateContactAdminScolariteDto = exports.CreateScolariteFunctionDto = void 0;
+exports.ModifierAbsenceExamenDto = exports.CreateContactAdminScolariteDto = exports.CreateScolariteFunctionDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateScolariteFunctionDto {
@@ -44,4 +44,23 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", Array)
 ], CreateContactAdminScolariteDto.prototype, "fileUrls", void 0);
+class ModifierAbsenceExamenDto {
+    absences;
+    presences;
+}
+exports.ModifierAbsenceExamenDto = ModifierAbsenceExamenDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: "Liste des auth_id des étudiants absents",
+        example: ['student_auth_id_1', 'student_auth_id_2']
+    }),
+    __metadata("design:type", Array)
+], ModifierAbsenceExamenDto.prototype, "absences", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: "Liste des auth_id des étudiants absents",
+        example: ['student_auth_id_1', 'student_auth_id_2']
+    }),
+    __metadata("design:type", Array)
+], ModifierAbsenceExamenDto.prototype, "presences", void 0);
 //# sourceMappingURL=create-scolarite-function.dto.js.map

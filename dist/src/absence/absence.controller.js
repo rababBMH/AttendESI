@@ -285,6 +285,7 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Post)('qr/scanner'),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [create_absence_dto_1.ScannerQrDto]),

@@ -200,3 +200,17 @@ export class ExclusionActionDto {
   @IsNotEmpty()
   matiereId: number;
 }
+
+export class ConfigurerSeuilDto {
+  @ApiProperty({ 
+    description: 'Le nombre maximal d\'absences autorisé avant l\'exclusion', 
+    example: 3 
+  })
+  seuil: number;
+
+  @ApiProperty({ 
+    description: 'true = Absences justifiées + non justifiées | false = Uniquement non justifiées', 
+    example: true 
+  })
+  methode: boolean;
+}

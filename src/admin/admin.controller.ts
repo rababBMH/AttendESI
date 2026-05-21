@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, BadRequestException, InternalServerErrorException, UseGuards, Req, HttpException, HttpStatus } from '@nestjs/common';
 import { AdminService } from './admin.service';
-import { ArchiveStudentDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, ExclusionActionDto, SendReplyDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
+import { ArchiveStudentDto, ConfigurerSeuilDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, ExclusionActionDto, SendReplyDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
 import { PrismaService } from '../prisma.service';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAdminGuard } from '../auth-admin/auth/admin-supabase.guard';
@@ -408,11 +408,11 @@ async getForAdmin(@Param('niveau') niveau: string) {
   }
 
 @Post('configurer-seuil')
-@ApiOperation({ summary: 'Mettre à jour le seuil d exclusion pour tous les modules , si la methode choisi est absences justifie+non justifies la valeur est true,sinon false' })
-@ApiResponse({ status: 200, description: 'Seuil mis à jour.' })
+@ApiOperation({ summary: 'Mettre à jour le seuil d exclusion pour tous les modules' })
+@ApiResponse({ status: 200, description: 'Seuil mis à jour avec succès.' })
 @ApiResponse({ status: 401, description: 'Non autorisé.' })
 async configureSeuil(
-  @Body() config: { seuil: number; methode: boolean }
+  @Body() config: ConfigurerSeuilDto // 🌟 قمنا باستخدام الكلاس الجديد هنا
 ) {
   return await this.adminService.updateGlobalExclusionConfig(
     config.seuil, 
