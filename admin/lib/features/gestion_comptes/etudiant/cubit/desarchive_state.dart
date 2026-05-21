@@ -1,12 +1,12 @@
-abstract class DesarchiveState {}
+abstract class desarchiveEtudiantState {}
 
-class DesarcheiveEtudiantInitial extends DesarchiveState {}
+class desarcheiveEtudiantInitial extends desarchiveEtudiantState {}
 
-class DesarcheiveEtudiantLoading extends DesarchiveState {}
+class desarcheiveEtudiantLoading extends desarchiveEtudiantState {}
 
-class DesarcheiveEtudiantSuccess extends DesarchiveState {}
+class desarcheiveEtudiantSuccess extends desarchiveEtudiantState {}
 
-class DesarcheiveEtudiantError extends DesarchiveState {
+class desarcheiveEtudiantError extends desarchiveEtudiantState {
   final String message;
-  DesarcheiveEtudiantError(this.message);
+  desarcheiveEtudiantError(this.message);
 }

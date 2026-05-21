@@ -5,7 +5,7 @@ import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
 import 'package:admin/features/emploi/cubit/emploi_state.dart';
 import 'package:admin/features/emploi/models/emploi_model.dart';
 import 'package:admin/features/emploi/models/examen_model.dart';
-import 'package:admin/features/gestion_comptes/widget/boxes.dart';
+import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
 import 'package:admin/features/main_screen/widget/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -109,7 +109,6 @@ List<TimeRow> _buildTimeRows(Map<String, List<CourseSlotModel>> schedule) {
     return TimeRow(timeRange: heure, daySlots: daySlots);
   }).toList();
 }
-
 
 List<ExamEntry> _buildExamEntries(EmploiExamenModel model) {
   final entries = <ExamEntry>[];
@@ -298,7 +297,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
                   ],
                 ),
               ),
-               SizedBox(height: 24.h),
+              SizedBox(height: 24.h),
               BlocBuilder<EmploiCubit, EmploiState>(
                 builder: (context, state) {
                   // ── LOADING ──────────────────────────────
@@ -343,7 +342,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
                     final entries = _buildRemplacementEntries(
                       state.remplacements as EmploiExamenModel,
                     );
-                    return _buildExamSchedule(entries); 
+                    return _buildExamSchedule(entries);
                   }
                   // ── INITIAL (nothing loaded yet) ──────────
                   return const SizedBox.shrink();

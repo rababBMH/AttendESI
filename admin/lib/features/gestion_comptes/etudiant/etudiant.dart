@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/utils/snack_bar.dart';
@@ -10,12 +12,12 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_st
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_state.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
-import 'package:admin/features/gestion_comptes/widget/add_etudiant.dart';
+import 'package:admin/features/gestion_comptes/etudiant/widget/add_etudiant.dart';
 import 'package:admin/features/gestion_comptes/etudiant/models/etudiant_model.dart';
-import 'package:admin/features/gestion_comptes/widget/modify_etudiant.dart';
-import 'package:admin/features/gestion_comptes/widget/boxes.dart';
-import 'package:admin/features/gestion_comptes/widget/search.dart';
-import 'package:admin/features/gestion_comptes/widget/student_table.dart';
+import 'package:admin/features/gestion_comptes/etudiant/widget/modify_etudiant.dart';
+import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
+
+import 'package:admin/features/gestion_comptes/etudiant/widget/student_table.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,27 +27,31 @@ import 'package:intl/intl.dart';
 class Etudiant extends StatefulWidget {
   final VoidCallback? onArchiveTap;
   const Etudiant({super.key, required this.onArchiveTap});
+
   @override
   State<Etudiant> createState() => _EtudiantState();
 }
 
 class _EtudiantState extends State<Etudiant> {
-  final _formKey = GlobalKey<FormState>();
   final TextEditingController _controller = TextEditingController();
+
+  // Debounce timer — prevents spamming the search API on every keystroke
+  Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
-
-    // ✅ Single load on startup — cubit constructor no longer auto-loads
     context.read<EtudiantCubit>().loadEtudiants();
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
+
+  // ─── Confirmation dialog ──────────────────────────────────────────────────
 
   Future<bool> _confirm({
     required String title,
@@ -111,6 +117,8 @@ class _EtudiantState extends State<Etudiant> {
     return result ?? false;
   }
 
+  // ─── Delete ───────────────────────────────────────────────────────────────
+
   Future<void> _onSupprimer(EtudiantModel model) async {
     final confirmed = await _confirm(
       title: 'Supprimer l\'étudiant',
@@ -140,6 +148,8 @@ class _EtudiantState extends State<Etudiant> {
       );
     }
   }
+
+  // ─── Archive ──────────────────────────────────────────────────────────────
 
   Future<void> _onArchiver(EtudiantModel model) async {
     final confirmed = await _confirm(
@@ -209,20 +219,37 @@ class _EtudiantState extends State<Etudiant> {
               ],
             ),
             const Spacer(),
-            Form(
-              key: _formKey,
-              child: CustomSearchField(
+
+            SizedBox(
+              width: 250.w,
+              child: TextFormField(
                 controller: _controller,
-                width: 250.w,
-                onChanged: (value) {
+                textInputAction: TextInputAction.search,
+                onFieldSubmitted: (value) {
                   context.read<EtudiantCubit>().search(value);
                 },
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Le champ ne peut pas être vide";
+                onChanged: (value) {
+                  if (value.isEmpty) {
+                    context.read<EtudiantCubit>().search('');
                   }
-                  return null;
                 },
+                decoration: InputDecoration(
+                  hintText: 'Rechercher...',
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: Color(0xFF454545),
+                  ),
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 10.h,
+                    horizontal: 16.w,
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFFE4EEFA),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(51.r),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
             ),
           ],
@@ -239,7 +266,7 @@ class _EtudiantState extends State<Etudiant> {
                 children: [
                   WidthSpace(30),
 
-                  // ✅ MultiBlocProvider: passes both AddEtudiantCubit + EtudiantCubit
+                  // ✅ Passes both AddEtudiantCubit + EtudiantCubit into the dialog
                   CreateAccountButton(
                     onPressed: () {
                       showDialog(
@@ -283,10 +310,12 @@ class _EtudiantState extends State<Etudiant> {
             HeightSpace(30),
             BlocBuilder<EtudiantCubit, EtudiantState>(
               builder: (context, state) {
+                // ── Loading ──────────────────────────────────────────────
                 if (state is EtudiantLoading) {
                   return const _TableShimmer();
                 }
 
+                // ── Error ────────────────────────────────────────────────
                 if (state is EtudiantError) {
                   return _ErrorState(
                     message: state.message,
@@ -295,6 +324,7 @@ class _EtudiantState extends State<Etudiant> {
                   );
                 }
 
+                // ── Loaded ───────────────────────────────────────────────
                 if (state is EtudiantLoaded) {
                   if (state.filtered.isEmpty) {
                     return Center(
@@ -321,6 +351,7 @@ class _EtudiantState extends State<Etudiant> {
                       models.length,
                       (i) => _toStudent(models[i]),
                     ),
+
                     onSupprimer: (student) async {
                       final index = models.indexWhere(
                         (m) => m.email == student.email,
@@ -329,7 +360,7 @@ class _EtudiantState extends State<Etudiant> {
                       await _onSupprimer(models[index]);
                     },
 
-                    // ✅ MultiBlocProvider: passes both UpdateEtudiantCubit + EtudiantCubit
+                    // ✅ Passes both UpdateEtudiantCubit + EtudiantCubit into the dialog
                     onModifier: (student) {
                       final model = models.firstWhere(
                         (m) => m.email == student.email,
@@ -369,6 +400,8 @@ class _EtudiantState extends State<Etudiant> {
     );
   }
 
+  // ─── Mapper ───────────────────────────────────────────────────────────────
+
   Student _toStudent(EtudiantModel e) => Student(
     issick: e.maladieCr,
     nom: e.nom,
@@ -382,9 +415,11 @@ class _EtudiantState extends State<Etudiant> {
     lieuNaissance: e.wilaya ?? '',
   );
 }
-////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////
+
+// ═════════════════════════════════════════════════════════════════════════════
+// Shimmer loading skeleton
+// ═════════════════════════════════════════════════════════════════════════════
+
 class _ShimmerBox extends StatefulWidget {
   final double width;
   final double height;
@@ -583,6 +618,10 @@ class _ShimmerRow extends StatelessWidget {
     );
   }
 }
+
+// ═════════════════════════════════════════════════════════════════════════════
+// Error state
+// ═════════════════════════════════════════════════════════════════════════════
 
 class _ErrorState extends StatelessWidget {
   final String message;

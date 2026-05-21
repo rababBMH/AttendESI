@@ -6,12 +6,19 @@ import 'package:admin/features/exclusion/exclusion_screen.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_state.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
-import 'package:admin/features/gestion_comptes/widget/archeive_etudiant.dart';
+import 'package:admin/features/gestion_comptes/etudiant/widget/archeive_etudiant.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/add_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/delete_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/prof.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
@@ -108,7 +115,9 @@ class _MinScreenState extends State<MainScreen> {
       case SidebarRoute.archeivertudiant:
         return MultiBlocProvider(
           providers: [
-            BlocProvider(create: (context) => sl<Archeiveliste>()),
+            BlocProvider(
+              create: (context) => sl<Archeiveliste>()..loadEtudiants(),
+            ),
             BlocProvider(create: (context) => sl<DesarchiveCubit>()),
           ],
           child: ArcheiveEtuudiant(
@@ -121,7 +130,44 @@ class _MinScreenState extends State<MainScreen> {
         );
 
       case SidebarRoute.enseignant:
-        return const _PlaceholderPage(title: 'Enseignant');
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => sl<ProfCubit>()),
+
+            BlocProvider(create: (context) => sl<DeleteProfCubit>()),
+            BlocProvider(create: (context) => sl<ArchiveProfCubit>()),
+            BlocProvider(create: (context) => sl<UpdateProfCubit>()),
+            BlocProvider(create: (context) => sl<AddProfCubit>()),
+            BlocProvider(create: (context) => sl<Archeiveliste>()),
+          ],
+          child: ProfPage(
+            onArchiveTap: () {
+              print("Navigating to Archive..."); // Check your console for this!
+
+              setState(() {
+                _currentRoute = SidebarRoute.archeivertudiant;
+              });
+            },
+          ),
+        );
+
+      case SidebarRoute.archeiveprof:
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => sl<Archeiveliste>()..loadEtudiants(),
+            ),
+            BlocProvider(create: (context) => sl<DesarchiveCubit>()),
+          ],
+          child: ArcheiveEtuudiant(
+            onBack: () {
+              setState(() {
+                _currentRoute = SidebarRoute.etudiant;
+              });
+            },
+          ),
+        );
+
       case SidebarRoute.serviceScolarite:
         return const _PlaceholderPage(title: 'Service de Scolarité');
       case SidebarRoute.emploiDuTemps:

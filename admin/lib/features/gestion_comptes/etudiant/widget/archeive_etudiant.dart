@@ -1,14 +1,18 @@
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
+import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/spacing.dart';
 
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_state.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_state.dart';
 
 import 'package:admin/features/gestion_comptes/etudiant/models/etudiant_model.dart';
+import 'package:admin/features/gestion_comptes/etudiant/widget/archeive_table.dart';
 
-import 'package:admin/features/gestion_comptes/widget/search.dart';
-import 'package:admin/features/gestion_comptes/widget/student_table.dart';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -30,8 +34,100 @@ class _ArcheiveEtuudiantState extends State<ArcheiveEtuudiant> {
   void initState() {
     super.initState();
 
-    // ✅ Single load on startup — cubit constructor no longer auto-loads
     context.read<Archeiveliste>().loadEtudiants();
+  }
+
+  Future<bool> _confirm({
+    required String title,
+    required String message,
+    required Color confirmColor,
+    required String confirmLabel,
+  }) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        backgroundColor: AppColors.whiteColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        title: Text(
+          title,
+          style: AppStyles.black25w500.copyWith(
+            fontSize: 16.sp,
+            fontWeight: FontWeight.w700,
+            color: const Color(0xFF1A1A2E),
+          ),
+        ),
+        content: Text(
+          message,
+          style: AppStyles.grey20w500.copyWith(
+            color: const Color(0xFF828282),
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        actionsPadding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              'Annuler',
+              style: AppStyles.grey20w500.copyWith(
+                color: const Color(0xFF828282),
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: confirmColor,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+            ),
+            child: Text(
+              confirmLabel,
+              style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _ondesarchiver(EtudiantModel model) async {
+    final confirmed = await _confirm(
+      title: 'Desarchiver l\'étudiant',
+      message: 'Êtes-vous sûr de vouloir desarchiver ${model.fullName} ?',
+      confirmColor: const Color(0xFF1565D8),
+      confirmLabel: 'Desarchiver',
+    );
+    if (!confirmed) return;
+
+    context.read<Archeiveliste>().removeLocally(model.authId!);
+    await context.read<DesarchiveCubit>().desarcheuveEtudiant(model.authId!);
+
+    final archiveState = context.read<DesarchiveCubit>().state;
+    if (archiveState is desarcheiveEtudiantError) {
+      context.read<Archeiveliste>().rollback(model);
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: archiveState.message,
+        type: AnimatedSnackBarType.error,
+      );
+    } else {
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: '${model.fullName} a été desarchivé.',
+        type: AnimatedSnackBarType.success,
+      );
+    }
   }
 
   @override
@@ -102,20 +198,36 @@ class _ArcheiveEtuudiantState extends State<ArcheiveEtuudiant> {
               const Spacer(),
 
               // --- SEARCH FIELD ---
-              Form(
-                key: _formKey,
-                child: CustomSearchField(
+              SizedBox(
+                width: 250.w,
+                child: TextFormField(
                   controller: _controller,
-                  width: 250.w,
+                  textInputAction: TextInputAction.search,
+                  onFieldSubmitted: (value) {
+                    context.read<Archeiveliste>().search(value);
+                  },
                   onChanged: (value) {
-                    // context.read<ArchiveEtudiantCubit>().search(value);
-                  },
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Le champ ne peut pas être vide";
+                    if (value.isEmpty) {
+                      context.read<Archeiveliste>().search('');
                     }
-                    return null;
                   },
+                  decoration: InputDecoration(
+                    hintText: 'Rechercher...',
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: Color(0xFF454545),
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10.h,
+                      horizontal: 16.w,
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFFE4EEFA),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(51.r),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -125,57 +237,60 @@ class _ArcheiveEtuudiantState extends State<ArcheiveEtuudiant> {
       body: Column(
         children: [
           HeightSpace(30),
-          BlocBuilder<Archeiveliste, EtudiantArcheive>(
-            builder: (context, state) {
-              if (state is EtudiantArcheiveLoading) {
-                return const _TableShimmer();
-              }
+          Expanded(
+            child: BlocBuilder<Archeiveliste, EtudiantArcheive>(
+              builder: (context, state) {
+                if (state is EtudiantArcheiveLoading) {
+                  return const _TableShimmer();
+                }
 
-              if (state is EtudiantArcheiveError) {
-                return _ErrorState(
-                  message: state.message,
-                  onRetry: () => context.read<Archeiveliste>().loadEtudiants(),
-                );
-              }
-
-              if (state is EtudiantArcheiveLoaded) {
-                if (state.filtered.isEmpty) {
-                  return Center(
-                    child: Column(
-                      children: [
-                        HeightSpace(300),
-                        Text(
-                          "Aucune liste d'étudiants pour le moment.",
-                          style: AppStyles.grey20w500.copyWith(
-                            color: const Color(0xFF828282),
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
+                if (state is EtudiantArcheiveError) {
+                  return _ErrorState(
+                    message: state.message,
+                    onRetry: () =>
+                        context.read<Archeiveliste>().loadEtudiants(),
                   );
                 }
 
-                final models = state.filtered;
-
-                return StudentsTable(
-                  students: List.generate(
-                    models.length,
-                    (i) => _toStudent(models[i]),
-                  ),
-                  onSupprimer: (student) async {
-                    final index = models.indexWhere(
-                      (m) => m.email == student.email,
+                if (state is EtudiantArcheiveLoaded) {
+                  if (state.filtered.isEmpty) {
+                    return Center(
+                      child: Column(
+                        children: [
+                          HeightSpace(300),
+                          Text(
+                            "Aucune liste d'étudiants pour le moment.",
+                            style: AppStyles.grey20w500.copyWith(
+                              color: const Color(0xFF828282),
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     );
-                    if (index == -1) return;
-                    // await _onSupprimer(models[index]);
-                  },
-                );
-              }
+                  }
 
-              return const SizedBox.shrink();
-            },
+                  final models = state.filtered;
+
+                  return ArcheiveTable(
+                    students: List.generate(
+                      models.length,
+                      (i) => _toStudent(models[i]),
+                    ),
+                    onDesarchiver: (student) async {
+                      final index = models.indexWhere(
+                        (m) => m.email == student.email,
+                      );
+                      if (index == -1) return;
+                      await _ondesarchiver(models[index]);
+                    },
+                  );
+                }
+
+                return const SizedBox.shrink();
+              },
+            ),
           ),
         ],
       ),

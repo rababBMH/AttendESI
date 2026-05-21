@@ -26,19 +26,18 @@ class EtudiantModel {
     this.wilaya,
     this.dateNaissance,
   });
-
   factory EtudiantModel.fromJson(Map<String, dynamic> json) {
     return EtudiantModel(
-      nom: json['nom'] as String,
-      prenom: json['prenom'] as String,
-      fullName: json['fullName'] as String,
-      email: json['email'] as String,
-      niveau: json['niveau'] as String,
-      specialite: json['specialite'] as String,
-      groupe: json['groupe'] as int,
-      matricule: json['matricule'] as String,
-      authId: json['authId'] as String?,
-      maladieCr: json['maladieCr'] as bool,
+      nom: json['nom'] as String? ?? '',
+      prenom: json['prenom'] as String? ?? '',
+      fullName: json['fullName'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      niveau: json['niveau'] as String? ?? '',
+      specialite: json['specialite'] as String? ?? '',
+      groupe: json['groupe'] as int? ?? 0,
+      matricule: json['matricule'] as String? ?? '',
+      authId: json['auth_id'] as String? ?? json['authId'] as String?,
+      maladieCr: json['maladieCr'] as bool? ?? false,
       wilaya: json['willaya_naiss'] as String?,
       dateNaissance: _formatDate(json['date_naissance'] as String?),
     );
