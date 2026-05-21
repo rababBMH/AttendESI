@@ -2,15 +2,16 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_state.d
 import 'package:admin/features/gestion_comptes/etudiant/repo/etudiant_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class DesarchiveCubit extends Cubit<DesarchiveState> {
+class DesarchiveCubit extends Cubit<desarchiveEtudiantState> {
   final EtudiantRepo _repo;
-  DesarchiveCubit(this._repo) : super(desarcheiveEtudiantInitial());
-  Future<void> desarcheuveEtudiant(String authId) async {
+   DesarchiveCubit(this._repo) : super(desarcheiveEtudiantInitial());
+   Future<void> desarcheuveEtudiant(String authId) async {
     emit(desarcheiveEtudiantLoading());
-    final result = await _repo.desarchiveEtudiant(authId);
+     final result = await _repo.desarchiveEtudiant(authId);
     result.fold(
-      (error) => emit(DesarcheiveEtudiantError(error)),
-      (_) => emit(DesarcheiveEtudiantSuccess()),
+      (error) => emit(desarcheiveEtudiantError(error)),
+      (_) => emit(desarcheiveEtudiantSuccess()),
     );
   }
 }
+

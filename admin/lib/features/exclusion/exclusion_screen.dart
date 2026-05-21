@@ -6,7 +6,6 @@ import 'package:admin/features/exclusion/cubit/exclusion_state.dart';
 import 'package:admin/features/exclusion/model/exclusion_table_model.dart';
 import 'package:admin/features/exclusion/widget/examiner_dossie_dialog.dart';
 import 'package:admin/features/exclusion/widget/exclusion_table.dart';
-import 'package:admin/features/gestion_comptes/widget/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,7 +19,6 @@ class ExclusionScreen extends StatefulWidget {
 }
 
 class _ExclusionScreenState extends State<ExclusionScreen> {
-  final _formKey = GlobalKey<FormState>();
   final TextEditingController _controller = TextEditingController();
 
   int _seuil = 5;
@@ -107,21 +105,32 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
               ],
             ),
             const Spacer(),
-            Form(
-              key: _formKey,
-              child: CustomSearchField(
+            SizedBox(
+              width: 250.w,
+              child: TextFormField(
                 controller: _controller,
-                width: 250.w,
+                textInputAction: TextInputAction.search,
+                onFieldSubmitted: (value) {},
                 onChanged: (value) {
-                  // ── same pattern as EtudiantCubit.search ──
-                  context.read<ExclusionCubit>().search(value);
+                  if (value.isEmpty) {}
                 },
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Le champ ne peut pas être vide";
-                  }
-                  return null;
-                },
+                decoration: InputDecoration(
+                  hintText: 'Rechercher...',
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: Color(0xFF454545),
+                  ),
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: 10.h,
+                    horizontal: 16.w,
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFFE4EEFA),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(51.r),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
             ),
           ],
