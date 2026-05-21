@@ -345,9 +345,10 @@ async getArchivedList() {
     email: a.email,
     specialite: a.specialite,
     groupe: a.groupe,
-    lastNiveau: a.situation,
     maladieCr: a.maladeCr,
-    archiveDate: a.dateArchived.toLocaleDateString('fr-FR'),
+    date_naissance:a.date_naissance,
+    willaya_naiss: a.willaya_naiss,
+    
   }));
 }
 
