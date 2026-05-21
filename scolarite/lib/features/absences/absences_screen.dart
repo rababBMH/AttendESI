@@ -37,7 +37,6 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
   String? niveau;
   String? module;
   String? salle;
-  String? date;
   String? specialite;
   @override
   Widget build(BuildContext context) {
@@ -123,14 +122,6 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
 
                           final sallesList = filtres.salles ?? [];
 
-                          final datesList =
-                              filtres.dates
-                                  ?.map(
-                                    (e) => DateFormat("dd/MM/yyyy").format(e),
-                                  )
-                                  .toList() ??
-                              [];
-
                           final specialitesList =
                               filtres.specialitesByNiveau?[niveau] ?? [];
 
@@ -140,9 +131,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                           salle ??= sallesList.isNotEmpty
                               ? sallesList.first
                               : null;
-                          date ??= datesList.isNotEmpty
-                              ? datesList.first
-                              : null;
+
                           specialite ??= specialitesList.isNotEmpty
                               ? specialitesList.first
                               : null;
@@ -151,7 +140,6 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                             niveauxList,
                             modulesList,
                             sallesList,
-                            datesList,
                             specialitesList,
                           );
                         }
@@ -171,7 +159,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
     List<String> niveauxList,
     List<String> modulesList,
     List<String> sallesList,
-    List<String> datesList,
+
     List<String> specialitesList,
   ) {
     return Column(
@@ -230,7 +218,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                     ],
                   ),
                   Divider(color: Color(0xff98BFE5)),
-                  HeightSpace(20),
+                  HeightSpace(60),
 
                   Row(
                     children: [
@@ -284,44 +272,29 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                           enabled: true,
                         ),
                       ),
+
                       Expanded(
                         child: CustomDropdown(
-                          title: "Date de la séance",
-                          value: datesList.contains(date) ? date : null,
-                          items: datesList,
+                          title: "Spécialité",
+                          value: specialitesList.contains(specialite)
+                              ? specialite
+                              : null,
+                          items: specialitesList,
+                          hint: specialitesList.isEmpty
+                              ? "Pas de spécialité pour ce niveau"
+                              : "Sélectionner une spécialité",
+                          enabled: specialitesList.isNotEmpty,
                           onChanged: (val) {
                             if (val != null) {
-                              setState(() => date = val);
+                              setState(() => specialite = val);
                             }
                           },
-                          enabled: true,
                         ),
                       ),
                     ],
                   ),
 
-                  HeightSpace(50),
-
-                  Center(
-                    child: CustomDropdown(
-                      title: "Spécialité",
-                      value: specialitesList.contains(specialite)
-                          ? specialite
-                          : null,
-                      items: specialitesList,
-                      hint: specialitesList.isEmpty
-                          ? "Pas de spécialité pour ce niveau"
-                          : "Sélectionner une spécialité",
-                      enabled: specialitesList.isNotEmpty,
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => specialite = val);
-                        }
-                      },
-                    ),
-                  ),
-
-                  HeightSpace(50),
+                  HeightSpace(100),
 
                   Center(
                     child: Bottons(
@@ -337,9 +310,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                           situation: niveau!,
                           matiereId: matiere?.id?.toString() ?? "",
                           salle: salle!,
-                          date: DateFormat(
-                            "yyyy-MM-dd",
-                          ).format(DateFormat("dd/MM/yyyy").parse(date!)),
+                          date: DateFormat("yyyy-MM-dd").format(DateTime.now()),
                           specialite: specialite,
                         );
                       },

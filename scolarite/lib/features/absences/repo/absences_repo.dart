@@ -74,10 +74,10 @@ class AbsenceApi {
         return Left("Session expirée. Veuillez vous reconnecter.");
       }
       if (e.response?.statusCode == 409) {
-        return Left("Cette feuille de présence a déja été validée");
+        return Left("Cette feuille de présence a déja été validée.");
       }
       if (e.response?.statusCode == 404) {
-        return Left("Aucun étudiant trouvé.");
+        return Left("Aucun examen trouvé avec ces critères.");
       }
       if (e.response?.statusCode == 500) {
         return Left("Erreur serveur. Réessayez plus tard.");
