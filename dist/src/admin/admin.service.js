@@ -484,8 +484,9 @@ let AdminService = class AdminService {
                 email_confirm: true,
                 user_metadata: { role: 'PROF' }
             });
-            if (authError)
-                throw new Error(`Erreur Supabase: ${authError.message}`);
+            if (authError) {
+                throw new common_1.BadRequestException(`Erreur Supabase: ${authError.message}`);
+            }
             const authId = authUser.user.id;
             const prof = await tx.professeur.create({
                 data: {
@@ -507,17 +508,6 @@ let AdminService = class AdminService {
                     data: {
                         professors_auth_ids: {
                             push: authId
-                        }
-                    }
-                });
-                await tx.professeur.update({
-                    where: { auth_id: authId },
-                    data: {
-                        matieres: {
-                            connect: (await tx.matiere.findMany({
-                                where: { nom_matiere: { in: data.modules } },
-                                select: { id: true }
-                            })).map(m => ({ id: m.id }))
                         }
                     }
                 });

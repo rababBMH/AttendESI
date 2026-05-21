@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateAdminDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, UpdateScolariteDto } from './dto/create-admin.dto';
 
 import { PrismaService } from '../prisma.service';
@@ -618,7 +618,8 @@ async restoreEnseignant(auth_id: string) {
 
 async createProf(data: CreateProfDto) {
   return await this.prisma.$transaction(async (tx) => {
-    // 1. إنشاء المستخدم في Supabase Auth
+    
+    // 1. إنشاء المستخدم في سحابة Supabase Auth الإدارية
     const { data: authUser, error: authError } = await this.supabaseAdmin.auth.admin.createUser({
       email: data.email,
       password: data.password,
@@ -626,11 +627,13 @@ async createProf(data: CreateProfDto) {
       user_metadata: { role: 'PROF' }
     });
 
-    if (authError) throw new Error(`Erreur Supabase: ${authError.message}`);
+    if (authError) {
+      throw new BadRequestException(`Erreur Supabase: ${authError.message}`);
+    }
 
     const authId = authUser.user.id;
 
-    // 2. إنشاء سجل الأستاذ في Prisma
+    // 2. إنشاء سجل الأستاذ الأصيل في جدول الـ professeur عبر Prisma
     const prof = await tx.professeur.create({
       data: {
         auth_id: authId,
@@ -644,39 +647,25 @@ async createProf(data: CreateProfDto) {
       },
     });
 
-    // 3. الربط التلقائي في جدول المواد (Matiere)
-    // نبحث عن كل مادة موجودة في قائمة modules المرسلة
+    // 3. الربط التلقائي في مصفوفات جدول المواد (Matiere)
+    // نقوم بالبحث عن المواد الممررة في قائمة الـ modules ودفع الـ authId داخل مصفوفتها
     if (data.modules && data.modules.length > 0) {
       await tx.matiere.updateMany({
         where: {
-          nom_matiere: { in: data.modules } // المقارنة باسم المادة
+          nom_matiere: { in: data.modules } // المقارنة بأسماء المواد المستهدفة
         },
         data: {
-          // إضافة الـ auth_id الخاص بالأستاذ إلى المصفوفة الموجودة في المادة
           professors_auth_ids: {
-            push: authId
-          }
-        }
-      });
-
-      // إقامة العلاقة العكسية (إذا كنت تستخدم العلاقات المباشرة في Prisma)
-      await tx.professeur.update({
-        where: { auth_id: authId },
-        data: {
-          matieres: {
-            connect: (await tx.matiere.findMany({
-              where: { nom_matiere: { in: data.modules } },
-              select: { id: true }
-            })).map(m => ({ id: m.id }))
+            push: authId // 🌟 دفع المعرف الفريد للأستاذ الجديد داخل المصفوفة الحالية بأمان
           }
         }
       });
     }
 
+    // إرجاع كائن الأستاذ الجديد لتستقبله واجهة الـ Flutter بنجاح (Status 201)
     return prof;
   });
 }
-
 async updateProfArchivees(authId: string, updateData: any) {
   // 1. تحديث كلمة المرور في Supabase Auth (إذا تم إدخالها)
   

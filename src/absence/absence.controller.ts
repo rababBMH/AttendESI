@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, Pars
 import { AbsenceService } from './absence.service';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
-import { ModifierAppelDto } from './dto/create-absence.dto';
+import { GenererQrDto, ModifierAppelDto, ScannerQrDto } from './dto/create-absence.dto';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import type { Response } from 'express';
 @Controller('absence')
@@ -223,6 +223,37 @@ async getSpecs(@Req() req: any) {
 ) {
   return await this.absenceService.exportStatsToExcel(niveau, specialite, groupe, matiereId, res);
 }
+@UseGuards(SupabaseProfGuard)
+@ApiBearerAuth()
+@Post('qr/generer')
+  async genererSessionQR(
+  @Body() dto: GenererQrDto // 🌟 استخدام الكلاس هنا بدلاً من الكائن المباشر
+) {
+  console.log('Données reçues:', dto);
 
+  return this.absenceService.genererSessionQRCode(
+    dto.matiereId,
+    dto.groupe,
+    dto.niveau,
+    dto.specialite,
+    dto.profAuthId,
+    dto.heureDebut,
+    dto.profLat,
+    dto.profLng,
+  );
+}
+  @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  async scannerQR(
+  @Body() dto: ScannerQrDto // 🌟 استخدام كلاس الـ DTO هنا ليتعرف عليه Swagger تلقائياً
+) {
+  console.log('Données de scan reçues:', dto);
 
+  return this.absenceService.scannerQRCodeEtudiant(
+    dto.seanceId,
+    dto.studentAuthId,
+    dto.studentLat,
+    dto.studentLng
+  );
+}
 }

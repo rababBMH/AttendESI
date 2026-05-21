@@ -299,6 +299,79 @@ let AbsenceService = class AbsenceService {
             }
         });
     }
+    async genererSessionQRCode(matiereId, groupe, niveau, specialite, profAuthId, heureDebut, profLat, profLng) {
+        const etudiantsDuGroupe = await this.prisma.etudiant.findMany({
+            where: { situation: niveau, specialite, groupe },
+            select: { auth_id: true }
+        });
+        const tousLesAuthIds = etudiantsDuGroupe.map(e => e.auth_id);
+        const nouvelleSeance = await this.prisma.absence.create({
+            data: {
+                matiereId,
+                dateAbsence: new Date(),
+                absences: tousLesAuthIds,
+                presences: [],
+                situation: niveau,
+                groupe,
+                specialite,
+                profAuthId,
+                heureDebut,
+                typeSeance: "QR_CODE",
+                profLat,
+                profLng
+            }
+        });
+        return {
+            message: "Session QR Code créée avec succès",
+            seanceId: nouvelleSeance.id
+        };
+    }
+    async scannerQRCodeEtudiant(seanceId, studentAuthId, studentLat, studentLng) {
+        const seance = await this.prisma.absence.findUnique({
+            where: { id: seanceId }
+        });
+        if (!seance) {
+            throw new common_1.NotFoundException("Session de présence introuvable ou expirée.");
+        }
+        if (seance.presences.includes(studentAuthId)) {
+            return { success: true, message: "Vous êtes déjà marqué présent." };
+        }
+        if (!seance.absences.includes(studentAuthId)) {
+            throw new common_1.BadRequestException("Vous n'appartenez pas à ce groupe !");
+        }
+        if (seance.profLat !== null && seance.profLng !== null) {
+            const distance = this.calculerDistance(studentLat, studentLng, seance.profLat, seance.profLng);
+            const MAX_DISTANCE_SALLE = 25;
+            if (distance > MAX_DISTANCE_SALLE) {
+                throw new common_1.BadRequestException(`Tricherie détectée ! Vous êtes trop loin de l'enseignant (${Math.round(distance)}m).`);
+            }
+        }
+        else {
+            throw new common_1.BadRequestException("Données de localisation de l'enseignant manquantes pour cette session.");
+        }
+        const nouvellesAbsences = seance.absences.filter(id => id !== studentAuthId);
+        const nouvellesPresences = [...seance.presences, studentAuthId];
+        await this.prisma.absence.update({
+            where: { id: seanceId },
+            data: {
+                absences: nouvellesAbsences,
+                presences: nouvellesPresences
+            }
+        });
+        return { success: true, message: "Votre présence a été enregistrée avec succès !" };
+    }
+    calculerDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371e3;
+        const phi1 = (lat1 * Math.PI) / 180;
+        const phi2 = (lat2 * Math.PI) / 180;
+        const deltaPhi = ((lat2 - lat1) * Math.PI) / 180;
+        const deltaLambda = ((lon2 - lon1) * Math.PI) / 180;
+        const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+            Math.cos(phi1) * Math.cos(phi2) *
+                Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
     async getListePourModification(matiereId, dateStr, niveau, specialite, groupe, heureDebut) {
         const startDate = new Date(dateStr);
         startDate.setUTCHours(0, 0, 0, 0);

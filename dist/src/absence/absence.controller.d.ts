@@ -1,5 +1,5 @@
 import { AbsenceService } from './absence.service';
-import { ModifierAppelDto } from './dto/create-absence.dto';
+import { GenererQrDto, ModifierAppelDto, ScannerQrDto } from './dto/create-absence.dto';
 import type { Response } from 'express';
 export declare class AbsenceController {
     private readonly absenceService;
@@ -28,12 +28,12 @@ export declare class AbsenceController {
         nom_matiere: string;
     }[]>;
     getEtudiants(niveau: string, specialite: string, groupe: string, matiereId: number, req: any): Promise<{
+        groupe: number;
+        specialite: string;
         auth_id: string;
         nom: string;
         prenom: string;
         situation: string;
-        groupe: number;
-        specialite: string;
         matricule: string;
     }[]>;
     getListe(niveau: string, specialite: string, groupe: number, matiereId: string): Promise<{
@@ -47,17 +47,19 @@ export declare class AbsenceController {
         absencesNonJustifiees: number;
     }[]>;
     handleAppel(body: any, req: any): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
+        heureDebut: string;
+        profAuthId: string;
+        profLat: number | null;
+        profLng: number | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
-        profAuthId: string;
         typeSeance: string;
-        heureDebut: string;
     }>;
     getListePourModification(matiereId: string, date: string, niveau: string, specialite: string, groupe: string, heureDebut: string): Promise<{
         authId: string;
@@ -66,17 +68,27 @@ export declare class AbsenceController {
         matricule: string;
     }[]>;
     handleModifierAppel(body: ModifierAppelDto): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
+        heureDebut: string;
+        profAuthId: string;
+        profLat: number | null;
+        profLng: number | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
-        profAuthId: string;
         typeSeance: string;
-        heureDebut: string;
     }>;
     downloadExcel(niveau: string, specialite: string, groupe: number, matiereId: number, res: Response): Promise<void>;
+    genererSessionQR(dto: GenererQrDto): Promise<{
+        message: string;
+        seanceId: number;
+    }>;
+    scannerQR(dto: ScannerQrDto): Promise<{
+        success: boolean;
+        message: string;
+    }>;
 }

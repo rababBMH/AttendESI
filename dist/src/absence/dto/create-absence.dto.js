@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ModifierAppelDto = exports.MarquerAbsencesBody = exports.FiltreAbsenceDto = exports.CreateAbsenceDto = void 0;
+exports.ScannerQrDto = exports.GenererQrDto = exports.ModifierAppelDto = exports.MarquerAbsencesBody = exports.FiltreAbsenceDto = exports.CreateAbsenceDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class CreateAbsenceDto {
@@ -132,4 +132,83 @@ __decorate([
     (0, class_validator_1.IsArray)(),
     __metadata("design:type", Array)
 ], ModifierAppelDto.prototype, "presents", void 0);
+class GenererQrDto {
+    matiereId;
+    groupe;
+    niveau;
+    specialite;
+    profAuthId;
+    heureDebut;
+    profLat;
+    profLng;
+}
+exports.GenererQrDto = GenererQrDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 5, description: 'ID de la matière' }),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], GenererQrDto.prototype, "matiereId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 2, description: 'Numéro du groupe' }),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], GenererQrDto.prototype, "groupe", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '2CS', description: 'Le niveau (Situation dans la DB)' }),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], GenererQrDto.prototype, "niveau", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'ISI', description: 'La spécialité' }),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], GenererQrDto.prototype, "specialite", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'uuid-abc-123', description: 'ID du professeur' }),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], GenererQrDto.prototype, "profAuthId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: '08:30', description: 'Heure de début de la séance (format HH:MM)' }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], GenererQrDto.prototype, "heureDebut", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 48.8566, description: 'Latitude du professeur' }),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], GenererQrDto.prototype, "profLat", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 2.3522, description: 'Longitude du professeur' }),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], GenererQrDto.prototype, "profLng", void 0);
+class ScannerQrDto {
+    seanceId;
+    studentAuthId;
+    studentLat;
+    studentLng;
+}
+exports.ScannerQrDto = ScannerQrDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 5, description: 'ID de la séance' }),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], ScannerQrDto.prototype, "seanceId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 'uuid-abc-123', description: 'ID de l\'étudiant' }),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], ScannerQrDto.prototype, "studentAuthId", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 48.8566, description: 'Latitude de l\'étudiant' }),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], ScannerQrDto.prototype, "studentLat", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ example: 2.3522, description: 'Longitude de l\'étudiant' }),
+    (0, class_validator_1.IsNumber)(),
+    __metadata("design:type", Number)
+], ScannerQrDto.prototype, "studentLng", void 0);
 //# sourceMappingURL=create-absence.dto.js.map

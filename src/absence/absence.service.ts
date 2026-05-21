@@ -315,7 +315,114 @@ async getOnlyExistingSpecialites() {
       }
     });
   }
+  
 
+   async genererSessionQRCode(
+    matiereId: number,
+    groupe: number,
+    niveau: string,
+    specialite: string | null,
+    profAuthId: string,
+    heureDebut: string,
+    profLat: number, // 📍 Latitude reçue du téléphone du prof
+    profLng: number  // 📍 Longitude reçue du téléphone du prof
+  ) {
+    const etudiantsDuGroupe = await this.prisma.etudiant.findMany({
+      where: { situation: niveau, specialite, groupe },
+      select: { auth_id: true }
+    });
+
+    const tousLesAuthIds = etudiantsDuGroupe.map(e => e.auth_id);
+
+    const nouvelleSeance = await this.prisma.absence.create({
+      data: {
+        matiereId,
+        dateAbsence: new Date(),
+        absences: tousLesAuthIds,
+        presences: [],
+        situation: niveau,
+        groupe,
+        specialite,
+        profAuthId,
+        heureDebut,
+        typeSeance: "QR_CODE",
+        profLat, // 🌟 Sauvegarde du point de repère (le prof)
+        profLng  // 🌟 Sauvegarde du point de repère (le prof)
+      }
+    });
+
+    return {
+      message: "Session QR Code créée avec succès",
+      seanceId: nouvelleSeance.id
+    };
+  }
+
+  // 2. L'étudiant scanne et fournit sa position GPS qui sera comparée à celle du prof
+  async scannerQRCodeEtudiant(
+    seanceId: number, 
+    studentAuthId: string,
+    studentLat: number, // 📍 Latitude reçue du téléphone de l'étudiant
+    studentLng: number  // 📍 Longitude reçue du téléphone de l'étudiant
+  ) {
+    const seance = await this.prisma.absence.findUnique({
+      where: { id: seanceId }
+    });
+
+    if (!seance) {
+      throw new NotFoundException("Session de présence introuvable ou expirée.");
+    }
+
+    if (seance.presences.includes(studentAuthId)) {
+      return { success: true, message: "Vous êtes déjà marqué présent." };
+    }
+
+    if (!seance.absences.includes(studentAuthId)) {
+      throw new BadRequestException("Vous n'appartenez pas à ce groupe !");
+    }
+
+    // 🌟 Vérification de proximité avec l'enseignant
+    if (seance.profLat !== null && seance.profLng !== null) {
+      const distance = this.calculerDistance(studentLat, studentLng, seance.profLat, seance.profLng);
+      
+      const MAX_DISTANCE_SALLE = 25; // 25 mètres maximum entre le prof et l'étudiant
+
+      if (distance > MAX_DISTANCE_SALLE) {
+        throw new BadRequestException(`Tricherie détectée ! Vous êtes trop loin de l'enseignant (${Math.round(distance)}m).`);
+      }
+    } else {
+      throw new BadRequestException("Données de localisation de l'enseignant manquantes pour cette session.");
+    }
+
+    // Si tout est bon, on valide la présence
+    const nouvellesAbsences = seance.absences.filter(id => id !== studentAuthId);
+    const nouvellesPresences = [...seance.presences, studentAuthId];
+
+    await this.prisma.absence.update({
+      where: { id: seanceId },
+      data: {
+        absences: nouvellesAbsences,
+        presences: nouvellesPresences
+      }
+    });
+
+    return { success: true, message: "Votre présence a été enregistrée avec succès !" };
+  }
+
+  // 🧮 Formule mathématique de Haversine pour calculer la distance exacte en mètres
+  private calculerDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371e3; // Rayon de la Terre en mètres
+    const phi1 = (lat1 * Math.PI) / 180;
+    const phi2 = (lat2 * Math.PI) / 180;
+    const deltaPhi = ((lat2 - lat1) * Math.PI) / 180;
+    const deltaLambda = ((lon2 - lon1) * Math.PI) / 180;
+
+    const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+              Math.cos(phi1) * Math.cos(phi2) *
+              Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // Distance finale en mètres
+  }
   async getListePourModification(
   matiereId: number,
   dateStr: string,

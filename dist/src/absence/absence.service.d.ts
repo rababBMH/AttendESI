@@ -28,27 +28,38 @@ export declare class AbsenceService {
         nom_matiere: string;
     }[]>;
     getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number, matiereId: number): Promise<{
+        groupe: number;
+        specialite: string;
         auth_id: string;
         nom: string;
         prenom: string;
         situation: string;
-        groupe: number;
-        specialite: string;
         matricule: string;
     }[]>;
     enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null, profAuthId: string, heureDebut: string): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
+        heureDebut: string;
+        profAuthId: string;
+        profLat: number | null;
+        profLng: number | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
-        profAuthId: string;
         typeSeance: string;
-        heureDebut: string;
     }>;
+    genererSessionQRCode(matiereId: number, groupe: number, niveau: string, specialite: string | null, profAuthId: string, heureDebut: string, profLat: number, profLng: number): Promise<{
+        message: string;
+        seanceId: number;
+    }>;
+    scannerQRCodeEtudiant(seanceId: number, studentAuthId: string, studentLat: number, studentLng: number): Promise<{
+        success: boolean;
+        message: string;
+    }>;
+    private calculerDistance;
     getListePourModification(matiereId: number, dateStr: string, niveau: string, specialite: string, groupe: number, heureDebut: string): Promise<{
         authId: string;
         nomComplet: string;
@@ -56,17 +67,19 @@ export declare class AbsenceService {
         matricule: string;
     }[]>;
     ModifierAppel(dto: ModifierAppelDto): Promise<{
+        matiereId: number;
+        dateAbsence: Date;
+        groupe: number;
+        absences: string[];
+        specialite: string | null;
+        heureDebut: string;
+        profAuthId: string;
+        profLat: number | null;
+        profLng: number | null;
         id: number;
         situation: string;
-        groupe: number;
-        specialite: string | null;
-        absences: string[];
-        dateAbsence: Date;
         presences: string[];
-        matiereId: number;
-        profAuthId: string;
         typeSeance: string;
-        heureDebut: string;
     }>;
     getEtudiantsAvecStatistiques(niveau: string, groupe: number, matiereId: number, specialite: string): Promise<{
         nomComplet: string;
