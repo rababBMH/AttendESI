@@ -345,7 +345,6 @@ export declare class ScolariteFunctionService {
             prenom: string;
             sujet: string;
             description: string;
-            fileUrls: string[];
             statut: string;
             user: string;
             createdAt: Date;
@@ -371,7 +370,6 @@ export declare class ScolariteFunctionService {
         prenom: string;
         sujet: string;
         description: string;
-        fileUrls: string[];
         statut: string;
         user: string;
         createdAt: Date;

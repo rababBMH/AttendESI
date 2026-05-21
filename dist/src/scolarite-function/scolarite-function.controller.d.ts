@@ -327,7 +327,6 @@ export declare class ScolariteFunctionController {
             prenom: string;
             sujet: string;
             description: string;
-            fileUrls: string[];
             statut: string;
             user: string;
             createdAt: Date;
@@ -353,7 +352,6 @@ export declare class ScolariteFunctionController {
         prenom: string;
         sujet: string;
         description: string;
-        fileUrls: string[];
         statut: string;
         user: string;
         createdAt: Date;

@@ -1714,7 +1714,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         const contacts = await this.prisma.$queryRaw `
     SELECT id, sujet, description, "senderName", auth_id,
            COALESCE(role, 'admin')     AS role,
-           file_urls,
+           
            COALESCE(statut, 'non_lu') AS statut,
            "user",
            "createdAt"
@@ -1738,7 +1738,6 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 prenom: admin?.prenom ?? c.senderName.split(' ')[1] ?? '',
                 sujet: c.sujet,
                 description: c.description,
-                fileUrls: c.file_urls,
                 statut: c.statut,
                 user: c.user,
                 createdAt: c.createdAt,
@@ -1768,7 +1767,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         const contacts = await this.prisma.$queryRaw `
     SELECT id, sujet, description, "senderName", auth_id,
            COALESCE(role, 'admin')     AS role,
-           file_urls,
+           
            COALESCE(statut, 'non_lu') AS statut,
            "user",
            "createdAt"
@@ -1823,7 +1822,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         const contacts = await this.prisma.$queryRaw `
     SELECT id, sujet, description, "senderName", auth_id,
            COALESCE(role, 'admin')     AS role,
-           file_urls,
+           
            COALESCE(statut, 'non_lu') AS statut,
            "user",
            "createdAt"
@@ -1851,7 +1850,6 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             prenom: admin?.prenom ?? '',
             sujet: contact.sujet,
             description: contact.description,
-            fileUrls: contact.file_urls,
             statut: 'LU',
             user: contact.user,
             createdAt: contact.createdAt,

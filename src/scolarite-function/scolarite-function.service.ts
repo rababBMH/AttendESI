@@ -2166,7 +2166,7 @@ async getHistoriqueMessages(authId: string, search?: string) {
       senderName : string;
       auth_id    : string;
       role       : string | null;
-      file_urls  : string[];
+     
       statut     : string;
       user       : string;
       createdAt  : Date;
@@ -2174,7 +2174,7 @@ async getHistoriqueMessages(authId: string, search?: string) {
   >`
     SELECT id, sujet, description, "senderName", auth_id,
            COALESCE(role, 'admin')     AS role,
-           file_urls,
+           
            COALESCE(statut, 'non_lu') AS statut,
            "user",
            "createdAt"
@@ -2202,7 +2202,7 @@ async getHistoriqueMessages(authId: string, search?: string) {
       prenom     : admin?.prenom ?? c.senderName.split(' ')[1] ?? '',
       sujet      : c.sujet,
       description: c.description,
-      fileUrls   : c.file_urls,             // ✅ fichiers joints directement
+                  // ✅ fichiers joints directement
       statut     : c.statut,
       user       : c.user,
       createdAt  : c.createdAt,
@@ -2241,7 +2241,6 @@ async getHistoriqueMessagesAdmin(authId: string, search?: string) {
       senderName : string;
       auth_id    : string;
       role       : string | null;
-      file_urls  : string[];
       statut     : string;
       user       : string;
       createdAt  : Date;
@@ -2249,7 +2248,7 @@ async getHistoriqueMessagesAdmin(authId: string, search?: string) {
   >`
     SELECT id, sujet, description, "senderName", auth_id,
            COALESCE(role, 'admin')     AS role,
-           file_urls,
+           
            COALESCE(statut, 'non_lu') AS statut,
            "user",
            "createdAt"
@@ -2318,7 +2317,7 @@ async getDetailMessageAdmin(authId: string, contactId: number) {
       senderName : string;
       auth_id    : string;
       role       : string | null;
-      file_urls  : string[];
+      
       statut     : string;
       user       : string;
       createdAt  : Date;
@@ -2326,7 +2325,7 @@ async getDetailMessageAdmin(authId: string, contactId: number) {
   >`
     SELECT id, sujet, description, "senderName", auth_id,
            COALESCE(role, 'admin')     AS role,
-           file_urls,
+           
            COALESCE(statut, 'non_lu') AS statut,
            "user",
            "createdAt"
@@ -2359,7 +2358,7 @@ async getDetailMessageAdmin(authId: string, contactId: number) {
     prenom     : admin?.prenom ?? '',
     sujet      : contact.sujet,
     description: contact.description,
-    fileUrls   : contact.file_urls,
+    
     statut     : 'LU',
     user       : contact.user,
     createdAt  : contact.createdAt,

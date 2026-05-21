@@ -1003,7 +1003,7 @@ async getEtudiantsEnAlerteExclusion() {
     })
   ]);
 
-  // بناء خريطة لأسماء الأساتذة لسهولة الوصول إليها عبر الـ auth_id
+ 
   const profMap: Record<string, string> = {};
   utilisateurs.forEach(u => {
     if (u.auth_id) profMap[u.auth_id] = `${u.nom} ${u.prenom}`;
