@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateAdminDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, UpdateScolariteDto } from './dto/create-admin.dto';
-
+import * as XLSX from 'xlsx';
 import { PrismaService } from '../prisma.service';
 import { User } from '@supabase/supabase-js';
 import { createClient ,SupabaseClient} from '@supabase/supabase-js';
@@ -1683,5 +1683,77 @@ async searchEnseignantsArchives(query: string) {
   // إرجاع المصفوفة النظيفة مباشرة لتستقبليها كـ List في Flutter
   return results;
 }
+
+async importSallesFromExcel(file: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException('Veuillez sélectionner un fichier Excel.');
+    }
+
+    try {
+      // 1. قراءة الملف من الذاكرة (Buffer)
+      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+      // 1. جلب اسم الورقة الأولى فقط (ستصبح عبارة عن string وليس string[])
+      const sheetName = workbook.SheetNames[0];
+
+      if (!sheetName) {
+      throw new BadRequestException("Le fichier Excel ne contient aucune feuille de calcul.");
+      }
+
+      // 2. الآن سيعمل الـ Index بشكل سليم تماماً بدون أي خطأ
+      const worksheet = workbook.Sheets[sheetName];
+      // 3. تحويل السطور إلى مصفوفة كائنات (JSON)
+      const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+      if (rawData.length === 0) {
+        throw new BadRequestException("Le fichier Excel est vide.");
+      }
+
+      const sallesData = [];
+
+      // 4. المرور على السطور لتجهيزها وتطهيرها حسب الـ Schema
+      for (const row of rawData) {
+        // التأكد من وجود الحقول الإجبارية في السطر
+        if (!row.salleName || !row.situation) {
+          continue; // تخطي السطور غير المكتملة لمنع انهيار الإدخال
+        }
+
+        // معالجة حقل الطلاب: إذا كان هناك نصوص تفصلها فاصلة، نحولها لمصفوفة
+        let studentIds: string[] = [];
+        if (row.studentAuthIds) {
+          studentIds = String(row.studentAuthIds)
+            .split(',')
+            .map(id => id.trim())
+            .filter(id => id.length > 0);
+        }
+
+        sallesData.push({
+          salleName: String(row.salleName).trim(),
+          situation: String(row.situation).trim(),
+          specialite: row.specialite ? String(row.specialite).trim() : null,
+          studentAuthIds: studentIds,
+        });
+      }
+
+      if (sallesData.length === 0) {
+        throw new BadRequestException("Aucune donnée valide trouvée dans le fichier.");
+      }
+
+      // 🌟 5. حفظ البيانات دفعة واحدة في قاعدة البيانات (Bulk Insert) للسرعة والكفاءة
+      const result = await this.prisma.salleExamen.createMany({
+        data: sallesData,
+        skipDuplicates: true, // تخطي السجلات المكررة إن وُجدت
+      });
+
+      return {
+        message: `${result.count} salles importées avec succès !`,
+        count: result.count,
+      };
+
+    } catch (error) {
+      console.error("Erreur d'importation Excel:", error);
+      throw new BadRequestException("Échec de la lecture du fichier Excel. Vérifiez le format.");
+    }
+  }
 }
+
 

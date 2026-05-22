@@ -12,13 +12,14 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AdminControllerSearch = exports.AdminControllerNotification = exports.AdminControllerProfil = exports.AdminControllerExclusion = exports.AdminControllerEmploi = exports.AdminControllerScolarite = exports.AdminControllerEnseignants = exports.AdminControllerEtudiants = exports.AdminController = void 0;
+exports.AdminControllerImport = exports.AdminControllerSearch = exports.AdminControllerNotification = exports.AdminControllerProfil = exports.AdminControllerExclusion = exports.AdminControllerEmploi = exports.AdminControllerScolarite = exports.AdminControllerEnseignants = exports.AdminControllerEtudiants = exports.AdminController = void 0;
 const common_1 = require("@nestjs/common");
 const admin_service_1 = require("./admin.service");
 const create_admin_dto_1 = require("./dto/create-admin.dto");
 const prisma_service_1 = require("../prisma.service");
 const swagger_1 = require("@nestjs/swagger");
 const admin_supabase_guard_1 = require("../auth-admin/auth/admin-supabase.guard");
+const platform_express_1 = require("@nestjs/platform-express");
 let AdminController = class AdminController {
     adminService;
     prisma;
@@ -845,4 +846,33 @@ exports.AdminControllerSearch = AdminControllerSearch = __decorate([
     (0, common_1.Controller)('admin/search'),
     __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
 ], AdminControllerSearch);
+let AdminControllerImport = class AdminControllerImport {
+    adminService;
+    prisma;
+    constructor(adminService, prisma) {
+        this.adminService = adminService;
+        this.prisma = prisma;
+    }
+    async importSalles(file) {
+        if (!file.originalname.match(/\.(xlsx|xls)$/)) {
+            throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+        }
+        return await this.adminService.importSallesFromExcel(file);
+    }
+};
+exports.AdminControllerImport = AdminControllerImport;
+__decorate([
+    (0, common_1.Post)('salles/import'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerImport.prototype, "importSalles", null);
+exports.AdminControllerImport = AdminControllerImport = __decorate([
+    (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Controller)('admin/import'),
+    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+], AdminControllerImport);
 //# sourceMappingURL=admin.controller.js.map

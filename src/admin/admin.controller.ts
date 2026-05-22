@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, BadRequestException, InternalServerErrorException, UseGuards, Req, HttpException, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, BadRequestException, InternalServerErrorException, UseGuards, Req, HttpException, HttpStatus, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { ArchiveStudentDto, ConfigurerSeuilDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, ExclusionActionDto, SendReplyDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
 import { PrismaService } from '../prisma.service';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAdminGuard } from '../auth-admin/auth/admin-supabase.guard';
+import { FileInterceptor } from '@nestjs/platform-express';
 @ApiBearerAuth()
 @UseGuards(SupabaseAdminGuard)
 @Controller('admin/dashboard')
@@ -577,3 +578,22 @@ async findEnseignantsArchives(@Query('q') q: string) {
   return await this.adminService.searchEnseignantsArchives(q);
 }
   }
+
+
+  @UseGuards(SupabaseAdminGuard)
+  @ApiBearerAuth()
+  @Controller('admin/import')
+  export class AdminControllerImport {
+    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
+    @Post('salles/import')
+    @UseInterceptors(FileInterceptor('file')) 
+    async importSalles(@UploadedFile() file: Express.Multer.File) {
+    if (!file.originalname.match(/\.(xlsx|xls)$/)) {
+      throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+    }
+    
+    return await this.adminService.importSallesFromExcel(file);
+  }
+  
+  }
+
