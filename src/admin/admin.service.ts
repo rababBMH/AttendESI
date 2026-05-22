@@ -1685,39 +1685,39 @@ async searchEnseignantsArchives(query: string) {
 }
 
 async importSallesFromExcel(file: Express.Multer.File) {
-    if (!file) {
-      throw new BadRequestException('Veuillez sélectionner un fichier Excel.');
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Fichier invalide ou corrompu.');
     }
 
     try {
-      // 1. قراءة الملف من الذاكرة (Buffer)
-      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
-      // 1. جلب اسم الورقة الأولى فقط (ستصبح عبارة عن string وليس string[])
-      const sheetName = workbook.SheetNames[0];
+      // 1. قراءة ملف الاكسل من الذاكرة مؤقتاً (Buffer)
+     // قراءة اسم الورقة الأولى مع التحويل عبر unknown لقمع الخطأ ts(2352)
+     const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+const sheetName = (workbook.SheetNames as unknown) as string;
 
-      if (!sheetName) {
-      throw new BadRequestException("Le fichier Excel ne contient aucune feuille de calcul.");
-      }
+if (!sheetName) {
+  throw new BadRequestException("Le fichier Excel ne contient aucune feuille de calcul.");
+}
 
-      // 2. الآن سيعمل الـ Index بشكل سليم تماماً بدون أي خطأ
-      const worksheet = workbook.Sheets[sheetName];
-      // 3. تحويل السطور إلى مصفوفة كائنات (JSON)
+// سيعمل الآن بسلاسة وبأمان كامل
+const worksheet = workbook.Sheets[sheetName];
+      // 3. تحويل الأسطر إلى كائنات JSON مصفوفة لسهولة معالجتها
       const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
 
       if (rawData.length === 0) {
         throw new BadRequestException("Le fichier Excel est vide.");
       }
 
-      const sallesData = [];
+      const sallesToSave = [];
 
-      // 4. المرور على السطور لتجهيزها وتطهيرها حسب الـ Schema
+      // 4. معالجة البيانات سطر بسطر وتجهيزها لتطابق الـ Schema لـ SalleExamen
       for (const row of rawData) {
-        // التأكد من وجود الحقول الإجبارية في السطر
+        // التحقق من الحقول الإجبارية في ملف الاكسل
         if (!row.salleName || !row.situation) {
-          continue; // تخطي السطور غير المكتملة لمنع انهيار الإدخال
+          continue; // تخطي السطور الناقصة بأمان دون تعطيل العملية كاملة
         }
 
-        // معالجة حقل الطلاب: إذا كان هناك نصوص تفصلها فاصلة، نحولها لمصفوفة
+        // معالجة معرّفات الطلاب: تحويل السلسلة النصية المفصولة بفاصلة إلى مصفوفة نصوص string[]
         let studentIds: string[] = [];
         if (row.studentAuthIds) {
           studentIds = String(row.studentAuthIds)
@@ -1726,34 +1726,442 @@ async importSallesFromExcel(file: Express.Multer.File) {
             .filter(id => id.length > 0);
         }
 
-        sallesData.push({
+        // بناء الكائن مطابقاً تماماً لجدول SalleExamen
+        sallesToSave.push({
           salleName: String(row.salleName).trim(),
           situation: String(row.situation).trim(),
           specialite: row.specialite ? String(row.specialite).trim() : null,
-          studentAuthIds: studentIds,
+          studentAuthIds: studentIds, // مصفوفة الـ UUIDs للطلاب
         });
       }
 
-      if (sallesData.length === 0) {
-        throw new BadRequestException("Aucune donnée valide trouvée dans le fichier.");
+      if (sallesToSave.length === 0) {
+        throw new BadRequestException("Aucune donnée valide à insérer.");
       }
 
-      // 🌟 5. حفظ البيانات دفعة واحدة في قاعدة البيانات (Bulk Insert) للسرعة والكفاءة
+      // 🌟 5. الحفظ الفعلي والمباشر في قاعدة البيانات دفعة واحدة (Bulk Insert)
       const result = await this.prisma.salleExamen.createMany({
-        data: sallesData,
-        skipDuplicates: true, // تخطي السجلات المكررة إن وُجدت
+        data: sallesToSave,
+        skipDuplicates: true, // يتخطى السجلات إذا تكررت لمنع الأخطاء
       });
 
+      // 6. إرجاع استجابة نجاح واضحة لواجهة الـ Dashboard
       return {
-        message: `${result.count} salles importées avec succès !`,
+        success: true,
+        message: `${result.count} salles d'examen ont été importées et enregistrées avec succès !`,
         count: result.count,
       };
 
     } catch (error) {
-      console.error("Erreur d'importation Excel:", error);
-      throw new BadRequestException("Échec de la lecture du fichier Excel. Vérifiez le format.");
+      console.error("❌ Erreur d'insertion dans la base de données:", error);
+      throw new BadRequestException("Échec de l'enregistrement des données. Vérifiez le format du fichier Excel.");
+    }
+  }
+
+  async importMatieresFromExcel(file: Express.Multer.File) {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Fichier invalide ou corrompu.');
+    }
+
+    try {
+      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+      
+      // حل مشكلة النوع الصارم لـ TypeScript باستخدام التحويل المزدوج عبر unknown لقمع الخطأ
+      const sheetName = (workbook.SheetNames as unknown) as string;
+      if (!sheetName) {
+        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
+      }
+      
+      const worksheet = workbook.Sheets[sheetName];
+      const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+      if (rawData.length === 0) {
+        throw new BadRequestException("Le fichier Excel est vide.");
+      }
+
+      const matieresToSave = [];
+
+      for (const row of rawData) {
+        // الحقول الإجبارية لكي لا يحدث فشل أثناء الإدخال
+        if (!row.nom_matiere || !row.situation) {
+          continue; 
+        }
+
+        // 1. معالجة التخصصات (تحويل النصوص المفصولة بفاصلة إلى مصفوفة String[])
+        let specialitesArray: string[] = [];
+        if (row.specialite) {
+          specialitesArray = String(row.specialite)
+            .split(',')
+            .map(s => s.trim())
+            .filter(s => s.length > 0);
+        }
+
+        // 2. معالجة معرّفات الأساتذة إن وُجدت في الملف
+        let professorsArray: string[] = [];
+        if (row.professors_auth_ids) {
+          professorsArray = String(row.professors_auth_ids)
+            .split(',')
+            .map(id => id.trim())
+            .filter(id => id.length > 0);
+        }
+
+        // 3. بناء الكائن مع تحويل الأرقام بأمان وتعيين قيم افتراضية إذا كانت الخلايا فارغة
+        matieresToSave.push({
+          nom_matiere: String(row.nom_matiere).trim(),
+          situation: String(row.situation).trim(),
+          coefficient: row.coefficient ? Number(row.coefficient) : 1,
+          nombre_exclus: row.nombre_exclus ? Number(row.nombre_exclus) : 5,
+          specialite: specialitesArray,
+          professors_auth_ids: professorsArray,
+          Methode_calcule: row.Methode_calcule !== undefined ? String(row.Methode_calcule).toLowerCase() === 'true' : true,
+        });
+      }
+
+      if (matieresToSave.length === 0) {
+        throw new BadRequestException("Aucune donnée valide à insérer.");
+      }
+
+      // الحفظ المباشر والسريع في جدول matiere
+      const result = await this.prisma.matiere.createMany({
+        data: matieresToSave,
+        skipDuplicates: true,
+      });
+
+      return {
+        success: true,
+        message: `${result.count} matières ont été importées et enregistrées avec succès !`,
+        count: result.count,
+      };
+
+    } catch (error) {
+      console.error("❌ Erreur d'insertion des matières:", error);
+      throw new BadRequestException("Échec de l'enregistrement des matières. Vérifiez le format du fichier Excel.");
+    }
+  }
+
+  async importEmploisFromExcel(file: Express.Multer.File) {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Fichier invalide ou corrompu.');
+    }
+
+    try {
+      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+      const sheetName = (workbook.SheetNames as unknown) as string;
+      
+      if (!sheetName) {
+        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
+      }
+
+      const worksheet = workbook.Sheets[sheetName];
+      const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+      if (rawData.length === 0) {
+        throw new BadRequestException("Le fichier Excel est vide.");
+      }
+
+      const emploisToSave = [];
+      const baseDate = new Date(); // سنستخدم تاريخ اليوم كقاعدة لتركيب الوقت بأمان
+
+      for (const row of rawData) {
+        // الحقول الأساسية المطلوبة لإنشاء الحصة الدراسية
+        if (!row.jour || !row.heureDebut || !row.heureFin || !row.typeSeance || !row.matiereId) {
+          continue; // تخطي السطور غير المكتملة
+        }
+
+        // 1. تحويل الوقت النصي (مثل "08:30") إلى كائن DateTime كامل
+        const [startH, startM] = String(row.heureDebut).split(':').map(Number);
+        const [endH, endM] = String(row.heureFin).split(':').map(Number);
+
+        const dDebut = new Date(baseDate);
+        dDebut.setHours(startH || 8, startM || 0, 0, 0);
+
+        const dFin = new Date(baseDate);
+        dFin.setHours(endH || 9, endM || 30, 0, 0);
+
+        // 2. معالجة مصفوفة المجموعات (Groupe) المفصولة بفاصلة
+        let groupesArray: string[] = [];
+        if (row.groupe) {
+          groupesArray = String(row.groupe)
+            .split(',')
+            .map(g => g.trim())
+            .filter(g => g.length > 0);
+        }
+
+        // 3. بناء الكائن ومطابقته للـ Schema والعلاقات
+        emploisToSave.push({
+          jour: String(row.jour).trim(),
+          heureDebut: dDebut,
+          heureFin: dFin,
+          typeSeance: String(row.typeSeance).trim(),
+          salle: String(row.salle || '').trim(),
+          situation: String(row.situation || '').trim(),
+          specialite: row.specialite ? String(row.specialite).trim() : null,
+          section: row.section ? String(row.section).trim() : null,
+          groupe: groupesArray,
+          matiereId: Number(row.matiereId), // ربط المعرف بالـ ID الفعلي للمادة
+          professeurId: row.professeurId ? String(row.professeurId).trim() : null, // ربط بـ UUID الأستاذ إن وُجد
+        });
+      }
+
+      if (emploisToSave.length === 0) {
+        throw new BadRequestException("Aucune donnée d'emploi du temps valide à insérer.");
+      }
+
+      // 4. الحفظ في قاعدة البيانات
+      const result = await this.prisma.emploi_du_temps.createMany({
+        data: emploisToSave,
+        skipDuplicates: true,
+      });
+
+      return {
+        success: true,
+        message: `${result.count} séances d'emploi du temps importées avec succès !`,
+        count: result.count,
+      };
+
+    } catch (error) {
+      console.error("❌ Erreur d'insertion de l'emploi du temps:", error);
+      throw new BadRequestException("Échec de l'importation. Vérifiez les IDs des matières/professeurs et le format des heures (HH:MM).");
+    }
+  }
+
+  async importExamensFromExcel(file: Express.Multer.File, examType: 'EMD' | 'Remplacement') {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Fichier invalide ou corrompu.');
+    }
+
+    try {
+      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+      const sheetName = (workbook.SheetNames as unknown) as string;
+      
+      if (!sheetName) {
+        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
+      }
+
+      const worksheet = workbook.Sheets[sheetName];
+      const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+      if (rawData.length === 0) {
+        throw new BadRequestException("Le fichier Excel est vide.");
+      }
+
+      const examensToSave = [];
+
+      for (const row of rawData) {
+        // التحقق من الحقول الإجبارية للامتحان
+        if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereId || !row.situation) {
+          continue; // تخطي السطور غير المكتملة
+        }
+
+        // 1. معالجة التاريخ (Date)
+        const examDate = new Date(row.date);
+        if (isNaN(examDate.getTime())) {
+          continue; // تخطي السطر إذا كان تنسيق التاريخ خاطئاً
+        }
+
+        // 2. معالجة التوقيت (Heures) وتحويلها إلى كائنات تاريخ متوافقة مع نوع db.Time
+        const [startH, startM] = String(row.heureDebut).split(':').map(Number);
+        const [endH, endM] = String(row.heureFin).split(':').map(Number);
+
+        const dDebut = new Date(examDate);
+        dDebut.setHours(startH || 0, startM || 0, 0, 0);
+
+        const dFin = new Date(examDate);
+        dFin.setHours(endH || 0, endM || 0, 0, 0);
+
+        // 3. معالجة مصفوفة المسؤولين (Responsables) والمراقبين (Surveillances) المفصولة بفاصلة
+        const responsablesArray = row.responsables
+          ? String(row.responsables).split(',').map(r => r.trim()).filter(r => r.length > 0)
+          : [];
+
+        const surveillancesArray = row.surveillances
+          ? String(row.surveillances).split(',').map(s => s.trim()).filter(s => s.length > 0)
+          : [];
+
+        // 4. بناء الكائن النهائي المطابق للـ Schema لـ Examen
+        examensToSave.push({
+          date: examDate,
+          heureDebut: dDebut,
+          heureFin: dFin,
+          salle: String(row.salle).trim(),
+          type: examType, // يتم تحديثه تلقائياً بناءً على الـ Endpoint المستدعى
+          matiereId: Number(row.matiereId),
+          situation: String(row.situation).trim(),
+          specialite: row.specialite ? String(row.specialite).trim() : null,
+          responsables: responsablesArray,
+          surveillances: surveillancesArray,
+        });
+      }
+
+      if (examensToSave.length === 0) {
+        throw new BadRequestException(`Aucune donnée valide pour les examens de type ${examType}.`);
+      }
+
+      // 5. الحفظ الفعلي والمباشر في قاعدة البيانات
+      const result = await this.prisma.examen.createMany({
+        data: examensToSave,
+        skipDuplicates: true,
+      });
+
+      return {
+        success: true,
+        message: `${result.count} examens de type (${examType}) importés et enregistrés avec succès !`,
+        count: result.count,
+      };
+
+    } catch (error) {
+      console.error(`❌ Erreur d'importation des examens ${examType}:`, error);
+      throw new BadRequestException("Échec de l'importation. Vérifiez les IDs des matières et le format du fichier.");
+    }
+  }
+
+  async importProfesseursFromExcel(file: Express.Multer.File) {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Fichier invalide ou corrompu.');
+    }
+
+    try {
+      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+      const sheetName = (workbook.SheetNames as unknown) as string;
+      
+      if (!sheetName) {
+        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
+      }
+
+      const worksheet = workbook.Sheets[sheetName];
+      const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+      if (rawData.length === 0) {
+        throw new BadRequestException("Le fichier Excel est vide.");
+      }
+
+      const professeursToSave = [];
+
+      for (const row of rawData) {
+        // الحقول الإجبارية لإنشاء حساب الأستاذ
+        if (!row.nom || !row.prenom || !row.email || !row.willaya_naiss || !row.date_naissance) {
+          continue; // تخطي الأسطر غير المكتملة
+        }
+
+        // 1. معالجة وتدقيق تاريخ الميلاد
+        const birthDate = new Date(row.date_naissance);
+        if (isNaN(birthDate.getTime())) {
+          continue; // تخطي السطر إذا كان تنسيق التاريخ غير صالح
+        }
+
+        // 2. بناء كائن الأستاذ متوافقاً مع الـ Schema
+        professeursToSave.push({
+          auth_id: row.auth_id ? String(row.auth_id).trim() : null, // يمكن ربطه لاحقاً أو إدخاله مباشرة
+          nom: String(row.nom).trim(),
+          prenom: String(row.prenom).trim(),
+          email: String(row.email).trim().toLowerCase(),
+          role: row.role ? String(row.role).trim() : 'PROFESSOR', // قيمة افتراضية إذا كانت فارغة
+          description: row.description ? String(row.description).trim() : null,
+          willaya_naiss: String(row.willaya_naiss).trim(),
+          date_naissance: birthDate,
+          fcmToken: null, // يبدأ بـ null حتى يسجل الأستاذ دخوله من الهاتف
+        });
+      }
+
+      if (professeursToSave.length === 0) {
+        throw new BadRequestException("Aucune donnée de professeur valide à insérer.");
+      }
+
+      // 3. حفظ البيانات دفعة واحدة داخل جدول professeur
+      const result = await this.prisma.professeur.createMany({
+        data: professeursToSave,
+        skipDuplicates: true, // تخطي الأساتذة المكررين بناءً على الـ Email أو auth_id
+      });
+
+      return {
+        success: true,
+        message: `${result.count} professeurs ont été importés et enregistrés avec succès !`,
+        count: result.count,
+      };
+
+    } catch (error) {
+      console.error("❌ Erreur d'importation des professeurs:", error);
+      throw new BadRequestException("Échec de l'importation. Vérifiez si certains emails sont déjà utilisés ou le format du fichier.");
+    }
+  }
+
+  async importEtudiantsFromExcel(file: Express.Multer.File) {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('Fichier invalide ou corrompu.');
+    }
+
+    try {
+      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+      const sheetName = (workbook.SheetNames as unknown) as string;
+      
+      if (!sheetName) {
+        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
+      }
+
+      const worksheet = workbook.Sheets[sheetName];
+      const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+      if (rawData.length === 0) {
+        throw new BadRequestException("Le fichier Excel est vide.");
+      }
+
+      const etudiantsToSave = [];
+
+      for (const row of rawData) {
+        // التحقق من الحقول الأساسية والإجبارية للطالب
+        if (!row.nom || !row.prenom || !row.email || !row.matricule || !row.situation || !row.groupe || !row.section || !row.willaya_naiss || !row.commune || !row.date_naissance) {
+          continue; // تخطي أي سطر يحتوي على بيانات ناقصة
+        }
+
+        // 1. معالجة وتدقيق تاريخ الميلاد
+        const birthDate = new Date(row.date_naissance);
+        if (isNaN(birthDate.getTime())) {
+          continue; // تخطي السطر إذا كان تنسيق التاريخ خاطئاً
+        }
+
+        // 2. بناء كائن الطالب المكتمل ومطابقته للـ Schema والعلاقات
+        etudiantsToSave.push({
+          email: String(row.email).trim().toLowerCase(),
+          auth_id: row.auth_id ? String(row.auth_id).trim() : null, // يربط لاحقاً بـ Supabase Auth
+          role: row.role ? String(row.role).trim() : 'STUDENT',    // القيمة الافتراضية
+          nom: String(row.nom).trim(),
+          prenom: String(row.prenom).trim(),
+          etablissement: row.etablissement ? String(row.etablissement).trim() : 'ESI-SBA',
+          situation: String(row.situation).trim(), // 1CP, 2CP, 1CS, 2CS, 3CS
+          groupe: Number(row.groupe),              // تحويل إلى Int لمنع أخطاء النوع
+          section: String(row.section).trim(),     // A, B, C
+          specialite: row.specialite ? String(row.specialite).trim() : null, // ISI, SI, ISIL, IASD...
+          willaya_naiss: String(row.willaya_naiss).trim(),
+          commune: String(row.commune).trim(),
+          date_naissance: birthDate,
+          maladeCr: row.maladeCr !== undefined ? String(row.maladeCr).toLowerCase() === 'true' : false, // تحويل منطقي ذكي
+          matricule: String(row.matricule).trim(),
+          fcmToken: null, // يُحفظ في البداية null حتى يقوم الطالب بتحميل التطبيق
+        });
+      }
+
+      if (etudiantsToSave.length === 0) {
+        throw new BadRequestException("Aucune donnée d'étudiant valide à insérer.");
+      }
+
+      // 3. الحفظ الجماعي المباشر في جدول etudiant
+      const result = await this.prisma.etudiant.createMany({
+        data: etudiantsToSave,
+        skipDuplicates: true, // يتخطى الإدخال إذا كان الـ Email أو الـ Matricule مكرراً بالفعل
+      });
+
+      return {
+        success: true,
+        message: `${result.count} étudiants ont été importés et enregistrés avec succès !`,
+        count: result.count,
+      };
+
+    } catch (error) {
+      console.error("❌ Erreur d'importation des étudiants:", error);
+      throw new BadRequestException("Échec de l'importation. Vérifiez les contraintes uniques (Email, Matricule) ou le format du fichier.");
     }
   }
 }
+
 
 

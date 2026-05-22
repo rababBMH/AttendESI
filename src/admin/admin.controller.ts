@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, BadRequestExc
 import { AdminService } from './admin.service';
 import { ArchiveStudentDto, ConfigurerSeuilDto, CreateEtudiantDto, CreateProfDto, CreateScolariteDto, ExclusionActionDto, SendReplyDto, UpdateEtudiantDto, UpdateProfDto, UpdateScolariteDto } from './dto/create-admin.dto';
 import { PrismaService } from '../prisma.service';
-import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAdminGuard } from '../auth-admin/auth/admin-supabase.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 @ApiBearerAuth()
@@ -541,7 +541,7 @@ async sendPrivateReply(@Body() body: SendReplyDto,@Req() req) { // استخدا�
   @ApiBearerAuth()
   @Controller('admin/search')
   export class AdminControllerSearch {
-    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
+    constructor(private readonly adminService: AdminService) {}
     @Get('etudiants')
 @ApiOperation({ summary: 'Recherche des étudiants par nom/prénom' })
 @ApiResponse({ status: 200, description: 'Étudiants trouvés.' })
@@ -584,16 +584,144 @@ async findEnseignantsArchives(@Query('q') q: string) {
   @ApiBearerAuth()
   @Controller('admin/import')
   export class AdminControllerImport {
-    constructor(private readonly adminService: AdminService, private readonly prisma: PrismaService) {}
-    @Post('salles/import')
+    constructor(private readonly adminService: AdminService) {}
+    @Post('salles')
     @UseInterceptors(FileInterceptor('file')) 
-    async importSalles(@UploadedFile() file: Express.Multer.File) {
-    if (!file.originalname.match(/\.(xlsx|xls)$/)) {
+  @ApiConsumes('multipart/form-data')       
+  @ApiBody({                                
+    schema: {
+      type: 'object',
+      properties: {
+        file: {                             
+          type: 'string',
+          format: 'binary',                 
+        },
+      },
+    },
+  })
+  async importSalles(@UploadedFile() file: Express.Multer.File) {
+    if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
       throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
     }
     
     return await this.adminService.importSallesFromExcel(file);
   }
-  
+@Post('matieres')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data') // 🌟 إظهار زر رفع الملفات في Swagger
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  async importMatieres(@UploadedFile() file: Express.Multer.File) {
+    if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+      throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+    }
+    return await this.adminService.importMatieresFromExcel(file);
   }
+
+  @Post('emplois')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  async importEmplois(@UploadedFile() file: Express.Multer.File) {
+    if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+      throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+    }
+    return await this.adminService.importEmploisFromExcel(file);
+  }
+
+  // 1. مسار استيراد الامتحانات العادية (EMD)
+  @Post('examens/emd')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  async importExamensEmd(@UploadedFile() file: Express.Multer.File) {
+    if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+      throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+    }
+    return await this.adminService.importExamensFromExcel(file, 'EMD');
+  }
+
+  // 2. مسار استيراد امتحانات الـ Remplacement
+  @Post('examens/remplacement')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  async importExamensRemplacement(@UploadedFile() file: Express.Multer.File) {
+    if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+      throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+    }
+    return await this.adminService.importExamensFromExcel(file, 'Remplacement');
+  }
+
+  @Post('professeurs')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  async importProfesseurs(@UploadedFile() file: Express.Multer.File) {
+    if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+      throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+    }
+    return await this.adminService.importProfesseursFromExcel(file);
+  }
+
+  @Post('etudiants')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+    },
+  })
+  async importEtudiants(@UploadedFile() file: Express.Multer.File) {
+    if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+      throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+    }
+    return await this.adminService.importEtudiantsFromExcel(file);
+  }
+}
 

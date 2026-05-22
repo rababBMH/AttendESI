@@ -1372,12 +1372,12 @@ let AdminService = class AdminService {
         return results;
     }
     async importSallesFromExcel(file) {
-        if (!file) {
-            throw new common_1.BadRequestException('Veuillez sélectionner un fichier Excel.');
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Fichier invalide ou corrompu.');
         }
         try {
             const workbook = XLSX.read(file.buffer, { type: 'buffer' });
-            const sheetName = workbook.SheetNames[0];
+            const sheetName = workbook.SheetNames;
             if (!sheetName) {
                 throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille de calcul.");
             }
@@ -1386,7 +1386,7 @@ let AdminService = class AdminService {
             if (rawData.length === 0) {
                 throw new common_1.BadRequestException("Le fichier Excel est vide.");
             }
-            const sallesData = [];
+            const sallesToSave = [];
             for (const row of rawData) {
                 if (!row.salleName || !row.situation) {
                     continue;
@@ -1398,28 +1398,339 @@ let AdminService = class AdminService {
                         .map(id => id.trim())
                         .filter(id => id.length > 0);
                 }
-                sallesData.push({
+                sallesToSave.push({
                     salleName: String(row.salleName).trim(),
                     situation: String(row.situation).trim(),
                     specialite: row.specialite ? String(row.specialite).trim() : null,
                     studentAuthIds: studentIds,
                 });
             }
-            if (sallesData.length === 0) {
-                throw new common_1.BadRequestException("Aucune donnée valide trouvée dans le fichier.");
+            if (sallesToSave.length === 0) {
+                throw new common_1.BadRequestException("Aucune donnée valide à insérer.");
             }
             const result = await this.prisma.salleExamen.createMany({
-                data: sallesData,
+                data: sallesToSave,
                 skipDuplicates: true,
             });
             return {
-                message: `${result.count} salles importées avec succès !`,
+                success: true,
+                message: `${result.count} salles d'examen ont été importées et enregistrées avec succès !`,
                 count: result.count,
             };
         }
         catch (error) {
-            console.error("Erreur d'importation Excel:", error);
-            throw new common_1.BadRequestException("Échec de la lecture du fichier Excel. Vérifiez le format.");
+            console.error("❌ Erreur d'insertion dans la base de données:", error);
+            throw new common_1.BadRequestException("Échec de l'enregistrement des données. Vérifiez le format du fichier Excel.");
+        }
+    }
+    async importMatieresFromExcel(file) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Fichier invalide ou corrompu.');
+        }
+        try {
+            const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+            const sheetName = workbook.SheetNames;
+            if (!sheetName) {
+                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
+            }
+            const worksheet = workbook.Sheets[sheetName];
+            const rawData = XLSX.utils.sheet_to_json(worksheet);
+            if (rawData.length === 0) {
+                throw new common_1.BadRequestException("Le fichier Excel est vide.");
+            }
+            const matieresToSave = [];
+            for (const row of rawData) {
+                if (!row.nom_matiere || !row.situation) {
+                    continue;
+                }
+                let specialitesArray = [];
+                if (row.specialite) {
+                    specialitesArray = String(row.specialite)
+                        .split(',')
+                        .map(s => s.trim())
+                        .filter(s => s.length > 0);
+                }
+                let professorsArray = [];
+                if (row.professors_auth_ids) {
+                    professorsArray = String(row.professors_auth_ids)
+                        .split(',')
+                        .map(id => id.trim())
+                        .filter(id => id.length > 0);
+                }
+                matieresToSave.push({
+                    nom_matiere: String(row.nom_matiere).trim(),
+                    situation: String(row.situation).trim(),
+                    coefficient: row.coefficient ? Number(row.coefficient) : 1,
+                    nombre_exclus: row.nombre_exclus ? Number(row.nombre_exclus) : 5,
+                    specialite: specialitesArray,
+                    professors_auth_ids: professorsArray,
+                    Methode_calcule: row.Methode_calcule !== undefined ? String(row.Methode_calcule).toLowerCase() === 'true' : true,
+                });
+            }
+            if (matieresToSave.length === 0) {
+                throw new common_1.BadRequestException("Aucune donnée valide à insérer.");
+            }
+            const result = await this.prisma.matiere.createMany({
+                data: matieresToSave,
+                skipDuplicates: true,
+            });
+            return {
+                success: true,
+                message: `${result.count} matières ont été importées et enregistrées avec succès !`,
+                count: result.count,
+            };
+        }
+        catch (error) {
+            console.error("❌ Erreur d'insertion des matières:", error);
+            throw new common_1.BadRequestException("Échec de l'enregistrement des matières. Vérifiez le format du fichier Excel.");
+        }
+    }
+    async importEmploisFromExcel(file) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Fichier invalide ou corrompu.');
+        }
+        try {
+            const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+            const sheetName = workbook.SheetNames;
+            if (!sheetName) {
+                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
+            }
+            const worksheet = workbook.Sheets[sheetName];
+            const rawData = XLSX.utils.sheet_to_json(worksheet);
+            if (rawData.length === 0) {
+                throw new common_1.BadRequestException("Le fichier Excel est vide.");
+            }
+            const emploisToSave = [];
+            const baseDate = new Date();
+            for (const row of rawData) {
+                if (!row.jour || !row.heureDebut || !row.heureFin || !row.typeSeance || !row.matiereId) {
+                    continue;
+                }
+                const [startH, startM] = String(row.heureDebut).split(':').map(Number);
+                const [endH, endM] = String(row.heureFin).split(':').map(Number);
+                const dDebut = new Date(baseDate);
+                dDebut.setHours(startH || 8, startM || 0, 0, 0);
+                const dFin = new Date(baseDate);
+                dFin.setHours(endH || 9, endM || 30, 0, 0);
+                let groupesArray = [];
+                if (row.groupe) {
+                    groupesArray = String(row.groupe)
+                        .split(',')
+                        .map(g => g.trim())
+                        .filter(g => g.length > 0);
+                }
+                emploisToSave.push({
+                    jour: String(row.jour).trim(),
+                    heureDebut: dDebut,
+                    heureFin: dFin,
+                    typeSeance: String(row.typeSeance).trim(),
+                    salle: String(row.salle || '').trim(),
+                    situation: String(row.situation || '').trim(),
+                    specialite: row.specialite ? String(row.specialite).trim() : null,
+                    section: row.section ? String(row.section).trim() : null,
+                    groupe: groupesArray,
+                    matiereId: Number(row.matiereId),
+                    professeurId: row.professeurId ? String(row.professeurId).trim() : null,
+                });
+            }
+            if (emploisToSave.length === 0) {
+                throw new common_1.BadRequestException("Aucune donnée d'emploi du temps valide à insérer.");
+            }
+            const result = await this.prisma.emploi_du_temps.createMany({
+                data: emploisToSave,
+                skipDuplicates: true,
+            });
+            return {
+                success: true,
+                message: `${result.count} séances d'emploi du temps importées avec succès !`,
+                count: result.count,
+            };
+        }
+        catch (error) {
+            console.error("❌ Erreur d'insertion de l'emploi du temps:", error);
+            throw new common_1.BadRequestException("Échec de l'importation. Vérifiez les IDs des matières/professeurs et le format des heures (HH:MM).");
+        }
+    }
+    async importExamensFromExcel(file, examType) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Fichier invalide ou corrompu.');
+        }
+        try {
+            const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+            const sheetName = workbook.SheetNames;
+            if (!sheetName) {
+                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
+            }
+            const worksheet = workbook.Sheets[sheetName];
+            const rawData = XLSX.utils.sheet_to_json(worksheet);
+            if (rawData.length === 0) {
+                throw new common_1.BadRequestException("Le fichier Excel est vide.");
+            }
+            const examensToSave = [];
+            for (const row of rawData) {
+                if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereId || !row.situation) {
+                    continue;
+                }
+                const examDate = new Date(row.date);
+                if (isNaN(examDate.getTime())) {
+                    continue;
+                }
+                const [startH, startM] = String(row.heureDebut).split(':').map(Number);
+                const [endH, endM] = String(row.heureFin).split(':').map(Number);
+                const dDebut = new Date(examDate);
+                dDebut.setHours(startH || 0, startM || 0, 0, 0);
+                const dFin = new Date(examDate);
+                dFin.setHours(endH || 0, endM || 0, 0, 0);
+                const responsablesArray = row.responsables
+                    ? String(row.responsables).split(',').map(r => r.trim()).filter(r => r.length > 0)
+                    : [];
+                const surveillancesArray = row.surveillances
+                    ? String(row.surveillances).split(',').map(s => s.trim()).filter(s => s.length > 0)
+                    : [];
+                examensToSave.push({
+                    date: examDate,
+                    heureDebut: dDebut,
+                    heureFin: dFin,
+                    salle: String(row.salle).trim(),
+                    type: examType,
+                    matiereId: Number(row.matiereId),
+                    situation: String(row.situation).trim(),
+                    specialite: row.specialite ? String(row.specialite).trim() : null,
+                    responsables: responsablesArray,
+                    surveillances: surveillancesArray,
+                });
+            }
+            if (examensToSave.length === 0) {
+                throw new common_1.BadRequestException(`Aucune donnée valide pour les examens de type ${examType}.`);
+            }
+            const result = await this.prisma.examen.createMany({
+                data: examensToSave,
+                skipDuplicates: true,
+            });
+            return {
+                success: true,
+                message: `${result.count} examens de type (${examType}) importés et enregistrés avec succès !`,
+                count: result.count,
+            };
+        }
+        catch (error) {
+            console.error(`❌ Erreur d'importation des examens ${examType}:`, error);
+            throw new common_1.BadRequestException("Échec de l'importation. Vérifiez les IDs des matières et le format du fichier.");
+        }
+    }
+    async importProfesseursFromExcel(file) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Fichier invalide ou corrompu.');
+        }
+        try {
+            const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+            const sheetName = workbook.SheetNames;
+            if (!sheetName) {
+                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
+            }
+            const worksheet = workbook.Sheets[sheetName];
+            const rawData = XLSX.utils.sheet_to_json(worksheet);
+            if (rawData.length === 0) {
+                throw new common_1.BadRequestException("Le fichier Excel est vide.");
+            }
+            const professeursToSave = [];
+            for (const row of rawData) {
+                if (!row.nom || !row.prenom || !row.email || !row.willaya_naiss || !row.date_naissance) {
+                    continue;
+                }
+                const birthDate = new Date(row.date_naissance);
+                if (isNaN(birthDate.getTime())) {
+                    continue;
+                }
+                professeursToSave.push({
+                    auth_id: row.auth_id ? String(row.auth_id).trim() : null,
+                    nom: String(row.nom).trim(),
+                    prenom: String(row.prenom).trim(),
+                    email: String(row.email).trim().toLowerCase(),
+                    role: row.role ? String(row.role).trim() : 'PROFESSOR',
+                    description: row.description ? String(row.description).trim() : null,
+                    willaya_naiss: String(row.willaya_naiss).trim(),
+                    date_naissance: birthDate,
+                    fcmToken: null,
+                });
+            }
+            if (professeursToSave.length === 0) {
+                throw new common_1.BadRequestException("Aucune donnée de professeur valide à insérer.");
+            }
+            const result = await this.prisma.professeur.createMany({
+                data: professeursToSave,
+                skipDuplicates: true,
+            });
+            return {
+                success: true,
+                message: `${result.count} professeurs ont été importés et enregistrés avec succès !`,
+                count: result.count,
+            };
+        }
+        catch (error) {
+            console.error("❌ Erreur d'importation des professeurs:", error);
+            throw new common_1.BadRequestException("Échec de l'importation. Vérifiez si certains emails sont déjà utilisés ou le format du fichier.");
+        }
+    }
+    async importEtudiantsFromExcel(file) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Fichier invalide ou corrompu.');
+        }
+        try {
+            const workbook = XLSX.read(file.buffer, { type: 'buffer' });
+            const sheetName = workbook.SheetNames;
+            if (!sheetName) {
+                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
+            }
+            const worksheet = workbook.Sheets[sheetName];
+            const rawData = XLSX.utils.sheet_to_json(worksheet);
+            if (rawData.length === 0) {
+                throw new common_1.BadRequestException("Le fichier Excel est vide.");
+            }
+            const etudiantsToSave = [];
+            for (const row of rawData) {
+                if (!row.nom || !row.prenom || !row.email || !row.matricule || !row.situation || !row.groupe || !row.section || !row.willaya_naiss || !row.commune || !row.date_naissance) {
+                    continue;
+                }
+                const birthDate = new Date(row.date_naissance);
+                if (isNaN(birthDate.getTime())) {
+                    continue;
+                }
+                etudiantsToSave.push({
+                    email: String(row.email).trim().toLowerCase(),
+                    auth_id: row.auth_id ? String(row.auth_id).trim() : null,
+                    role: row.role ? String(row.role).trim() : 'STUDENT',
+                    nom: String(row.nom).trim(),
+                    prenom: String(row.prenom).trim(),
+                    etablissement: row.etablissement ? String(row.etablissement).trim() : 'ESI-SBA',
+                    situation: String(row.situation).trim(),
+                    groupe: Number(row.groupe),
+                    section: String(row.section).trim(),
+                    specialite: row.specialite ? String(row.specialite).trim() : null,
+                    willaya_naiss: String(row.willaya_naiss).trim(),
+                    commune: String(row.commune).trim(),
+                    date_naissance: birthDate,
+                    maladeCr: row.maladeCr !== undefined ? String(row.maladeCr).toLowerCase() === 'true' : false,
+                    matricule: String(row.matricule).trim(),
+                    fcmToken: null,
+                });
+            }
+            if (etudiantsToSave.length === 0) {
+                throw new common_1.BadRequestException("Aucune donnée d'étudiant valide à insérer.");
+            }
+            const result = await this.prisma.etudiant.createMany({
+                data: etudiantsToSave,
+                skipDuplicates: true,
+            });
+            return {
+                success: true,
+                message: `${result.count} étudiants ont été importés et enregistrés avec succès !`,
+                count: result.count,
+            };
+        }
+        catch (error) {
+            console.error("❌ Erreur d'importation des étudiants:", error);
+            throw new common_1.BadRequestException("Échec de l'importation. Vérifiez les contraintes uniques (Email, Matricule) ou le format du fichier.");
         }
     }
 };

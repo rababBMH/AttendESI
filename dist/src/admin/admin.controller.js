@@ -773,10 +773,8 @@ exports.AdminControllerNotification = AdminControllerNotification = __decorate([
 ], AdminControllerNotification);
 let AdminControllerSearch = class AdminControllerSearch {
     adminService;
-    prisma;
-    constructor(adminService, prisma) {
+    constructor(adminService) {
         this.adminService = adminService;
-        this.prisma = prisma;
     }
     async findEtudiants(q) {
         if (!q)
@@ -844,35 +842,191 @@ exports.AdminControllerSearch = AdminControllerSearch = __decorate([
     (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('admin/search'),
-    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [admin_service_1.AdminService])
 ], AdminControllerSearch);
 let AdminControllerImport = class AdminControllerImport {
     adminService;
-    prisma;
-    constructor(adminService, prisma) {
+    constructor(adminService) {
         this.adminService = adminService;
-        this.prisma = prisma;
     }
     async importSalles(file) {
-        if (!file.originalname.match(/\.(xlsx|xls)$/)) {
+        if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
             throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
         }
         return await this.adminService.importSallesFromExcel(file);
     }
+    async importMatieres(file) {
+        if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+            throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+        }
+        return await this.adminService.importMatieresFromExcel(file);
+    }
+    async importEmplois(file) {
+        if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+            throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+        }
+        return await this.adminService.importEmploisFromExcel(file);
+    }
+    async importExamensEmd(file) {
+        if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+            throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+        }
+        return await this.adminService.importExamensFromExcel(file, 'EMD');
+    }
+    async importExamensRemplacement(file) {
+        if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+            throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+        }
+        return await this.adminService.importExamensFromExcel(file, 'Remplacement');
+    }
+    async importProfesseurs(file) {
+        if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+            throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+        }
+        return await this.adminService.importProfesseursFromExcel(file);
+    }
+    async importEtudiants(file) {
+        if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
+            throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
+        }
+        return await this.adminService.importEtudiantsFromExcel(file);
+    }
 };
 exports.AdminControllerImport = AdminControllerImport;
 __decorate([
-    (0, common_1.Post)('salles/import'),
+    (0, common_1.Post)('salles'),
     (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+        },
+    }),
     __param(0, (0, common_1.UploadedFile)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], AdminControllerImport.prototype, "importSalles", null);
+__decorate([
+    (0, common_1.Post)('matieres'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerImport.prototype, "importMatieres", null);
+__decorate([
+    (0, common_1.Post)('emplois'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerImport.prototype, "importEmplois", null);
+__decorate([
+    (0, common_1.Post)('examens/emd'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: { file: { type: 'string', format: 'binary' } },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerImport.prototype, "importExamensEmd", null);
+__decorate([
+    (0, common_1.Post)('examens/remplacement'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: { file: { type: 'string', format: 'binary' } },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerImport.prototype, "importExamensRemplacement", null);
+__decorate([
+    (0, common_1.Post)('professeurs'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerImport.prototype, "importProfesseurs", null);
+__decorate([
+    (0, common_1.Post)('etudiants'),
+    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
+    (0, swagger_1.ApiConsumes)('multipart/form-data'),
+    (0, swagger_1.ApiBody)({
+        schema: {
+            type: 'object',
+            properties: {
+                file: {
+                    type: 'string',
+                    format: 'binary',
+                },
+            },
+        },
+    }),
+    __param(0, (0, common_1.UploadedFile)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AdminControllerImport.prototype, "importEtudiants", null);
 exports.AdminControllerImport = AdminControllerImport = __decorate([
     (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Controller)('admin/import'),
-    __metadata("design:paramtypes", [admin_service_1.AdminService, prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [admin_service_1.AdminService])
 ], AdminControllerImport);
 //# sourceMappingURL=admin.controller.js.map

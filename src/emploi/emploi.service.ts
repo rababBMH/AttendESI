@@ -9,41 +9,7 @@ import * as xlsx from 'xlsx';
 export class EmploiService {
   constructor(private prisma: PrismaService, private supabase: SupabaseService) {}
 
-  async importFromExcel(file: Express.Multer.File) {
-    const workbook = xlsx.read(file.buffer, { type: 'buffer' });
-    const sheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[sheetName];
-    const rawData = xlsx.utils.sheet_to_json(worksheet);
-
-   
-    
-const formattedData = rawData.map((row: any) => ({
-  
-  jour: row.Jour ? String(row.Jour).trim() : 'Dimanche',
-  heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
-  heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
-  salle: row.Salle.toString(),
-  section: row.Section ? String(row.Section).trim() : null,
-  situation: row.Situation.toString(),
-  specialite: row.Specialite || null,
-  matiereId: parseInt(row.MatiereId),
-  professeurId: row.Id_Prof ? String(row.Id_Prof).trim() : null,
-  typeSeance: row.Type ? String(row.Type) : 'Cours',
-}));
-
-   
-return await this.prisma.emploi_du_temps.createMany({
-    data: formattedData,
-    skipDuplicates: true, 
-  });
-  }
-
-  
-  private mapDayToNumber(day: string): number {
-    const days = { 'Dimanche': 0, 'Lundi': 1, 'Mardi': 2, 'Mercredi': 3, 'Jeudi': 4 };
-    return days[day] ?? 0;
-  }
-
+ 
 async getStudentSchedule(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentId },
@@ -153,56 +119,6 @@ private convertTimeToDate(timeStr: string): Date {
   date.setHours(hours, minutes, 0, 0);
   return date;
 }
-async importExamsFromExcel(file: Express.Multer.File) {
- 
-  const workbook = xlsx.read(file.buffer, { type: 'buffer', cellDates: true });
-  const sheetName = workbook.SheetNames[0];
-  const worksheet = workbook.Sheets[sheetName];
-  const rawData = xlsx.utils.sheet_to_json(worksheet);
-  
-  const formattedExams = rawData.map((row: any) => {
-    let examDate: Date;
-    
-    
-    if (row.Date instanceof Date) {
-      
-      examDate = row.Date;
-    } else if (typeof row.Date === 'number') {
-      
-      examDate = new Date(Math.round((row.Date - 25569) * 86400 * 1000));
-    } else if (typeof row.Date === 'string') {
-      
-      examDate = new Date(row.Date);
-    } else {
-     
-      examDate = new Date(); 
-    }
-
-   
-    if (isNaN(examDate.getTime())) {
-      examDate = new Date();
-    }
-
-    return {
-      date: examDate, 
-      
-      heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
-      heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
-      salle: row.Salle ? row.Salle.toString() : 'N/A',
-      type: row.Type ? String(row.Type) : 'EMD', 
-      situation: row.Situation ? row.Situation.toString() : '',
-      specialite: row.Specialite || null,
-      matiereId: parseInt(row.MatiereId),
-    };
-  }); 
-  
-
-  return await this.prisma.examen.createMany({
-    data: formattedExams,
-    skipDuplicates: true,
-  });
-}
-
 
 async getStudentExams(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
