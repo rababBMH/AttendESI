@@ -194,7 +194,7 @@ __decorate([
 ], UpdateProfDto.prototype, "email", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
-    __metadata("design:type", Boolean)
+    __metadata("design:type", String)
 ], UpdateProfDto.prototype, "description", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ required: true }),

@@ -473,18 +473,18 @@ async createEtudiant(data: CreateEtudiantDto) {
   });
 }
 async getAllEnseignantsWithModules() {
-  // 1. جلب جميع الأساتذة
+  // 1. جلب جميع الأساتذة مرتبين أبجدياً
   const enseignants = await this.prisma.professeur.findMany({
     orderBy: { nom: 'asc' }
   });
 
-  // 2. لكل أستاذ، سنبحث عن المواد التي يدرسها ونركب بياناته
+  // 2. لكل أستاذ، نبحث عن المواد ونستخرجها كمصفوفة نصوص
   const results = await Promise.all(
     enseignants.map(async (prof) => {
       const matieres = await this.prisma.matiere.findMany({
         where: {
           professors_auth_ids: {
-            has: prof.auth_id, // البحث عن الـ auth_id داخل مصفوفة الأساتذة في المادة
+            has: prof.auth_id,
           },
         },
         select: { nom_matiere: true },
@@ -492,18 +492,15 @@ async getAllEnseignantsWithModules() {
 
       return {
         ...prof,
-        // ✅ إضافة الاسم الكامل هنا داخل الـ map لكل أستاذ على حدة
         fullname: `${prof.nom} ${prof.prenom}`,
-        // تحويل مصفوفة المواد إلى نص مفصول بأسطر لعرضه في الواجهة
-        modules: matieres.map((m) => m.nom_matiere).join('\n'), 
+        // 🌟 إرجاعها كمصفوفة نصوص مباشرة [ "Module1", "Module2" ]
+        modules: matieres.map((m) => m.nom_matiere), 
       };
     }),
   );
 
-  // 3. إرجاع مصفوفة النتائج مباشرة
   return results;
 }
-
 async getEnseignantsArchivesWithModules() {
   try {
     // 1. جلب جميع الأساتذة من جدول الأرشيف
@@ -516,21 +513,20 @@ async getEnseignantsArchivesWithModules() {
     // 2. لكل أستاذ مؤرشف، نبحث عن المواد المرتبطة بـ auth_id الخاص به
     const results = await Promise.all(
       archives.map(async (archivedProf) => {
-        let modulesList = "Aucun module"; // قيمة افتراضية
+        let modulesList = []; // قيمة افتراضية
 
-        if (archivedProf.authId) {
+        if (archivedProf.auth_id) {
           const matieres = await this.prisma.matiere.findMany({
             where: {
               professors_auth_ids: {
-                has: archivedProf.authId, // البحث في مصفوفة المعرفات
+                has: archivedProf.auth_id,
               },
             },
             select: { nom_matiere: true },
           });
 
-          if (matieres.length > 0) {
-            modulesList = matieres.map((m) => m.nom_matiere).join('\n');
-          }
+          // 🌟 استخراج الأسماء كمصفوفة مباشرة دون عمل .join()
+          modulesList = matieres.map((m) => m.nom_matiere); 
         }
 
         return {
@@ -563,7 +559,7 @@ async archiveEnseignant(auth_id: string) {
     // 2. Créer l'entrée dans la table ArchiveEnseignant
     await tx.archiveEnseignant.create({
       data: {
-        authId: enseignant.auth_id,
+        auth_id: enseignant.auth_id,
         nom: enseignant.nom,
         prenom: enseignant.prenom,
         
@@ -586,7 +582,7 @@ async restoreEnseignant(auth_id: string) {
   return await this.prisma.$transaction(async (tx) => {
     // 1. البحث عن الأستاذ في جدول الأرشيف
     const archivedProf = await tx.archiveEnseignant.findUnique({
-      where: { authId: auth_id },
+      where: { auth_id: auth_id },
     });
 
     if (!archivedProf) {
@@ -596,7 +592,7 @@ async restoreEnseignant(auth_id: string) {
     // 2. إعادة إنشائه في جدول الأساتذة (enseignant)
     const restored = await tx.professeur.create({
       data: {
-        auth_id: archivedProf.authId,
+        auth_id: archivedProf.auth_id,
         nom: archivedProf.nom,
         prenom: archivedProf.prenom,
         email: archivedProf.email,
@@ -609,7 +605,7 @@ async restoreEnseignant(auth_id: string) {
 
     // 3. حذفه نهائياً من جدول الأرشيف
     await tx.archiveEnseignant.delete({
-      where: { authId: archivedProf.authId },
+      where: { auth_id: archivedProf.auth_id },
     });
 
     return restored;
@@ -671,13 +667,13 @@ async updateProfArchivees(authId: string, updateData: any) {
     
     // 1. تحديث البيانات الشخصية للأستاذ في جدول الأرشيف
     const profMisAJour = await tx.archiveEnseignant.update({
-      where: { authId: authId },
+      where: { auth_id: authId },
       data: {
         nom: updateData.nom,
         prenom: updateData.prenom,
         email: updateData.email,
         description: updateData.description,
-        date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+        date_naissance: updateData.date_naissance ,
         willaya_naiss: updateData.willaya_naiss,
         // إذا كان جدول الأرشيف يحتوي أيضاً على مصفوفة نصوص للمواد، يمكنكِ تفعيل السطر التالي:
         // modules: updateData.modules 
@@ -740,7 +736,7 @@ return await this.prisma.$transaction(async (tx) => {
         prenom: updateData.prenom,
         email: updateData.email,
         description: updateData.description,
-        date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+        date_naissance: updateData.date_naissance ,
         willaya_naiss: updateData.willaya_naiss,
         
       }
@@ -1588,7 +1584,7 @@ async searchEnseignantsArchives(query: string) {
         where: {
           professors_auth_ids: {
             // 🌟 تأكدي إن كان في جدول الأرشيف مكتوباً authId أو auth_id
-            has: prof.authId || (prof as any).auth_id, 
+            has: prof.auth_id || (prof as any).auth_id, 
           },
         },
         select: { nom_matiere: true },

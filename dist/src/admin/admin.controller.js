@@ -310,7 +310,7 @@ let AdminControllerEnseignants = class AdminControllerEnseignants {
     async updateProfArchivees(authId, updateData) {
         try {
             const result = await this.adminService.updateProfArchivees(authId, updateData);
-            return { success: true, message: "Profil Prof (archivé) mis à jour", data: result };
+            return result;
         }
         catch (error) {
             throw new common_1.BadRequestException("Échec de la mise à jour : " + error);
@@ -319,7 +319,7 @@ let AdminControllerEnseignants = class AdminControllerEnseignants {
     async updateProf(authId, updateData) {
         try {
             const result = await this.adminService.updateProfWithPassword(authId, updateData);
-            return { success: true, message: "Profil Prof mis à jour avec succès", data: result };
+            return result;
         }
         catch (error) {
             throw new common_1.BadRequestException("Échec de la mise à jour : " + error);
@@ -327,7 +327,7 @@ let AdminControllerEnseignants = class AdminControllerEnseignants {
     }
     async deleteProFromArchive(archiveDto) {
         return await this.prisma.archiveEnseignant.delete({
-            where: { authId: archiveDto.authId },
+            where: { auth_id: archiveDto.authId },
         });
     }
     async deleteProf(archiveDto) {

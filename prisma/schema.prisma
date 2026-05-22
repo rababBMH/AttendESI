@@ -258,8 +258,8 @@ model EmploiDuTemps {
 
 
 model ArchiveEnseignant {
-  id           Int      @id @default(autoincrement())
-  authId       String?  @map("auth_id") @unique
+  id_prof           Int      @id @default(autoincrement())
+  auth_id       String?  @map("auth_id") @unique
   nom          String
   prenom       String
   email        String   @unique

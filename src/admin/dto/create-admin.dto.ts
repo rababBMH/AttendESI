@@ -106,7 +106,7 @@ export class UpdateProfDto {
   email?: string;
 
   @ApiProperty({ required: false })
-  description?: boolean;
+  description?: string;
 
   @ApiProperty({ required: true })
   date_naissance: Date;

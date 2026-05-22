@@ -40,7 +40,7 @@ export declare class UpdateProfDto {
     nom?: string;
     prenom?: string;
     email?: string;
-    description?: boolean;
+    description?: string;
     date_naissance: Date;
     willaya_naiss: string;
     modules?: string[];

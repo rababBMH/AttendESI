@@ -386,7 +386,7 @@ let AdminService = class AdminService {
             return {
                 ...prof,
                 fullname: `${prof.nom} ${prof.prenom}`,
-                modules: matieres.map((m) => m.nom_matiere).join('\n'),
+                modules: matieres.map((m) => m.nom_matiere),
             };
         }));
         return results;
@@ -399,19 +399,17 @@ let AdminService = class AdminService {
                 },
             });
             const results = await Promise.all(archives.map(async (archivedProf) => {
-                let modulesList = "Aucun module";
-                if (archivedProf.authId) {
+                let modulesList = [];
+                if (archivedProf.auth_id) {
                     const matieres = await this.prisma.matiere.findMany({
                         where: {
                             professors_auth_ids: {
-                                has: archivedProf.authId,
+                                has: archivedProf.auth_id,
                             },
                         },
                         select: { nom_matiere: true },
                     });
-                    if (matieres.length > 0) {
-                        modulesList = matieres.map((m) => m.nom_matiere).join('\n');
-                    }
+                    modulesList = matieres.map((m) => m.nom_matiere);
                 }
                 return {
                     ...archivedProf,
@@ -435,7 +433,7 @@ let AdminService = class AdminService {
             }
             await tx.archiveEnseignant.create({
                 data: {
-                    authId: enseignant.auth_id,
+                    auth_id: enseignant.auth_id,
                     nom: enseignant.nom,
                     prenom: enseignant.prenom,
                     email: enseignant.email,
@@ -453,14 +451,14 @@ let AdminService = class AdminService {
     async restoreEnseignant(auth_id) {
         return await this.prisma.$transaction(async (tx) => {
             const archivedProf = await tx.archiveEnseignant.findUnique({
-                where: { authId: auth_id },
+                where: { auth_id: auth_id },
             });
             if (!archivedProf) {
                 throw new Error("Enseignant non trouvé dans l'archive");
             }
             const restored = await tx.professeur.create({
                 data: {
-                    auth_id: archivedProf.authId,
+                    auth_id: archivedProf.auth_id,
                     nom: archivedProf.nom,
                     prenom: archivedProf.prenom,
                     email: archivedProf.email,
@@ -471,7 +469,7 @@ let AdminService = class AdminService {
                 },
             });
             await tx.archiveEnseignant.delete({
-                where: { authId: archivedProf.authId },
+                where: { auth_id: archivedProf.auth_id },
             });
             return restored;
         });
@@ -518,13 +516,13 @@ let AdminService = class AdminService {
     async updateProfArchivees(authId, updateData) {
         return await this.prisma.$transaction(async (tx) => {
             const profMisAJour = await tx.archiveEnseignant.update({
-                where: { authId: authId },
+                where: { auth_id: authId },
                 data: {
                     nom: updateData.nom,
                     prenom: updateData.prenom,
                     email: updateData.email,
                     description: updateData.description,
-                    date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+                    date_naissance: updateData.date_naissance,
                     willaya_naiss: updateData.willaya_naiss,
                 }
             });
@@ -570,7 +568,7 @@ let AdminService = class AdminService {
                     prenom: updateData.prenom,
                     email: updateData.email,
                     description: updateData.description,
-                    date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+                    date_naissance: updateData.date_naissance,
                     willaya_naiss: updateData.willaya_naiss,
                 }
             });
@@ -1265,7 +1263,7 @@ let AdminService = class AdminService {
             const matieres = await this.prisma.matiere.findMany({
                 where: {
                     professors_auth_ids: {
-                        has: prof.authId || prof.auth_id,
+                        has: prof.auth_id || prof.auth_id,
                     },
                 },
                 select: { nom_matiere: true },

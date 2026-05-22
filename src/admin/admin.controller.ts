@@ -253,7 +253,7 @@ export class AdminController {
   ) {
     try {
       const result = await this.adminService.updateProfArchivees(authId, updateData);
-      return { success: true, message: "Profil Prof (archivé) mis à jour", data: result };
+      return   result ;
     } catch (error) {
       throw new BadRequestException("Échec de la mise à jour : " + error);
     }
@@ -269,7 +269,7 @@ export class AdminController {
   ) {
     try {
       const result = await this.adminService.updateProfWithPassword(authId, updateData);
-      return { success: true, message: "Profil Prof mis à jour avec succès", data: result };
+      return  result ;
     } catch (error) {
       throw new BadRequestException("Échec de la mise à jour : " + error);
     }
@@ -281,7 +281,7 @@ export class AdminController {
   @ApiResponse({ status: 401, description: 'Non autorisé.' })
   async deleteProFromArchive(@Body() archiveDto: ArchiveStudentDto) {
     return await this.prisma.archiveEnseignant.delete({
-      where: { authId: archiveDto.authId },
+      where: { auth_id: archiveDto.authId },
     });
   }
 
