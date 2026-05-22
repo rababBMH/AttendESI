@@ -41,8 +41,19 @@ class ProfModel {
         : null,
     fcmToken: json['fcmToken'],
     fullname: json['fullname'],
-    modules: json['modules'],
+    // ✅ Handle both List and String
+    modules: _parseModules(json['modules']),
   );
+
+  static String? _parseModules(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is List) {
+      final joined = raw.map((e) => e.toString()).join(', ');
+      return joined.isEmpty ? null : joined;
+    }
+    if (raw is String) return raw.isEmpty ? null : raw;
+    return null;
+  }
 
   Map<String, dynamic> toJson() => {
     'id_prof': idProf,
@@ -59,6 +70,12 @@ class ProfModel {
     'modules': modules,
   };
 
+  // ✅ Split by comma not newline
   List<String> get modulesList =>
-      modules?.split('\n').where((m) => m.isNotEmpty).toList() ?? [];
+      modules
+          ?.split(',')
+          .map((m) => m.trim())
+          .where((m) => m.isNotEmpty)
+          .toList() ??
+      [];
 }

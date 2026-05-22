@@ -16,10 +16,13 @@ import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
 import 'package:admin/features/gestion_comptes/etudiant/widget/archeive_etudiant.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/add_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/delete_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/desarchive_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/prof.dart';
+import 'package:admin/features/gestion_comptes/prof/widget/archeive_prof.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
@@ -139,14 +142,14 @@ class _MinScreenState extends State<MainScreen> {
             BlocProvider(create: (context) => sl<ArchiveProfCubit>()),
             BlocProvider(create: (context) => sl<UpdateProfCubit>()),
             BlocProvider(create: (context) => sl<AddProfCubit>()),
-            BlocProvider(create: (context) => sl<Archeiveliste>()),
+            BlocProvider(create: (context) => sl<ArcheiveProfliste>()),
           ],
           child: ProfPage(
             onArchiveTap: () {
               print("Navigating to Archive..."); // Check your console for this!
 
               setState(() {
-                _currentRoute = SidebarRoute.archeivertudiant;
+                _currentRoute = SidebarRoute.archeiveprof;
               });
             },
           ),
@@ -156,14 +159,14 @@ class _MinScreenState extends State<MainScreen> {
         return MultiBlocProvider(
           providers: [
             BlocProvider(
-              create: (context) => sl<Archeiveliste>()..loadEtudiants(),
+              create: (context) => sl<ArcheiveProfliste>()..loadProfs(),
             ),
-            BlocProvider(create: (context) => sl<DesarchiveCubit>()),
+            BlocProvider(create: (context) => sl<DesarchiveProfCubit>()),
           ],
-          child: ArcheiveEtuudiant(
+          child: ArcheiveProf(
             onBack: () {
               setState(() {
-                _currentRoute = SidebarRoute.etudiant;
+                _currentRoute = SidebarRoute.enseignant;
               });
             },
           ),

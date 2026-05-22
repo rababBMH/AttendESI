@@ -1,10 +1,8 @@
 import 'dart:async';
-
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/spacing.dart';
-
 import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/add_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_cubit.dart';
@@ -119,7 +117,7 @@ class _ProfPageState extends State<ProfPage> {
 
   Future<void> _onSupprimer(ProfModel model) async {
     final confirmed = await _confirm(
-      title: 'Supprimer l\'étudiant',
+      title: 'Supprimer l\'enseignant',
       message:
           'Êtes-vous sûr de vouloir supprimer ${model.fullname} ?\nCette action est irréversible.',
       confirmColor: const Color(0xFFE15252),
@@ -151,7 +149,7 @@ class _ProfPageState extends State<ProfPage> {
 
   Future<void> _onArchiver(ProfModel model) async {
     final confirmed = await _confirm(
-      title: 'Archiver l\'étudiant',
+      title: 'Archiver l\enseignant',
       message: 'Êtes-vous sûr de vouloir archiver ${model.fullname} ?',
       confirmColor: const Color(0xFF1565D8),
       confirmLabel: 'Archiver',
