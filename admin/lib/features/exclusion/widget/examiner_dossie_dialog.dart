@@ -1,7 +1,11 @@
+import 'package:admin/core/utils/snack_bar.dart';
+import 'package:admin/features/exclusion/cubit/action_exclusion_cubit.dart';
+import 'package:admin/features/exclusion/cubit/action_exclusion_state.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_state.dart';
 import 'package:admin/features/exclusion/model/detail_model.dart';
 import 'package:admin/features/exclusion/widget/exclusion_table.dart';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -23,10 +27,6 @@ class _ExaminerDossierDialogState extends State<ExaminerDossierDialog> {
       authId: widget.entry.authId,
       matiereId: widget.entry.matiereId,
     );
-  }
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   @override
@@ -52,12 +52,7 @@ class _ExaminerDossierDialogState extends State<ExaminerDossierDialog> {
         ),
         child: BlocBuilder<ExclusionCubit, ExclusionState>(
           builder: (context, state) {
-            // ── Loading ──────────────────────────────────────────────
-            if (state is DossierLoading) {
-              return _DossierShimmer();
-            }
-
-            // ── Error ────────────────────────────────────────────────
+            if (state is DossierLoading) return const _DossierShimmer();
             if (state is DossierError) {
               return _DossierErrorState(
                 message: state.message,
@@ -67,15 +62,12 @@ class _ExaminerDossierDialogState extends State<ExaminerDossierDialog> {
                 ),
               );
             }
-
-            // ── Loaded ───────────────────────────────────────────────
             if (state is DossierLoaded) {
               return _DossierContent(
                 entry: widget.entry,
                 dossier: state.dossier,
               );
             }
-
             return const SizedBox.shrink();
           },
         ),
@@ -83,8 +75,6 @@ class _ExaminerDossierDialogState extends State<ExaminerDossierDialog> {
     );
   }
 }
-
-// ── Contenu principal du dossier ──────────────────────────────────────────────
 
 class _DossierContent extends StatelessWidget {
   final ExclusionEntry entry;
@@ -94,160 +84,223 @@ class _DossierContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // ── Header ────────────────────────────────────────────────────
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Dossier - ${dossier.nomComplet ?? '${entry.nom} ${entry.prenom}'}',
-              style: TextStyle(
-                fontSize: 22.sp,
-                fontWeight: FontWeight.w700,
-                color: Colors.grey[800],
+   return BlocListener<ActionExclusionCubit, ActionExclusionState>(
+  listener: (context, state) {
+
+    if (state is PrononcerExclusionSuccess) {
+      // ── Patch local de la liste ──────────────────────────────
+      context.read<ExclusionCubit>().updateStatutLocal(
+        authId: state.decision.studentAuthId,
+        matiereId: state.decision.matiereId,
+        newStatut: state.decision.status, // "EXCLU"
+      );
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: 'Exclusion prononcée avec succès.',
+        type: AnimatedSnackBarType.success,
+      );
+      Navigator.of(context).pop();
+
+    } else if (state is PrononcerExclusionError) {
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: state.message,
+        type: AnimatedSnackBarType.error,
+      );
+
+    } else if (state is AccorderDerogationSuccess) {
+      // ── Patch local de la liste ──────────────────────────────
+      context.read<ExclusionCubit>().updateStatutLocal(
+        authId: state.decision.studentAuthId,
+        matiereId: state.decision.matiereId,
+        newStatut: state.decision.status, // "DEROGATION"
+      );
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: 'Dérogation accordée.',
+        type: AnimatedSnackBarType.success,
+      );
+      Navigator.of(context).pop();
+
+    } else if (state is AccorderDerogationError) {
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: state.message,
+        type: AnimatedSnackBarType.error,
+      );
+    }
+  },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Header ──────────────────────────────────────────────────
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Dossier - ${dossier.nomComplet ?? '${entry.nom} ${entry.prenom}'}',
+                style: TextStyle(
+                  fontSize: 22.sp,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.grey[800],
+                ),
               ),
-            ),
-            GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: Icon(Icons.close, size: 22.sp, color: Colors.black87),
-            ),
-          ],
-        ),
-
-        SizedBox(height: 50.h),
-
-        // ── Labels row ────────────────────────────────────────────────
-        Row(
-          children: [
-            _labelCell('Module', width: 220.w),
-            SizedBox(width: 16.w),
-            _labelCell('Absences justifiées', width: 180.w),
-            SizedBox(width: 16.w),
-            _labelCell('Absences non justifiées', width: 180.w),
-          ],
-        ),
-
-        SizedBox(height: 12.h),
-
-        // ── Data row ──────────────────────────────────────────────────
-        Row(
-          children: [
-            _DataBox(text: dossier.module ?? '-', width: 220.w, isBold: true),
-            SizedBox(width: 16.w),
-            _DataBox(text: '${dossier.absJustifiee ?? 0}', width: 180.w),
-            SizedBox(width: 16.w),
-            _DataBox(text: '${dossier.absNonJustifiee ?? 0}', width: 180.w),
-          ],
-        ),
-
-        SizedBox(height: 28.h),
-
-        // ── Historique des absences ───────────────────────────────────
-        Text(
-          'Historique des absences',
-          style: TextStyle(
-            fontSize: 15.sp,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
+              GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Icon(Icons.close, size: 22.sp, color: Colors.black87),
+              ),
+            ],
           ),
-        ),
 
-        SizedBox(height: 12.h),
+          SizedBox(height: 50.h),
 
-        Container(
-          width: 530.w,
-          height: 230.h,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: const Color(0xFFD0D5DD), width: 1.2),
-            borderRadius: BorderRadius.circular(12.r),
+          // ── Labels row ───────────────────────────────────────────────
+          Row(
+            children: [
+              _labelCell('Module', width: 220.w),
+              SizedBox(width: 16.w),
+              _labelCell('Absences justifiées', width: 180.w),
+              SizedBox(width: 16.w),
+              _labelCell('Absences non justifiées', width: 180.w),
+            ],
           ),
-          child: dossier.historique == null || dossier.historique!.isEmpty
-              ? Center(
-                  child: Text(
-                    'Aucune absence enregistrée',
-                    style: TextStyle(fontSize: 13.sp, color: Colors.grey),
-                  ),
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 10.h,
-                  ),
-                  itemCount: dossier.historique!.length,
-                  separatorBuilder: (_, __) =>
-                      Divider(height: 1, color: Colors.grey.shade200),
-                  itemBuilder: (_, i) {
-                    final h = dossier.historique![i];
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6.h),
-                      child: Row(
-                        children: [
-                          SizedBox(width: 10.w),
-                          Text(
-                            h.date ?? '',
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(width: 20.w),
-                          Text(
-                            (h.intervalleHeure ?? '').replaceAll('\n', ' '),
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: Colors.grey[800],
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10.w,
-                              vertical: 3.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: h.isJustified == true
-                                  ? const Color(0xFFE8F5E9)
-                                  : const Color(0xFFFFEBEE),
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            child: Text(
-                              h.isJustified == true
-                                  ? 'Justifiée'
-                                  : 'Non justifiée',
+
+          SizedBox(height: 12.h),
+
+          // ── Data row ─────────────────────────────────────────────────
+          Row(
+            children: [
+              _DataBox(text: dossier.module ?? '-', width: 220.w, isBold: true),
+              SizedBox(width: 16.w),
+              _DataBox(text: '${dossier.absJustifiee ?? 0}', width: 180.w),
+              SizedBox(width: 16.w),
+              _DataBox(text: '${dossier.absNonJustifiee ?? 0}', width: 180.w),
+            ],
+          ),
+
+          SizedBox(height: 28.h),
+
+          // ── Historique ───────────────────────────────────────────────
+          Text(
+            'Historique des absences',
+            style: TextStyle(
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
+          ),
+
+          SizedBox(height: 12.h),
+
+          Container(
+            width: 530.w,
+            height: 230.h,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFFD0D5DD), width: 1.2),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: dossier.historique == null || dossier.historique!.isEmpty
+                ? Center(
+                    child: Text(
+                      'Aucune absence enregistrée',
+                      style: TextStyle(fontSize: 13.sp, color: Colors.grey),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 10.h,
+                    ),
+                    itemCount: dossier.historique!.length,
+                    separatorBuilder: (_, __) =>
+                        Divider(height: 1, color: Colors.grey.shade200),
+                    itemBuilder: (_, i) {
+                      final h = dossier.historique![i];
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 6.h),
+                        child: Row(
+                          children: [
+                            SizedBox(width: 10.w),
+                            Text(
+                              h.date ?? '',
                               style: TextStyle(
-                                fontSize: 11.sp,
-                                color: h.isJustified == true
-                                    ? const Color(0xFF2E7D32)
-                                    : const Color(0xFFC62828),
+                                fontSize: 13.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-        ),
+                            SizedBox(width: 20.w),
+                            Text(
+                              (h.intervalleHeure ?? '').replaceAll('\n', ' '),
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey[800],
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10.w,
+                                vertical: 3.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: h.isJustified == true
+                                    ? const Color(0xFFE8F5E9)
+                                    : const Color(0xFFFFEBEE),
+                                borderRadius: BorderRadius.circular(20.r),
+                              ),
+                              child: Text(
+                                h.isJustified == true
+                                    ? 'Justifiée'
+                                    : 'Non justifiée',
+                                style: TextStyle(
+                                  fontSize: 11.sp,
+                                  color: h.isJustified == true
+                                      ? const Color(0xFF2E7D32)
+                                      : const Color(0xFFC62828),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
 
-        SizedBox(height: 30.h),
+          SizedBox(height: 30.h),
 
-        // ── Maladie chronique ─────────────────────────────────────────
-        if (dossier.maladeCr == true)
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
-            margin: EdgeInsets.only(bottom: 16.h),
-            child: Row(
+          // ── Maladie chronique ────────────────────────────────────────
+          if (dossier.maladeCr == true)
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+              margin: EdgeInsets.only(bottom: 16.h),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.warning_amber_outlined, color: Colors.black),
+                  SizedBox(width: 8.w),
+                  Text(
+                    'Maladie chronique enregistrée pour cet étudiant',
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.warning_amber_outlined, color: Colors.black),
+                const Icon(Icons.check_circle_outline, color: Colors.black),
                 SizedBox(width: 8.w),
                 Text(
-                  'Maladie chronique enregistrée pour cet étudiant',
+                  'Pas de maladie chronique enregistrée pour cet étudiant',
                   style: TextStyle(
                     fontSize: 14.sp,
                     color: Colors.black,
@@ -256,43 +309,51 @@ class _DossierContent extends StatelessWidget {
                 ),
               ],
             ),
-          )
-        else
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.check_circle_outline, color: Colors.black),
-              SizedBox(width: 8.w),
-              Text(
-                'Pas de maladie chronique enregistrée pour cet étudiant',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
 
-        SizedBox(height: 50.h),
-        // ── Action buttons ────────────────────────────────────────────
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _ActionButton(
-              label: "Prononcer l'exclusion",
-              backgroundColor: const Color(0xFFE53935),
-              onTap: () => Navigator.of(context).pop(),
-            ),
-            SizedBox(width: 24.w),
-            _ActionButton(
-              label: 'Accorder une dérogation',
-              backgroundColor: const Color(0xFF1E88E5),
-              onTap: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-      ],
+          SizedBox(height: 50.h),
+
+          // ── Action buttons ───────────────────────────────────────────
+          BlocBuilder<ActionExclusionCubit, ActionExclusionState>(
+            builder: (context, actionState) {
+              final isExcluLoading = actionState is PrononcerExclusionLoading;
+              final isDeroLoading = actionState is AccorderDerogationLoading;
+              // Bloquer les deux boutons si l'un est en cours
+              final isBusy = isExcluLoading || isDeroLoading;
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _ActionButton(
+                    label: "Prononcer l'exclusion",
+                    backgroundColor: const Color(0xFFE53935),
+                    isLoading: isExcluLoading,
+                    isDisabled: isBusy,
+                    onTap: () {
+                      context.read<ActionExclusionCubit>().prononcerExclusion(
+                        studentAuthId: entry.authId,
+                        matiereId: int.parse(entry.matiereId),
+                      );
+                    },
+                  ),
+                  SizedBox(width: 24.w),
+                  _ActionButton(
+                    label: 'Accorder une dérogation',
+                    backgroundColor: const Color(0xFF1E88E5),
+                    isLoading: isDeroLoading,
+                    isDisabled: isBusy,
+                    onTap: () {
+                      context.read<ActionExclusionCubit>().accorderDerogation(
+                        studentAuthId: entry.authId,
+                        matiereId: int.parse(entry.matiereId),
+                      );
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -311,7 +372,6 @@ class _DossierContent extends StatelessWidget {
   }
 }
 
-// ── Widgets réutilisables ─────────────────────────────────────────
 
 class _DataBox extends StatelessWidget {
   final String text;
@@ -351,37 +411,55 @@ class _ActionButton extends StatelessWidget {
   final String label;
   final Color backgroundColor;
   final VoidCallback onTap;
+  final bool isLoading;
+  final bool isDisabled;
 
   const _ActionButton({
     required this.label,
     required this.backgroundColor,
     required this.onTap,
+    this.isLoading = false,
+    this.isDisabled = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final effectiveColor = isDisabled
+        ? backgroundColor.withOpacity(0.55)
+        : backgroundColor;
+
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
+      onTap: isDisabled ? null : onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 16.h),
         decoration: BoxDecoration(
-          color: backgroundColor,
+          color: effectiveColor,
           borderRadius: BorderRadius.circular(50.r),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 15.sp,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
+        child: isLoading
+            ? SizedBox(
+                width: 20.w,
+                height: 20.h,
+                child: const CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
+            : Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
       ),
     );
   }
 }
 
-// ── Shimmer loading (même style que ExclusionScreen) ──────────────────────────
+// ── Shimmer, ErrorState  ──────────────────────────────────────────
 
 class _ShimmerBox extends StatefulWidget {
   final double width;

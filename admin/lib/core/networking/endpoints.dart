@@ -38,8 +38,13 @@ class EndPoints {
   static const archeiveeprof = "/admin/enseignants/archive";
   static const desarcheiveeprof = "/admin/enseignants/restore";
   static const archeiveprofsliste = "/admin/enseignants/archives";
-    
-      static const String exclusionAlerteListe = '/admin/Exclusion/alerte-liste';
-      static String exclusionDossier(String authId, String matiereId) =>
-    '/admin/Exclusion/dossier/$authId/$matiereId';
+
+  static const String exclusionAlerteListe = '/admin/Exclusion/alerte-liste';
+  static String exclusionDossier(String authId, String matiereId) =>
+      '/admin/Exclusion/dossier/$authId/$matiereId';
+
+  static const String prononcerExclusion =
+      '/admin/Exclusion/prononcer-exclusion';
+  static const String accorderDerogation =
+      '/admin/Exclusion/accorder-derogation';
 }

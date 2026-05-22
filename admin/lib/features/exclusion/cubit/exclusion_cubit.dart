@@ -1,11 +1,11 @@
 import 'package:admin/features/exclusion/cubit/exclusion_state.dart';
+import 'package:admin/features/exclusion/model/exclusion_table_model.dart';
 import 'package:admin/features/exclusion/repo/exclusion_repo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ExclusionCubit extends Cubit<ExclusionState> {
   final ExclusionRepo _repo;
 
-  // Garde l'état de la liste en mémoire pour y revenir après le dossier
   ExclusionLoaded? _lastLoaded;
 
   ExclusionCubit(this._repo) : super(ExclusionInitial());
@@ -60,7 +60,42 @@ class ExclusionCubit extends Cubit<ExclusionState> {
     );
   }
 
-  /// Revenir à l'état liste après fermeture du dialog
+  // ── Patch local du statut après action ──────────────────────────────────
+
+  void updateStatutLocal({
+    required String authId,
+    required int matiereId,
+    required String newStatut,
+  }) {
+    final current = _lastLoaded;
+    if (current == null) return;
+
+    final updatedList = current.etudiants.map((e) {
+      if (e.authId == authId && e.matiereId == matiereId) {
+        return EtudiantEnAlerteModel(
+          authId: e.authId,
+          nom: e.nom,
+          prenom: e.prenom,
+          niveau: e.niveau,
+          specialite: e.specialite,
+          groupe: e.groupe,
+          module: e.module,
+          matiereId: e.matiereId,
+          nbAbsences: e.nbAbsences,
+          maladeCr: e.maladeCr,
+          enseignant: e.enseignant,
+          statut: newStatut,
+        );
+      }
+      return e;
+    }).toList();
+
+    _lastLoaded = ExclusionLoaded(etudiants: updatedList);
+    emit(_lastLoaded!);
+  }
+
+  // ── Revenir à la liste après fermeture du dialog ─────────────────────────
+
   void backToList() {
     if (_lastLoaded != null) emit(_lastLoaded!);
   }

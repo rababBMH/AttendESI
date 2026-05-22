@@ -1,9 +1,11 @@
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/widgets/spacing.dart';
+import 'package:admin/features/exclusion/cubit/action_exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_state.dart';
 import 'package:admin/features/exclusion/model/exclusion_table_model.dart';
+import 'package:admin/features/exclusion/repo/exclusion_repo.dart';
 import 'package:admin/features/exclusion/widget/examiner_dossie_dialog.dart';
 import 'package:admin/features/exclusion/widget/exclusion_table.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +39,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
     super.dispose();
   }
 
-  // ── converts API model → ExclusionEntry (used by the existing table widget) ──
   ExclusionEntry _toEntry(EtudiantEnAlerteModel m) {
     ExclusionStatut statut;
     switch ((m.statut ?? '').toLowerCase()) {
@@ -143,7 +144,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Seuil config card (unchanged) ──────────────────────────
             Padding(
               padding: EdgeInsets.only(left: 25.w),
               child: Container(
@@ -279,14 +279,30 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
                       await showDialog(
                         context: context,
                         barrierColor: Colors.black.withOpacity(0.35),
-                        builder: (innerContext) => BlocProvider.value(
-                          value: context.read<ExclusionCubit>(),
+                        builder: (innerContext) => MultiBlocProvider(
+                          providers: [
+                            BlocProvider.value(
+                              value: context.read<ExclusionCubit>(),
+                            ),
+                            BlocProvider(
+                              create: (_) => ActionExclusionCubit(
+                                context.read<ExclusionRepo>(),
+                              ),
+                            ),
+                          ],
                           child: ExaminerDossierDialog(entry: entry),
                         ),
                       );
 
                       if (context.mounted) {
-                        context.read<ExclusionCubit>().backToList();
+                        final cubit = context.read<ExclusionCubit>();
+                        // backToList seulement si l'état est encore DossierLoaded
+                        // (dialog fermé sans action → bouton X)
+                        // Si updateStatutLocal a été appelé, l'état est déjà ExclusionLoaded
+                        if (cubit.state is DossierLoaded ||
+                            cubit.state is DossierError) {
+                          cubit.backToList();
+                        }
                       }
                     },
                   );
@@ -302,7 +318,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
   }
 }
 
-// ── unchanged helper widgets ───────────────────────────────────────────────────
 
 class _CounterButton extends StatelessWidget {
   final IconData icon;
@@ -360,7 +375,6 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-// ── reusable error widget (same as in Etudiant screen) ────────────────────────
 
 class _ErrorState extends StatelessWidget {
   final String message;

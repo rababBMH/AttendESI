@@ -9,8 +9,8 @@ class ExclusionEntry {
   final String nom, prenom, niveau, specialite, groupe, module, enseignant;
   final int nombreAbsences;
   final ExclusionStatut statut;
-  final String authId;    
-  final String matiereId;  
+  final String authId;
+  final String matiereId;
 
   ExclusionEntry({
     required this.nom,
@@ -22,8 +22,8 @@ class ExclusionEntry {
     required this.enseignant,
     required this.nombreAbsences,
     required this.statut,
-     required this.authId,     
-    required this.matiereId,  
+    required this.authId,
+    required this.matiereId,
   });
 }
 
@@ -165,10 +165,9 @@ class ExclusionTable extends StatelessWidget {
   }
 
   Widget _actions(ExclusionEntry entry) {
-    if (entry.statut == ExclusionStatut.exclu) {
+    if (entry.statut != ExclusionStatut.enAttente) {
       return const SizedBox.shrink();
     }
-
     return GestureDetector(
       onTap: () => onExaminer?.call(entry),
       child: Container(

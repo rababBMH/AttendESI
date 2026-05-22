@@ -5,6 +5,7 @@ import 'package:admin/features/auth/login/cubit/auth_cubit.dart';
 import 'package:admin/features/auth/login/repo/auth_api.dart';
 import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
 import 'package:admin/features/emploi/repo/emploi_api.dart';
+import 'package:admin/features/exclusion/cubit/action_exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
 import 'package:admin/features/exclusion/repo/exclusion_repo.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
@@ -120,4 +121,5 @@ void setupServiceLocator() {
   sl.registerLazySingleton<ExclusionRepo>(() => ExclusionRepo(sl<DioHelper>()));
 
   sl.registerFactory<ExclusionCubit>(() => ExclusionCubit(sl()));
+  sl.registerFactory<ActionExclusionCubit>(() => ActionExclusionCubit(sl()));
 }
