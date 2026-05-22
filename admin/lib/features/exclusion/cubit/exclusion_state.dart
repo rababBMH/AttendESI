@@ -1,4 +1,4 @@
-
+import 'package:admin/features/exclusion/model/detail_model.dart';
 import 'package:admin/features/exclusion/model/exclusion_table_model.dart';
 
 abstract class ExclusionState {}
@@ -20,4 +20,18 @@ class ExclusionLoaded extends ExclusionState {
 class ExclusionError extends ExclusionState {
   final String message;
   ExclusionError(this.message);
+}
+
+// ── États pour le dossier détaillé ──────────────────────────────────────────
+
+class DossierLoading extends ExclusionState {}
+
+class DossierLoaded extends ExclusionState {
+  final DetailModel dossier;
+  DossierLoaded(this.dossier);
+}
+
+class DossierError extends ExclusionState {
+  final String message;
+  DossierError(this.message);
 }

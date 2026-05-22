@@ -62,6 +62,8 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
       enseignant: m.enseignant ?? '',
       nombreAbsences: m.nbAbsences ?? 0,
       statut: statut,
+      authId: m.authId ?? '',
+      matiereId: m.matiereId?.toString() ?? '',
     );
   }
 
@@ -273,12 +275,19 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
 
                   return ExclusionTable(
                     entries: state.filtered.map(_toEntry).toList(),
-                    onExaminer: (entry) {
-                      showDialog(
+                    onExaminer: (entry) async {
+                      await showDialog(
                         context: context,
                         barrierColor: Colors.black.withOpacity(0.35),
-                        builder: (_) => ExaminerDossierDialog(entry: entry),
+                        builder: (innerContext) => BlocProvider.value(
+                          value: context.read<ExclusionCubit>(),
+                          child: ExaminerDossierDialog(entry: entry),
+                        ),
                       );
+
+                      if (context.mounted) {
+                        context.read<ExclusionCubit>().backToList();
+                      }
                     },
                   );
                 }
@@ -599,11 +608,9 @@ class _ShimmerRow extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _ShimmerBox(width: 68.w, height: 32.h, borderRadius: 8),
+                SizedBox(width: 15.w),
+                _ShimmerBox(width: 80.w, height: 32.h, borderRadius: 8),
                 SizedBox(width: 5.w),
-                _ShimmerBox(width: 58.w, height: 32.h, borderRadius: 8),
-                SizedBox(width: 5.w),
-                _ShimmerBox(width: 62.w, height: 32.h, borderRadius: 8),
               ],
             ),
           ),

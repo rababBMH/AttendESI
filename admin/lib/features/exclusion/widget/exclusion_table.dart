@@ -9,6 +9,8 @@ class ExclusionEntry {
   final String nom, prenom, niveau, specialite, groupe, module, enseignant;
   final int nombreAbsences;
   final ExclusionStatut statut;
+  final String authId;    
+  final String matiereId;  
 
   ExclusionEntry({
     required this.nom,
@@ -20,6 +22,8 @@ class ExclusionEntry {
     required this.enseignant,
     required this.nombreAbsences,
     required this.statut,
+     required this.authId,     
+    required this.matiereId,  
   });
 }
 
