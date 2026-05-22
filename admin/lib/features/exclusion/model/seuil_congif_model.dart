@@ -1,22 +1,21 @@
-class SeuilConfigModel {
-  final bool success;
-  final String message;
-  final int newSeuil;
-  final String newMethode;
+class SeuilModel {
+  final int seuil;
+  final bool methodeCalcule;
 
-  SeuilConfigModel({
-    required this.success,
-    required this.message,
-    required this.newSeuil,
-    required this.newMethode,
+  const SeuilModel({
+    required this.seuil,
+    required this.methodeCalcule,
   });
 
-  factory SeuilConfigModel.fromJson(Map<String, dynamic> json) {
-    return SeuilConfigModel(
-      success: json['success'] as bool,
-      message: json['message'] as String,
-      newSeuil: json['newSeuil'] as int,
-      newMethode: json['newMethode'] as String,
+  factory SeuilModel.fromJson(Map<String, dynamic> json) {
+    return SeuilModel(
+      seuil: json['seuil'] as int,
+      methodeCalcule: json['Methode_calcule'] as bool,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'seuil': seuil,
+        'methode': methodeCalcule,
+      };
 }

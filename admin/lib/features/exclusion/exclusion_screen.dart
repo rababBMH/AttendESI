@@ -1,13 +1,17 @@
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
+import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/spacing.dart';
 import 'package:admin/features/exclusion/cubit/action_exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_state.dart';
+import 'package:admin/features/exclusion/cubit/seuil_cubit.dart';
+import 'package:admin/features/exclusion/cubit/seuil_state.dart';
 import 'package:admin/features/exclusion/model/exclusion_table_model.dart';
 import 'package:admin/features/exclusion/repo/exclusion_repo.dart';
 import 'package:admin/features/exclusion/widget/examiner_dossie_dialog.dart';
 import 'package:admin/features/exclusion/widget/exclusion_table.dart';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -31,6 +35,7 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
   void initState() {
     super.initState();
     context.read<ExclusionCubit>().loadAlerteList();
+    context.read<SeuilCubit>().loadSeuil();
   }
 
   @override
@@ -64,7 +69,8 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
       nombreAbsences: m.nbAbsences ?? 0,
       statut: statut,
       authId: m.authId ?? '',
-      matiereId: m.matiereId?.toString() ?? '', issick: m.maladeCr ?? false,
+      matiereId: m.matiereId?.toString() ?? '',
+      issick: m.maladeCr ?? false,
     );
   }
 
@@ -144,102 +150,198 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: EdgeInsets.only(left: 25.w),
-              child: Container(
-                width: 900.w,
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 30.w,
-                    vertical: 6.h,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Configuration du seuil d'exclusion:",
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      HeightSpace(16),
-                      Row(
-                        children: [
-                          WidthSpace(50),
-                          Text(
-                            "Seuil max d'absences par module",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w400,
-                            ),
+            BlocConsumer<SeuilCubit, SeuilState>(
+              listener: (context, state) {
+                if (state is SeuilLoaded) {
+                  setState(() {
+                    _seuil = state.seuil.seuil;
+                    _countAll = state.seuil.methodeCalcule;
+                    _countUnjustified = !state.seuil.methodeCalcule;
+                  });
+                }
+                if (state is SeuilSaved) {
+                  setState(() {
+                    _seuil = state.updated.seuil;
+                    _countAll = state.updated.methodeCalcule;
+                    _countUnjustified = !state.updated.methodeCalcule;
+                  });
+                  ShowSnackBar.showAnimatedSnackDialog(
+                    context: context,
+                    message: state.message,
+                    type: AnimatedSnackBarType.success,
+                  );
+                }
+                if (state is SeuilSaveError) {
+                  ShowSnackBar.showAnimatedSnackDialog(
+                    context: context,
+                    message: state.message,
+                    type: AnimatedSnackBarType.error,
+                  );
+                }
+              },
+              builder: (context, state) {
+             
+                if (state is SeuilLoading) {
+                  return _SeuilShimmer();
+                }
+
+                if (state is SeuilError) {
+                  return _ErrorState(
+                    message: state.message,
+                    onRetry: () => context.read<SeuilCubit>().loadSeuil(),
+                  );
+                }
+
+                final isSaving = state is SeuilSaving;
+
+                return Padding(
+                  padding: EdgeInsets.only(left: 25.w),
+                  child: Container(
+                    width: 900.w,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 30.w,
+                      vertical: 30.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Configuration du seuil d'exclusion:",
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
                           ),
-                          WidthSpace(300),
-                          Container(
-                            height: 70.h,
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: Colors.black87,
-                                width: 1.5,
+                        ),
+                        HeightSpace(16),
+                        Row(
+                          children: [
+                            WidthSpace(50),
+                            Text(
+                              "Seuil max d'absences par module",
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w400,
                               ),
-                              borderRadius: BorderRadius.circular(50.r),
                             ),
-                            child: Row(
-                              children: [
-                                _CounterButton(
-                                  icon: Icons.add,
-                                  onTap: () => setState(() => _seuil++),
+                            WidthSpace(300),
+                            Container(
+                              height: 70.h,
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: Colors.black87,
+                                  width: 1.5,
                                 ),
-                                SizedBox(
-                                  width: 40.w,
-                                  child: Center(
-                                    child: Text(
-                                      '$_seuil',
-                                      style: TextStyle(
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
+                                borderRadius: BorderRadius.circular(50.r),
+                              ),
+                              child: Row(
+                                children: [
+                                  _CounterButton(
+                                    icon: Icons.add,
+                                    onTap: isSaving
+                                        ? () {}
+                                        : () => setState(() => _seuil++),
+                                  ),
+                                  SizedBox(
+                                    width: 40.w,
+                                    child: Center(
+                                      child: Text(
+                                        '$_seuil',
+                                        style: TextStyle(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                _CounterButton(
-                                  icon: Icons.remove,
-                                  onTap: () => setState(() {
-                                    if (_seuil > 0) _seuil--;
-                                  }),
-                                ),
-                              ],
+                                  _CounterButton(
+                                    icon: Icons.remove,
+                                    onTap: isSaving
+                                        ? () {}
+                                        : () {
+                                            if (_seuil > 0)
+                                              setState(() => _seuil--);
+                                          },
+                                  ),
+                                ],
+                              ),
                             ),
+                          ],
+                        ),
+                        HeightSpace(20),
+                        IgnorePointer(
+                          ignoring: isSaving,
+                          child: _ToggleRow(
+                            label:
+                                "Compter absences justifiées + non justifiées",
+                            value: _countAll,
+                            onChanged: (v) => setState(() {
+                              _countAll = v;
+                              _countUnjustified = !v;
+                            }),
                           ),
-                        ],
-                      ),
-                      HeightSpace(20),
-                      _ToggleRow(
-                        label: "Compter absences justifiées + non justifiées",
-                        value: _countAll,
-                        onChanged: (v) => setState(() => _countAll = v),
-                      ),
-                      HeightSpace(10),
-                      _ToggleRow(
-                        label: "Compter absences non justifiées",
-                        value: _countUnjustified,
-                        onChanged: (v) => setState(() => _countUnjustified = v),
-                      ),
-                    ],
+                        ),
+                        HeightSpace(10),
+                        IgnorePointer(
+                          ignoring: isSaving,
+                          child: _ToggleRow(
+                            label: "Compter absences non justifiées",
+                            value: _countUnjustified,
+                            onChanged: (v) => setState(() {
+                              _countUnjustified = v;
+                              _countAll = !v;
+                            }),
+                          ),
+                        ),
+                        SizedBox(height: 15.h),
+                        Row(
+                          children: [
+                            WidthSpace(610),
+                            ElevatedButton(
+                              onPressed: isSaving
+                                  ? null
+                                  : () => context.read<SeuilCubit>().saveSeuil(
+                                      seuil: _seuil,
+                                      methode: _countAll,
+                                    ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0969BB),
+                                foregroundColor: Colors.white,
+                                fixedSize: Size(
+                                  130.w,
+                                  42.h,
+                                ), 
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
+                              ),
+                              child: isSaving
+                                  ? SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text("Enregistrer"),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
             HeightSpace(30),
 
-            // ── Table with BlocBuilder ──────────────────────────────────
+
+
             BlocBuilder<ExclusionCubit, ExclusionState>(
               builder: (context, state) {
                 if (state is ExclusionLoading) {
@@ -296,9 +398,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
 
                       if (context.mounted) {
                         final cubit = context.read<ExclusionCubit>();
-                        // backToList seulement si l'état est encore DossierLoaded
-                        // (dialog fermé sans action → bouton X)
-                        // Si updateStatutLocal a été appelé, l'état est déjà ExclusionLoaded
                         if (cubit.state is DossierLoaded ||
                             cubit.state is DossierError) {
                           cubit.backToList();
@@ -317,7 +416,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
     );
   }
 }
-
 
 class _CounterButton extends StatelessWidget {
   final IconData icon;
@@ -374,7 +472,6 @@ class _ToggleRow extends StatelessWidget {
     );
   }
 }
-
 
 class _ErrorState extends StatelessWidget {
   final String message;
@@ -637,6 +734,72 @@ class _ShimmerRow extends StatelessWidget {
     return SizedBox(
       width: width,
       child: _ShimmerBox(width: textWidth ?? width * 0.65, height: 16.h),
+    );
+  }
+}
+
+class _SeuilShimmer extends StatelessWidget {
+  const _SeuilShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: 25.w),
+      child: Container(
+        width: 900.w,
+        padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 30.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+          
+            _ShimmerBox(width: 300.w, height: 20.h),
+
+            HeightSpace(24),
+
+            Row(
+              children: [
+                WidthSpace(50),
+                _ShimmerBox(width: 230.w, height: 16.h),
+                WidthSpace(300),
+                _ShimmerBox(width: 120.w, height: 46.h, borderRadius: 50),
+              ],
+            ),
+
+            HeightSpace(28),
+
+            Row(
+              children: [
+                _ShimmerBox(width: 38.w, height: 22.h, borderRadius: 11),
+                SizedBox(width: 16.w),
+                _ShimmerBox(width: 340.w, height: 16.h),
+              ],
+            ),
+
+            HeightSpace(18),
+
+            Row(
+              children: [
+                _ShimmerBox(width: 38.w, height: 22.h, borderRadius: 11),
+                SizedBox(width: 16.w),
+                _ShimmerBox(width: 240.w, height: 16.h),
+              ],
+            ),
+
+            HeightSpace(22),
+
+            Row(
+              children: [
+                WidthSpace(610),
+                _ShimmerBox(width: 130.w, height: 42.h, borderRadius: 12),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

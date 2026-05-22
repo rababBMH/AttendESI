@@ -62,38 +62,37 @@ class ExclusionCubit extends Cubit<ExclusionState> {
 
   // ── Patch local du statut après action ──────────────────────────────────
 
-  void updateStatutLocal({
-    required String authId,
-    required int matiereId,
-    required String newStatut,
-  }) {
-    final current = _lastLoaded;
-    if (current == null) return;
+ void updateStatutLocal({
+  required String authId,
+  required int matiereId,
+  required String newStatut,
+}) {
+  final current = _lastLoaded;
+  if (current == null) return;
 
-    final updatedList = current.etudiants.map((e) {
-      if (e.authId == authId && e.matiereId == matiereId) {
-        return EtudiantEnAlerteModel(
-          authId: e.authId,
-          nom: e.nom,
-          prenom: e.prenom,
-          niveau: e.niveau,
-          specialite: e.specialite,
-          groupe: e.groupe,
-          module: e.module,
-          matiereId: e.matiereId,
-          nbAbsences: e.nbAbsences,
-          maladeCr: e.maladeCr,
-          enseignant: e.enseignant,
-          statut: newStatut,
-        );
-      }
-      return e;
-    }).toList();
+  final updatedList = current.etudiants.map((e) {
+    if (e.authId == authId && e.matiereId == matiereId) {
+      return EtudiantEnAlerteModel(
+        authId: e.authId,
+        nom: e.nom,
+        prenom: e.prenom,
+        niveau: e.niveau,
+        specialite: e.specialite,
+        groupe: e.groupe,
+        module: e.module,
+        matiereId: e.matiereId,
+        nbAbsences: e.nbAbsences,
+        maladeCr: e.maladeCr,
+        enseignant: e.enseignant,
+        statut: newStatut, // "EXCLU" ou "DEROGATION"
+      );
+    }
+    return e;
+  }).toList();
 
-    _lastLoaded = ExclusionLoaded(etudiants: updatedList);
-    emit(_lastLoaded!);
-  }
-
+  _lastLoaded = ExclusionLoaded(etudiants: updatedList);
+  emit(_lastLoaded!); // ← émet le nouvel état, le dialog se ferme ensuite
+}
   // ── Revenir à la liste après fermeture du dialog ─────────────────────────
 
   void backToList() {

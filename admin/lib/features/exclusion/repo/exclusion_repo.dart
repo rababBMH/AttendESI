@@ -3,6 +3,7 @@ import 'package:admin/core/networking/endpoints.dart';
 import 'package:admin/features/exclusion/model/action_decision_model.dart';
 import 'package:admin/features/exclusion/model/detail_model.dart';
 import 'package:admin/features/exclusion/model/exclusion_table_model.dart';
+import 'package:admin/features/exclusion/model/seuil_congif_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
@@ -59,9 +60,8 @@ class ExclusionRepo {
       data: {'studentAuthId': studentAuthId, 'matiereId': matiereId},
       isTemporary: false,
     );
-
     final model = ActionDecisionModel.fromJson(
-      response.data['data'] as Map<String, dynamic>,
+      response.data as Map<String, dynamic>, 
     );
     return Right(model);
   } on DioException catch (e) {
@@ -83,11 +83,48 @@ Future<Either<String, ActionDecisionModel>> accorderDerogation({
       data: {'studentAuthId': studentAuthId, 'matiereId': matiereId},
       isTemporary: false,
     );
- 
     final model = ActionDecisionModel.fromJson(
-      response.data['data'] as Map<String, dynamic>,
+      response.data as Map<String, dynamic>, 
     );
     return Right(model);
+  } on DioException catch (e) {
+    final serverMessage =
+        e.response?.data['message'] ?? "Problème de connexion au serveur";
+    return Left(serverMessage);
+  } catch (e) {
+    return Left("Une erreur inattendue est survenue");
+  }
+}
+
+Future<Either<String, SeuilModel>> getSeuil() async {
+  try {
+    final response = await dioHelper.getrequest(
+      endpoints: EndPoints.exclusionParametres,
+    );
+    final model = SeuilModel.fromJson(response.data as Map<String, dynamic>);
+    return Right(model);
+  } on DioException catch (e) {
+    final serverMessage =
+        e.response?.data['message'] ?? "Problème de connexion au serveur";
+    return Left(serverMessage);
+  } catch (e) {
+    return Left("Une erreur inattendue est survenue");
+  }
+}
+
+Future<Either<String, String>> configurerSeuil({
+  required int seuil,
+  required bool methode,
+}) async {
+  try {
+    final response = await dioHelper.postrequestwhithtoken(
+      endpoints: EndPoints.exclusionConfigurerSeuil,
+      data: {'seuil': seuil, 'methode': methode},
+      isTemporary: false,
+    );
+    final message =
+        response.data['message'] as String? ?? "Configuration mise à jour.";
+    return Right(message);
   } on DioException catch (e) {
     final serverMessage =
         e.response?.data['message'] ?? "Problème de connexion au serveur";

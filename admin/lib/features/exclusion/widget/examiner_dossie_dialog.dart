@@ -84,52 +84,47 @@ class _DossierContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   return BlocListener<ActionExclusionCubit, ActionExclusionState>(
-  listener: (context, state) {
-
-    if (state is PrononcerExclusionSuccess) {
-      // ── Patch local de la liste ──────────────────────────────
-      context.read<ExclusionCubit>().updateStatutLocal(
-        authId: state.decision.studentAuthId,
-        matiereId: state.decision.matiereId,
-        newStatut: state.decision.status, // "EXCLU"
-      );
-      ShowSnackBar.showAnimatedSnackDialog(
-        context: context,
-        message: 'Exclusion prononcée avec succès.',
-        type: AnimatedSnackBarType.success,
-      );
-      Navigator.of(context).pop();
-
-    } else if (state is PrononcerExclusionError) {
-      ShowSnackBar.showAnimatedSnackDialog(
-        context: context,
-        message: state.message,
-        type: AnimatedSnackBarType.error,
-      );
-
-    } else if (state is AccorderDerogationSuccess) {
-      // ── Patch local de la liste ──────────────────────────────
-      context.read<ExclusionCubit>().updateStatutLocal(
-        authId: state.decision.studentAuthId,
-        matiereId: state.decision.matiereId,
-        newStatut: state.decision.status, // "DEROGATION"
-      );
-      ShowSnackBar.showAnimatedSnackDialog(
-        context: context,
-        message: 'Dérogation accordée.',
-        type: AnimatedSnackBarType.success,
-      );
-      Navigator.of(context).pop();
-
-    } else if (state is AccorderDerogationError) {
-      ShowSnackBar.showAnimatedSnackDialog(
-        context: context,
-        message: state.message,
-        type: AnimatedSnackBarType.error,
-      );
-    }
-  },
+    return BlocListener<ActionExclusionCubit, ActionExclusionState>(
+     // Dans le BlocListener de _DossierContent
+listener: (context, state) {
+  if (state is PrononcerExclusionSuccess) {
+    context.read<ExclusionCubit>().updateStatutLocal(
+      authId: state.decision.studentAuthId,
+      matiereId: state.decision.matiereId,
+      newStatut: state.decision.status,
+    );
+    ShowSnackBar.showAnimatedSnackDialog(
+      context: context,
+      message: 'Exclusion prononcée avec succès.',
+      type: AnimatedSnackBarType.success,
+    );
+    Navigator.of(context).pop();
+  } else if (state is PrononcerExclusionError) {
+    ShowSnackBar.showAnimatedSnackDialog(
+      context: context,
+      message: state.message,
+      type: AnimatedSnackBarType.error,
+    );
+  } else if (state is AccorderDerogationSuccess) {
+    context.read<ExclusionCubit>().updateStatutLocal(
+      authId: state.decision.studentAuthId,
+      matiereId: state.decision.matiereId,
+      newStatut: state.decision.status,
+    );
+    ShowSnackBar.showAnimatedSnackDialog(
+      context: context,
+      message: 'Dérogation accordée.',
+      type: AnimatedSnackBarType.success,
+    );
+    Navigator.of(context).pop();
+  } else if (state is AccorderDerogationError) {
+    ShowSnackBar.showAnimatedSnackDialog(
+      context: context,
+      message: state.message,
+      type: AnimatedSnackBarType.error,
+    );
+  }
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,7 +314,6 @@ class _DossierContent extends StatelessWidget {
               final isDeroLoading = actionState is AccorderDerogationLoading;
               // Bloquer les deux boutons si l'un est en cours
               final isBusy = isExcluLoading || isDeroLoading;
-
               return Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -371,7 +365,6 @@ class _DossierContent extends StatelessWidget {
     );
   }
 }
-
 
 class _DataBox extends StatelessWidget {
   final String text;

@@ -3,7 +3,6 @@ import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/Bottons.dart';
 import 'package:admin/core/widgets/spacing.dart';
-import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_state.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_state.dart';

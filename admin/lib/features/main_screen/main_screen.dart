@@ -3,6 +3,7 @@ import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
 import 'package:admin/features/emploi/emploi_screen.dart';
 import 'package:admin/features/exclusion/cubit/action_exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
+import 'package:admin/features/exclusion/cubit/seuil_cubit.dart';
 import 'package:admin/features/exclusion/exclusion_screen.dart';
 import 'package:admin/features/exclusion/repo/exclusion_repo.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
@@ -185,10 +186,9 @@ class _MinScreenState extends State<MainScreen> {
           child: MultiBlocProvider(
             providers: [
               BlocProvider(create: (ctx) => sl<ExclusionCubit>()),
-              BlocProvider(
-                create: (ctx) =>
-                    ActionExclusionCubit(ctx.read<ExclusionRepo>()),
-              ),
+              BlocProvider(create: (ctx) => sl<SeuilCubit>()),
+               BlocProvider(create: (ctx) => sl<ActionExclusionCubit>()),
+             
             ],
             child: const ExclusionScreen(),
           ),

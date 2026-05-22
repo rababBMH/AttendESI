@@ -47,4 +47,8 @@ class EndPoints {
       '/admin/Exclusion/prononcer-exclusion';
   static const String accorderDerogation =
       '/admin/Exclusion/accorder-derogation';
+
+  static const String exclusionParametres = '/admin/Exclusion/parametres';
+  static const String exclusionConfigurerSeuil =
+      '/admin/Exclusion/configurer-seuil';
 }
