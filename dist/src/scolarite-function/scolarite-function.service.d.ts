@@ -135,7 +135,7 @@ export declare class ScolariteFunctionService {
         status: string;
         commentaire: string;
     }>;
-    validerJustificatif(id: number, commentaire?: string): Promise<{
+    validerJustificatif(id: number, commentaire?: string, auth_sender?: string): Promise<{
         id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
@@ -148,7 +148,8 @@ export declare class ScolariteFunctionService {
         commentaire: string;
         createdAt: Date;
     }>;
-    refuserJustificatif(id: number, commentaire?: string): Promise<{
+    getFcmToken(authId: string): Promise<string | null>;
+    refuserJustificatif(id: number, commentaire?: string, auth_sender?: string): Promise<{
         id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;

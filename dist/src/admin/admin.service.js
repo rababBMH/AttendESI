@@ -1070,15 +1070,33 @@ let AdminService = class AdminService {
         return { seuil: seuil.nombre_exclus, Methode_calcule: seuil.Methode_calcule };
     }
     async rechercherDansListeExclusion(listeExclusion, query) {
+        const configGenerale = listeExclusion?.configGenerale || {};
+        let arrayToFilter = [];
+        if (listeExclusion && Array.isArray(listeExclusion.etudiantsEnAlerte)) {
+            arrayToFilter = listeExclusion.etudiantsEnAlerte;
+        }
+        else if (Array.isArray(listeExclusion)) {
+            arrayToFilter = listeExclusion;
+        }
+        console.log(`📊 Nombre d'étudiants avant filtrage: ${arrayToFilter.length}`);
         if (!query || query.trim() === '') {
-            return listeExclusion;
+            return {
+                configGenerale,
+                etudiantsEnAlerte: arrayToFilter
+            };
         }
         const searchTxt = query.toLowerCase().trim();
-        return listeExclusion.filter((etudiant) => {
-            const nomMatch = etudiant.nom?.toLowerCase().includes(searchTxt);
-            const prenomMatch = etudiant.prenom?.toLowerCase().includes(searchTxt);
-            return nomMatch || prenomMatch;
+        const filteredEtudiants = arrayToFilter.filter((item) => {
+            const nom = item.nom ? String(item.nom).toLowerCase().trim() : '';
+            const prenom = item.prenom ? String(item.prenom).toLowerCase().trim() : '';
+            const moduleName = item.module ? String(item.module).toLowerCase().trim() : '';
+            return nom.includes(searchTxt) || prenom.includes(searchTxt) || moduleName.includes(searchTxt);
         });
+        console.log(`🎯 Nombre d'étudiants après filtrage: ${filteredEtudiants.length}`);
+        return {
+            configGenerale: configGenerale,
+            etudiantsEnAlerte: filteredEtudiants
+        };
     }
     async getAdminProfile(authId) {
         const admin = await this.prisma.admin.findUnique({
@@ -1136,10 +1154,7 @@ let AdminService = class AdminService {
         try {
             const student = await this.prisma.etudiant.findFirst({
                 where: {
-                    auth_id: {
-                        equals: cleanAuthId,
-                        mode: 'insensitive'
-                    }
+                    auth_id: cleanAuthId
                 },
                 select: { fcmToken: true }
             });
@@ -1147,17 +1162,14 @@ let AdminService = class AdminService {
                 return student.fcmToken;
             const prof = await this.prisma.professeur.findFirst({
                 where: {
-                    auth_id: {
-                        equals: cleanAuthId,
-                        mode: 'insensitive'
-                    }
+                    auth_id: cleanAuthId
                 },
                 select: { fcmToken: true }
             });
             return prof?.fcmToken || null;
         }
         catch (error) {
-            console.error("Erreur de typage détectée:", error);
+            console.error("Erreur lors de la récupération du token FCM:", error);
             return null;
         }
     }

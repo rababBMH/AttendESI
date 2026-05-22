@@ -52,8 +52,8 @@ export declare class AdminControllerEtudiants {
     archiveStudent(archiveDto: ArchiveStudentDto): Promise<{
         id: number;
         situation: string;
-        specialite: string | null;
         groupe: number | null;
+        specialite: string | null;
         email: string;
         nom: string;
         prenom: string;
@@ -83,8 +83,8 @@ export declare class AdminControllerEtudiants {
     restore(archiveDto: ArchiveStudentDto): Promise<{
         id: number;
         situation: string;
-        specialite: string | null;
         groupe: number;
+        specialite: string | null;
         email: string;
         auth_id: string | null;
         role: string;
@@ -102,8 +102,8 @@ export declare class AdminControllerEtudiants {
     deleteFromArchive(archiveDto: ArchiveStudentDto): Promise<{
         id: number;
         situation: string;
-        specialite: string | null;
         groupe: number | null;
+        specialite: string | null;
         email: string;
         nom: string;
         prenom: string;
@@ -119,8 +119,8 @@ export declare class AdminControllerEtudiants {
     deleteStudent(archiveDto: ArchiveStudentDto): Promise<{
         id: number;
         situation: string;
-        specialite: string | null;
         groupe: number;
+        specialite: string | null;
         email: string;
         auth_id: string | null;
         role: string;
@@ -141,8 +141,8 @@ export declare class AdminControllerEtudiants {
         data: {
             id: number;
             situation: string;
-            specialite: string | null;
             groupe: number;
+            specialite: string | null;
             email: string;
             auth_id: string | null;
             role: string;
@@ -164,8 +164,8 @@ export declare class AdminControllerEtudiants {
         data: {
             id: number;
             situation: string;
-            specialite: string | null;
             groupe: number | null;
+            specialite: string | null;
             email: string;
             nom: string;
             prenom: string;
@@ -185,8 +185,8 @@ export declare class AdminControllerEtudiants {
         data: {
             id: number;
             situation: string;
-            specialite: string | null;
             groupe: number;
+            specialite: string | null;
             email: string;
             auth_id: string | null;
             role: string;
@@ -420,13 +420,7 @@ export declare class AdminControllerExclusion {
         seuil: number;
         Methode_calcule: boolean;
     }>;
-    chercherUniquementDansExclusion(query: string): Promise<{
-        configGenerale: {
-            seuil: any;
-            methode: any;
-        };
-        etudiantsEnAlerte: Promise<any[]>;
-    }>;
+    chercherUniquementDansExclusion(query: string): Promise<any>;
 }
 export declare class AdminControllerProfil {
     private readonly adminService;
@@ -480,8 +474,8 @@ export declare class AdminControllerSearch {
     findEtudiants(q: string): Promise<{
         fullname: string;
         situation: string;
-        specialite: string;
         groupe: number;
+        specialite: string;
         email: string;
         auth_id: string;
         nom: string;
@@ -494,8 +488,8 @@ export declare class AdminControllerSearch {
     findEtudiantsArchives(q: string): Promise<{
         fullname: string;
         situation: string;
-        specialite: string;
         groupe: number;
+        specialite: string;
         email: string;
         nom: string;
         prenom: string;

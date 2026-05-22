@@ -51,6 +51,7 @@ const path = __importStar(require("path"));
 const supabase_js_1 = require("@supabase/supabase-js");
 const uuid_1 = require("uuid");
 const client_1 = require("@prisma/client");
+const firebase_config_1 = require("../config/firebase.config");
 const NIVEAUX_AVEC_SPECIALITE = ['2CS', '3CS'];
 let ScolariteFunctionService = class ScolariteFunctionService {
     prisma;
@@ -827,29 +828,155 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             commentaire: j.commentaire ?? null,
         };
     }
-    async validerJustificatif(id, commentaire) {
+    async validerJustificatif(id, commentaire, auth_sender) {
         const j = await this.prisma.justificatif.findUnique({ where: { id } });
         if (!j)
             throw new common_1.NotFoundException('Justificatif introuvable');
-        return this.prisma.justificatif.update({
+        const updatedJustificatif = await this.prisma.justificatif.update({
             where: { id },
             data: {
                 status: 'Valide',
                 ...(commentaire !== undefined && { commentaire }),
             },
         });
+        const notificationTitle = `✅ Justificatif Accepté`;
+        let notificationContent = `Votre justificatif a été validé par l'administration.`;
+        if (commentaire) {
+            notificationContent += `\n💬 Commentaire: ${commentaire}`;
+        }
+        const studentAuthId = j.studentAuthId;
+        if (studentAuthId) {
+            const token = await this.getFcmToken(studentAuthId);
+            if (token) {
+                const fcmMessage = {
+                    notification: {
+                        title: notificationTitle,
+                        body: notificationContent
+                    },
+                    token: token,
+                    data: {
+                        type: 'JUSTIFICATIF_STATUS',
+                        justificatifId: id.toString(),
+                        status: 'Valide'
+                    },
+                };
+                try {
+                    await firebase_config_1.firebaseAdmin.messaging().send(fcmMessage);
+                    console.log(`🚀 Notification de validation envoyée au Device de l'étudiant: ${studentAuthId}`);
+                }
+                catch (fcmError) {
+                    console.error(`❌ Échec d'envoi FCM pour le justificatif ${id}:`, fcmError);
+                }
+            }
+            else {
+                console.warn(`⚠️ Aucun token FCM trouvé pour l'étudiant: ${studentAuthId}.`);
+            }
+            try {
+                await this.prisma.notification.create({
+                    data: {
+                        title: notificationTitle,
+                        content: notificationContent,
+                        from: 'Service Administration',
+                        auth_sender: auth_sender || 'ADMIN_SYSTEM',
+                        targetSituation: 'DIRECT_MESSAGE',
+                        targetGroup: [],
+                        isGlobal: false,
+                    },
+                });
+                console.log(`💾 Notification de validation sauvegardée en DB pour l'étudiant: ${studentAuthId}`);
+            }
+            catch (dbError) {
+                console.error("Erreur lors de la sauvegarde de la notification en DB:", dbError);
+            }
+        }
+        return updatedJustificatif;
     }
-    async refuserJustificatif(id, commentaire) {
+    async getFcmToken(authId) {
+        const cleanAuthId = String(authId).trim();
+        try {
+            const student = await this.prisma.etudiant.findFirst({
+                where: {
+                    auth_id: cleanAuthId
+                },
+                select: { fcmToken: true }
+            });
+            if (student)
+                return student.fcmToken;
+            const prof = await this.prisma.professeur.findFirst({
+                where: {
+                    auth_id: cleanAuthId
+                },
+                select: { fcmToken: true }
+            });
+            return prof?.fcmToken || null;
+        }
+        catch (error) {
+            console.error("Erreur lors de la récupération du token FCM:", error);
+            return null;
+        }
+    }
+    async refuserJustificatif(id, commentaire, auth_sender) {
         const j = await this.prisma.justificatif.findUnique({ where: { id } });
         if (!j)
             throw new common_1.NotFoundException('Justificatif introuvable');
-        return this.prisma.justificatif.update({
+        const updatedJustificatif = await this.prisma.justificatif.update({
             where: { id },
             data: {
                 status: 'Refuse',
                 ...(commentaire !== undefined && { commentaire }),
             },
         });
+        const notificationTitle = `❌ Justificatif Refusé`;
+        let notificationContent = `Votre justificatif a été refusé par l'administration.`;
+        if (commentaire) {
+            notificationContent += `\n💬 Motif: ${commentaire}`;
+        }
+        const studentAuthId = j.studentAuthId;
+        if (studentAuthId) {
+            const token = await this.getFcmToken(studentAuthId);
+            if (token) {
+                const fcmMessage = {
+                    notification: {
+                        title: notificationTitle,
+                        body: notificationContent
+                    },
+                    token: token,
+                    data: {
+                        type: 'JUSTIFICATIF_STATUS',
+                        justificatifId: id.toString(),
+                        status: 'Refuse'
+                    },
+                };
+                try {
+                    await firebase_config_1.firebaseAdmin.messaging().send(fcmMessage);
+                    console.log(`🚀 Notification de refus envoyée avec succès à l'étudiant: ${studentAuthId}`);
+                }
+                catch (fcmError) {
+                    console.error(`❌ Échec d'envoi FCM (Refus) pour le justificatif ${id}:`, fcmError);
+                }
+            }
+            else {
+                console.warn(`⚠️ Aucun token FCM trouvé pour l'étudiant: ${studentAuthId}.`);
+            }
+            try {
+                await this.prisma.notification.create({
+                    data: {
+                        title: notificationTitle,
+                        content: notificationContent,
+                        from: 'Service Administration',
+                        auth_sender: auth_sender || 'ADMIN_SYSTEM_GENERATED',
+                        targetSituation: 'DIRECT_MESSAGE',
+                        targetGroup: [],
+                        isGlobal: false,
+                    },
+                });
+                console.log(`💾 Notification de refus sauvegardée en DB pour l'étudiant: ${studentAuthId}`);
+            }
+            catch (dbError) {
+                console.error("Erreur lors de la sauvegarde de la notification en DB:", dbError);
+            }
+        }
+        return updatedJustificatif;
     }
     async getScolariteAgent(authId) {
         const agent = await this.prisma.serviceScolarite.findUnique({

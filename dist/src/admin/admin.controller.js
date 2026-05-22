@@ -608,11 +608,8 @@ let AdminControllerExclusion = class AdminControllerExclusion {
     }
     async chercherUniquementDansExclusion(query) {
         const resultatsGlobaux = await this.adminService.getEtudiantsEnAlerteExclusion();
-        const etudiantsFiltrés = this.adminService.rechercherDansListeExclusion(resultatsGlobaux.etudiantsEnAlerte, query);
-        return {
-            configGenerale: resultatsGlobaux.configGenerale,
-            etudiantsEnAlerte: etudiantsFiltrés
-        };
+        const resultatFinal = await this.adminService.rechercherDansListeExclusion(resultatsGlobaux, query);
+        return resultatFinal;
     }
 };
 exports.AdminControllerExclusion = AdminControllerExclusion;

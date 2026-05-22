@@ -318,7 +318,7 @@ export declare class AdminService {
         seuil: number;
         Methode_calcule: boolean;
     }>;
-    rechercherDansListeExclusion(listeExclusion: any[], query: string): Promise<any[]>;
+    rechercherDansListeExclusion(listeExclusion: any, query: string): Promise<any>;
     getAdminProfile(authId: string): Promise<{
         nomComplet: string;
     }>;

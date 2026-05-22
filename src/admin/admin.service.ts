@@ -1351,22 +1351,46 @@ async afficherparametres(){
   return {seuil: seuil.nombre_exclus, Methode_calcule: seuil.Methode_calcule}
 }
 
-async rechercherDansListeExclusion(listeExclusion: any[], query: string): Promise<any[]> {
-  // إذا كان شريط البحث فارغاً، نرجع القائمة كاملة كما هي دون تصفية
+async rechercherDansListeExclusion(listeExclusion: any, query: string): Promise<any> {
+  // 1. الاحتفاظ بالـ configGenerale الأصلية كما هي
+  const configGenerale = listeExclusion?.configGenerale || {};
+  
+  // 2. استخراج المصفوفة الحقيقية للطلاب قبل الفلترة
+  let arrayToFilter: any[] = [];
+  if (listeExclusion && Array.isArray(listeExclusion.etudiantsEnAlerte)) {
+    arrayToFilter = listeExclusion.etudiantsEnAlerte;
+  } else if (Array.isArray(listeExclusion)) {
+    arrayToFilter = listeExclusion;
+  }
+
+  console.log(`📊 Nombre d'étudiants avant filtrage: ${arrayToFilter.length}`);
+
+  // 3. إذا كان شريط البحث فارغاً، نرجع الكائن الأصلي كما هو دون تصفية
   if (!query || query.trim() === '') {
-    return listeExclusion; 
+    return {
+      configGenerale,
+      etudiantsEnAlerte: arrayToFilter
+    };
   }
 
   const searchTxt = query.toLowerCase().trim();
 
-  // الفلترة تتم فقط على الطلاب الموجودين أصلاً في قائمة الـ Exclusion
-  return listeExclusion.filter((etudiant) => {
-    const nomMatch = etudiant.nom?.toLowerCase().includes(searchTxt);
-    const prenomMatch = etudiant.prenom?.toLowerCase().includes(searchTxt);
-    
-    // يرجع الطالب إذا كان اسمه أو لقبه يحتوي على نص البحث
-    return nomMatch || prenomMatch;
+  // 4. القيام بالفلترة الدقيقة داخل المصفوفة
+  const filteredEtudiants = arrayToFilter.filter((item) => {
+    const nom = item.nom ? String(item.nom).toLowerCase().trim() : '';
+    const prenom = item.prenom ? String(item.prenom).toLowerCase().trim() : '';
+    const moduleName = item.module ? String(item.module).toLowerCase().trim() : '';
+
+    return nom.includes(searchTxt) || prenom.includes(searchTxt) || moduleName.includes(searchTxt);
   });
+
+  console.log(`🎯 Nombre d'étudiants après filtrage: ${filteredEtudiants.length}`);
+
+  // 🌟 5. الحل: إرجاع البيانات بنفس الهيكل المطلوب لـ Swagger و Flutter
+  return {
+    configGenerale: configGenerale,
+    etudiantsEnAlerte: filteredEtudiants // المصفوفة المفلترة الآن بداخل الحقل الصحيح!
+  };
 }
 async getAdminProfile(authId: string) {
   const admin = await this.prisma.admin.findUnique({
@@ -1425,41 +1449,33 @@ async markAsRead(id: number) {
 }
 
 async getFcmToken(authId: string): Promise<string | null> {
- 
   const cleanAuthId = String(authId).trim();
 
   try {
-   
+    // 1. البحث في جدول الطلاب باستخدام المطابقة المباشرة للـ UUID
     const student = await this.prisma.etudiant.findFirst({
       where: { 
-        auth_id: {
-          equals: cleanAuthId,
-          mode: 'insensitive' 
-        }
+        auth_id: cleanAuthId // مطابقة مباشرة وصريحة (بدون mode: 'insensitive')
       },
       select: { fcmToken: true }
     });
 
     if (student) return student.fcmToken;
 
-   
+    // 2. البحث في جدول الأساتذة بنفس الطريقة الأمنة للـ UUID
     const prof = await this.prisma.professeur.findFirst({
       where: { 
-        auth_id: {
-          equals: cleanAuthId,
-          mode: 'insensitive'
-        }
+        auth_id: cleanAuthId // مطابقة مباشرة وصريحة
       },
       select: { fcmToken: true }
     });
 
     return prof?.fcmToken || null;
   } catch (error) {
-    console.error("Erreur de typage détectée:", error);
+    console.error("Erreur lors de la récupération du token FCM:", error);
     return null;
   }
 }
-
 async respondAndNotify(targetAuthId: string, title: string, content: string,auth_sender) {
   const token = await this.getFcmToken(targetAuthId);
 

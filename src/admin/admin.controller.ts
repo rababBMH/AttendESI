@@ -463,22 +463,18 @@ async postDerogation(
   
   @Get('exclusions/recherche')
 async chercherUniquementDansExclusion(@Query('query') query: string) {
-  // 1. جلب البيانات كاملة من الدالة الأصلية (التي تحسب الغيابات وتحدد المهددين بالإقصاء)
+  // 1. جلب البيانات كاملة
   const resultatsGlobaux = await this.adminService.getEtudiantsEnAlerteExclusion();
   
-  // 2. تطبيق البحث المعزول على مصفوفة الطلاب المهددين بالإقصاء *فقط*
-  const etudiantsFiltrés = this.adminService.rechercherDansListeExclusion(
-    resultatsGlobaux.etudiantsEnAlerte, // القائمة المستهدفة بالبحث
+  // 2. استدعاء دالة البحث التي أصبحت تُرجع الكائن كاملاً وبشكل نظيف
+  const resultatFinal = await this.adminService.rechercherDansListeExclusion(
+    resultatsGlobaux, 
     query
   );
 
-  // 3. إرجاع النتيجة المصفاة بنفس الهيكل لكي تحافظ الواجهة على الـ Seuil والإعدادات
-  return {
-    configGenerale: resultatsGlobaux.configGenerale,
-    etudiantsEnAlerte: etudiantsFiltrés
-  };
-}
-  }
+  // 🌟 الحل: إرجاع النتيجة مباشرة دون إعادة تغليفها في كائن جديد
+  return resultatFinal; 
+}}
 
 
   // ========== Profil ==========

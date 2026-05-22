@@ -174,41 +174,73 @@ let TestService = class TestService {
             this.prisma.professeur.findUnique({ where: { auth_id: profAuthId } }),
             this.prisma.matiere.findUnique({ where: { id: dto.matiereId } })
         ]);
-        const senderName = `M. ${prof?.nom} ${prof?.prenom}`;
+        if (!prof || !matiere) {
+            throw new common_1.NotFoundException("Professeur ou Matière introuvable.");
+        }
+        const senderName = `M. ${prof.nom} ${prof.prenom}`;
+        const targetDate = new Date(dto.date);
+        const overlappingTest = await this.prisma.test.findFirst({
+            where: {
+                date: targetDate,
+                salle: dto.salle,
+                AND: [
+                    { heureDebut: { lt: dto.heureFin } },
+                    { heureFin: { gt: dto.heureDebut } }
+                ]
+            },
+        });
+        if (overlappingTest) {
+            throw new common_1.ConflictException(`Conflit d'horaire : La salle ${dto.salle} est déjà réservée pour (${overlappingTest.titre}).`);
+        }
         const remplacement = await this.prisma.test.create({
             data: {
                 titre: dto.titre,
                 type: "Remplacement",
                 niveau: dto.niveau,
-                specialite: dto.specialite,
-                groupe: dto.groupIds.map(Number),
-                targetStudentIds: dto.targetStudentIds,
+                specialite: dto.specialite || null,
+                groupe: dto.groupIds ? dto.groupIds.map(Number) : [],
+                targetStudentIds: dto.targetStudentIds || [],
                 matiereId: dto.matiereId,
-                date: new Date(dto.date),
-                dateAbsence: new Date(dto.dateAbsence),
+                date: targetDate,
+                dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : null,
                 heureDebut: dto.heureDebut,
                 heureFin: dto.heureFin,
                 salle: dto.salle,
                 profId: profAuthId,
             }
         });
-        const dateStr = new Date(dto.date).toLocaleDateString('fr-FR');
-        const detailedBody = `📢 Remplacement Test: ${dto.titre}\n` +
-            `📚 Module: ${matiere?.nom_matiere}\n` +
+        const dateStr = targetDate.toLocaleDateString('fr-FR', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+        const detailedBody = `📢 Remplacement d'Examen (Ciblé): ${dto.titre}\n` +
+            `📚 Module: ${matiere.nom_matiere}\n` +
             `📅 Date: ${dateStr} \n` +
             `🕒 Horaire: ${dto.heureDebut} à ${dto.heureFin}\n` +
             `📍 Salle: ${dto.salle}\n` +
             `👤 Par: ${senderName}`;
-        const fcmMessage = {
-            notification: { title: "Remplacement d'Examen", body: detailedBody },
-            topic: dto.niveau.replace(/\s+/g, '_'),
-            data: { type: 'REMPLACEMENT', testId: remplacement.id.toString() }
-        };
+        if (dto.targetStudentIds && dto.targetStudentIds.length > 0) {
+            for (const studentAuthId of dto.targetStudentIds) {
+                try {
+                    const token = await this.getFcmToken(studentAuthId);
+                    if (token) {
+                        const fcmMessage = {
+                            notification: { title: "Remplacement d'Examen Individuel", body: detailedBody },
+                            token: token,
+                            data: { type: 'REMPLACEMENT', testId: remplacement.id.toString() }
+                        };
+                        await firebase_config_1.firebaseAdmin.messaging().send(fcmMessage);
+                        console.log(` Notification envoyée avec succès à l'étudiant: ${studentAuthId}`);
+                    }
+                }
+                catch (fcmError) {
+                    console.error(`❌ Échec d'envoi FCM pour l'étudiant ${studentAuthId}:`, fcmError);
+                }
+            }
+        }
         try {
-            await firebase_config_1.firebaseAdmin.messaging().send(fcmMessage);
             await this.prisma.notification.create({
                 data: {
-                    title: "Remplacement d'Examen",
+                    title: "Remplacement d'Examen Spécifique",
                     content: detailedBody,
                     from: senderName,
                     auth_sender: profAuthId,
@@ -218,10 +250,34 @@ let TestService = class TestService {
                 }
             });
         }
-        catch (e) {
-            console.error("FCM Error", e);
+        catch (dbError) {
+            console.error("Erreur lors de la sauvegarde de la notification en DB:", dbError);
         }
         return remplacement;
+    }
+    async getFcmToken(authId) {
+        const cleanAuthId = String(authId).trim();
+        try {
+            const student = await this.prisma.etudiant.findFirst({
+                where: {
+                    auth_id: cleanAuthId
+                },
+                select: { fcmToken: true }
+            });
+            if (student)
+                return student.fcmToken;
+            const prof = await this.prisma.professeur.findFirst({
+                where: {
+                    auth_id: cleanAuthId
+                },
+                select: { fcmToken: true }
+            });
+            return prof?.fcmToken || null;
+        }
+        catch (error) {
+            console.error("Erreur lors de la récupération du token FCM:", error);
+            return null;
+        }
     }
 };
 exports.TestService = TestService;

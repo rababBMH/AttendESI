@@ -61,4 +61,5 @@ export declare class TestService {
         profId: string;
         createdAt: Date;
     }>;
+    getFcmToken(authId: string): Promise<string | null>;
 }
