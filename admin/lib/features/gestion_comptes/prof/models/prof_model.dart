@@ -41,7 +41,7 @@ class ProfModel {
         : null,
     fcmToken: json['fcmToken'],
     fullname: json['fullname'],
-    // ✅ Handle both List and String
+
     modules: _parseModules(json['modules']),
   );
 

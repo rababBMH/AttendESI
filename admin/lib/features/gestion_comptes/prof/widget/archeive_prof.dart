@@ -276,13 +276,14 @@ class _ArcheiveProfState extends State<ArcheiveProf> {
                       models.length,
                       (i) => _toProf(models[i]),
                     ),
-                    onSupprimer: (student) async {
+                    /*onSupprimer: (student) async {
                       final index = models.indexWhere(
                         (m) => m.email == student.email,
                       );
                       if (index == -1) return;
                       await _ondesarchiver(models[index]);
-                    },
+                   */
+                    // },
                   );
                 }
 
@@ -303,7 +304,7 @@ class _ArcheiveProfState extends State<ArcheiveProf> {
     description: p.description,
     willayaNaiss: p.willayaNaiss,
     dateNaissance: p.dateNaissance,
-    //  modules: p.modules,
+    modules: p.modules,
   );
 }
 
