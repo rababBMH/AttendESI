@@ -275,13 +275,13 @@ export declare class AdminControllerEnseignants {
         role: string;
         fullname: string;
         modules: any;
+        fcmToken: any;
         email: string;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
-        dateArchived: Date;
         id_prof: number;
         description: string;
     }>;

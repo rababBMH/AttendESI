@@ -556,7 +556,14 @@ let AdminService = class AdminService {
                     });
                 }
             }
-            return { ...profMisAJour, role: "PROF", fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`, modules: updateData.modules };
+            const { dateArchived, ...profData } = profMisAJour;
+            return {
+                ...profData,
+                role: "PROF",
+                fullname: `${profData.nom} ${profData.prenom}`,
+                modules: updateData.modules || [],
+                fcmToken: null
+            };
         });
     }
     async updateProfWithPassword(authId, updateData) {
@@ -602,7 +609,7 @@ let AdminService = class AdminService {
                     });
                 }
             }
-            return { ...profMisAJour, fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`, modules: updateData.modules };
+            return { ...profMisAJour, fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`, modules: updateData.modules || [] };
         });
     }
     async getAllScolariteMembers() {

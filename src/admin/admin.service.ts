@@ -718,9 +718,17 @@ async updateProfArchivees(authId: string, updateData: any) {
         });
       }
     }
+// 1. تفكيك الكائن لاستخراج dateArchived والاحتفاظ ببقية الحقول داخل profData
+const { dateArchived, ...profData } = profMisAJour;
 
-    // إرجاع سجل الأستاذ المؤرشف بعد التعديل الكامل
-    return {...profMisAJour,role:"PROF",fullname:`${profMisAJour.nom} ${profMisAJour.prenom}`,modules:updateData.modules};
+// 2. إرجاع الكائن النظيف الآن إلى Flutter
+return {
+  ...profData, // يحتوي على كل شيء عدا dateArchived
+  role: "PROF",
+  fullname: `${profData.nom} ${profData.prenom}`,
+  modules: updateData.modules || [],
+  fcmToken: null
+};
   });
 }
 async updateProfWithPassword(authId: string, updateData: any) {
@@ -782,7 +790,7 @@ return await this.prisma.$transaction(async (tx) => {
     }
 
     // إرجاع سجل الأستاذ المؤرشف بعد التعديل الكامل
-    return {...profMisAJour,fullname:`${profMisAJour.nom} ${profMisAJour.prenom}`,modules:updateData.modules};
+    return {...profMisAJour,fullname:`${profMisAJour.nom} ${profMisAJour.prenom}`,modules:updateData.modules||[]};
   });
 }
 async getAllScolariteMembers() {
