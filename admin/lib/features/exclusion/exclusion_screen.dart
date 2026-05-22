@@ -64,7 +64,7 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
       nombreAbsences: m.nbAbsences ?? 0,
       statut: statut,
       authId: m.authId ?? '',
-      matiereId: m.matiereId?.toString() ?? '',
+      matiereId: m.matiereId?.toString() ?? '', issick: m.maladeCr ?? false,
     );
   }
 
