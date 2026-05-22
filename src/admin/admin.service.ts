@@ -667,38 +667,127 @@ async createProf(data: CreateProfDto) {
   });
 }
 async updateProfArchivees(authId: string, updateData: any) {
-  // 1. تحديث كلمة المرور في Supabase Auth (إذا تم إدخالها)
-  
-  // 2. تحديث بقية البيانات في جدول etudiant (Prisma)
-  return await this.prisma.archiveEnseignant.update({
-    where: { authId: authId },
-    data: {
-      nom: updateData.nom,
-      prenom: updateData.prenom,
-      email: updateData.email,
-      description: updateData.description,
+  return await this.prisma.$transaction(async (tx) => {
+    
+    // 1. تحديث البيانات الشخصية للأستاذ في جدول الأرشيف
+    const profMisAJour = await tx.archiveEnseignant.update({
+      where: { authId: authId },
+      data: {
+        nom: updateData.nom,
+        prenom: updateData.prenom,
+        email: updateData.email,
+        description: updateData.description,
+        date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+        willaya_naiss: updateData.willaya_naiss,
+        // إذا كان جدول الأرشيف يحتوي أيضاً على مصفوفة نصوص للمواد، يمكنكِ تفعيل السطر التالي:
+        // modules: updateData.modules 
+      }
+    });
+
+    // 2. تحديث الربط في جدول المواد (Matiere) إذا تم إرسال قائمة المواد الجديدة
+    if (updateData.modules) {
       
+      // أ) إزالة معرف الأستاذ (authId) من جميع المواد التي كان مرتبطاً بها سابقاً
+      const matieresActuelles = await tx.matiere.findMany({
+        where: { professors_auth_ids: { has: authId } }
+      });
+
+      for (const matiere of matieresActuelles) {
+        await tx.matiere.update({
+          where: { id: matiere.id },
+          data: {
+            professors_auth_ids: {
+              set: matiere.professors_auth_ids.filter(id => id !== authId) // حذف الـ authId من المصفوفة
+            }
+          }
+        });
+      }
+
+      // ب) ربط الأستاذ بالمواد الجديدة المرسلة من واجهة المستخدم
+      // نبحث عن المواد الجديدة الممررة في المصفوفة
+      const nouvellesMatieres = await tx.matiere.findMany({
+        where: {
+          nom_matiere: { in: updateData.modules }
+        }
+      });
+
+      // نقوم بعمل push لمعرف الأستاذ داخل كل مادة جديدة
+      for (const matiere of nouvellesMatieres) {
+        await tx.matiere.update({
+          where: { id: matiere.id },
+          data: {
+            professors_auth_ids: {
+              push: authId
+            }
+          }
+        });
+      }
     }
+
+    // إرجاع سجل الأستاذ المؤرشف بعد التعديل الكامل
+    return profMisAJour;
   });
 }
 async updateProfWithPassword(authId: string, updateData: any) {
-  // 1. تحديث كلمة المرور في Supabase Auth (إذا تم إدخالها)
-  if (updateData.password) {
-    await supabaseAdmin.auth.admin.updateUserById(
-      authId,
-      { password: updateData.password }
-    );
-  }
+ 
+return await this.prisma.$transaction(async (tx) => {
+    
+    // 1. تحديث البيانات الشخصية للأستاذ في جدول الأرشيف
+    const profMisAJour = await tx.professeur.update({
+      where: { auth_id: authId },
+      data: {
+        nom: updateData.nom,
+        prenom: updateData.prenom,
+        email: updateData.email,
+        description: updateData.description,
+        date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+        willaya_naiss: updateData.willaya_naiss,
+        
+      }
+    });
 
-  // 2. تحديث بقية البيانات في جدول etudiant (Prisma)
-  return await this.prisma.professeur.update({
-    where: { auth_id: authId },
-    data: {
-      nom: updateData.nom,
-      prenom: updateData.prenom,
-      email: updateData.email,
-      description: updateData.description,
+    // 2. تحديث الربط في جدول المواد (Matiere) إذا تم إرسال قائمة المواد الجديدة
+    if (updateData.modules) {
+      
+      // أ) إزالة معرف الأستاذ (authId) من جميع المواد التي كان مرتبطاً بها سابقاً
+      const matieresActuelles = await tx.matiere.findMany({
+        where: { professors_auth_ids: { has: authId } }
+      });
+
+      for (const matiere of matieresActuelles) {
+        await tx.matiere.update({
+          where: { id: matiere.id },
+          data: {
+            professors_auth_ids: {
+              set: matiere.professors_auth_ids.filter(id => id !== authId) // حذف الـ authId من المصفوفة
+            }
+          }
+        });
+      }
+
+      // ب) ربط الأستاذ بالمواد الجديدة المرسلة من واجهة المستخدم
+      // نبحث عن المواد الجديدة الممررة في المصفوفة
+      const nouvellesMatieres = await tx.matiere.findMany({
+        where: {
+          nom_matiere: { in: updateData.modules }
+        }
+      });
+
+      // نقوم بعمل push لمعرف الأستاذ داخل كل مادة جديدة
+      for (const matiere of nouvellesMatieres) {
+        await tx.matiere.update({
+          where: { id: matiere.id },
+          data: {
+            professors_auth_ids: {
+              push: authId
+            }
+          }
+        });
+      }
     }
+
+    // إرجاع سجل الأستاذ المؤرشف بعد التعديل الكامل
+    return profMisAJour;
   });
 }
 async getAllScolariteMembers() {

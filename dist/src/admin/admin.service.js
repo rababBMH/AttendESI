@@ -516,28 +516,95 @@ let AdminService = class AdminService {
         });
     }
     async updateProfArchivees(authId, updateData) {
-        return await this.prisma.archiveEnseignant.update({
-            where: { authId: authId },
-            data: {
-                nom: updateData.nom,
-                prenom: updateData.prenom,
-                email: updateData.email,
-                description: updateData.description,
+        return await this.prisma.$transaction(async (tx) => {
+            const profMisAJour = await tx.archiveEnseignant.update({
+                where: { authId: authId },
+                data: {
+                    nom: updateData.nom,
+                    prenom: updateData.prenom,
+                    email: updateData.email,
+                    description: updateData.description,
+                    date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+                    willaya_naiss: updateData.willaya_naiss,
+                }
+            });
+            if (updateData.modules) {
+                const matieresActuelles = await tx.matiere.findMany({
+                    where: { professors_auth_ids: { has: authId } }
+                });
+                for (const matiere of matieresActuelles) {
+                    await tx.matiere.update({
+                        where: { id: matiere.id },
+                        data: {
+                            professors_auth_ids: {
+                                set: matiere.professors_auth_ids.filter(id => id !== authId)
+                            }
+                        }
+                    });
+                }
+                const nouvellesMatieres = await tx.matiere.findMany({
+                    where: {
+                        nom_matiere: { in: updateData.modules }
+                    }
+                });
+                for (const matiere of nouvellesMatieres) {
+                    await tx.matiere.update({
+                        where: { id: matiere.id },
+                        data: {
+                            professors_auth_ids: {
+                                push: authId
+                            }
+                        }
+                    });
+                }
             }
+            return profMisAJour;
         });
     }
     async updateProfWithPassword(authId, updateData) {
-        if (updateData.password) {
-            await supabaseAdmin.auth.admin.updateUserById(authId, { password: updateData.password });
-        }
-        return await this.prisma.professeur.update({
-            where: { auth_id: authId },
-            data: {
-                nom: updateData.nom,
-                prenom: updateData.prenom,
-                email: updateData.email,
-                description: updateData.description,
+        return await this.prisma.$transaction(async (tx) => {
+            const profMisAJour = await tx.professeur.update({
+                where: { auth_id: authId },
+                data: {
+                    nom: updateData.nom,
+                    prenom: updateData.prenom,
+                    email: updateData.email,
+                    description: updateData.description,
+                    date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
+                    willaya_naiss: updateData.willaya_naiss,
+                }
+            });
+            if (updateData.modules) {
+                const matieresActuelles = await tx.matiere.findMany({
+                    where: { professors_auth_ids: { has: authId } }
+                });
+                for (const matiere of matieresActuelles) {
+                    await tx.matiere.update({
+                        where: { id: matiere.id },
+                        data: {
+                            professors_auth_ids: {
+                                set: matiere.professors_auth_ids.filter(id => id !== authId)
+                            }
+                        }
+                    });
+                }
+                const nouvellesMatieres = await tx.matiere.findMany({
+                    where: {
+                        nom_matiere: { in: updateData.modules }
+                    }
+                });
+                for (const matiere of nouvellesMatieres) {
+                    await tx.matiere.update({
+                        where: { id: matiere.id },
+                        data: {
+                            professors_auth_ids: {
+                                push: authId
+                            }
+                        }
+                    });
+                }
             }
+            return profMisAJour;
         });
     }
     async getAllScolariteMembers() {

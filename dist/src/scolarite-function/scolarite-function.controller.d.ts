@@ -104,7 +104,6 @@ export declare class ScolariteFunctionController {
     }[]>;
     valider(id: number, commentaire?: string): Promise<{
         id: number;
-        createdAt: Date;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -114,10 +113,10 @@ export declare class ScolariteFunctionController {
         status: string;
         studentAuthId: string;
         commentaire: string;
+        createdAt: Date;
     }>;
     refuser(id: number, commentaire?: string): Promise<{
         id: number;
-        createdAt: Date;
         matiereIds: number[];
         dateAbsenceDebut: Date;
         dateAbsenceFin: Date;
@@ -127,6 +126,7 @@ export declare class ScolariteFunctionController {
         status: string;
         studentAuthId: string;
         commentaire: string;
+        createdAt: Date;
     }>;
     getDetails(req: any, id: number): Promise<{
         id: number;
