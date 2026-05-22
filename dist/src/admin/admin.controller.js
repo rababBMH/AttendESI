@@ -603,6 +603,17 @@ let AdminControllerExclusion = class AdminControllerExclusion {
     async postDerogation(body) {
         return await this.adminService.accorderDerogation(body.studentAuthId, body.matiereId);
     }
+    async getParametres() {
+        return await this.adminService.afficherparametres();
+    }
+    async chercherUniquementDansExclusion(query) {
+        const resultatsGlobaux = await this.adminService.getEtudiantsEnAlerteExclusion();
+        const etudiantsFiltrés = this.adminService.rechercherDansListeExclusion(resultatsGlobaux.etudiantsEnAlerte, query);
+        return {
+            configGenerale: resultatsGlobaux.configGenerale,
+            etudiantsEnAlerte: etudiantsFiltrés
+        };
+    }
 };
 exports.AdminControllerExclusion = AdminControllerExclusion;
 __decorate([
@@ -655,6 +666,22 @@ __decorate([
     __metadata("design:paramtypes", [create_admin_dto_1.ExclusionActionDto]),
     __metadata("design:returntype", Promise)
 ], AdminControllerExclusion.prototype, "postDerogation", null);
+__decorate([
+    (0, common_1.Get)('parametres'),
+    (0, swagger_1.ApiOperation)({ summary: 'Afficher les paramètres de seuil et de méthode de calcul' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Paramètres récupérés avec succès.' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AdminControllerExclusion.prototype, "getParametres", null);
+__decorate([
+    (0, common_1.Get)('exclusions/recherche'),
+    __param(0, (0, common_1.Query)('query')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AdminControllerExclusion.prototype, "chercherUniquementDansExclusion", null);
 exports.AdminControllerExclusion = AdminControllerExclusion = __decorate([
     (0, common_1.UseGuards)(admin_supabase_guard_1.SupabaseAdminGuard),
     (0, swagger_1.ApiBearerAuth)(),

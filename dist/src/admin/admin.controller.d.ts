@@ -274,7 +274,7 @@ export declare class AdminControllerEnseignants {
     updateProfArchivees(authId: string, updateData: UpdateProfDto): Promise<{
         role: string;
         fullname: string;
-        modules: any;
+        modules: string[];
         fcmToken: any;
         email: string;
         auth_id: string | null;
@@ -287,7 +287,7 @@ export declare class AdminControllerEnseignants {
     }>;
     updateProf(authId: string, updateData: UpdateProfDto): Promise<{
         fullname: string;
-        modules: any;
+        modules: string[];
         email: string;
         auth_id: string | null;
         role: string;
@@ -415,6 +415,17 @@ export declare class AdminControllerExclusion {
         status: string;
         studentAuthId: string;
         dateDecision: Date;
+    }>;
+    getParametres(): Promise<{
+        seuil: number;
+        Methode_calcule: boolean;
+    }>;
+    chercherUniquementDansExclusion(query: string): Promise<{
+        configGenerale: {
+            seuil: any;
+            methode: any;
+        };
+        etudiantsEnAlerte: Promise<any[]>;
     }>;
 }
 export declare class AdminControllerProfil {

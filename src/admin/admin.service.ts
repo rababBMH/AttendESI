@@ -666,18 +666,19 @@ async updateProfArchivees(authId: string, updateData: any) {
     
     // 1. تحديث البيانات الشخصية للأستاذ في جدول الأرشيف
     const profMisAJour = await tx.archiveEnseignant.update({
-      where: { auth_id: authId },
+      where: { auth_id: authId }, // تأكدي إن كان الحقل في قاعدة بياناتك auth_id أو authId
       data: {
         nom: updateData.nom,
         prenom: updateData.prenom,
         email: updateData.email,
         description: updateData.description,
-        date_naissance: updateData.date_naissance ,
+        date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
         willaya_naiss: updateData.willaya_naiss,
-        // إذا كان جدول الأرشيف يحتوي أيضاً على مصفوفة نصوص للمواد، يمكنكِ تفعيل السطر التالي:
-        // modules: updateData.modules 
       }
     });
+
+    // متغير للاحتفاظ بقائمة المواد التي ستُرجع إلى Flutter
+    let modulesResult: string[] = [];
 
     // 2. تحديث الربط في جدول المواد (Matiere) إذا تم إرسال قائمة المواد الجديدة
     if (updateData.modules) {
@@ -692,21 +693,19 @@ async updateProfArchivees(authId: string, updateData: any) {
           where: { id: matiere.id },
           data: {
             professors_auth_ids: {
-              set: matiere.professors_auth_ids.filter(id => id !== authId) // حذف الـ authId من المصفوفة
+              set: matiere.professors_auth_ids.filter(id => id !== authId)
             }
           }
         });
       }
 
       // ب) ربط الأستاذ بالمواد الجديدة المرسلة من واجهة المستخدم
-      // نبحث عن المواد الجديدة الممررة في المصفوفة
       const nouvellesMatieres = await tx.matiere.findMany({
         where: {
           nom_matiere: { in: updateData.modules }
         }
       });
 
-      // نقوم بعمل push لمعرف الأستاذ داخل كل مادة جديدة
       for (const matiere of nouvellesMatieres) {
         await tx.matiere.update({
           where: { id: matiere.id },
@@ -717,25 +716,38 @@ async updateProfArchivees(authId: string, updateData: any) {
           }
         });
       }
-    }
-// 1. تفكيك الكائن لاستخراج dateArchived والاحتفاظ ببقية الحقول داخل profData
-const { dateArchived, ...profData } = profMisAJour;
 
-// 2. إرجاع الكائن النظيف الآن إلى Flutter
-return {
-  ...profData, // يحتوي على كل شيء عدا dateArchived
-  role: "PROF",
-  fullname: `${profData.nom} ${profData.prenom}`,
-  modules: updateData.modules || [],
-  fcmToken: null
-};
+      // بما أنه تم التحديث، المواد المسترجعة هي المواد الجديدة نفسها
+      modulesResult = updateData.modules;
+
+    } else {
+      // 🌟 الحالة المضافة: إذا لم يتم إرسال حقل modules للتحديث، نجلب المواد الحالية للأستاذ من قاعدة البيانات
+      const matieresAnciennes = await tx.matiere.findMany({
+        where: { professors_auth_ids: { has: authId } },
+        select: { nom_matiere: true }
+      });
+      
+      // استخراج أسماء المواد القديمة كمصفوفة نصوص
+      modulesResult = matieresAnciennes.map(m => m.nom_matiere);
+    }
+
+    // 3. تفكيك الكائن لاستخراج dateArchived والاحتفاظ ببقية الحقول
+    const { dateArchived, ...profData } = profMisAJour;
+
+    // 4. إرجاع الكائن النظيف والكامل وتجنب المصفوفة الفارغة الخاطئة
+    return {
+      ...profData,
+      role: "PROF",
+      fullname: `${profData.nom} ${profData.prenom}`,
+      modules: modulesResult, // 🌟 إرجاع المواد المحدثة أو القديمة بدقة حسب الحالة
+      fcmToken: null
+    };
   });
 }
 async updateProfWithPassword(authId: string, updateData: any) {
- 
-return await this.prisma.$transaction(async (tx) => {
+  return await this.prisma.$transaction(async (tx) => {
     
-    // 1. تحديث البيانات الشخصية للأستاذ في جدول الأرشيف
+    // 1. تحديث البيانات الشخصية للأستاذ النشط في جدول professeur
     const profMisAJour = await tx.professeur.update({
       where: { auth_id: authId },
       data: {
@@ -743,11 +755,13 @@ return await this.prisma.$transaction(async (tx) => {
         prenom: updateData.prenom,
         email: updateData.email,
         description: updateData.description,
-        date_naissance: updateData.date_naissance ,
+        date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
         willaya_naiss: updateData.willaya_naiss,
-        
       }
     });
+
+    // متغير مرن للاحتفاظ بقائمة المواد الصحيحة لإرجاعها
+    let modulesResult: string[] = [];
 
     // 2. تحديث الربط في جدول المواد (Matiere) إذا تم إرسال قائمة المواد الجديدة
     if (updateData.modules) {
@@ -762,21 +776,19 @@ return await this.prisma.$transaction(async (tx) => {
           where: { id: matiere.id },
           data: {
             professors_auth_ids: {
-              set: matiere.professors_auth_ids.filter(id => id !== authId) // حذف الـ authId من المصفوفة
+              set: matiere.professors_auth_ids.filter(id => id !== authId)
             }
           }
         });
       }
 
       // ب) ربط الأستاذ بالمواد الجديدة المرسلة من واجهة المستخدم
-      // نبحث عن المواد الجديدة الممررة في المصفوفة
       const nouvellesMatieres = await tx.matiere.findMany({
         where: {
           nom_matiere: { in: updateData.modules }
         }
       });
 
-      // نقوم بعمل push لمعرف الأستاذ داخل كل مادة جديدة
       for (const matiere of nouvellesMatieres) {
         await tx.matiere.update({
           where: { id: matiere.id },
@@ -787,10 +799,27 @@ return await this.prisma.$transaction(async (tx) => {
           }
         });
       }
+
+      // في حال تم التحديث، النتيجة هي المواد الجديدة الممررة
+      modulesResult = updateData.modules;
+
+    } else {
+      // 🌟 تأمين الحالة: إذا لم يرسل المستخدم حقل الـ modules، نجلب المواد الحالية للأستاذ من الـ DB
+      const matieresAnciennes = await tx.matiere.findMany({
+        where: { professors_auth_ids: { has: authId } },
+        select: { nom_matiere: true }
+      });
+      
+      // تحويل النتيجة إلى مصفوفة نصوص
+      modulesResult = matieresAnciennes.map(m => m.nom_matiere);
     }
 
-    // إرجاع سجل الأستاذ المؤرشف بعد التعديل الكامل
-    return {...profMisAJour,fullname:`${profMisAJour.nom} ${profMisAJour.prenom}`,modules:updateData.modules||[]};
+    // 3. إرجاع السجل الكامل والمحدث بأمان متوافق مع كائنات Flutter
+    return {
+      ...profMisAJour,
+      fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`,
+      modules: modulesResult // 🌟 إرجاع المواد المحدثة أو القديمة بدقة دون تصفير
+    };
   });
 }
 async getAllScolariteMembers() {
@@ -1314,6 +1343,31 @@ async accorderDerogation(studentAuthId: string, matiereId: number) {
   });
 }
 
+async afficherparametres(){
+  const seuil = await this.prisma.matiere.findFirst({
+
+    select: { Methode_calcule: true ,nombre_exclus:true }
+  });
+  return {seuil: seuil.nombre_exclus, Methode_calcule: seuil.Methode_calcule}
+}
+
+async rechercherDansListeExclusion(listeExclusion: any[], query: string): Promise<any[]> {
+  // إذا كان شريط البحث فارغاً، نرجع القائمة كاملة كما هي دون تصفية
+  if (!query || query.trim() === '') {
+    return listeExclusion; 
+  }
+
+  const searchTxt = query.toLowerCase().trim();
+
+  // الفلترة تتم فقط على الطلاب الموجودين أصلاً في قائمة الـ Exclusion
+  return listeExclusion.filter((etudiant) => {
+    const nomMatch = etudiant.nom?.toLowerCase().includes(searchTxt);
+    const prenomMatch = etudiant.prenom?.toLowerCase().includes(searchTxt);
+    
+    // يرجع الطالب إذا كان اسمه أو لقبه يحتوي على نص البحث
+    return nomMatch || prenomMatch;
+  });
+}
 async getAdminProfile(authId: string) {
   const admin = await this.prisma.admin.findUnique({
     where: { auth_id: authId },
@@ -1330,6 +1384,9 @@ async getAdminProfile(authId: string) {
   };
 }
 
+async rechercherEtudiant(query: string){
+  const cleanQuery = query.trim();
+}
 async getUnreadNotifications() {
   const notifications = await this.prisma.contact_admin.findMany({
     where: {

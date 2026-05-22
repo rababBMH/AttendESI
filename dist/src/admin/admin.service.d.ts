@@ -214,7 +214,7 @@ export declare class AdminService {
     updateProfArchivees(authId: string, updateData: any): Promise<{
         role: string;
         fullname: string;
-        modules: any;
+        modules: string[];
         fcmToken: any;
         email: string;
         auth_id: string | null;
@@ -227,7 +227,7 @@ export declare class AdminService {
     }>;
     updateProfWithPassword(authId: string, updateData: any): Promise<{
         fullname: string;
-        modules: any;
+        modules: string[];
         email: string;
         auth_id: string | null;
         role: string;
@@ -314,9 +314,15 @@ export declare class AdminService {
         studentAuthId: string;
         dateDecision: Date;
     }>;
+    afficherparametres(): Promise<{
+        seuil: number;
+        Methode_calcule: boolean;
+    }>;
+    rechercherDansListeExclusion(listeExclusion: any[], query: string): Promise<any[]>;
     getAdminProfile(authId: string): Promise<{
         nomComplet: string;
     }>;
+    rechercherEtudiant(query: string): Promise<void>;
     getUnreadNotifications(): Promise<{
         id: number;
         authId: string;

@@ -522,10 +522,11 @@ let AdminService = class AdminService {
                     prenom: updateData.prenom,
                     email: updateData.email,
                     description: updateData.description,
-                    date_naissance: updateData.date_naissance,
+                    date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
                     willaya_naiss: updateData.willaya_naiss,
                 }
             });
+            let modulesResult = [];
             if (updateData.modules) {
                 const matieresActuelles = await tx.matiere.findMany({
                     where: { professors_auth_ids: { has: authId } }
@@ -555,13 +556,21 @@ let AdminService = class AdminService {
                         }
                     });
                 }
+                modulesResult = updateData.modules;
+            }
+            else {
+                const matieresAnciennes = await tx.matiere.findMany({
+                    where: { professors_auth_ids: { has: authId } },
+                    select: { nom_matiere: true }
+                });
+                modulesResult = matieresAnciennes.map(m => m.nom_matiere);
             }
             const { dateArchived, ...profData } = profMisAJour;
             return {
                 ...profData,
                 role: "PROF",
                 fullname: `${profData.nom} ${profData.prenom}`,
-                modules: updateData.modules || [],
+                modules: modulesResult,
                 fcmToken: null
             };
         });
@@ -575,10 +584,11 @@ let AdminService = class AdminService {
                     prenom: updateData.prenom,
                     email: updateData.email,
                     description: updateData.description,
-                    date_naissance: updateData.date_naissance,
+                    date_naissance: updateData.date_naissance ? new Date(updateData.date_naissance) : undefined,
                     willaya_naiss: updateData.willaya_naiss,
                 }
             });
+            let modulesResult = [];
             if (updateData.modules) {
                 const matieresActuelles = await tx.matiere.findMany({
                     where: { professors_auth_ids: { has: authId } }
@@ -608,8 +618,20 @@ let AdminService = class AdminService {
                         }
                     });
                 }
+                modulesResult = updateData.modules;
             }
-            return { ...profMisAJour, fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`, modules: updateData.modules || [] };
+            else {
+                const matieresAnciennes = await tx.matiere.findMany({
+                    where: { professors_auth_ids: { has: authId } },
+                    select: { nom_matiere: true }
+                });
+                modulesResult = matieresAnciennes.map(m => m.nom_matiere);
+            }
+            return {
+                ...profMisAJour,
+                fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`,
+                modules: modulesResult
+            };
         });
     }
     async getAllScolariteMembers() {
@@ -1041,6 +1063,23 @@ let AdminService = class AdminService {
             },
         });
     }
+    async afficherparametres() {
+        const seuil = await this.prisma.matiere.findFirst({
+            select: { Methode_calcule: true, nombre_exclus: true }
+        });
+        return { seuil: seuil.nombre_exclus, Methode_calcule: seuil.Methode_calcule };
+    }
+    async rechercherDansListeExclusion(listeExclusion, query) {
+        if (!query || query.trim() === '') {
+            return listeExclusion;
+        }
+        const searchTxt = query.toLowerCase().trim();
+        return listeExclusion.filter((etudiant) => {
+            const nomMatch = etudiant.nom?.toLowerCase().includes(searchTxt);
+            const prenomMatch = etudiant.prenom?.toLowerCase().includes(searchTxt);
+            return nomMatch || prenomMatch;
+        });
+    }
     async getAdminProfile(authId) {
         const admin = await this.prisma.admin.findUnique({
             where: { auth_id: authId },
@@ -1054,6 +1093,9 @@ let AdminService = class AdminService {
         return {
             nomComplet: `${admin.prenom} ${admin.nom}`,
         };
+    }
+    async rechercherEtudiant(query) {
+        const cleanQuery = query.trim();
     }
     async getUnreadNotifications() {
         const notifications = await this.prisma.contact_admin.findMany({

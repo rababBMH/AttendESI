@@ -452,7 +452,34 @@ async postDerogation(
     body.matiereId
   );
 }
+@Get('parametres')
+  @ApiOperation({ summary: 'Afficher les paramètres de seuil et de méthode de calcul' })
+  @ApiResponse({ status: 200, description: 'Paramètres récupérés avec succès.' })
+  @ApiResponse({ status: 401, description: 'Non autorisé.' })
+  async getParametres() {
+    return await this.adminService.afficherparametres();
   }
+
+  
+  @Get('exclusions/recherche')
+async chercherUniquementDansExclusion(@Query('query') query: string) {
+  // 1. جلب البيانات كاملة من الدالة الأصلية (التي تحسب الغيابات وتحدد المهددين بالإقصاء)
+  const resultatsGlobaux = await this.adminService.getEtudiantsEnAlerteExclusion();
+  
+  // 2. تطبيق البحث المعزول على مصفوفة الطلاب المهددين بالإقصاء *فقط*
+  const etudiantsFiltrés = this.adminService.rechercherDansListeExclusion(
+    resultatsGlobaux.etudiantsEnAlerte, // القائمة المستهدفة بالبحث
+    query
+  );
+
+  // 3. إرجاع النتيجة المصفاة بنفس الهيكل لكي تحافظ الواجهة على الـ Seuil والإعدادات
+  return {
+    configGenerale: resultatsGlobaux.configGenerale,
+    etudiantsEnAlerte: etudiantsFiltrés
+  };
+}
+  }
+
 
   // ========== Profil ==========
   @UseGuards(SupabaseAdminGuard)
