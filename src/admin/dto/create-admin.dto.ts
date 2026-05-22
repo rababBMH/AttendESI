@@ -107,6 +107,20 @@ export class UpdateProfDto {
 
   @ApiProperty({ required: false })
   description?: boolean;
+
+  @ApiProperty({ required: true })
+  date_naissance: Date;
+
+  @ApiProperty({ required: true })
+  willaya_naiss: string;
+
+  @ApiProperty({ 
+    required: false, 
+    type: [String], 
+    description: 'Liste des noms des modules affectés à l\'enseignant',
+    example: ['Architecture des ordinateurs', 'Réseaux'] 
+  })
+  modules?: string[];
 }
 
 export class CreateScolariteDto {

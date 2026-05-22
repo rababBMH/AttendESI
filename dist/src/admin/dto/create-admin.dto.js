@@ -175,6 +175,9 @@ class UpdateProfDto {
     prenom;
     email;
     description;
+    date_naissance;
+    willaya_naiss;
+    modules;
 }
 exports.UpdateProfDto = UpdateProfDto;
 __decorate([
@@ -193,6 +196,23 @@ __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     __metadata("design:type", Boolean)
 ], UpdateProfDto.prototype, "description", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true }),
+    __metadata("design:type", Date)
+], UpdateProfDto.prototype, "date_naissance", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true }),
+    __metadata("design:type", String)
+], UpdateProfDto.prototype, "willaya_naiss", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        required: false,
+        type: [String],
+        description: 'Liste des noms des modules affectés à l\'enseignant',
+        example: ['Architecture des ordinateurs', 'Réseaux']
+    }),
+    __metadata("design:type", Array)
+], UpdateProfDto.prototype, "modules", void 0);
 class CreateScolariteDto {
     nom;
     prenom;
