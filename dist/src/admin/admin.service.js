@@ -556,7 +556,7 @@ let AdminService = class AdminService {
                     });
                 }
             }
-            return profMisAJour;
+            return { ...profMisAJour, role: "PROF", fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`, modules: updateData.modules };
         });
     }
     async updateProfWithPassword(authId, updateData) {
@@ -602,7 +602,7 @@ let AdminService = class AdminService {
                     });
                 }
             }
-            return profMisAJour;
+            return { ...profMisAJour, fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`, modules: updateData.modules };
         });
     }
     async getAllScolariteMembers() {

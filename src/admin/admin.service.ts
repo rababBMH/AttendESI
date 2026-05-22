@@ -562,7 +562,6 @@ async archiveEnseignant(auth_id: string) {
         auth_id: enseignant.auth_id,
         nom: enseignant.nom,
         prenom: enseignant.prenom,
-        
         email: enseignant.email,
         date_naissance: enseignant.date_naissance,
         description: enseignant.description,
@@ -721,7 +720,7 @@ async updateProfArchivees(authId: string, updateData: any) {
     }
 
     // إرجاع سجل الأستاذ المؤرشف بعد التعديل الكامل
-    return profMisAJour;
+    return {...profMisAJour,role:"PROF",fullname:`${profMisAJour.nom} ${profMisAJour.prenom}`,modules:updateData.modules};
   });
 }
 async updateProfWithPassword(authId: string, updateData: any) {
@@ -783,7 +782,7 @@ return await this.prisma.$transaction(async (tx) => {
     }
 
     // إرجاع سجل الأستاذ المؤرشف بعد التعديل الكامل
-    return profMisAJour;
+    return {...profMisAJour,fullname:`${profMisAJour.nom} ${profMisAJour.prenom}`,modules:updateData.modules};
   });
 }
 async getAllScolariteMembers() {

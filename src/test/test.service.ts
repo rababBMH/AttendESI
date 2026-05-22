@@ -253,10 +253,7 @@ private cleanTopic(name: string): string {
     `📍 Salle: ${dto.salle}\n` +
     `👤 Par: ${senderName}`;
 
-  // 4. إرسال التنبيهات (FCM)
-  // ملاحظة: بما أن الإرسال لمجموعة محددة من الطلاب، يفضل استخدام tokens 
-  // أو إرسالها لـ Topic المجموعة مع فلترة في Flutter، 
-  // ولكن هنا سنرسلها كـ Notification عامة للمستهدفين
+  
   const fcmMessage = {
     notification: { title: "Remplacement d'Examen", body: detailedBody },
     // نستخدم Topic المستوى أو التخصص للتنبيه السريع

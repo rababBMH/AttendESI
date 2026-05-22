@@ -212,6 +212,9 @@ export declare class AdminService {
         description: string | null;
     }>;
     updateProfArchivees(authId: string, updateData: any): Promise<{
+        role: string;
+        fullname: string;
+        modules: any;
         email: string;
         auth_id: string | null;
         nom: string;
@@ -223,6 +226,8 @@ export declare class AdminService {
         description: string;
     }>;
     updateProfWithPassword(authId: string, updateData: any): Promise<{
+        fullname: string;
+        modules: any;
         email: string;
         auth_id: string | null;
         role: string;
