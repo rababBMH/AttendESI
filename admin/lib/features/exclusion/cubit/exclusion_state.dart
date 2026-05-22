@@ -22,6 +22,21 @@ class ExclusionError extends ExclusionState {
   ExclusionError(this.message);
 }
 
+// ── Recherche ────────────────────────────────────────────────────────────────
+
+class ExclusionSearching extends ExclusionState {}  
+
+class ExclusionSearchLoaded extends ExclusionState {
+  final List<EtudiantEnAlerteModel> results;
+  ExclusionSearchLoaded(this.results);
+}
+
+class ExclusionSearchError extends ExclusionState {
+  final String message;
+  ExclusionSearchError(this.message);
+}
+
+
 // ── États pour le dossier détaillé ──────────────────────────────────────────
 
 class DossierLoading extends ExclusionState {}

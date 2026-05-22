@@ -51,4 +51,7 @@ class EndPoints {
   static const String exclusionParametres = '/admin/Exclusion/parametres';
   static const String exclusionConfigurerSeuil =
       '/admin/Exclusion/configurer-seuil';
+
+  static String exclusionRecherche(String query) =>
+      '/admin/Exclusion/exclusions/recherche?query=${Uri.encodeComponent(query)}';
 }

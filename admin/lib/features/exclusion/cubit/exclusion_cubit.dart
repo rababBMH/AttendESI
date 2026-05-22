@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:admin/features/exclusion/cubit/exclusion_state.dart';
 import 'package:admin/features/exclusion/model/exclusion_table_model.dart';
 import 'package:admin/features/exclusion/repo/exclusion_repo.dart';
@@ -26,23 +28,22 @@ class ExclusionCubit extends Cubit<ExclusionState> {
     );
   }
 
-  void search(String query) {
-    final current = state;
-    if (current is! ExclusionLoaded) return;
-    if (query.trim().isEmpty) {
-      emit(ExclusionLoaded(etudiants: current.etudiants));
-      return;
-    }
-    final q = query.toLowerCase();
-    final filtered = current.etudiants.where((e) {
-      return (e.nom?.toLowerCase().contains(q) ?? false) ||
-          (e.prenom?.toLowerCase().contains(q) ?? false) ||
-          (e.module?.toLowerCase().contains(q) ?? false) ||
-          (e.enseignant?.toLowerCase().contains(q) ?? false);
-    }).toList();
-    emit(ExclusionLoaded(etudiants: current.etudiants, filtered: filtered));
+ void search(String query) {
+  if (query.trim().isEmpty) {
+    if (_lastLoaded != null) emit(_lastLoaded!);
+    return;
   }
+  _doSearch(query.trim());
+}
 
+Future<void> _doSearch(String query) async {
+  emit(ExclusionSearching());
+  final result = await _repo.searchEtudiants(query: query);
+  result.fold(
+    (error) => emit(ExclusionSearchError(error)),
+    (data) => emit(ExclusionSearchLoaded(data.etudiantsEnAlerte ?? [])),
+  );
+}
   // ── Dossier détaillé ────────────────────────────────────────────────────
 
   Future<void> loadDossier({

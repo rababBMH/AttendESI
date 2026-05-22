@@ -133,4 +133,25 @@ Future<Either<String, String>> configurerSeuil({
     return Left("Une erreur inattendue est survenue");
   }
 }
+
+
+Future<Either<String, ExclusionTableModel>> searchEtudiants({
+  required String query,
+}) async {
+  try {
+    final response = await dioHelper.getrequest(
+      endpoints: EndPoints.exclusionRecherche(query),
+    );
+    final model = ExclusionTableModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
+    return Right(model);
+  } on DioException catch (e) {
+    final serverMessage =
+        e.response?.data['message'] ?? "Problème de connexion au serveur";
+    return Left(serverMessage);
+  } catch (e) {
+    return Left("Une erreur inattendue est survenue");
+  }
+}
 }

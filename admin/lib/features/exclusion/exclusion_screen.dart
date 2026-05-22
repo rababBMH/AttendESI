@@ -119,9 +119,13 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
               child: TextFormField(
                 controller: _controller,
                 textInputAction: TextInputAction.search,
-                onFieldSubmitted: (value) {},
+                onFieldSubmitted: (value) {
+                  context.read<ExclusionCubit>().search(value);
+                },
                 onChanged: (value) {
-                  if (value.isEmpty) {}
+                  if (value.isEmpty) {
+                    context.read<ExclusionCubit>().search('');
+                  }
                 },
                 decoration: InputDecoration(
                   hintText: 'Rechercher...',
@@ -180,7 +184,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
                 }
               },
               builder: (context, state) {
-             
                 if (state is SeuilLoading) {
                   return _SeuilShimmer();
                 }
@@ -311,10 +314,7 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF0969BB),
                                 foregroundColor: Colors.white,
-                                fixedSize: Size(
-                                  130.w,
-                                  42.h,
-                                ), 
+                                fixedSize: Size(130.w, 42.h),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12.r),
                                 ),
@@ -340,11 +340,9 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
             ),
             HeightSpace(30),
 
-
-
             BlocBuilder<ExclusionCubit, ExclusionState>(
               builder: (context, state) {
-                if (state is ExclusionLoading) {
+                if (state is ExclusionLoading || state is ExclusionSearching) {
                   return _TableShimmer();
                 }
 
@@ -353,6 +351,65 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
                     message: state.message,
                     onRetry: () =>
                         context.read<ExclusionCubit>().loadAlerteList(),
+                  );
+                }
+
+               
+                if (state is ExclusionSearchError) {
+                  return _ErrorState(
+                    message: state.message,
+                    onRetry: () {
+                      context.read<ExclusionCubit>().search(_controller.text);
+                    },
+                  );
+                }
+
+                if (state is ExclusionSearchLoaded) {
+                  if (state.results.isEmpty) {
+                    return Center(
+                      child: Column(
+                        children: [
+                          HeightSpace(300),
+                          Text(
+                            "Aucun résultat pour cette recherche.",
+                            style: AppStyles.grey20w500.copyWith(
+                              color: const Color(0xFF828282),
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return ExclusionTable(
+                    entries: state.results.map(_toEntry).toList(),
+                    onExaminer: (entry) async {
+                      await showDialog(
+                        context: context,
+                        barrierColor: Colors.black.withOpacity(0.35),
+                        builder: (innerContext) => MultiBlocProvider(
+                          providers: [
+                            BlocProvider.value(
+                              value: context.read<ExclusionCubit>(),
+                            ),
+                            BlocProvider(
+                              create: (_) => ActionExclusionCubit(
+                                context.read<ExclusionRepo>(),
+                              ),
+                            ),
+                          ],
+                          child: ExaminerDossierDialog(entry: entry),
+                        ),
+                      );
+                      if (context.mounted) {
+                        final cubit = context.read<ExclusionCubit>();
+                        if (cubit.state is DossierLoaded ||
+                            cubit.state is DossierError) {
+                          cubit.backToList();
+                        }
+                      }
+                    },
                   );
                 }
 
@@ -374,7 +431,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
                       ),
                     );
                   }
-
                   return ExclusionTable(
                     entries: state.filtered.map(_toEntry).toList(),
                     onExaminer: (entry) async {
@@ -395,7 +451,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
                           child: ExaminerDossierDialog(entry: entry),
                         ),
                       );
-
                       if (context.mounted) {
                         final cubit = context.read<ExclusionCubit>();
                         if (cubit.state is DossierLoaded ||
@@ -755,7 +810,6 @@ class _SeuilShimmer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          
             _ShimmerBox(width: 300.w, height: 20.h),
 
             HeightSpace(24),
