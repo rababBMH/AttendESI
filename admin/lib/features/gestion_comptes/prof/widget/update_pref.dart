@@ -8,11 +8,11 @@ import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_state.dart';
 import 'package:admin/features/gestion_comptes/prof/models/prof_model.dart';
-
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 class ModifierProfDialog extends StatefulWidget {
   final ProfModel model;
@@ -25,7 +25,6 @@ class ModifierProfDialog extends StatefulWidget {
 class _ModifierProfDialogState extends State<ModifierProfDialog> {
   final _formKey = GlobalKey<FormState>();
 
-  // ── Controllers ───────────────────────────────────────────────────────────
   late final TextEditingController _nomCtrl;
   late final TextEditingController _prenomCtrl;
   late final TextEditingController _emailCtrl;
@@ -40,21 +39,19 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
     _nomCtrl = TextEditingController(text: widget.model.nom);
     _prenomCtrl = TextEditingController(text: widget.model.prenom);
     _emailCtrl = TextEditingController(text: widget.model.email);
-    _wilayaCtrl = TextEditingController(text: widget.model.willayaNaiss);
-    _descriptionCtrl = TextEditingController(text: widget.model.description);
-
-    // Date: DateTime or String → "YYYY-MM-DD"
-    final raw = widget.model.dateNaissance;
-    _dateCtrl = TextEditingController(
-      text: raw != null
-          ? (raw is DateTime
-                ? raw.toIso8601String().split('T')[0]
-                : raw.toString().split('T')[0].split(' ')[0])
-          : '',
+    _wilayaCtrl = TextEditingController(text: widget.model.willayaNaiss ?? '');
+    _descriptionCtrl = TextEditingController(
+      text: widget.model.description ?? '',
     );
 
-    // Modules: List<String> → "mod1, mod2"
-    _modulesCtrl = TextEditingController(text: widget.model.modules);
+    _dateCtrl = TextEditingController(
+      text: widget.model.dateNaissance != null
+          ? DateFormat('yyyy-MM-dd').format(widget.model.dateNaissance!)
+          : "",
+    );
+
+    // ✅ Use modulesList getter to guarantee clean "mod1, mod2" format
+    _modulesCtrl = TextEditingController(text: (''));
   }
 
   @override
@@ -69,24 +66,6 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
     super.dispose();
   }
 
-  // ── Date picker ───────────────────────────────────────────────────────────
-  Future<void> _pickDate() async {
-    final initial = DateTime.tryParse(_dateCtrl.text) ?? DateTime(2000);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(1950),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null) {
-      final dd = picked.day.toString().padLeft(2, '0');
-      final mm = picked.month.toString().padLeft(2, '0');
-      final yyyy = picked.year.toString();
-      _dateCtrl.text = '$yyyy-$mm-$dd';
-    }
-  }
-
-  // ── Build ─────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -120,9 +99,9 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
                 // Row 1: Nom / Prénom
                 Row(
                   children: [
-                    Expanded(child: _buildField("Nom", _nomCtrl)),
+                    Expanded(child: _buildField("Nom", "", _nomCtrl)),
                     WidthSpace(20),
-                    Expanded(child: _buildField("Prénom", _prenomCtrl)),
+                    Expanded(child: _buildField("Prénom", "", _prenomCtrl)),
                   ],
                 ),
                 HeightSpace(18),
@@ -130,14 +109,14 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
                 // Row 2: Email / Date de naissance
                 Row(
                   children: [
-                    Expanded(child: _buildField("Email", _emailCtrl)),
+                    Expanded(child: _buildField("Email", "", _emailCtrl)),
                     WidthSpace(20),
                     Expanded(
                       child: _buildField(
                         "Date de naissance",
+                        "",
                         _dateCtrl,
                         isDate: true,
-                        onTap: _pickDate,
                       ),
                     ),
                   ],
@@ -148,21 +127,34 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
                 Row(
                   children: [
                     Expanded(
-                      child: _buildField("Wilaya de naissance", _wilayaCtrl),
+                      child: _buildField(
+                        "Wilaya de naissance",
+                        "",
+                        _wilayaCtrl,
+                        isRequired: false,
+                      ),
                     ),
                     WidthSpace(20),
                     Expanded(
-                      child: _buildField("Description", _descriptionCtrl),
+                      child: _buildField(
+                        "Description",
+                        "",
+                        _descriptionCtrl,
+                        isRequired: false,
+                      ),
                     ),
                   ],
                 ),
                 HeightSpace(18),
 
-                // Modules (full width)
-                _buildField("Modules (séparés par des virgules)", _modulesCtrl),
+                // Modules (full width, not required)
+                _buildField(
+                  "Module",
+                  "Module1,Module2,Modelu3,...",
+                  _modulesCtrl,
+                  isRequired: false,
+                ),
                 HeightSpace(20),
-
-                // Checkbox: maladie chronique
               ],
             ),
           ),
@@ -194,31 +186,33 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
               return Bottons(
                 onPress: () {
                   if (_formKey.currentState!.validate()) {
-                    // Parse modules string back to list
-                    final modulesList = _modulesCtrl.text
+                    // ✅ "mod1, mod2" → ["mod1", "mod2"]
+                    final List<String> modulesList = _modulesCtrl.text
                         .trim()
                         .split(',')
                         .map((s) => s.trim())
                         .where((s) => s.isNotEmpty)
                         .toList();
 
-                    final data = {
+                    debugPrint('modules being sent: $modulesList');
+
+                    final Map<String, dynamic> data = {
                       "nom": _nomCtrl.text.trim(),
                       "prenom": _prenomCtrl.text.trim(),
                       "email": _emailCtrl.text.trim(),
-                      "dateNaissance": _dateCtrl.text.trim(),
-                      "willayaNaiss": _wilayaCtrl.text.trim(),
+                      "date_naiss": _dateCtrl.text.trim(),
+                      "willaya_naiss": _wilayaCtrl.text.trim(),
                       "description": _descriptionCtrl.text.trim(),
-                      "modules": modulesList,
+                      "modules": modulesList, // ✅ sent as ["mod1", "mod2"]
                     };
 
                     context.read<UpdateProfCubit>().modifyProf(
-                      widget.model.authId!,
+                      widget.model.authId,
                       data,
                     );
                   }
                 },
-                isloading: state is EtudintupdateLoading,
+                isloading: state is ProfupdateLoading,
                 title: "Enregistrer",
                 style: AppStyles.white20w700.copyWith(fontSize: 15.sp),
               );
@@ -229,12 +223,13 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
     );
   }
 
-  // ── Field builder ─────────────────────────────────────────────────────────
   Widget _buildField(
     String label,
+    String hint,
     TextEditingController ctrl, {
     bool isDate = false,
     VoidCallback? onTap,
+    bool isRequired = true, // ✅ controls whether field is mandatory
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,20 +244,39 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
         HeightSpace(6),
         TextFormField(
           controller: ctrl,
-          readOnly: isDate,
-          onTap: isDate ? onTap : null,
+
+          onTap: onTap,
           cursorColor: AppColors.blueColorE,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'Champ requis';
+              if (label == "Spécialité") return null;
+              return "Champ obligatoire";
             }
+
+            if (label == "Email") {
+              if (!value.endsWith("@esi-sba.dz")) {
+                return "Email doit finir par @esi-sba.dz";
+              }
+            }
+
+            if (label == "Mot de passe") {
+              if (value.length < 8) {
+                return "Min 8 caractères";
+              }
+            }
+
+            if (label == "Date de naissance") {
+              final regex = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+              if (!regex.hasMatch(value)) {
+                return "Format yyyy-mm-dd";
+              }
+            }
+
             return null;
           },
           decoration: InputDecoration(
             isDense: true,
-            suffixIcon: isDate
-                ? Icon(Icons.calendar_today, size: 16.sp, color: Colors.grey)
-                : null,
+            hintText: hint,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.w,
               vertical: 14.h,

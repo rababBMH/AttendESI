@@ -18,7 +18,9 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cu
 import 'package:admin/features/gestion_comptes/etudiant/repo/etudiant_repo.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/add_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/delete_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/desarchive_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/repo/prof_repo.dart';
@@ -121,5 +123,7 @@ void setupServiceLocator() {
   sl.registerLazySingleton<ExclusionRepo>(() => ExclusionRepo(sl<DioHelper>()));
 
   sl.registerFactory<ExclusionCubit>(() => ExclusionCubit(sl()));
+  sl.registerFactory<ArcheiveProfliste>(() => ArcheiveProfliste(sl()));
+  sl.registerFactory<DesarchiveProfCubit>(() => DesarchiveProfCubit(sl()));
   sl.registerFactory<ActionExclusionCubit>(() => ActionExclusionCubit(sl()));
 }

@@ -45,7 +45,7 @@ class StudentsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const double totalTableWidth = 1500;
+    const double totalTableWidth = 1550;
 
     return Container(
       margin: EdgeInsets.all(20.w),
@@ -89,7 +89,7 @@ class StudentsTable extends StatelessWidget {
       color: const Color(0xFFE4EEFA),
       child: Row(
         children: [
-          _cell("Nom", width: 120.w, isHeader: true),
+          _cell("Nom", width: 170.w, isHeader: true),
           _cell("Prénom", width: 120.w, isHeader: true),
           _cell("Email", width: 220.w, isHeader: true),
           _cell("Niveau", width: 100.w, isHeader: true),
@@ -115,7 +115,7 @@ class StudentsTable extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _cellnom(s.nom, width: 120.w, issick: s.issick),
+          _cellnom(s.nom, width: 170.w, issick: s.issick),
           _cell(s.prenom, width: 120.w),
           _cell(s.email, width: 220.w),
           _cell(s.niveau, width: 100.w),
@@ -154,19 +154,26 @@ class StudentsTable extends StatelessWidget {
     return SizedBox(
       width: width,
       child: Row(
+        crossAxisAlignment:
+            CrossAxisAlignment.start, // ✅ align icon to top when text wraps
         children: [
-          Text(
-            text,
-            style: AppStyles.white20w700.copyWith(
-              color: isHeader ? const Color(0xFF7B7B7B) : AppColors.blackColor,
-              fontSize: isHeader ? 14.sp : 13.sp,
-              fontWeight: isHeader ? FontWeight.bold : FontWeight.w500,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
           issick
               ? Image.asset(Images.issick, width: 25.w, height: 25.h)
-              : SizedBox(),
+              : const SizedBox(),
+          Expanded(
+            // ✅ needed so text can wrap inside the Row
+            child: Text(
+              text,
+              softWrap: true, // ✅ allow wrapping
+              style: AppStyles.white20w700.copyWith(
+                color: isHeader
+                    ? const Color(0xFF7B7B7B)
+                    : AppColors.blackColor,
+                fontSize: isHeader ? 14.sp : 13.sp,
+                fontWeight: isHeader ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
+          ),
         ],
       ),
     );
