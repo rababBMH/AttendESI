@@ -2,18 +2,19 @@ import 'package:admin/core/assets/images.dart';
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/widgets/spacing.dart';
-import 'package:admin/features/main_screen/widget/custom_app_bar.dart';
 import 'package:admin/features/tableau_board/cubit/profile_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/profile_state.dart';
 import 'package:admin/features/tableau_board/tableau_board_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:shimmer_effect/shimmer_effect.dart';
 
 class ProfilScreen extends StatefulWidget {
   final String adminName;
-  const ProfilScreen({super.key, required this.adminName});
+  final VoidCallback? onBack;
+  const ProfilScreen({super.key, required this.adminName, this.onBack});
 
   @override
   State<ProfilScreen> createState() => _ProfilScreenState();
@@ -25,7 +26,68 @@ class _ProfilScreenState extends State<ProfilScreen> {
     return SafeArea(
       child: Scaffold(
         backgroundColor: AppColors.backgroundColor,
-        appBar: CustomAppBar(title: "Profil", showProfileSection: false),
+        appBar: AppBar(
+          backgroundColor: AppColors.whiteColor,
+          toolbarHeight: 125.h,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          titleSpacing: 0,
+          automaticallyImplyLeading: false,
+          title: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Flèche retour
+                InkWell(
+                  onTap: () => widget.onBack?.call(),
+                  borderRadius: BorderRadius.circular(50),
+                  child: Container(
+                    padding: EdgeInsets.all(8.r),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0969BB).withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.arrow_back_ios_new,
+                      color: const Color(0xFF0969BB),
+                      size: 18.sp,
+                    ),
+                  ),
+                ),
+                WidthSpace(15),
+                // Titre et date
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Profil",
+                      style: AppStyles.white24w700.copyWith(
+                        color: const Color(0xFF0969BB),
+                        fontSize: 23.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    HeightSpace(4),
+                    Text(
+                      DateFormat(
+                        'EEEE d MMMM yyyy',
+                        'fr_FR',
+                      ).format(DateTime.now()),
+                      style: AppStyles.white20w700.copyWith(
+                        color: const Color(0xFF828282),
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
         body: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 30.h),
           child: Column(

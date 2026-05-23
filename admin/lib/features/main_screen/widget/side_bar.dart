@@ -63,10 +63,11 @@ class AttendESISidebar extends StatelessWidget {
             icon: Icons.dashboard_outlined,
             label: 'Tableau de Bord',
             route: SidebarRoute.tableauDeBord,
-            selected: selectedRoute == SidebarRoute.tableauDeBord,
+            selected:
+                selectedRoute == SidebarRoute.tableauDeBord ||
+                selectedRoute == SidebarRoute.profile,
             onTap: () => onRouteSelected(SidebarRoute.tableauDeBord),
           ),
-
           HeightSpace(4),
 
           _GroupHeader(label: 'Comptes utilisateurs'),

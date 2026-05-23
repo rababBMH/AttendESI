@@ -100,11 +100,17 @@ class _MinScreenState extends State<MainScreen> {
             },
           ),
         );
-
       case SidebarRoute.profile:
         return BlocProvider(
           create: (_) => sl<ProfileCubit>()..refreshProfile(),
-          child: ProfilScreen(adminName: _adminName ?? ""),
+          child: ProfilScreen(
+            adminName: _adminName ?? "",
+            onBack: () {
+              setState(() {
+                _currentRoute = SidebarRoute.tableauDeBord;
+              });
+            },
+          ),
         );
       case SidebarRoute.etudiant:
         return MultiBlocProvider(
@@ -235,40 +241,5 @@ class _MinScreenState extends State<MainScreen> {
           child: const HistoriqueNotificationScreen(),
         );
     }
-  }
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  final String title;
-  const _PlaceholderPage({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.insert_drive_file_outlined,
-            size: 64,
-            color: Colors.blue.shade200,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF1A1A2E),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Page en cours de construction',
-            style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
-          ),
-        ],
-      ),
-    );
   }
 }
