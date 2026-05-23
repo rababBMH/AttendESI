@@ -222,6 +222,8 @@ export declare class AdminControllerEnseignants {
         description: string | null;
     }[]>;
     getArchivesProf(): Promise<{
+        fcmToken: any;
+        role: string;
         fullname: string;
         modules: any[];
         email: string;

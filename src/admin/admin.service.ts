@@ -537,7 +537,11 @@ async getEnseignantsArchivesWithModules() {
     );
 
     // ✅ الحل الصحيح: استخدام .map() لتفكيك كل عنصر داخل المصفوفة وحذف dateArchived منه
-    return results.map(({ dateArchived, ...rest }) => rest);
+    return results.map(({ dateArchived, ...rest }) => ({
+  ...rest,
+  fcmToken: null,
+  role: "PROF"
+}));
 
   } catch (error) {
     throw new Error(

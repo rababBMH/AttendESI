@@ -451,7 +451,11 @@ let AdminService = class AdminService {
                     modules: modulesList,
                 };
             }));
-            return results.map(({ dateArchived, ...rest }) => rest);
+            return results.map(({ dateArchived, ...rest }) => ({
+                ...rest,
+                fcmToken: null,
+                role: "PROF"
+            }));
         }
         catch (error) {
             throw new Error("Erreur lors de la récupération des archives enseignants avec modules: " + error);

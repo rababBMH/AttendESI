@@ -163,6 +163,8 @@ export declare class AdminService {
         description: string | null;
     }[]>;
     getEnseignantsArchivesWithModules(): Promise<{
+        fcmToken: any;
+        role: string;
         fullname: string;
         modules: any[];
         email: string;
