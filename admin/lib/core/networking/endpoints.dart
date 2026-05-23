@@ -54,4 +54,8 @@ class EndPoints {
 
   static String exclusionRecherche(String query) =>
       '/admin/Exclusion/exclusions/recherche?query=${Uri.encodeComponent(query)}';
+
+      static const String importSalles = '/admin/import/salles';
+
+      static const String importMatieres = '/admin/import/matieres';
 }

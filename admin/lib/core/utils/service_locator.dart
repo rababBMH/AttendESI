@@ -30,8 +30,12 @@ import 'package:admin/features/historique_notification/cubit/notification_cubit.
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
 import 'package:admin/features/historique_notification/repo/notification_historique_repo.dart';
 import 'package:admin/features/parametre/cubit/change_mdp_cubit.dart';
+import 'package:admin/features/parametre/cubit/import_matieres_cubit.dart';
+import 'package:admin/features/parametre/cubit/import_salles_cubit.dart';
 import 'package:admin/features/parametre/cubit/logout_cubit.dart';
 import 'package:admin/features/parametre/repo/change_mdp_api.dart';
+import 'package:admin/features/parametre/repo/import_matieres_api.dart';
+import 'package:admin/features/parametre/repo/import_salles_api.dart';
 import 'package:admin/features/parametre/repo/logout_api.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
 import 'package:admin/features/tableau_board/cubit/chart_cubit.dart';
@@ -128,4 +132,11 @@ void setupServiceLocator() {
   sl.registerFactory<DesarchiveProfCubit>(() => DesarchiveProfCubit(sl()));
   sl.registerFactory<ActionExclusionCubit>(() => ActionExclusionCubit(sl()));
    sl.registerFactory<SeuilCubit>(() => SeuilCubit(sl()));
+
+
+   sl.registerLazySingleton<ImportSallesApi>(() => ImportSallesApi(sl<DioHelper>()));
+sl.registerFactory<ImportSallesCubit>(() => ImportSallesCubit(sl()));
+
+sl.registerLazySingleton<ImportMatieresApi>(() => ImportMatieresApi(sl<DioHelper>()));
+sl.registerFactory<ImportMatieresCubit>(() => ImportMatieresCubit(sl()));
 }

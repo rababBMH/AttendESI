@@ -30,6 +30,8 @@ import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
 import 'package:admin/features/historique_notification/historique_notification_screen.dart';
 import 'package:admin/features/main_screen/widget/side_bar.dart';
 import 'package:admin/features/parametre/cubit/change_mdp_cubit.dart';
+import 'package:admin/features/parametre/cubit/import_matieres_cubit.dart';
+import 'package:admin/features/parametre/cubit/import_salles_cubit.dart';
 import 'package:admin/features/parametre/cubit/logout_cubit.dart';
 import 'package:admin/features/parametre/parametre_screen.dart';
 import 'package:admin/features/tableau_board/cubit/cards_cubit.dart';
@@ -198,6 +200,8 @@ class _MinScreenState extends State<MainScreen> {
           providers: [
             BlocProvider(create: (_) => sl<ChangePasswordCubit>()),
             BlocProvider(create: (_) => sl<LogoutCubit>()),
+            BlocProvider(create: (_) => sl<ImportSallesCubit>()),
+             BlocProvider(create: (_) => sl<ImportMatieresCubit>()),
           ],
           child: const ParametreScreen(),
         );

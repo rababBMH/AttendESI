@@ -5,9 +5,15 @@ import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
 import 'package:admin/features/main_screen/widget/custom_app_bar.dart';
 import 'package:admin/features/parametre/cubit/change_mdp_cubit.dart';
 import 'package:admin/features/parametre/cubit/change_mdp_state.dart';
+import 'package:admin/features/parametre/cubit/import_salles_cubit.dart';
+import 'package:admin/features/parametre/cubit/import_salles_state.dart';
+import 'package:admin/features/parametre/cubit/import_matieres_cubit.dart';
+import 'package:admin/features/parametre/cubit/import_matieres_state.dart';
 import 'package:admin/features/parametre/cubit/logout_cubit.dart';
 import 'package:admin/features/parametre/cubit/logout_state.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -92,6 +98,47 @@ class _ParametreScreenState extends State<ParametreScreen> {
     );
   }
 
+  Future<void> _onImporterSalles() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx'],
+      withData: true,
+    );
+
+    if (result == null || result.files.isEmpty) return;
+
+    final file = result.files.first;
+
+    if (file.bytes == null) return;
+
+    if (!context.mounted) return;
+
+    context.read<ImportSallesCubit>().importSalles(
+      fileName: file.name,
+      fileBytes: file.bytes!,
+    );
+  }
+
+  Future<void> _onImporterMatieres() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx'],
+      withData: true,
+    );
+
+    if (result == null || result.files.isEmpty) return;
+
+    final file = result.files.first;
+    if (file.bytes == null) return;
+
+    if (!context.mounted) return;
+
+    context.read<ImportMatieresCubit>().importMatieres(
+      fileName: file.name,
+      fileBytes: file.bytes!,
+    );
+  }
+
   Widget _buildPasswordField({
     required String label,
     required TextEditingController controller,
@@ -173,7 +220,6 @@ class _ParametreScreenState extends State<ParametreScreen> {
                 message: state.message,
                 type: AnimatedSnackBarType.success,
               );
-              // Naviguer vers login après un court délai pour laisser le snackbar s'afficher
               Future.delayed(const Duration(seconds: 2), () {
                 if (context.mounted) context.go('/login');
               });
@@ -190,12 +236,47 @@ class _ParametreScreenState extends State<ParametreScreen> {
         BlocListener<LogoutCubit, LogoutState>(
           listener: (context, state) {
             if (state is LogoutSuccessState) {
-              // Naviguer vers login et vider le stack
               context.go('/login');
             } else if (state is LogoutErrorState) {
               ShowSnackBar.showAnimatedSnackDialog(
                 context: context,
                 message: state.error,
+                type: AnimatedSnackBarType.error,
+              );
+            }
+          },
+        ),
+
+        //import listeners
+        BlocListener<ImportSallesCubit, ImportSallesState>(
+          listener: (context, state) {
+            if (state is ImportSallesSuccess) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.result.message,
+                type: AnimatedSnackBarType.success,
+              );
+            } else if (state is ImportSallesError) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.message,
+                type: AnimatedSnackBarType.error,
+              );
+            }
+          },
+        ),
+        BlocListener<ImportMatieresCubit, ImportMatieresState>(
+          listener: (context, state) {
+            if (state is ImportMatieresSuccess) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.result.message,
+                type: AnimatedSnackBarType.success,
+              );
+            } else if (state is ImportMatieresError) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.message,
                 type: AnimatedSnackBarType.error,
               );
             }
@@ -210,10 +291,7 @@ class _ParametreScreenState extends State<ParametreScreen> {
             padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 10.h),
             child: Column(
               children: [
-                /////////////////////////////// ── Boutons import ──///////////////////////////////////////
-                ///////////////////////////////////////////////////////////////////////////////////////////
-                ///////////////////////////////////////////////////////////////////////////////////////////
-                //////////////////////////////////////////////////////////////////////////////////////////
+                // ── Boutons import ──
                 Center(
                   child: Container(
                     width: 730.w,
@@ -225,23 +303,70 @@ class _ParametreScreenState extends State<ParametreScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        SizedBox(
-                          height: 70.h,
-                          width: 310.w,
-                          child: CreateAccountButton(
-                            onPressed: () {},
-                            text: "Importer fichier des Salles",
-                            icon: Icons.cloud_upload_outlined,
-                          ),
+                        // ── Bouton Salles ──
+                        BlocBuilder<ImportSallesCubit, ImportSallesState>(
+                          builder: (context, state) {
+                            final isLoading = state is ImportSallesLoading;
+                            return SizedBox(
+                              height: 70.h,
+                              width: 310.w,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF0F4FF),
+                                  borderRadius: BorderRadius.circular(16.r),
+                                ),
+                                child: isLoading
+                                    ? Center(
+                                        child: SizedBox(
+                                          width: 24,
+                                          height: 24,
+                                          child: CircularProgressIndicator(
+                                            color: const Color(0xff06A1F1),
+                                            strokeWidth: 2.5,
+                                          ),
+                                        ),
+                                      )
+                                    : CreateAccountButton(
+                                        onPressed: _onImporterSalles,
+                                        text: "Importer fichier des Salles",
+                                        icon: Icons.cloud_upload_outlined,
+                                      ),
+                              ),
+                            );
+                          },
                         ),
-                        SizedBox(
-                          height: 70.h,
-                          width: 310.w,
-                          child: CreateAccountButton(
-                            onPressed: () {},
-                            text: "Importer fichier des Modules",
-                            icon: Icons.cloud_upload_outlined,
-                          ),
+
+                        // ── Bouton Modules ──
+                        BlocBuilder<ImportMatieresCubit, ImportMatieresState>(
+                          builder: (context, state) {
+                            final isLoading = state is ImportMatieresLoading;
+                            return SizedBox(
+                              height: 70.h,
+                              width: 310.w,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF0F4FF),
+                                  borderRadius: BorderRadius.circular(16.r),
+                                ),
+                                child: isLoading
+                                    ? Center(
+                                        child: SizedBox(
+                                          width: 24,
+                                          height: 24,
+                                          child: CircularProgressIndicator(
+                                            color: const Color(0xff06A1F1),
+                                            strokeWidth: 2.5,
+                                          ),
+                                        ),
+                                      )
+                                    : CreateAccountButton(
+                                        onPressed: _onImporterMatieres,
+                                        text: "Importer fichier des Modules",
+                                        icon: Icons.cloud_upload_outlined,
+                                      ),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -277,7 +402,6 @@ class _ParametreScreenState extends State<ParametreScreen> {
                             ),
                           ),
                           HeightSpace(30),
-
                           _buildPasswordField(
                             label: "Mot de passe Actuelle",
                             controller: _currentPasswordController,
@@ -293,7 +417,6 @@ class _ParametreScreenState extends State<ParametreScreen> {
                             },
                           ),
                           HeightSpace(20),
-
                           _buildPasswordField(
                             label: "Nouveau mot de passe",
                             controller: _newPasswordController,
@@ -311,7 +434,6 @@ class _ParametreScreenState extends State<ParametreScreen> {
                             },
                           ),
                           HeightSpace(20),
-
                           _buildPasswordField(
                             label: "Confirmer mot de passe",
                             controller: _confirmPasswordController,
@@ -330,8 +452,6 @@ class _ParametreScreenState extends State<ParametreScreen> {
                             },
                           ),
                           HeightSpace(40),
-
-                          // ── Bouton Enregistrer avec loading ──
                           BlocBuilder<ChangePasswordCubit, ChangePasswordState>(
                             builder: (context, state) {
                               final isLoading =
@@ -397,7 +517,7 @@ class _ParametreScreenState extends State<ParametreScreen> {
                 ),
                 HeightSpace(10),
 
-                // ── Bouton Déconnecter avec loading ──
+                // ── Bouton Déconnecter ──
                 Container(
                   width: 730.w,
                   decoration: BoxDecoration(
