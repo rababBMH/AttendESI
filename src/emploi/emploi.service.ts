@@ -131,7 +131,7 @@ async getStudentExams(studentId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  // 1. جلب الامتحانات القادمة فقط (بما في ذلك اليوم)
+  // 1. جلب الامتحانات القادمة (تمت إزالة الـ include لتسريع الاستعلام)
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
@@ -141,22 +141,19 @@ async getStudentExams(studentId: string) {
         { specialite: null } 
       ],
       date: {
-        gte: today, // أكبر من أو يساوي اليوم
+        gte: today, 
       },
     },
-    include: {
-      matiere: { select: { nom_matiere: true } }
-    },
+    // 🌟 لا داعي لعمل include لجدول matiere لأن الاسم موجود عندكِ في نفس السطر!
     orderBy: { date: 'asc' }
   });
 
-  // 2. التحقق: إذا لم تكن هناك امتحانات قادمة، نرجع مصفوفة فارغة فوراً
-  // هذا سيمنع ظهور الجدول في الواجهة الأمامية
+  // 2. التحقق من وجود امتحانات
   if (exams.length === 0) {
     return []; 
   }
 
-  // 3. منطق التجميع حسب التاريخ (يبقى كما هو)
+  // 3. منطق التجميع حسب التاريخ
   const groupedExams = exams.reduce((acc: Record<string, any[]>, exam) => {
     const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
     
@@ -167,7 +164,7 @@ async getStudentExams(studentId: string) {
       heureDebut: exam.heureDebut,
       heureFin: exam.heureFin,
       salle: exam.salle,
-      nomMatiere: exam.matiere?.nom_matiere || 'Matière inconnue',
+      nomMatiere: exam.matiereName || 'Matière inconnue', // 🌟 استخدام الحقل الجديد مباشرة
     });
     return acc;
   }, {});
@@ -188,11 +185,11 @@ async getStudentExamsRemplacement(studentId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  // 1. جلب امتحانات الاستدراك القادمة فقط
+  // 1. جلب امتحانات الاستدراك القادمة فقط (تمت إزالة الـ include لتسريع الاستعلام)
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
-      type: 'REMPLACEMENT',
+      type: 'REMPLACEMENT', // أو 'Remplacement' حسب طريقة كتابتها في قاعدة البيانات لديكِ
       OR: [
         { specialite: student.specialite },
         { specialite: null }
@@ -201,13 +198,11 @@ async getStudentExamsRemplacement(studentId: string) {
         gte: today, // فلترة التواريخ المستقبلية فقط
       },
     },
-    include: {
-      matiere: { select: { nom_matiere: true } }
-    },
+    // 🌟 تم حذف الـ include لأن الاسم متوفر مباشرة في الجدول الحالي
     orderBy: { date: 'asc' }
   });
 
-  // 2. التحقق: إذا انتهت كل امتحانات الاستدراك، لا نرسل بيانات الجدول
+  // 2. التحقق: إذا انتهت كل امتحانات الاستدراك، نرجع مصفوفة فارغة فوراً
   if (exams.length === 0) {
     return [];
   }
@@ -228,7 +223,7 @@ async getStudentExamsRemplacement(studentId: string) {
       heureFin: item.heureFin,
       salle: item.salle,
       type: item.type,
-      nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+      nomMatiere: item.matiereName || 'Matière inconnue', // 🌟 استخدام الحقل الجديد المباشر
     });
     return acc;
   }, {});
@@ -299,16 +294,15 @@ async getProfessorExams(authId: string) {
   const exams = await this.prisma.examen.findMany({
     where: {
       AND: [
-        { type: "EMD" },
+        { type: "EMD" }, // أو "Emd" حسب التسمية الموحدة في قاعدة بياناتك
         { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
-        { date: { gte: today } } // فلترة الامتحانات القادمة فقط
+        { date: { gte: today } } 
       ],
     },
-    include: { matiere: { select: { nom_matiere: true } } },
+    // 🌟 تم حذف الـ include لأن اسم المادة متوفر مباشرة في الحقل matierename
     orderBy: { date: 'asc' }
   });
 
-  // إذا لم توجد امتحانات مكلف بها في المستقبل، نرجع مصفوفة فارغة فوراً
   if (exams.length === 0) return [];
 
   return this.formatAndGroupActivities(exams, authId);
@@ -321,21 +315,19 @@ async getProfessorRemplacements(authId: string) {
   const remplacements = await this.prisma.examen.findMany({
     where: {
       AND: [
-        { type: "REMPLACEMENT" },
+        { type: "REMPLACEMENT" }, // أو "Remplacement" حسب التسمية في ملف الإكسل
         { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
-        { date: { gte: today } } // فلترة امتحانات الاستدراك القادمة فقط
+        { date: { gte: today } } 
       ],
     },
-    include: { matiere: { select: { nom_matiere: true } } },
+    // 🌟 تم حذف الـ include هنا أيضاً لتسريع الاستجابة
     orderBy: { date: 'asc' }
   });
 
-  // إذا انتهت كل مهام الاستدراك، لا نرسل بيانات للجدول
   if (remplacements.length === 0) return [];
 
   return this.formatAndGroupActivities(remplacements, authId);
 }
-
 /**
  * دالة مساعدة مشتركة لتجنب تكرار الكود ومعالجة البيانات
  */
@@ -366,7 +358,7 @@ private async formatAndGroupActivities(activities: any[], authId: string) {
       id: item.id,
       heureDebut: item.heureDebut,
       heureFin: item.heureFin,
-      matiere: item.matiere.nom_matiere,
+      matiere: item.matierename || 'Matière inconnue', // 🌟 التعديل هنا: قراءة الحقل الجديد مباشرة وتجنب الـ Crash
       salle: item.salle,
       promo: item.situation,
       specialite: item.specialite,

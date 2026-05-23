@@ -133,9 +133,6 @@ let EmploiService = class EmploiService {
                     gte: today,
                 },
             },
-            include: {
-                matiere: { select: { nom_matiere: true } }
-            },
             orderBy: { date: 'asc' }
         });
         if (exams.length === 0) {
@@ -150,7 +147,7 @@ let EmploiService = class EmploiService {
                 heureDebut: exam.heureDebut,
                 heureFin: exam.heureFin,
                 salle: exam.salle,
-                nomMatiere: exam.matiere?.nom_matiere || 'Matière inconnue',
+                nomMatiere: exam.matiereName || 'Matière inconnue',
             });
             return acc;
         }, {});
@@ -180,9 +177,6 @@ let EmploiService = class EmploiService {
                     gte: today,
                 },
             },
-            include: {
-                matiere: { select: { nom_matiere: true } }
-            },
             orderBy: { date: 'asc' }
         });
         if (exams.length === 0) {
@@ -201,7 +195,7 @@ let EmploiService = class EmploiService {
                 heureFin: item.heureFin,
                 salle: item.salle,
                 type: item.type,
-                nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+                nomMatiere: item.matiereName || 'Matière inconnue',
             });
             return acc;
         }, {});
@@ -266,7 +260,6 @@ let EmploiService = class EmploiService {
                     { date: { gte: today } }
                 ],
             },
-            include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
         if (exams.length === 0)
@@ -284,7 +277,6 @@ let EmploiService = class EmploiService {
                     { date: { gte: today } }
                 ],
             },
-            include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
         if (remplacements.length === 0)
@@ -311,7 +303,7 @@ let EmploiService = class EmploiService {
                 id: item.id,
                 heureDebut: item.heureDebut,
                 heureFin: item.heureFin,
-                matiere: item.matiere.nom_matiere,
+                matiere: item.matierename || 'Matière inconnue',
                 salle: item.salle,
                 promo: item.situation,
                 specialite: item.specialite,

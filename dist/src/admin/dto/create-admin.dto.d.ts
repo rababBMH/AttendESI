@@ -56,7 +56,6 @@ export declare class UpdateScolariteDto {
     nom?: string;
     prenom?: string;
     email?: string;
-    password?: string;
     cycle?: string;
 }
 export declare class SendReplyDto {

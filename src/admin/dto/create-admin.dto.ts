@@ -170,10 +170,7 @@ export class UpdateScolariteDto {
   @IsEmail()
   email?: string;
 
-  @ApiProperty({ required: false })
-  @IsOptional()
-  @MinLength(8)
-  password?: string;
+  
 
   @ApiProperty({ required: false })
   @IsOptional()

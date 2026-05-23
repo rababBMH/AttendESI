@@ -1933,11 +1933,6 @@ const worksheet = workbook.Sheets[sheetName];
     try {
       const workbook = XLSX.read(file.buffer, { type: 'buffer' });
       const sheetName = (workbook.SheetNames as unknown) as string;
-      
-      if (!sheetName) {
-        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
-      }
-
       const worksheet = workbook.Sheets[sheetName];
       const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
 
@@ -1945,21 +1940,40 @@ const worksheet = workbook.Sheets[sheetName];
         throw new BadRequestException("Le fichier Excel est vide.");
       }
 
+      // 🌟 خطوة التحسين الكبرى: جلب جميع المواد مسبقاً لبناء خريطة مطابقة سريعة
+      const allMatieres = await this.prisma.matiere.findMany({
+        select: { id: true, nom_matiere: true }
+      });
+
+      // تحويل المصفوفة إلى Map (مفتاح: اسم المادة بـ lowercase، قيمة: المعرف الرقمي id)
+      const matiereMap = new Map<string, number>();
+      allMatieres.forEach(m => {
+        matiereMap.set(m.nom_matiere.trim().toLowerCase(), m.id);
+      });
+
       const examensToSave = [];
 
       for (const row of rawData) {
-        // التحقق من الحقول الإجبارية للامتحان
-        if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereId || !row.situation) {
-          continue; // تخطي السطور غير المكتملة
+        // التحقق من الحقول الأساسية (الأدمن يملأ حقل matiereName في الإكسل)
+        if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereName || !row.situation) {
+          continue; 
         }
 
-        // 1. معالجة التاريخ (Date)
+        const excelMatiereName = String(row.matiereName).trim();
+        
+        // 🌟 البحث عن الـ id المقابل لاسم المادة من الـ Map
+        const foundMatiereId = matiereMap.get(excelMatiereName.toLowerCase());
+
+        // إذا لم يجد اسم المادة في قاعدة البيانات، يتخطى السطر أو يرفع خطأ لحماية قيد الـ Foreign Key
+        if (!foundMatiereId) {
+          console.warn(`⚠️ La matière "${excelMatiereName}" n'existe pas dans la table Matiere. Ligne sautée.`);
+          continue; 
+        }
+
+        // معالجة التاريخ والوقت
         const examDate = new Date(row.date);
-        if (isNaN(examDate.getTime())) {
-          continue; // تخطي السطر إذا كان تنسيق التاريخ خاطئاً
-        }
+        if (isNaN(examDate.getTime())) continue;
 
-        // 2. معالجة التوقيت (Heures) وتحويلها إلى كائنات تاريخ متوافقة مع نوع db.Time
         const [startH, startM] = String(row.heureDebut).split(':').map(Number);
         const [endH, endM] = String(row.heureFin).split(':').map(Number);
 
@@ -1969,7 +1983,6 @@ const worksheet = workbook.Sheets[sheetName];
         const dFin = new Date(examDate);
         dFin.setHours(endH || 0, endM || 0, 0, 0);
 
-        // 3. معالجة مصفوفة المسؤولين (Responsables) والمراقبين (Surveillances) المفصولة بفاصلة
         const responsablesArray = row.responsables
           ? String(row.responsables).split(',').map(r => r.trim()).filter(r => r.length > 0)
           : [];
@@ -1978,14 +1991,15 @@ const worksheet = workbook.Sheets[sheetName];
           ? String(row.surveillances).split(',').map(s => s.trim()).filter(s => s.length > 0)
           : [];
 
-        // 4. بناء الكائن النهائي المطابق للـ Schema لـ Examen
+        // بناء كائن الامتحان المكتمل لـ Prisma
         examensToSave.push({
           date: examDate,
           heureDebut: dDebut,
           heureFin: dFin,
           salle: String(row.salle).trim(),
-          type: examType, // يتم تحديثه تلقائياً بناءً على الـ Endpoint المستدعى
-          matiereId: Number(row.matiereId),
+          type: examType,
+          matiereName: excelMatiereName, // حفظ الاسم المكتوب للتوثيق
+          matiereId: foundMatiereId,     // 🌟 تم الملء التلقائي والربط بنجاح!
           situation: String(row.situation).trim(),
           specialite: row.specialite ? String(row.specialite).trim() : null,
           responsables: responsablesArray,
@@ -1994,10 +2008,10 @@ const worksheet = workbook.Sheets[sheetName];
       }
 
       if (examensToSave.length === 0) {
-        throw new BadRequestException(`Aucune donnée valide pour les examens de type ${examType}.`);
+        throw new BadRequestException(`Aucun examen valide trouvé ou correspondances de matières introuvables.`);
       }
 
-      // 5. الحفظ الفعلي والمباشر في قاعدة البيانات
+      // الإدخال الجماعي الآمن
       const result = await this.prisma.examen.createMany({
         data: examensToSave,
         skipDuplicates: true,
@@ -2005,13 +2019,13 @@ const worksheet = workbook.Sheets[sheetName];
 
       return {
         success: true,
-        message: `${result.count} examens de type (${examType}) importés et enregistrés avec succès !`,
+        message: `${result.count} examens de type (${examType}) importés avec génération automatique des IDs !`,
         count: result.count,
       };
 
     } catch (error) {
-      console.error(`❌ Erreur d'importation des examens ${examType}:`, error);
-      throw new BadRequestException("Échec de l'importation. Vérifiez les IDs des matières et le format du fichier.");
+      console.error(`❌ Erreur d'importation des examens:`, error);
+      throw new BadRequestException("Échec de l'importation massive des examens.");
     }
   }
 
@@ -2023,65 +2037,73 @@ const worksheet = workbook.Sheets[sheetName];
     try {
       const workbook = XLSX.read(file.buffer, { type: 'buffer' });
       const sheetName = (workbook.SheetNames as unknown) as string;
-      
-      if (!sheetName) {
-        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
-      }
-
       const worksheet = workbook.Sheets[sheetName];
       const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
 
-      if (rawData.length === 0) {
-        throw new BadRequestException("Le fichier Excel est vide.");
-      }
-
-      const professeursToSave = [];
+      let successCount = 0;
 
       for (const row of rawData) {
-        // الحقول الإجبارية لإنشاء حساب الأستاذ
         if (!row.nom || !row.prenom || !row.email || !row.willaya_naiss || !row.date_naissance) {
-          continue; // تخطي الأسطر غير المكتملة
+          continue; // Saute les lignes incomplètes
         }
 
-        // 1. معالجة وتدقيق تاريخ الميلاد
-        const birthDate = new Date(row.date_naissance);
-        if (isNaN(birthDate.getTime())) {
-          continue; // تخطي السطر إذا كان تنسيق التاريخ غير صالح
+        const email = String(row.email).trim().toLowerCase();
+
+        // Évite les doublons locaux
+        const existingProf = await this.prisma.professeur.findUnique({ where: { email } });
+        if (existingProf) continue;
+
+        // Récupération du mot de passe choisi par l'admin pour le professeur
+        const profPassword = row.password ? String(row.password).trim() : `ProfEsiSba2026@`;
+
+        let supabaseAuthId = null;
+
+        try {
+          // 🌟 Création du compte Enseignant dans Supabase Auth
+          const { data: authUser, error: authError } = await this.supabaseAdmin.auth.admin.createUser({
+            email: email,
+            password: profPassword,
+            email_confirm: true,
+            user_metadata: { role: 'PROFESSOR', nom: row.nom, prenom: row.prenom }
+          });
+
+          if (authError) {
+            console.error(`❌ Erreur Supabase Auth pour le professeur ${email}:`, authError.message);
+            continue;
+          }
+
+          supabaseAuthId = authUser.user.id;
+
+        } catch (err) {
+          console.error(`Erreur Auth Professeur ${email}`, err);
+          continue;
         }
 
-        // 2. بناء كائن الأستاذ متوافقاً مع الـ Schema
-        professeursToSave.push({
-          auth_id: row.auth_id ? String(row.auth_id).trim() : null, // يمكن ربطه لاحقاً أو إدخاله مباشرة
-          nom: String(row.nom).trim(),
-          prenom: String(row.prenom).trim(),
-          email: String(row.email).trim().toLowerCase(),
-          role: row.role ? String(row.role).trim() : 'PROFESSOR', // قيمة افتراضية إذا كانت فارغة
-          description: row.description ? String(row.description).trim() : null,
-          willaya_naiss: String(row.willaya_naiss).trim(),
-          date_naissance: birthDate,
-          fcmToken: null, // يبدأ بـ null حتى يسجل الأستاذ دخوله من الهاتف
+        // 🌟 Enregistrement du professeur dans votre table Prisma
+        await this.prisma.professeur.create({
+          data: {
+            auth_id: supabaseAuthId,
+            nom: String(row.nom).trim(),
+            prenom: String(row.prenom).trim(),
+            email: email,
+            role: row.role ? String(row.role).trim() : 'PROFESSOR',
+            description: row.description ? String(row.description).trim() : null,
+            willaya_naiss: String(row.willaya_naiss).trim(),
+            date_naissance: new Date(row.date_naissance),
+          }
         });
-      }
 
-      if (professeursToSave.length === 0) {
-        throw new BadRequestException("Aucune donnée de professeur valide à insérer.");
+        successCount++;
       }
-
-      // 3. حفظ البيانات دفعة واحدة داخل جدول professeur
-      const result = await this.prisma.professeur.createMany({
-        data: professeursToSave,
-        skipDuplicates: true, // تخطي الأساتذة المكررين بناءً على الـ Email أو auth_id
-      });
 
       return {
         success: true,
-        message: `${result.count} professeurs ont été importés et enregistrés avec succès !`,
-        count: result.count,
+        message: `${successCount} professeurs ont été créés dans Supabase Auth et synchronisés en BDD !`,
       };
 
     } catch (error) {
-      console.error("❌ Erreur d'importation des professeurs:", error);
-      throw new BadRequestException("Échec de l'importation. Vérifiez si certains emails sont déjà utilisés ou le format du fichier.");
+      console.error("❌ Erreur globale lors de l'importation des professeurs:", error);
+      throw new BadRequestException("Échec de l'importation massive des professeurs.");
     }
   }
 
@@ -2093,72 +2115,82 @@ const worksheet = workbook.Sheets[sheetName];
     try {
       const workbook = XLSX.read(file.buffer, { type: 'buffer' });
       const sheetName = (workbook.SheetNames as unknown) as string;
-      
-      if (!sheetName) {
-        throw new BadRequestException("Le fichier Excel ne contient aucune feuille.");
-      }
-
       const worksheet = workbook.Sheets[sheetName];
       const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
 
-      if (rawData.length === 0) {
-        throw new BadRequestException("Le fichier Excel est vide.");
-      }
-
-      const etudiantsToSave = [];
+      let successCount = 0;
 
       for (const row of rawData) {
-        // التحقق من الحقول الأساسية والإجبارية للطالب
-        if (!row.nom || !row.prenom || !row.email || !row.matricule || !row.situation || !row.groupe || !row.section || !row.willaya_naiss || !row.commune || !row.date_naissance) {
-          continue; // تخطي أي سطر يحتوي على بيانات ناقصة
+        // Vérification des champs obligatoires
+        if (!row.nom || !row.prenom || !row.email || !row.matricule || !row.situation || !row.groupe || !row.section) {
+          continue; // Saute la ligne si elle est incomplète
         }
 
-        // 1. معالجة وتدقيق تاريخ الميلاد
-        const birthDate = new Date(row.date_naissance);
-        if (isNaN(birthDate.getTime())) {
-          continue; // تخطي السطر إذا كان تنسيق التاريخ خاطئاً
+        const email = String(row.email).trim().toLowerCase();
+        
+        // Évite les doublons locaux dans PostgreSQL
+        const existingStudent = await this.prisma.etudiant.findUnique({ where: { email } });
+        if (existingStudent) continue;
+
+        // Récupération du mot de passe depuis le fichier Excel (ex: numéro de bac)
+        // Si la colonne est vide, on met un mot de passe temporaire par sécurité
+        const userPassword = row.password ? String(row.password).trim() : `EsiSba2026@`;
+
+        let supabaseAuthId = null;
+
+        try {
+          // 🌟 Création du compte dans Supabase Auth avec le mot de passe de l'Excel
+          const { data: authUser, error: authError } = await this.supabaseAdmin.auth.admin.createUser({
+            email: email,
+            password: userPassword,
+            email_confirm: true, // Active le compte immédiatement sans envoyer d'e-mail de vérification
+            user_metadata: { role: 'STUDENT', nom: row.nom, prenom: row.prenom }
+          });
+
+          if (authError) {
+            console.error(`❌ Erreur Supabase Auth pour ${email}:`, authError.message);
+            continue; // Passe à l'étudiant suivant si la création Auth échoue (ex: e-mail déjà pris sur Supabase)
+          }
+
+          supabaseAuthId = authUser.user.id; // Récupération du UUID généré
+
+        } catch (err) {
+          console.error(`Erreur lors de la création d'auth pour ${email}`, err);
+          continue;
         }
 
-        // 2. بناء كائن الطالب المكتمل ومطابقته للـ Schema والعلاقات
-        etudiantsToSave.push({
-          email: String(row.email).trim().toLowerCase(),
-          auth_id: row.auth_id ? String(row.auth_id).trim() : null, // يربط لاحقاً بـ Supabase Auth
-          role: row.role ? String(row.role).trim() : 'STUDENT',    // القيمة الافتراضية
-          nom: String(row.nom).trim(),
-          prenom: String(row.prenom).trim(),
-          etablissement: row.etablissement ? String(row.etablissement).trim() : 'ESI-SBA',
-          situation: String(row.situation).trim(), // 1CP, 2CP, 1CS, 2CS, 3CS
-          groupe: Number(row.groupe),              // تحويل إلى Int لمنع أخطاء النوع
-          section: String(row.section).trim(),     // A, B, C
-          specialite: row.specialite ? String(row.specialite).trim() : null, // ISI, SI, ISIL, IASD...
-          willaya_naiss: String(row.willaya_naiss).trim(),
-          commune: String(row.commune).trim(),
-          date_naissance: birthDate,
-          maladeCr: row.maladeCr !== undefined ? String(row.maladeCr).toLowerCase() === 'true' : false, // تحويل منطقي ذكي
-          matricule: String(row.matricule).trim(),
-          fcmToken: null, // يُحفظ في البداية null حتى يقوم الطالب بتحميل التطبيق
+        // 🌟 Enregistrement de l'étudiant dans la base de données Prisma avec son auth_id
+        await this.prisma.etudiant.create({
+          data: {
+            email: email,
+            auth_id: supabaseAuthId,
+            role: 'STUDENT',
+            nom: String(row.nom).trim(),
+            prenom: String(row.prenom).trim(),
+            etablissement: row.etablissement ? String(row.etablissement).trim() : 'ESI-SBA',
+            situation: String(row.situation).trim(),
+            groupe: Number(row.groupe),
+            section: String(row.section).trim(),
+            specialite: row.specialite ? String(row.specialite).trim() : null,
+            willaya_naiss: String(row.willaya_naiss || '').trim(),
+            commune: String(row.commune || '').trim(),
+            date_naissance: row.date_naissance ? new Date(row.date_naissance) : new Date(),
+            matricule: String(row.matricule).trim(),
+            maladeCr: row.maladeCr !== undefined ? String(row.maladeCr).toLowerCase() === 'true' : false,
+          }
         });
-      }
 
-      if (etudiantsToSave.length === 0) {
-        throw new BadRequestException("Aucune donnée d'étudiant valide à insérer.");
+        successCount++;
       }
-
-      // 3. الحفظ الجماعي المباشر في جدول etudiant
-      const result = await this.prisma.etudiant.createMany({
-        data: etudiantsToSave,
-        skipDuplicates: true, // يتخطى الإدخال إذا كان الـ Email أو الـ Matricule مكرراً بالفعل
-      });
 
       return {
         success: true,
-        message: `${result.count} étudiants ont été importés et enregistrés avec succès !`,
-        count: result.count,
+        message: `${successCount} étudiants ont été créés dans Supabase Auth et enregistrés avec succès !`,
       };
 
     } catch (error) {
-      console.error("❌ Erreur d'importation des étudiants:", error);
-      throw new BadRequestException("Échec de l'importation. Vérifiez les contraintes uniques (Email, Matricule) ou le format du fichier.");
+      console.error("❌ Erreur globale lors de l'importation des étudiants:", error);
+      throw new BadRequestException("Échec de l'importation massive des étudiants.");
     }
   }
 }

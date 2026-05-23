@@ -95,7 +95,7 @@ model Admin {
 
 model Matiere {
   id          Int      @id @default(autoincrement())
-  nom_matiere String
+  nom_matiere String   @unique
   coefficient Int      @default(1)
   situation   String
   nombre_exclus Int       @default(5)
@@ -186,6 +186,7 @@ model Examen {
   salle       String
   type        String   //  "EMD", "Remplacement"
   matiereId   Int      @map("matiere_id")
+  matiereName String      @map("matiere_name")
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
   situation   String   // 1CP, 2CS...
   specialite  String?

@@ -1558,23 +1558,32 @@ let AdminService = class AdminService {
         try {
             const workbook = XLSX.read(file.buffer, { type: 'buffer' });
             const sheetName = workbook.SheetNames;
-            if (!sheetName) {
-                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
-            }
             const worksheet = workbook.Sheets[sheetName];
             const rawData = XLSX.utils.sheet_to_json(worksheet);
             if (rawData.length === 0) {
                 throw new common_1.BadRequestException("Le fichier Excel est vide.");
             }
+            const allMatieres = await this.prisma.matiere.findMany({
+                select: { id: true, nom_matiere: true }
+            });
+            const matiereMap = new Map();
+            allMatieres.forEach(m => {
+                matiereMap.set(m.nom_matiere.trim().toLowerCase(), m.id);
+            });
             const examensToSave = [];
             for (const row of rawData) {
-                if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereId || !row.situation) {
+                if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereName || !row.situation) {
+                    continue;
+                }
+                const excelMatiereName = String(row.matiereName).trim();
+                const foundMatiereId = matiereMap.get(excelMatiereName.toLowerCase());
+                if (!foundMatiereId) {
+                    console.warn(`⚠️ La matière "${excelMatiereName}" n'existe pas dans la table Matiere. Ligne sautée.`);
                     continue;
                 }
                 const examDate = new Date(row.date);
-                if (isNaN(examDate.getTime())) {
+                if (isNaN(examDate.getTime()))
                     continue;
-                }
                 const [startH, startM] = String(row.heureDebut).split(':').map(Number);
                 const [endH, endM] = String(row.heureFin).split(':').map(Number);
                 const dDebut = new Date(examDate);
@@ -1593,7 +1602,8 @@ let AdminService = class AdminService {
                     heureFin: dFin,
                     salle: String(row.salle).trim(),
                     type: examType,
-                    matiereId: Number(row.matiereId),
+                    matiereName: excelMatiereName,
+                    matiereId: foundMatiereId,
                     situation: String(row.situation).trim(),
                     specialite: row.specialite ? String(row.specialite).trim() : null,
                     responsables: responsablesArray,
@@ -1601,7 +1611,7 @@ let AdminService = class AdminService {
                 });
             }
             if (examensToSave.length === 0) {
-                throw new common_1.BadRequestException(`Aucune donnée valide pour les examens de type ${examType}.`);
+                throw new common_1.BadRequestException(`Aucun examen valide trouvé ou correspondances de matières introuvables.`);
             }
             const result = await this.prisma.examen.createMany({
                 data: examensToSave,
@@ -1609,13 +1619,13 @@ let AdminService = class AdminService {
             });
             return {
                 success: true,
-                message: `${result.count} examens de type (${examType}) importés et enregistrés avec succès !`,
+                message: `${result.count} examens de type (${examType}) importés avec génération automatique des IDs !`,
                 count: result.count,
             };
         }
         catch (error) {
-            console.error(`❌ Erreur d'importation des examens ${examType}:`, error);
-            throw new common_1.BadRequestException("Échec de l'importation. Vérifiez les IDs des matières et le format du fichier.");
+            console.error(`❌ Erreur d'importation des examens:`, error);
+            throw new common_1.BadRequestException("Échec de l'importation massive des examens.");
         }
     }
     async importProfesseursFromExcel(file) {
@@ -1625,51 +1635,58 @@ let AdminService = class AdminService {
         try {
             const workbook = XLSX.read(file.buffer, { type: 'buffer' });
             const sheetName = workbook.SheetNames;
-            if (!sheetName) {
-                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
-            }
             const worksheet = workbook.Sheets[sheetName];
             const rawData = XLSX.utils.sheet_to_json(worksheet);
-            if (rawData.length === 0) {
-                throw new common_1.BadRequestException("Le fichier Excel est vide.");
-            }
-            const professeursToSave = [];
+            let successCount = 0;
             for (const row of rawData) {
                 if (!row.nom || !row.prenom || !row.email || !row.willaya_naiss || !row.date_naissance) {
                     continue;
                 }
-                const birthDate = new Date(row.date_naissance);
-                if (isNaN(birthDate.getTime())) {
+                const email = String(row.email).trim().toLowerCase();
+                const existingProf = await this.prisma.professeur.findUnique({ where: { email } });
+                if (existingProf)
+                    continue;
+                const profPassword = row.password ? String(row.password).trim() : `ProfEsiSba2026@`;
+                let supabaseAuthId = null;
+                try {
+                    const { data: authUser, error: authError } = await this.supabaseAdmin.auth.admin.createUser({
+                        email: email,
+                        password: profPassword,
+                        email_confirm: true,
+                        user_metadata: { role: 'PROFESSOR', nom: row.nom, prenom: row.prenom }
+                    });
+                    if (authError) {
+                        console.error(`❌ Erreur Supabase Auth pour le professeur ${email}:`, authError.message);
+                        continue;
+                    }
+                    supabaseAuthId = authUser.user.id;
+                }
+                catch (err) {
+                    console.error(`Erreur Auth Professeur ${email}`, err);
                     continue;
                 }
-                professeursToSave.push({
-                    auth_id: row.auth_id ? String(row.auth_id).trim() : null,
-                    nom: String(row.nom).trim(),
-                    prenom: String(row.prenom).trim(),
-                    email: String(row.email).trim().toLowerCase(),
-                    role: row.role ? String(row.role).trim() : 'PROFESSOR',
-                    description: row.description ? String(row.description).trim() : null,
-                    willaya_naiss: String(row.willaya_naiss).trim(),
-                    date_naissance: birthDate,
-                    fcmToken: null,
+                await this.prisma.professeur.create({
+                    data: {
+                        auth_id: supabaseAuthId,
+                        nom: String(row.nom).trim(),
+                        prenom: String(row.prenom).trim(),
+                        email: email,
+                        role: row.role ? String(row.role).trim() : 'PROFESSOR',
+                        description: row.description ? String(row.description).trim() : null,
+                        willaya_naiss: String(row.willaya_naiss).trim(),
+                        date_naissance: new Date(row.date_naissance),
+                    }
                 });
+                successCount++;
             }
-            if (professeursToSave.length === 0) {
-                throw new common_1.BadRequestException("Aucune donnée de professeur valide à insérer.");
-            }
-            const result = await this.prisma.professeur.createMany({
-                data: professeursToSave,
-                skipDuplicates: true,
-            });
             return {
                 success: true,
-                message: `${result.count} professeurs ont été importés et enregistrés avec succès !`,
-                count: result.count,
+                message: `${successCount} professeurs ont été créés dans Supabase Auth et synchronisés en BDD !`,
             };
         }
         catch (error) {
-            console.error("❌ Erreur d'importation des professeurs:", error);
-            throw new common_1.BadRequestException("Échec de l'importation. Vérifiez si certains emails sont déjà utilisés ou le format du fichier.");
+            console.error("❌ Erreur globale lors de l'importation des professeurs:", error);
+            throw new common_1.BadRequestException("Échec de l'importation massive des professeurs.");
         }
     }
     async importEtudiantsFromExcel(file) {
@@ -1679,58 +1696,65 @@ let AdminService = class AdminService {
         try {
             const workbook = XLSX.read(file.buffer, { type: 'buffer' });
             const sheetName = workbook.SheetNames;
-            if (!sheetName) {
-                throw new common_1.BadRequestException("Le fichier Excel ne contient aucune feuille.");
-            }
             const worksheet = workbook.Sheets[sheetName];
             const rawData = XLSX.utils.sheet_to_json(worksheet);
-            if (rawData.length === 0) {
-                throw new common_1.BadRequestException("Le fichier Excel est vide.");
-            }
-            const etudiantsToSave = [];
+            let successCount = 0;
             for (const row of rawData) {
-                if (!row.nom || !row.prenom || !row.email || !row.matricule || !row.situation || !row.groupe || !row.section || !row.willaya_naiss || !row.commune || !row.date_naissance) {
+                if (!row.nom || !row.prenom || !row.email || !row.matricule || !row.situation || !row.groupe || !row.section) {
                     continue;
                 }
-                const birthDate = new Date(row.date_naissance);
-                if (isNaN(birthDate.getTime())) {
+                const email = String(row.email).trim().toLowerCase();
+                const existingStudent = await this.prisma.etudiant.findUnique({ where: { email } });
+                if (existingStudent)
+                    continue;
+                const userPassword = row.password ? String(row.password).trim() : `EsiSba2026@`;
+                let supabaseAuthId = null;
+                try {
+                    const { data: authUser, error: authError } = await this.supabaseAdmin.auth.admin.createUser({
+                        email: email,
+                        password: userPassword,
+                        email_confirm: true,
+                        user_metadata: { role: 'STUDENT', nom: row.nom, prenom: row.prenom }
+                    });
+                    if (authError) {
+                        console.error(`❌ Erreur Supabase Auth pour ${email}:`, authError.message);
+                        continue;
+                    }
+                    supabaseAuthId = authUser.user.id;
+                }
+                catch (err) {
+                    console.error(`Erreur lors de la création d'auth pour ${email}`, err);
                     continue;
                 }
-                etudiantsToSave.push({
-                    email: String(row.email).trim().toLowerCase(),
-                    auth_id: row.auth_id ? String(row.auth_id).trim() : null,
-                    role: row.role ? String(row.role).trim() : 'STUDENT',
-                    nom: String(row.nom).trim(),
-                    prenom: String(row.prenom).trim(),
-                    etablissement: row.etablissement ? String(row.etablissement).trim() : 'ESI-SBA',
-                    situation: String(row.situation).trim(),
-                    groupe: Number(row.groupe),
-                    section: String(row.section).trim(),
-                    specialite: row.specialite ? String(row.specialite).trim() : null,
-                    willaya_naiss: String(row.willaya_naiss).trim(),
-                    commune: String(row.commune).trim(),
-                    date_naissance: birthDate,
-                    maladeCr: row.maladeCr !== undefined ? String(row.maladeCr).toLowerCase() === 'true' : false,
-                    matricule: String(row.matricule).trim(),
-                    fcmToken: null,
+                await this.prisma.etudiant.create({
+                    data: {
+                        email: email,
+                        auth_id: supabaseAuthId,
+                        role: 'STUDENT',
+                        nom: String(row.nom).trim(),
+                        prenom: String(row.prenom).trim(),
+                        etablissement: row.etablissement ? String(row.etablissement).trim() : 'ESI-SBA',
+                        situation: String(row.situation).trim(),
+                        groupe: Number(row.groupe),
+                        section: String(row.section).trim(),
+                        specialite: row.specialite ? String(row.specialite).trim() : null,
+                        willaya_naiss: String(row.willaya_naiss || '').trim(),
+                        commune: String(row.commune || '').trim(),
+                        date_naissance: row.date_naissance ? new Date(row.date_naissance) : new Date(),
+                        matricule: String(row.matricule).trim(),
+                        maladeCr: row.maladeCr !== undefined ? String(row.maladeCr).toLowerCase() === 'true' : false,
+                    }
                 });
+                successCount++;
             }
-            if (etudiantsToSave.length === 0) {
-                throw new common_1.BadRequestException("Aucune donnée d'étudiant valide à insérer.");
-            }
-            const result = await this.prisma.etudiant.createMany({
-                data: etudiantsToSave,
-                skipDuplicates: true,
-            });
             return {
                 success: true,
-                message: `${result.count} étudiants ont été importés et enregistrés avec succès !`,
-                count: result.count,
+                message: `${successCount} étudiants ont été créés dans Supabase Auth et enregistrés avec succès !`,
             };
         }
         catch (error) {
-            console.error("❌ Erreur d'importation des étudiants:", error);
-            throw new common_1.BadRequestException("Échec de l'importation. Vérifiez les contraintes uniques (Email, Matricule) ou le format du fichier.");
+            console.error("❌ Erreur globale lors de l'importation des étudiants:", error);
+            throw new common_1.BadRequestException("Échec de l'importation massive des étudiants.");
         }
     }
 };
