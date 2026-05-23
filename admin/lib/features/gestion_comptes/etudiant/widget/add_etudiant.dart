@@ -8,7 +8,6 @@ import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/add_etudiant_state.dart';
 

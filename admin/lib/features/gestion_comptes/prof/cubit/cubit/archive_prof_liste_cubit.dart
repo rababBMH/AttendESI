@@ -36,7 +36,7 @@ class ArcheiveProfliste extends Cubit<ProfArcheive> {
   void removeLocally(String authId) {
     final current = state;
     if (current is! ProfArcheiveLoaded) return;
-    _allProfs.removeWhere((e) => e.authId != authId); // ✅ Keep cache in sync
+    _allProfs.removeWhere((e) => e.authId == authId); // ✅ Keep cache in sync
     final updated = current.Profs.where((e) => e.authId != authId).toList();
     emit(ProfArcheiveLoaded(Profs: updated));
   }

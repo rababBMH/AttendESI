@@ -26,6 +26,11 @@ import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/prof.dart';
 import 'package:admin/features/gestion_comptes/prof/widget/archeive_prof.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/add_scolarite_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/delete_scolarite_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/scolarite_liste_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/update_scolarite_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/scolarite.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
@@ -54,7 +59,7 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MinScreenState extends State<MainScreen> {
-  SidebarRoute _currentRoute = SidebarRoute.etudiant;
+  SidebarRoute _currentRoute = SidebarRoute.tableauDeBord;
   String? _adminName;
   @override
   Widget build(BuildContext context) {
@@ -142,7 +147,6 @@ class _MinScreenState extends State<MainScreen> {
         return MultiBlocProvider(
           providers: [
             BlocProvider(create: (context) => sl<ProfCubit>()),
-
             BlocProvider(create: (context) => sl<DeleteProfCubit>()),
             BlocProvider(create: (context) => sl<ArchiveProfCubit>()),
             BlocProvider(create: (context) => sl<UpdateProfCubit>()),
@@ -178,16 +182,25 @@ class _MinScreenState extends State<MainScreen> {
         );
 
       case SidebarRoute.serviceScolarite:
-        return const _PlaceholderPage(title: 'Service de Scolarité');
-     case SidebarRoute.emploiDuTemps:
-  return MultiBlocProvider(
-    providers: [
-      BlocProvider(create: (_) => sl<EmploiCubit>()),
-      BlocProvider(create: (_) => sl<ImportEmploiCubit>()), 
-      BlocProvider(create: (_) => sl<ImportExamenCubit>()),
-    ],
-    child: const EmploiScreen(),
-  );
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (context) => sl<ScolariteCubit>()),
+            BlocProvider(create: (context) => sl<DeleteScolariteCubit>()),
+
+            BlocProvider(create: (context) => sl<UpdateScolariteCubit>()),
+            BlocProvider(create: (context) => sl<AddScolariteCubit>()),
+          ],
+          child: ScolaritePage(),
+        );
+      case SidebarRoute.emploiDuTemps:
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => sl<EmploiCubit>()),
+            BlocProvider(create: (_) => sl<ImportEmploiCubit>()),
+            BlocProvider(create: (_) => sl<ImportExamenCubit>()),
+          ],
+          child: const EmploiScreen(),
+        );
       case SidebarRoute.exclusions:
         return RepositoryProvider(
           create: (_) => sl<ExclusionRepo>(),
@@ -196,7 +209,6 @@ class _MinScreenState extends State<MainScreen> {
               BlocProvider(create: (ctx) => sl<ExclusionCubit>()),
               BlocProvider(create: (ctx) => sl<SeuilCubit>()),
               BlocProvider(create: (ctx) => sl<ActionExclusionCubit>()),
-              
             ],
             child: const ExclusionScreen(),
           ),
@@ -207,7 +219,7 @@ class _MinScreenState extends State<MainScreen> {
             BlocProvider(create: (_) => sl<ChangePasswordCubit>()),
             BlocProvider(create: (_) => sl<LogoutCubit>()),
             BlocProvider(create: (_) => sl<ImportSallesCubit>()),
-             BlocProvider(create: (_) => sl<ImportMatieresCubit>()),
+            BlocProvider(create: (_) => sl<ImportMatieresCubit>()),
           ],
           child: const ParametreScreen(),
         );

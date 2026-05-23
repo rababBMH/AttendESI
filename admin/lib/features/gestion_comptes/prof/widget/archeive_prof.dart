@@ -9,7 +9,6 @@ import 'package:admin/features/gestion_comptes/prof/cubit/cubit/desarchive_prof_
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/desarchive_prof_state.dart';
 import 'package:admin/features/gestion_comptes/prof/models/prof_model.dart';
 import 'package:admin/features/gestion_comptes/prof/widget/archeive_prof_table.dart';
-
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 
 import 'package:flutter/material.dart';
@@ -257,7 +256,7 @@ class _ArcheiveProfState extends State<ArcheiveProf> {
                         children: [
                           HeightSpace(300),
                           Text(
-                            "Aucune liste d'étudiants pour le moment.",
+                            "Aucune liste d'enseignant pour le moment.",
                             style: AppStyles.grey20w500.copyWith(
                               color: const Color(0xFF828282),
                               fontSize: 15.sp,
@@ -276,14 +275,13 @@ class _ArcheiveProfState extends State<ArcheiveProf> {
                       models.length,
                       (i) => _toProf(models[i]),
                     ),
-                    /*onSupprimer: (student) async {
+                    ondesarchiver: (student) async {
                       final index = models.indexWhere(
                         (m) => m.email == student.email,
                       );
                       if (index == -1) return;
                       await _ondesarchiver(models[index]);
-                   */
-                    // },
+                    },
                   );
                 }
 

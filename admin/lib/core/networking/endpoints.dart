@@ -21,6 +21,7 @@ class EndPoints {
   static const updateprof = "/admin/enseignants";
   static const addetudiant = "/admin/etudiants/creerCompte";
   static const addprof = "/admin/enseignants/creerCompte";
+  static const addscolarite = "/admin/scolarite/creerCompte";
   static const archiveetudiantliste = "/admin/etudiants/archives";
   static const desarchive = "/admin/etudiants/restore";
   static String emploiNormal(String niveau) =>
@@ -34,7 +35,11 @@ class EndPoints {
   static const searchprof = "/admin/search/enseignants";
   static const searchprofarcheive = "/admin/search/enseignantsArchives";
   static const getprofs = "/admin/enseignants/liste";
+  static const getscolarite = "/admin/scolarite/liste";
   static const supprimeprof = "/admin/enseignants/delete";
+  static String scolaritedelete(String auth_id) => '/admin/scolarite/$auth_id';
+  static String modifierscolarite(String auth_id) =>
+      '/admin/scolarite/$auth_id';
   static const archeiveeprof = "/admin/enseignants/archive";
   static const desarcheiveeprof = "/admin/enseignants/restore";
   static const archeiveprofsliste = "/admin/enseignants/archives";
@@ -55,11 +60,12 @@ class EndPoints {
   static String exclusionRecherche(String query) =>
       '/admin/Exclusion/exclusions/recherche?query=${Uri.encodeComponent(query)}';
 
-      static const String importSalles = '/admin/import/salles';
+  static const String importSalles = '/admin/import/salles';
 
-      static const String importMatieres = '/admin/import/matieres';
-      static const String importEmploi = '/admin/import/emplois';
+  static const String importMatieres = '/admin/import/matieres';
+  static const String importEmploi = '/admin/import/emplois';
 
-      static const String importExamensEmd = '/admin/import/examens/emd';
-static const String importExamensRemplacement = '/admin/import/examens/remplacement';
+  static const String importExamensEmd = '/admin/import/examens/emd';
+  static const String importExamensRemplacement =
+      '/admin/import/examens/remplacement';
 }

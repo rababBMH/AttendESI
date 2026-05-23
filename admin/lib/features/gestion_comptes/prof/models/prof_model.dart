@@ -29,11 +29,11 @@ class ProfModel {
 
   factory ProfModel.fromJson(Map<String, dynamic> json) => ProfModel(
     idProf: json['id_prof'],
-    authId: json['auth_id'],
+    authId: json['auth_id'] ?? '',
     nom: json['nom'],
     prenom: json['prenom'],
     email: json['email'],
-    role: json['role'],
+    role: json['role'] ?? '',
     description: json['description'],
     willayaNaiss: json['willaya_naiss'],
     dateNaissance: json['date_naissance'] != null

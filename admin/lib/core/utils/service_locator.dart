@@ -29,6 +29,11 @@ import 'package:admin/features/gestion_comptes/prof/cubit/cubit/desarchive_prof_
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/repo/prof_repo.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/add_scolarite_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/delete_scolarite_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/scolarite_liste_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/cubit/update_scolarite_cubit.dart';
+import 'package:admin/features/gestion_comptes/scolarite/repo/scolarite_repo.dart';
 import 'package:admin/features/historique_notification/cubit/mark_read_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/notification_cubit.dart';
 import 'package:admin/features/historique_notification/cubit/reply_cubit.dart';
@@ -102,6 +107,7 @@ void setupServiceLocator() {
   sl.registerLazySingleton<NotificationHistoriqueRepo>(
     () => NotificationHistoriqueRepo(sl<DioHelper>()),
   );
+  sl.registerLazySingleton<ScolariteRepo>(() => ScolariteRepo(sl<DioHelper>()));
   sl.registerFactory<GetNotificationsCubit>(() => GetNotificationsCubit(sl()));
   sl.registerFactory<DeleteProfCubit>(() => DeleteProfCubit(sl()));
   sl.registerFactory<MarkAsReadCubit>(() => MarkAsReadCubit(sl()));
@@ -135,6 +141,10 @@ void setupServiceLocator() {
   sl.registerFactory<ArcheiveProfliste>(() => ArcheiveProfliste(sl()));
   sl.registerFactory<DesarchiveProfCubit>(() => DesarchiveProfCubit(sl()));
   sl.registerFactory<ActionExclusionCubit>(() => ActionExclusionCubit(sl()));
+  sl.registerFactory<ScolariteCubit>(() => ScolariteCubit(sl()));
+  sl.registerFactory<UpdateScolariteCubit>(() => UpdateScolariteCubit(sl()));
+  sl.registerFactory<DeleteScolariteCubit>(() => DeleteScolariteCubit(sl()));
+  sl.registerFactory<AddScolariteCubit>(() => AddScolariteCubit(sl()));
   sl.registerFactory<SeuilCubit>(() => SeuilCubit(sl()));
 
   sl.registerLazySingleton<ImportSallesApi>(

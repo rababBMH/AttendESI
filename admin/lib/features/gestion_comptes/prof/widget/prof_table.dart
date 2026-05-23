@@ -24,9 +24,13 @@ class Prof {
     this.dateNaissance,
     this.modules,
   });
-
   List<String> get modulesList =>
-      modules?.split('\n').where((m) => m.isNotEmpty).toList() ?? [];
+      modules
+          ?.split(',')
+          .map((m) => m.trim())
+          .where((m) => m.isNotEmpty)
+          .toList() ??
+      [];
 }
 
 class ProfsTable extends StatelessWidget {

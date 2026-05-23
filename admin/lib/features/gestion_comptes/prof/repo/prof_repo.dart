@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:admin/core/networking/dio_helper.dart';
 import 'package:admin/core/networking/endpoints.dart';
 
@@ -14,16 +16,22 @@ class ProfRepo {
         endpoints: EndPoints.getprofs,
       );
       final List<dynamic> jsonList = response.data as List<dynamic>;
-      final etudiants = jsonList
-          .map((json) => ProfModel.fromJson(json as Map<String, dynamic>))
-          .toList();
-
+      final etudiants = jsonList.map((json) {
+        final map = Map<String, dynamic>.from(json as Map);
+        if (map['modules'] is List) {
+          map['modules'] = (map['modules'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+        return ProfModel.fromJson(map);
+      }).toList();
       return Right(etudiants);
     } on DioException catch (e) {
       final serverMessage =
           e.response?.data['message'] ?? "Problème de connexion au serveur";
       return Left(serverMessage);
-    } catch (e) {
+    } catch (e, stack) {
+      log('getprofs error: $e\n$stack');
       return Left("Une erreur inattendue est survenue");
     }
   }
@@ -34,16 +42,22 @@ class ProfRepo {
         endpoints: EndPoints.archeiveprofsliste,
       );
       final List<dynamic> jsonList = response.data as List<dynamic>;
-      final etudiants = jsonList
-          .map((json) => ProfModel.fromJson(json as Map<String, dynamic>))
-          .toList();
-
+      final etudiants = jsonList.map((json) {
+        final map = Map<String, dynamic>.from(json as Map);
+        if (map['modules'] is List) {
+          map['modules'] = (map['modules'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+        return ProfModel.fromJson(map);
+      }).toList();
       return Right(etudiants);
     } on DioException catch (e) {
       final serverMessage =
           e.response?.data['message'] ?? "Problème de connexion au serveur";
       return Left(serverMessage);
-    } catch (e) {
+    } catch (e, stack) {
+      log('getarchiveprofs error: $e\n$stack');
       return Left("Une erreur inattendue est survenue");
     }
   }
@@ -54,17 +68,22 @@ class ProfRepo {
         endpoints: EndPoints.searchprof,
         queryParameters: {'q': query},
       );
-
-      final etudiants = (response.data as List)
-          .map((json) => ProfModel.fromJson(json as Map<String, dynamic>))
-          .toList();
-
+      final etudiants = (response.data as List).map((json) {
+        final map = Map<String, dynamic>.from(json as Map);
+        if (map['modules'] is List) {
+          map['modules'] = (map['modules'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+        return ProfModel.fromJson(map);
+      }).toList();
       return Right(etudiants);
     } on DioException catch (e) {
       final serverMessage =
           e.response?.data['message'] ?? "Problème de connexion au serveur";
       return Left(serverMessage);
-    } catch (e) {
+    } catch (e, stack) {
+      log('searchprofs error: $e\n$stack');
       return Left("Une erreur inattendue est survenue");
     }
   }
@@ -77,17 +96,22 @@ class ProfRepo {
         endpoints: EndPoints.searchprofarcheive,
         queryParameters: {'q': query},
       );
-
-      final etudiants = (response.data as List)
-          .map((json) => ProfModel.fromJson(json as Map<String, dynamic>))
-          .toList();
-
+      final etudiants = (response.data as List).map((json) {
+        final map = Map<String, dynamic>.from(json as Map);
+        if (map['modules'] is List) {
+          map['modules'] = (map['modules'] as List)
+              .map((e) => e.toString())
+              .toList();
+        }
+        return ProfModel.fromJson(map);
+      }).toList();
       return Right(etudiants);
     } on DioException catch (e) {
       final serverMessage =
           e.response?.data['message'] ?? "Problème de connexion au serveur";
       return Left(serverMessage);
-    } catch (e) {
+    } catch (e, stack) {
+      log('searcharcheiveprofs error: $e\n$stack');
       return Left("Une erreur inattendue est survenue");
     }
   }

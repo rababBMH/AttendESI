@@ -85,7 +85,9 @@ class AttendESISidebar extends StatelessWidget {
             icon: Icons.person_outline,
             label: 'Enseignant',
             route: SidebarRoute.enseignant,
-            selected: selectedRoute == SidebarRoute.enseignant,
+            selected:
+                selectedRoute == SidebarRoute.enseignant ||
+                selectedRoute == SidebarRoute.archeiveprof,
             onTap: () => onRouteSelected(SidebarRoute.enseignant),
           ),
           _NavItem(

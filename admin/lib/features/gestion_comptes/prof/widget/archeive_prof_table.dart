@@ -26,22 +26,20 @@ class Prof {
   });
 
   List<String> get modulesList =>
-      modules?.split('\n').where((m) => m.isNotEmpty).toList() ?? [];
+      modules
+          ?.split(',')
+          .map((m) => m.trim())
+          .where((m) => m.isNotEmpty)
+          .toList() ??
+      [];
 }
 
 class ArcheiveProfTable extends StatelessWidget {
   final List<Prof> profs;
-  final void Function(Prof prof)? onSupprimer;
-  final void Function(Prof prof)? onModifier;
-  final void Function(Prof prof)? onArchiver;
 
-  const ArcheiveProfTable({
-    super.key,
-    required this.profs,
-    this.onSupprimer,
-    this.onModifier,
-    this.onArchiver,
-  });
+  final void Function(Prof prof)? ondesarchiver;
+
+  const ArcheiveProfTable({super.key, required this.profs, this.ondesarchiver});
 
   @override
   Widget build(BuildContext context) {
@@ -213,21 +211,9 @@ class ArcheiveProfTable extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildActionButton(
-          "Supprimer",
-          const Color(0xFFE15252),
-          onTap: () => onSupprimer?.call(prof),
-        ),
-        SizedBox(width: 20.w),
-        _buildActionButton(
-          "Modifier",
-          const Color(0xFF0084FF),
-          onTap: () => onModifier?.call(prof),
-        ),
-        SizedBox(width: 20.w),
-        _buildActionButton(
-          "Archiver",
+          "Desarchiver",
           const Color(0xFF1565D8),
-          onTap: () => onArchiver?.call(prof),
+          onTap: () => ondesarchiver?.call(prof),
         ),
       ],
     );

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_state.dart';
 import 'package:admin/features/gestion_comptes/prof/models/prof_model.dart';
 import 'package:admin/features/gestion_comptes/prof/repo/prof_repo.dart';
@@ -15,10 +17,20 @@ class ProfCubit extends Cubit<ProfState> {
   Future<void> loadProfs() async {
     emit(ProfLoading());
     final result = await _repo.getprofs();
-    result.fold((error) => emit(ProfError(error)), (list) {
-      _allProfs = list; // cache for rollback
-      emit(ProfLoaded(Profs: list));
-    });
+    result.fold(
+      (error) {
+        log('ERROR: $error'); // ADD THIS
+        emit(ProfError(error));
+      },
+      (list) {
+        _allProfs = list;
+        log('Total profs: ${list.length}');
+        for (final p in list) {
+          log('${p.fullname} → modules raw: ${p.modules}');
+        }
+        emit(ProfLoaded(Profs: list));
+      },
+    );
   }
 
   // ─── Called on every keystroke from the search field ─────────────────────
