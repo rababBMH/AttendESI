@@ -171,7 +171,7 @@ async getStudentExams(studentId: string) {
 
   return Object.keys(groupedExams).map(date => ({
     date: date,
-    examens: groupedExams[date]
+    activites: groupedExams[date]
   }));
 }
 async getStudentExamsRemplacement(studentId: string) {
@@ -185,29 +185,27 @@ async getStudentExamsRemplacement(studentId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  // 1. جلب امتحانات الاستدراك القادمة فقط (تمت إزالة الـ include لتسريع الاستعلام)
+  // 1. Récupération des examens de remplacement futurs
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
-      type: 'REMPLACEMENT', // أو 'Remplacement' حسب طريقة كتابتها في قاعدة البيانات لديكِ
+      type: 'REMPLACEMENT', 
       OR: [
         { specialite: student.specialite },
         { specialite: null }
       ],
       date: {
-        gte: today, // فلترة التواريخ المستقبلية فقط
+        gte: today,
       },
     },
-    // 🌟 تم حذف الـ include لأن الاسم متوفر مباشرة في الجدول الحالي
     orderBy: { date: 'asc' }
   });
 
-  // 2. التحقق: إذا انتهت كل امتحانات الاستدراك، نرجع مصفوفة فارغة فوراً
   if (exams.length === 0) {
     return [];
   }
 
-  // 3. منطق التجميع حسب التاريخ
+  // 2. Logique de regroupement par date
   const groupedRemplacements = exams.reduce((acc: Record<string, any[]>, item) => {
     const dateKey = new Date(item.date).toLocaleDateString('en-CA');
     
@@ -223,15 +221,15 @@ async getStudentExamsRemplacement(studentId: string) {
       heureFin: item.heureFin,
       salle: item.salle,
       type: item.type,
-      nomMatiere: item.matiereName || 'Matière inconnue', // 🌟 استخدام الحقل الجديد المباشر
+      nomMatiere: item.matiereName || 'Matière inconnue',
     });
     return acc;
   }, {});
 
-  // تحويل الكائن إلى مصفوفة مرتبة للـ Frontend
+  // 3. Retourner la structure avec la clé 'activites' 🌟
   return Object.keys(groupedRemplacements).map(date => ({
     date: date,
-    remplacements: groupedRemplacements[date]
+    activites: groupedRemplacements[date] // 👈 Modifié ici pour le Frontend
   }));
 }
 /////////emploi de prof////////
@@ -294,18 +292,18 @@ async getProfessorExams(authId: string) {
   const exams = await this.prisma.examen.findMany({
     where: {
       AND: [
-        { type: "EMD" },
+        { type: "EMD" }, // أو "Emd" حسب التسمية الموحدة في قاعدة بياناتك
         { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
-        { date: { gte: today } }
+        { date: { gte: today } } 
       ],
     },
+    // 🌟 تم حذف الـ include لأن اسم المادة متوفر مباشرة في الحقل matierename
     orderBy: { date: 'asc' }
   });
 
   if (exams.length === 0) return [];
 
-  // 🌟 On passe 'examens' explicitement
-  return this.formatAndGroupActivities(exams, authId, 'examens'); 
+  return this.formatAndGroupActivities(exams, authId);
 }
 
 async getProfessorRemplacements(authId: string) {
@@ -315,39 +313,41 @@ async getProfessorRemplacements(authId: string) {
   const remplacements = await this.prisma.examen.findMany({
     where: {
       AND: [
-        { type: "REMPLACEMENT" },
+        { type: "REMPLACEMENT" }, // أو "Remplacement" حسب التسمية في ملف الإكسل
         { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
-        { date: { gte: today } }
+        { date: { gte: today } } 
       ],
     },
+    // 🌟 تم حذف الـ include هنا أيضاً لتسريع الاستجابة
     orderBy: { date: 'asc' }
   });
 
   if (remplacements.length === 0) return [];
 
-  // 🌟 On passe 'remplacements' explicitement
-  return this.formatAndGroupActivities(remplacements, authId, 'remplacements'); 
+  return this.formatAndGroupActivities(remplacements, authId);
 }
 /**
  * دالة مساعدة مشتركة لتجنب تكرار الكود ومعالجة البيانات
  */
-private async formatAndGroupActivities(activities: any[], authId: string, keyName: 'examens' | 'remplacements' = 'examens') {
+private async formatAndGroupActivities(activities: any[], authId: string) {
   if (activities.length === 0) return [];
 
-  // 1. Préparation du dictionnaire des noms des professeurs
+  // 1. تحضير قاموس الأسماء (Optimization)
   const allInvolvedIds = [...new Set(activities.flatMap(e => [...e.responsables, ...e.surveillances]))];
   const profNamesMap = await this.prisma.professeur.findMany({
     where: { auth_id: { in: allInvolvedIds } },
     select: { auth_id: true, nom: true, prenom: true }
   });
 
+  // تحديد النوع كـ Record<string, string> يمنع خطأ الـ Indexing
   const namesDict: Record<string, string> = {};
   profNamesMap.forEach(p => {
     namesDict[p.auth_id] = `M. ${p.nom} ${p.prenom}`;
   });
 
-  // 2. Logique de regroupement par date
+  // 2. منطق التجميع حسب التاريخ
   const grouped = activities.reduce((acc: Record<string, any[]>, item) => {
+    // ✅ الحل الأفضل للتاريخ: 'en-CA' يعطي YYYY-MM-DD بالتوقيت المحلي (الجزائر)
     const dateKey = new Date(item.date).toLocaleDateString('en-CA');
     
     if (!acc[dateKey]) acc[dateKey] = [];
@@ -356,21 +356,22 @@ private async formatAndGroupActivities(activities: any[], authId: string, keyNam
       id: item.id,
       heureDebut: item.heureDebut,
       heureFin: item.heureFin,
-      matiere: item.matiereName || 'Matière inconnue',
+      matiere: item.matierename || 'Matière inconnue', // 🌟 التعديل هنا: قراءة الحقل الجديد مباشرة وتجنب الـ Crash
       salle: item.salle,
       promo: item.situation,
       specialite: item.specialite,
       role: item.responsables.includes(authId) ? 'Responsable' : 'Surveillant',
+      // ضمان أن id هو string وليس مصفوفة
       tousResponsables: item.responsables.map((id: string) => namesDict[id] || "Inconnu"),
       tousSurveillants: item.surveillances.map((id: string) => namesDict[id] || "Inconnu"),
     });
     return acc;
   }, {});
 
-  // 3. Transformation du résultat avec la clé dynamique (examens ou remplacements)
+  // 3. تحويل النتيجة لمصفوفة مرتبة للـ Frontend
   return Object.keys(grouped).map(date => ({
     date: date,
-    [keyName]: grouped[date] // 🌟 Utilisation de la clé dynamique ici
+    activites: grouped[date]
   }));
 }
 }
