@@ -678,7 +678,7 @@ async findEnseignantsArchives(@Query('q') q: string) {
     if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
       throw new BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
     }
-    return await this.adminService.importExamensFromExcel(file, 'Remplacement');
+    return await this.adminService.importExamensFromExcel(file, 'REMPLACEMENT');
   }
 
   @Post('professeurs')
