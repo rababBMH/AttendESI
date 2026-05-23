@@ -4,7 +4,6 @@ import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/utils/snack_bar.dart';
 import 'package:admin/core/widgets/spacing.dart';
 import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
-import 'package:admin/features/gestion_comptes/etudiant/widget/modify_etudiant.dart';
 import 'package:admin/features/gestion_comptes/scolarite/cubit/scolarite_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/scolarite/cubit/scolarite_liste_state.dart';
 import 'package:admin/features/gestion_comptes/scolarite/models/scolarite_model.dart';

@@ -13,6 +13,7 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_c
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/import_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/etudiant.dart';
@@ -22,6 +23,7 @@ import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_cub
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/delete_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/desarchive_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/import_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/prof.dart';
@@ -120,6 +122,7 @@ class _MinScreenState extends State<MainScreen> {
             BlocProvider(create: (context) => sl<ArchiveEtudiantCubit>()),
             BlocProvider(create: (context) => sl<UpdateEtudiantCubit>()),
             BlocProvider(create: (context) => sl<AddEtudiantCubit>()),
+            BlocProvider(create: (context) => sl<ImportEtudiantCubit>()),
           ],
           child: Etudiant(
             onArchiveTap: () {
@@ -158,6 +161,7 @@ class _MinScreenState extends State<MainScreen> {
             BlocProvider(create: (context) => sl<UpdateProfCubit>()),
             BlocProvider(create: (context) => sl<AddProfCubit>()),
             BlocProvider(create: (context) => sl<ArcheiveProfliste>()),
+            BlocProvider(create: (context) => sl<ImportProfCubit>()),
           ],
           child: ProfPage(
             onArchiveTap: () {

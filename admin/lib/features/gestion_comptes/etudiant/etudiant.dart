@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:admin/core/styling/app_colors.dart';
 import 'package:admin/core/styling/app_styles.dart';
 import 'package:admin/core/utils/snack_bar.dart';
@@ -16,8 +15,10 @@ import 'package:admin/features/gestion_comptes/etudiant/widget/add_etudiant.dart
 import 'package:admin/features/gestion_comptes/etudiant/models/etudiant_model.dart';
 import 'package:admin/features/gestion_comptes/etudiant/widget/modify_etudiant.dart';
 import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
-
 import 'package:admin/features/gestion_comptes/etudiant/widget/student_table.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/import_etudiant_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/import_etudiant_state.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -49,6 +50,24 @@ class _EtudiantState extends State<Etudiant> {
     _debounce?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _onImporterEtudiants() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx'],
+      withData: true,
+    );
+
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+    if (file.bytes == null) return;
+    if (!context.mounted) return;
+
+    context.read<ImportEtudiantCubit>().importEtudiants(
+      fileName: file.name,
+      fileBytes: file.bytes!,
+    );
   }
 
   // ─── Confirmation dialog ──────────────────────────────────────────────────
@@ -182,219 +201,272 @@ class _EtudiantState extends State<Etudiant> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF0F4FF),
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        toolbarHeight: 125.h,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleSpacing: 20.w,
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
-                  "Etudiant",
-                  style: AppStyles.white24w700.copyWith(
-                    color: const Color(0xFF0969BB),
-                    fontSize: 23.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                HeightSpace(8),
-                Text(
-                  DateFormat(
-                    '    EEEE d MMMM yyyy',
-                    'fr_FR',
-                  ).format(DateTime.now()),
-                  style: AppStyles.white20w700.copyWith(
-                    color: const Color(0xFF828282),
-                    fontSize: 13.sp,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-
-            SizedBox(
-              width: 250.w,
-              child: TextFormField(
-                controller: _controller,
-                textInputAction: TextInputAction.search,
-                onFieldSubmitted: (value) {
-                  context.read<EtudiantCubit>().search(value);
-                },
-                onChanged: (value) {
-                  if (value.isEmpty) {
-                    context.read<EtudiantCubit>().search('');
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: 'Rechercher...',
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: Color(0xFF454545),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: 10.h,
-                    horizontal: 16.w,
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFE4EEFA),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(51.r),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            HeightSpace(33),
-            SizedBox(
-              height: 70.h,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
+    return BlocListener<ImportEtudiantCubit, ImportEtudiantState>(
+      listener: (context, state) {
+        if (state is ImportEtudiantSuccess) {
+          ShowSnackBar.showAnimatedSnackDialog(
+            context: context,
+            message: state.result.message,
+            type: AnimatedSnackBarType.success,
+          );
+          // Recharger la table avec les nouveaux étudiants importés
+          context.read<EtudiantCubit>().loadEtudiants();
+        } else if (state is ImportEtudiantError) {
+          ShowSnackBar.showAnimatedSnackDialog(
+            context: context,
+            message: state.message,
+            type: AnimatedSnackBarType.error,
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF0F4FF),
+        appBar: AppBar(
+          backgroundColor: AppColors.whiteColor,
+          toolbarHeight: 125.h,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          titleSpacing: 20.w,
+          title: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  WidthSpace(30),
-
-                  // ✅ Passes both AddEtudiantCubit + EtudiantCubit into the dialog
-                  CreateAccountButton(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (innerContext) => MultiBlocProvider(
-                          providers: [
-                            BlocProvider.value(
-                              value: context.read<AddEtudiantCubit>(),
-                            ),
-                            BlocProvider.value(
-                              value: context.read<EtudiantCubit>(),
-                            ),
-                          ],
-                          child: AddEtudiantDialog(),
-                        ),
-                      );
-                    },
-                    text: "Créer un compte",
-                    icon: Icons.add,
+                  Text(
+                    "Etudiant",
+                    style: AppStyles.white24w700.copyWith(
+                      color: const Color(0xFF0969BB),
+                      fontSize: 23.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-
-                  SizedBox(width: 10.w),
-                  CreateAccountButton(
-                    onPressed: () {},
-                    text: "Importer fichier Excel",
-                    icon: Icons.cloud_upload_outlined,
-                  ),
-                  SizedBox(width: 10.w),
-                  CreateAccountButton(
-                    onPressed: () {
-                      if (widget.onArchiveTap != null) {
-                        widget.onArchiveTap!();
-                      }
-                    },
-                    text: "Etudiant Archiver",
-                    icon: Icons.person_outline,
+                  HeightSpace(8),
+                  Text(
+                    DateFormat(
+                      '    EEEE d MMMM yyyy',
+                      'fr_FR',
+                    ).format(DateTime.now()),
+                    style: AppStyles.white20w700.copyWith(
+                      color: const Color(0xFF828282),
+                      fontSize: 13.sp,
+                    ),
                   ),
                 ],
               ),
-            ),
-            HeightSpace(30),
-            BlocBuilder<EtudiantCubit, EtudiantState>(
-              builder: (context, state) {
-                // ── Loading ──────────────────────────────────────────────
-                if (state is EtudiantLoading) {
-                  return const _TableShimmer();
-                }
+              const Spacer(),
 
-                // ── Error ────────────────────────────────────────────────
-                if (state is EtudiantError) {
-                  return _ErrorState(
-                    message: state.message,
-                    onRetry: () =>
-                        context.read<EtudiantCubit>().loadEtudiants(),
-                  );
-                }
+              SizedBox(
+                width: 250.w,
+                child: TextFormField(
+                  controller: _controller,
+                  textInputAction: TextInputAction.search,
+                  onFieldSubmitted: (value) {
+                    context.read<EtudiantCubit>().search(value);
+                  },
+                  onChanged: (value) {
+                    if (value.isEmpty) {
+                      context.read<EtudiantCubit>().search('');
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Rechercher...',
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: Color(0xFF454545),
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10.h,
+                      horizontal: 16.w,
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFFE4EEFA),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(51.r),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              HeightSpace(33),
+              SizedBox(
+                height: 70.h,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    WidthSpace(30),
 
-                // ── Loaded ───────────────────────────────────────────────
-                if (state is EtudiantLoaded) {
-                  if (state.filtered.isEmpty) {
-                    return Center(
-                      child: Column(
-                        children: [
-                          HeightSpace(300),
-                          Text(
-                            "Aucune liste d'étudiants pour le moment.",
-                            style: AppStyles.grey20w500.copyWith(
-                              color: const Color(0xFF828282),
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w500,
-                            ),
+                    // ✅ Passes both AddEtudiantCubit + EtudiantCubit into the dialog
+                    CreateAccountButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (innerContext) => MultiBlocProvider(
+                            providers: [
+                              BlocProvider.value(
+                                value: context.read<AddEtudiantCubit>(),
+                              ),
+                              BlocProvider.value(
+                                value: context.read<EtudiantCubit>(),
+                              ),
+                            ],
+                            child: AddEtudiantDialog(),
                           ),
-                        ],
-                      ),
+                        );
+                      },
+                      text: "Créer un compte",
+                      icon: Icons.add,
+                    ),
+
+                    SizedBox(width: 10.w),
+                    BlocBuilder<ImportEtudiantCubit, ImportEtudiantState>(
+                      builder: (context, state) {
+                        final isLoading = state is ImportEtudiantLoading;
+                        return SizedBox(
+                          height: 70.h,
+                          child: isLoading
+                              ? Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF0F4FF),
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xff06A1F1,
+                                      ).withOpacity(0.5),
+                                      width: 1.w,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        color: const Color(0xff06A1F1),
+                                        strokeWidth: 2.5,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : CreateAccountButton(
+                                  onPressed: _onImporterEtudiants,
+                                  text: "Importer fichier Excel",
+                                  icon: Icons.cloud_upload_outlined,
+                                ),
+                        );
+                      },
+                    ),
+                    SizedBox(width: 10.w),
+                    CreateAccountButton(
+                      onPressed: () {
+                        if (widget.onArchiveTap != null) {
+                          widget.onArchiveTap!();
+                        }
+                      },
+                      text: "Etudiant Archiver",
+                      icon: Icons.person_outline,
+                    ),
+                  ],
+                ),
+              ),
+              HeightSpace(30),
+              BlocBuilder<EtudiantCubit, EtudiantState>(
+                builder: (context, state) {
+                  // ── Loading ──────────────────────────────────────────────
+                  if (state is EtudiantLoading) {
+                    return const _TableShimmer();
+                  }
+
+                  // ── Error ────────────────────────────────────────────────
+                  if (state is EtudiantError) {
+                    return _ErrorState(
+                      message: state.message,
+                      onRetry: () =>
+                          context.read<EtudiantCubit>().loadEtudiants(),
                     );
                   }
 
-                  final models = state.filtered;
-
-                  return StudentsTable(
-                    students: List.generate(
-                      models.length,
-                      (i) => _toStudent(models[i]),
-                    ),
-
-                    onSupprimer: (student) async {
-                      final index = models.indexWhere(
-                        (m) => m.email == student.email,
-                      );
-                      if (index == -1) return;
-                      await _onSupprimer(models[index]);
-                    },
-
-                    // ✅ Passes both UpdateEtudiantCubit + EtudiantCubit into the dialog
-                    onModifier: (student) {
-                      final model = models.firstWhere(
-                        (m) => m.email == student.email,
-                      );
-                      showDialog(
-                        context: context,
-                        builder: (innerContext) => MultiBlocProvider(
-                          providers: [
-                            BlocProvider.value(
-                              value: context.read<UpdateEtudiantCubit>(),
-                            ),
-                            BlocProvider.value(
-                              value: context.read<EtudiantCubit>(),
+                  // ── Loaded ───────────────────────────────────────────────
+                  if (state is EtudiantLoaded) {
+                    if (state.filtered.isEmpty) {
+                      return Center(
+                        child: Column(
+                          children: [
+                            HeightSpace(300),
+                            Text(
+                              "Aucune liste d'étudiants pour le moment.",
+                              style: AppStyles.grey20w500.copyWith(
+                                color: const Color(0xFF828282),
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ],
-                          child: ModifierEtudiantDialog(model: model),
                         ),
                       );
-                    },
+                    }
 
-                    onArchiver: (student) async {
-                      final index = models.indexWhere(
-                        (m) => m.email == student.email,
-                      );
-                      if (index == -1) return;
-                      await _onArchiver(models[index]);
-                    },
-                  );
-                }
+                    final models = state.filtered;
 
-                return const SizedBox.shrink();
-              },
-            ),
-          ],
+                    return StudentsTable(
+                      students: List.generate(
+                        models.length,
+                        (i) => _toStudent(models[i]),
+                      ),
+
+                      onSupprimer: (student) async {
+                        final index = models.indexWhere(
+                          (m) => m.email == student.email,
+                        );
+                        if (index == -1) return;
+                        await _onSupprimer(models[index]);
+                      },
+
+                      // ✅ Passes both UpdateEtudiantCubit + EtudiantCubit into the dialog
+                      onModifier: (student) {
+                        final model = models.firstWhere(
+                          (m) => m.email == student.email,
+                        );
+                        showDialog(
+                          context: context,
+                          builder: (innerContext) => MultiBlocProvider(
+                            providers: [
+                              BlocProvider.value(
+                                value: context.read<UpdateEtudiantCubit>(),
+                              ),
+                              BlocProvider.value(
+                                value: context.read<EtudiantCubit>(),
+                              ),
+                            ],
+                            child: ModifierEtudiantDialog(model: model),
+                          ),
+                        );
+                      },
+
+                      onArchiver: (student) async {
+                        final index = models.indexWhere(
+                          (m) => m.email == student.email,
+                        );
+                        if (index == -1) return;
+                        await _onArchiver(models[index]);
+                      },
+                    );
+                  }
+
+                  return const SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -72,7 +72,10 @@ Future<void> _doSearch(String query) async {
   if (current == null) return;
 
   final updatedList = current.etudiants.map((e) {
-    if (e.authId == authId && e.matiereId == matiereId) {
+    final sameAuth = e.authId == authId;
+    final sameMatiere = e.matiereId?.toString() == matiereId.toString();
+
+    if (sameAuth && sameMatiere) {
       return EtudiantEnAlerteModel(
         authId: e.authId,
         nom: e.nom,
@@ -85,14 +88,14 @@ Future<void> _doSearch(String query) async {
         nbAbsences: e.nbAbsences,
         maladeCr: e.maladeCr,
         enseignant: e.enseignant,
-        statut: newStatut, // "EXCLU" ou "DEROGATION"
+        statut: newStatut,
       );
     }
     return e;
   }).toList();
 
   _lastLoaded = ExclusionLoaded(etudiants: updatedList);
-  emit(_lastLoaded!); // ← émet le nouvel état, le dialog se ferme ensuite
+  emit(_lastLoaded!);
 }
   // ── Revenir à la liste après fermeture du dialog ─────────────────────────
 

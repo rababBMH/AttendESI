@@ -8,12 +8,13 @@ class ActionDecisionModel {
     required this.matiereId,
     required this.status,
   });
-
-  factory ActionDecisionModel.fromJson(Map<String, dynamic> json) {
-    return ActionDecisionModel(
-      studentAuthId: json['studentAuthId'] as String? ?? '',
-      matiereId: json['matiereId'] as int? ?? 0,
-      status: json['status'] as String? ?? '',
-    );
-  }
+factory ActionDecisionModel.fromJson(Map<String, dynamic> json) {
+  return ActionDecisionModel(
+    studentAuthId: json['studentAuthId'] as String? ?? '',
+    matiereId: json['matiereId'] is int
+        ? json['matiereId'] as int
+        : int.tryParse(json['matiereId'].toString()) ?? 0,
+    status: json['status'] as String? ?? '',
+  );
+}
 }

@@ -16,6 +16,9 @@ import 'package:admin/features/gestion_comptes/prof/models/prof_model.dart';
 import 'package:admin/features/gestion_comptes/prof/widget/add_prof.dart';
 import 'package:admin/features/gestion_comptes/prof/widget/prof_table.dart';
 import 'package:admin/features/gestion_comptes/prof/widget/update_pref.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/import_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/import_prof_state.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,6 +48,24 @@ class _ProfPageState extends State<ProfPage> {
     _debounce?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _onImporterProfesseurs() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx'],
+      withData: true,
+    );
+
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+    if (file.bytes == null) return;
+    if (!context.mounted) return;
+
+    context.read<ImportProfCubit>().importProfesseurs(
+      fileName: file.name,
+      fileBytes: file.bytes!,
+    );
   }
 
   // ─── Confirmation dialog ──────────────────────────────────────────────────
@@ -178,202 +199,255 @@ class _ProfPageState extends State<ProfPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF0F4FF),
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        toolbarHeight: 125.h,
-        elevation: 0,
-        centerTitle: false,
-        titleSpacing: 20.w,
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
-                  "Enseignant",
-                  style: AppStyles.white24w700.copyWith(
-                    color: const Color(0xFF0969BB),
-                    fontSize: 23.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                HeightSpace(8),
-                Text(
-                  DateFormat(
-                    '    EEEE d MMMM yyyy',
-                    'fr_FR',
-                  ).format(DateTime.now()),
-                  style: AppStyles.white20w700.copyWith(
-                    color: const Color(0xFF828282),
-                    fontSize: 13.sp,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            SizedBox(
-              width: 250.w,
-              child: TextFormField(
-                controller: _controller,
-                textInputAction: TextInputAction.search,
-                onFieldSubmitted: (value) {
-                  context.read<ProfCubit>().search(value);
-                },
-                onChanged: (value) {
-                  if (value.isEmpty) {
-                    context.read<ProfCubit>().search('');
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: 'Rechercher...',
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: Color(0xFF454545),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: 10.h,
-                    horizontal: 16.w,
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFE4EEFA),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(51.r),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            HeightSpace(33),
-            SizedBox(
-              height: 70.h,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
+    return BlocListener<ImportProfCubit, ImportProfState>(
+      listener: (context, state) {
+        if (state is ImportProfSuccess) {
+          ShowSnackBar.showAnimatedSnackDialog(
+            context: context,
+            message: state.result.message,
+            type: AnimatedSnackBarType.success,
+          );
+          // Recharger la table avec les nouveaux profs importés
+          context.read<ProfCubit>().loadProfs();
+        } else if (state is ImportProfError) {
+          ShowSnackBar.showAnimatedSnackDialog(
+            context: context,
+            message: state.message,
+            type: AnimatedSnackBarType.error,
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF0F4FF),
+        appBar: AppBar(
+          backgroundColor: AppColors.whiteColor,
+          toolbarHeight: 125.h,
+          elevation: 0,
+          centerTitle: false,
+          titleSpacing: 20.w,
+          title: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  WidthSpace(30),
-                  CreateAccountButton(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (innerContext) => MultiBlocProvider(
-                          providers: [
-                            BlocProvider.value(
-                              value: context.read<AddProfCubit>(),
-                            ),
-                            BlocProvider.value(
-                              value: context.read<ProfCubit>(),
-                            ),
-                          ],
-                          child: AddProfDialog(),
-                        ),
-                      );
-                    },
-                    text: "Créer un compte",
-                    icon: Icons.add,
+                  Text(
+                    "Enseignant",
+                    style: AppStyles.white24w700.copyWith(
+                      color: const Color(0xFF0969BB),
+                      fontSize: 23.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  SizedBox(width: 10.w),
-                  CreateAccountButton(
-                    onPressed: () {},
-                    text: "Importer fichier Excel",
-                    icon: Icons.cloud_upload_outlined,
-                  ),
-                  SizedBox(width: 10.w),
-                  CreateAccountButton(
-                    onPressed: () => widget.onArchiveTap?.call(),
-                    text: "Enseignant Archiver",
-                    icon: Icons.person_outline,
+                  HeightSpace(8),
+                  Text(
+                    DateFormat(
+                      '    EEEE d MMMM yyyy',
+                      'fr_FR',
+                    ).format(DateTime.now()),
+                    style: AppStyles.white20w700.copyWith(
+                      color: const Color(0xFF828282),
+                      fontSize: 13.sp,
+                    ),
                   ),
                 ],
               ),
-            ),
-            HeightSpace(30),
-            BlocBuilder<ProfCubit, ProfState>(
-              builder: (context, state) {
-                if (state is ProfLoading) {
-                  return const _TableShimmer();
-                }
-
-                if (state is ProfError) {
-                  return _ErrorState(
-                    message: state.message,
-                    onRetry: () => context.read<ProfCubit>().loadProfs(),
-                  );
-                }
-
-                if (state is ProfLoaded) {
-                  if (state.filtered.isEmpty) {
-                    return Center(
-                      child: Column(
-                        children: [
-                          HeightSpace(300),
-                          Text(
-                            "Aucune liste d'enseignants pour le moment.",
-                            style: AppStyles.grey20w500.copyWith(
-                              color: const Color(0xFF828282),
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w500,
-                            ),
+              const Spacer(),
+              SizedBox(
+                width: 250.w,
+                child: TextFormField(
+                  controller: _controller,
+                  textInputAction: TextInputAction.search,
+                  onFieldSubmitted: (value) {
+                    context.read<ProfCubit>().search(value);
+                  },
+                  onChanged: (value) {
+                    if (value.isEmpty) {
+                      context.read<ProfCubit>().search('');
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Rechercher...',
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: Color(0xFF454545),
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: 10.h,
+                      horizontal: 16.w,
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFFE4EEFA),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(51.r),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              HeightSpace(33),
+              SizedBox(
+                height: 70.h,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    WidthSpace(30),
+                    CreateAccountButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (innerContext) => MultiBlocProvider(
+                            providers: [
+                              BlocProvider.value(
+                                value: context.read<AddProfCubit>(),
+                              ),
+                              BlocProvider.value(
+                                value: context.read<ProfCubit>(),
+                              ),
+                            ],
+                            child: AddProfDialog(),
                           ),
-                        ],
-                      ),
+                        );
+                      },
+                      text: "Créer un compte",
+                      icon: Icons.add,
+                    ),
+                    SizedBox(width: 10.w),
+                    BlocBuilder<ImportProfCubit, ImportProfState>(
+                      builder: (context, state) {
+                        final isLoading = state is ImportProfLoading;
+                        return SizedBox(
+                          height: 70.h,
+                          child: isLoading
+                              ? Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF0F4FF),
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xff06A1F1,
+                                      ).withOpacity(0.5),
+                                      width: 1.w,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        color: const Color(0xff06A1F1),
+                                        strokeWidth: 2.5,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : CreateAccountButton(
+                                  onPressed: _onImporterProfesseurs,
+                                  text: "Importer fichier Excel",
+                                  icon: Icons.cloud_upload_outlined,
+                                ),
+                        );
+                      },
+                    ),
+                    SizedBox(width: 10.w),
+                    CreateAccountButton(
+                      onPressed: () => widget.onArchiveTap?.call(),
+                      text: "Enseignant Archiver",
+                      icon: Icons.person_outline,
+                    ),
+                  ],
+                ),
+              ),
+              HeightSpace(30),
+              BlocBuilder<ProfCubit, ProfState>(
+                builder: (context, state) {
+                  if (state is ProfLoading) {
+                    return const _TableShimmer();
+                  }
+
+                  if (state is ProfError) {
+                    return _ErrorState(
+                      message: state.message,
+                      onRetry: () => context.read<ProfCubit>().loadProfs(),
                     );
                   }
 
-                  final models = state.filtered;
-
-                  return ProfsTable(
-                    profs: List.generate(
-                      models.length,
-                      (i) => _toProf(models[i]),
-                    ),
-                    onSupprimer: (prof) async {
-                      final index = models.indexWhere(
-                        (m) => m.email == prof.email,
-                      );
-                      if (index == -1) return;
-                      await _onSupprimer(models[index]);
-                    },
-                    onModifier: (prof) {
-                      final model = models.firstWhere(
-                        (m) => m.email == prof.email,
-                      );
-                      showDialog(
-                        context: context,
-                        builder: (innerContext) => MultiBlocProvider(
-                          providers: [
-                            BlocProvider.value(
-                              value: context.read<UpdateProfCubit>(),
-                            ),
-                            BlocProvider.value(
-                              value: context.read<ProfCubit>(),
+                  if (state is ProfLoaded) {
+                    if (state.filtered.isEmpty) {
+                      return Center(
+                        child: Column(
+                          children: [
+                            HeightSpace(300),
+                            Text(
+                              "Aucune liste d'enseignants pour le moment.",
+                              style: AppStyles.grey20w500.copyWith(
+                                color: const Color(0xFF828282),
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ],
-                          child: ModifierProfDialog(model: model),
                         ),
                       );
-                    },
-                    onArchiver: (prof) async {
-                      final index = models.indexWhere(
-                        (m) => m.email == prof.email,
-                      );
-                      if (index == -1) return;
-                      await _onArchiver(models[index]);
-                    },
-                  );
-                }
+                    }
 
-                return const SizedBox.shrink();
-              },
-            ),
-          ],
+                    final models = state.filtered;
+
+                    return ProfsTable(
+                      profs: List.generate(
+                        models.length,
+                        (i) => _toProf(models[i]),
+                      ),
+                      onSupprimer: (prof) async {
+                        final index = models.indexWhere(
+                          (m) => m.email == prof.email,
+                        );
+                        if (index == -1) return;
+                        await _onSupprimer(models[index]);
+                      },
+                      onModifier: (prof) {
+                        final model = models.firstWhere(
+                          (m) => m.email == prof.email,
+                        );
+                        showDialog(
+                          context: context,
+                          builder: (innerContext) => MultiBlocProvider(
+                            providers: [
+                              BlocProvider.value(
+                                value: context.read<UpdateProfCubit>(),
+                              ),
+                              BlocProvider.value(
+                                value: context.read<ProfCubit>(),
+                              ),
+                            ],
+                            child: ModifierProfDialog(model: model),
+                          ),
+                        );
+                      },
+                      onArchiver: (prof) async {
+                        final index = models.indexWhere(
+                          (m) => m.email == prof.email,
+                        );
+                        if (index == -1) return;
+                        await _onArchiver(models[index]);
+                      },
+                    );
+                  }
+
+                  return const SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

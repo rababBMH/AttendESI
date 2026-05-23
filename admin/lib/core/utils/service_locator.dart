@@ -18,16 +18,20 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_c
 import 'package:admin/features/gestion_comptes/etudiant/cubit/archive_etudiant_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/delete_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/desarchive_cubit.dart';
+import 'package:admin/features/gestion_comptes/etudiant/cubit/import_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/repo/etudiant_repo.dart';
+import 'package:admin/features/gestion_comptes/etudiant/repo/import_etudiant_api.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/add_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/archive_prof_liste_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/delete_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/desarchive_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/cubit/cubit/import_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_cubit.dart';
+import 'package:admin/features/gestion_comptes/prof/repo/import_prof_api.dart';
 import 'package:admin/features/gestion_comptes/prof/repo/prof_repo.dart';
 import 'package:admin/features/gestion_comptes/scolarite/cubit/add_scolarite_cubit.dart';
 import 'package:admin/features/gestion_comptes/scolarite/cubit/delete_scolarite_cubit.dart';
@@ -166,4 +170,10 @@ void setupServiceLocator() {
     () => ImportExamenApi(sl<DioHelper>()),
   );
   sl.registerFactory<ImportExamenCubit>(() => ImportExamenCubit(sl()));
+
+  sl.registerLazySingleton<ImportEtudiantApi>(() => ImportEtudiantApi(sl<DioHelper>()));
+sl.registerFactory<ImportEtudiantCubit>(() => ImportEtudiantCubit(sl()));
+
+sl.registerLazySingleton<ImportProfApi>(() => ImportProfApi(sl<DioHelper>()));
+sl.registerFactory<ImportProfCubit>(() => ImportProfCubit(sl()));
 }
