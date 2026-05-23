@@ -4,7 +4,11 @@ import 'package:admin/core/utils/secire_storage.dart';
 import 'package:admin/features/auth/login/cubit/auth_cubit.dart';
 import 'package:admin/features/auth/login/repo/auth_api.dart';
 import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
+import 'package:admin/features/emploi/cubit/import_emploi_cubit.dart';
+import 'package:admin/features/emploi/cubit/import_examen_cubit.dart';
 import 'package:admin/features/emploi/repo/emploi_api.dart';
+import 'package:admin/features/emploi/repo/import_emploi_api.dart';
+import 'package:admin/features/emploi/repo/import_examen_api.dart';
 import 'package:admin/features/exclusion/cubit/action_exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/seuil_cubit.dart';
@@ -131,12 +135,25 @@ void setupServiceLocator() {
   sl.registerFactory<ArcheiveProfliste>(() => ArcheiveProfliste(sl()));
   sl.registerFactory<DesarchiveProfCubit>(() => DesarchiveProfCubit(sl()));
   sl.registerFactory<ActionExclusionCubit>(() => ActionExclusionCubit(sl()));
-   sl.registerFactory<SeuilCubit>(() => SeuilCubit(sl()));
+  sl.registerFactory<SeuilCubit>(() => SeuilCubit(sl()));
 
+  sl.registerLazySingleton<ImportSallesApi>(
+    () => ImportSallesApi(sl<DioHelper>()),
+  );
+  sl.registerFactory<ImportSallesCubit>(() => ImportSallesCubit(sl()));
 
-   sl.registerLazySingleton<ImportSallesApi>(() => ImportSallesApi(sl<DioHelper>()));
-sl.registerFactory<ImportSallesCubit>(() => ImportSallesCubit(sl()));
+  sl.registerLazySingleton<ImportMatieresApi>(
+    () => ImportMatieresApi(sl<DioHelper>()),
+  );
+  sl.registerFactory<ImportMatieresCubit>(() => ImportMatieresCubit(sl()));
 
-sl.registerLazySingleton<ImportMatieresApi>(() => ImportMatieresApi(sl<DioHelper>()));
-sl.registerFactory<ImportMatieresCubit>(() => ImportMatieresCubit(sl()));
+  sl.registerLazySingleton<ImportEmploiApi>(
+    () => ImportEmploiApi(sl<DioHelper>()),
+  );
+  sl.registerFactory<ImportEmploiCubit>(() => ImportEmploiCubit(sl()));
+
+  sl.registerLazySingleton<ImportExamenApi>(
+    () => ImportExamenApi(sl<DioHelper>()),
+  );
+  sl.registerFactory<ImportExamenCubit>(() => ImportExamenCubit(sl()));
 }

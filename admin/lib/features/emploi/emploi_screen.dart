@@ -5,8 +5,14 @@ import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
 import 'package:admin/features/emploi/cubit/emploi_state.dart';
 import 'package:admin/features/emploi/models/emploi_model.dart';
 import 'package:admin/features/emploi/models/examen_model.dart';
-import 'package:admin/features/gestion_comptes/etudiant/widget/boxes.dart';
 import 'package:admin/features/main_screen/widget/custom_app_bar.dart';
+import 'package:admin/features/emploi/cubit/import_emploi_cubit.dart';
+import 'package:admin/features/emploi/cubit/import_emploi_state.dart';
+import 'package:admin/features/emploi/cubit/import_examen_cubit.dart';
+import 'package:admin/features/emploi/cubit/import_examen_state.dart';
+import 'package:animated_snack_bar/animated_snack_bar.dart';
+import 'package:admin/core/utils/snack_bar.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -81,7 +87,7 @@ List<TimeRow> _buildTimeRows(Map<String, List<CourseSlotModel>> schedule) {
   //  Sort chronologically by parsing the start hour
   orderedTimes.sort((a, b) {
     int _toMinutes(String range) {
-      final part = range.split(' - ').first.trim(); // e.g. "09:00"
+      final part = range.split(' - ').first.trim();
       final parts = part.split(':');
       return int.parse(parts[0]) * 60 + int.parse(parts[1]);
     }
@@ -217,6 +223,62 @@ class EmploiScreen extends StatefulWidget {
 }
 
 class _EmploiScreenState extends State<EmploiScreen> {
+  // ── Variable pour l'expansion du bloc import ──
+  bool _importExpanded = false;
+
+  // ── Méthode de sélection fichier emploi
+  Future<void> _onImporterEmploi() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx'],
+      withData: true,
+    );
+
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+    if (file.bytes == null) return;
+    if (!context.mounted) return;
+
+    context.read<ImportEmploiCubit>().importEmploi(
+      fileName: file.name,
+      fileBytes: file.bytes!,
+    );
+  }
+
+  Future<void> _onImporterExamenEmd() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx'],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+    if (file.bytes == null) return;
+    if (!context.mounted) return;
+
+    context.read<ImportExamenCubit>().importExamenEmd(
+      fileName: file.name,
+      fileBytes: file.bytes!,
+    );
+  }
+
+  Future<void> _onImporterExamenRemplacement() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['xlsx'],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+    if (file.bytes == null) return;
+    if (!context.mounted) return;
+
+    context.read<ImportExamenCubit>().importExamenRemplacement(
+      fileName: file.name,
+      fileBytes: file.bytes!,
+    );
+  }
+
   String _selectedYear = '2CS';
   EmploiMode _mode = EmploiMode.normal;
 
@@ -250,106 +312,158 @@ class _EmploiScreenState extends State<EmploiScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        appBar: CustomAppBar(
-          title: "Emploi du temps",
-          showProfileSection: false,
+    return MultiBlocListener(
+      listeners: [
+        // ── Import Emploi Normal ──
+        BlocListener<ImportEmploiCubit, ImportEmploiState>(
+          listener: (context, state) {
+            if (state is ImportEmploiSuccess) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.result.message,
+                type: AnimatedSnackBarType.success,
+              );
+              _load();
+            } else if (state is ImportEmploiError) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.message,
+                type: AnimatedSnackBarType.error,
+              );
+            }
+          },
         ),
-        body: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const HeightSpace(33),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _buildYearDropdown(),
-                          const SizedBox(width: 12),
-                          _buildModeButton('Normal', EmploiMode.normal),
-                          const SizedBox(width: 12),
-                          _buildModeButton('Examen', EmploiMode.examen),
-                          const SizedBox(width: 12),
-                          _buildModeButton(
-                            'Remplacement',
-                            EmploiMode.remplacement,
-                          ),
-                        ],
+        // ── Import Examen EMD ──
+        BlocListener<ImportExamenCubit, ImportExamenState>(
+          listener: (context, state) {
+            if (state is ImportExamenEmdSuccess) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.result.message,
+                type: AnimatedSnackBarType.success,
+              );
+              _load();
+            } else if (state is ImportExamenEmdError) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.message,
+                type: AnimatedSnackBarType.error,
+              );
+            } else if (state is ImportExamenRemplacementSuccess) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.result.message,
+                type: AnimatedSnackBarType.success,
+              );
+              _load();
+            } else if (state is ImportExamenRemplacementError) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.message,
+                type: AnimatedSnackBarType.error,
+              );
+            }
+          },
+        ),
+      ],
+      child: SafeArea(
+        child: Scaffold(
+          backgroundColor: AppColors.backgroundColor,
+          appBar: CustomAppBar(
+            title: "Emploi du temps",
+            showProfileSection: false,
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const HeightSpace(33),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildYearDropdown(),
+                            const SizedBox(width: 12),
+                            _buildModeButton('Normal', EmploiMode.normal),
+                            const SizedBox(width: 12),
+                            _buildModeButton('Examen', EmploiMode.examen),
+                            const SizedBox(width: 12),
+                            _buildModeButton(
+                              'Remplacement',
+                              EmploiMode.remplacement,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      height: 70.h,
-                      width: 270.w,
-                      child: CreateAccountButton(
-                        onPressed: () {},
-                        text: "Importer fichier d'Emploi",
-                        icon: Icons.cloud_upload_outlined,
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [_buildImportSection()],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(height: 24.h),
-              BlocBuilder<EmploiCubit, EmploiState>(
-                builder: (context, state) {
-                  // ── LOADING ──────────────────────────────
-                  if (state is EmploiNormalLoadingState ||
-                      state is EmploiExamenLoadingState ||
-                      state is EmploiRemplacementLoadingState) {
-                    return const _EmploiShimmer();
-                  }
-                  // ── ERRORS ───────────────────────────────
-                  if (state is EmploiNormalErrorState) {
-                    return _ErrorState(message: state.error, onRetry: _load);
-                  }
-                  if (state is EmploiExamenErrorState) {
-                    return _ErrorState(message: state.error, onRetry: _load);
-                  }
-                  if (state is EmploiRemplacementErrorState) {
-                    return _ErrorState(message: state.error, onRetry: _load);
-                  }
-                  // ── NORMAL SUCCESS ────────────────────────
-                  if (state is EmploiNormalSuccessState) {
-                    final rows = _buildTimeRows(state.emploi.schedule);
-                    if (rows.isEmpty) {
-                      return _buildEmptyState(
-                        'Aucun emploi du temps disponible',
+                SizedBox(height: 24.h),
+                BlocBuilder<EmploiCubit, EmploiState>(
+                  builder: (context, state) {
+                    // ── LOADING ──────────────────────────────
+                    if (state is EmploiNormalLoadingState ||
+                        state is EmploiExamenLoadingState ||
+                        state is EmploiRemplacementLoadingState) {
+                      return const _EmploiShimmer();
+                    }
+                    // ── ERRORS ───────────────────────────────
+                    if (state is EmploiNormalErrorState) {
+                      return _ErrorState(message: state.error, onRetry: _load);
+                    }
+                    if (state is EmploiExamenErrorState) {
+                      return _ErrorState(message: state.error, onRetry: _load);
+                    }
+                    if (state is EmploiRemplacementErrorState) {
+                      return _ErrorState(message: state.error, onRetry: _load);
+                    }
+                    // ── NORMAL SUCCESS ────────────────────────
+                    if (state is EmploiNormalSuccessState) {
+                      final rows = _buildTimeRows(state.emploi.schedule);
+                      if (rows.isEmpty) {
+                        return _buildEmptyState(
+                          'Aucun emploi du temps disponible',
+                        );
+                      }
+                      return _buildNormalSchedule(rows);
+                    }
+                    // ── EXAM SUCCESS ──────────────────────────
+                    if (state is EmploiExamenSuccessState) {
+                      final entries = _buildExamEntries(state.examens);
+                      if (entries.isEmpty) {
+                        return _buildEmptyState('Aucun examen disponible');
+                      }
+                      return _buildExamSchedule(entries);
+                    }
+                    // ── REMPLACEMENT SUCCESS ──────────────────
+                    if (state is EmploiRemplacementSuccessState) {
+                      if (state.remplacements.isEmpty) {
+                        return _buildEmptyState(
+                          'Aucun remplacement disponible',
+                        );
+                      }
+                      final entries = _buildRemplacementEntries(
+                        state.remplacements as EmploiExamenModel,
                       );
+                      return _buildExamSchedule(entries);
                     }
-                    return _buildNormalSchedule(rows);
-                  }
-                  // ── EXAM SUCCESS ──────────────────────────
-                  if (state is EmploiExamenSuccessState) {
-                    final entries = _buildExamEntries(state.examens);
-                    if (entries.isEmpty) {
-                      return _buildEmptyState('Aucun examen disponible');
-                    }
-                    return _buildExamSchedule(entries);
-                  }
-                  // ── REMPLACEMENT SUCCESS ──────────────────
-                  if (state is EmploiRemplacementSuccessState) {
-                    if (state.remplacements.isEmpty) {
-                      return _buildEmptyState('Aucun remplacement disponible');
-                    }
-                    final entries = _buildRemplacementEntries(
-                      state.remplacements as EmploiExamenModel,
-                    );
-                    return _buildExamSchedule(entries);
-                  }
-                  // ── INITIAL (nothing loaded yet) ──────────
-                  return const SizedBox.shrink();
-                },
-              ),
-              const SizedBox(height: 32),
-            ],
+                    // ── INITIAL (nothing loaded yet) ──────────
+                    return const SizedBox.shrink();
+                  },
+                ),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),
@@ -738,6 +852,155 @@ class _EmploiScreenState extends State<EmploiScreen> {
             fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
             color: Colors.black.withOpacity(0.9),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImportSection() {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeInOut,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(14.r),
+          border: Border.all(color: const Color(0xff06A1F1), width: 1.w),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(14.r),
+              onTap: () => setState(() => _importExpanded = !_importExpanded),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.cloud_upload_outlined,
+                      color: const Color(0xff06A1F1),
+                      size: 20.sp,
+                    ),
+                    SizedBox(width: 10.w),
+                    Text(
+                      "Importer fichier d'emploi",
+                      style: GoogleFonts.poppins(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF7B7B7B),
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Icon(
+                      _importExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: const Color(0xff06A1F1),
+                      size: 20.sp,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            if (_importExpanded) ...[
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: const Color(0xff06A1F1).withOpacity(0.3),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // ── Normal ──
+                    BlocBuilder<ImportEmploiCubit, ImportEmploiState>(
+                      builder: (context, state) {
+                        final isLoading = state is ImportEmploiLoading;
+                        return _buildImportSubButton(
+                          label: 'Normal',
+                          isLoading: isLoading,
+                          onPressed: _onImporterEmploi,
+                        );
+                      },
+                    ),
+                    SizedBox(width: 12.w),
+                    // ── Examens EMD ──
+                    BlocBuilder<ImportExamenCubit, ImportExamenState>(
+                      builder: (context, state) {
+                        final isLoading = state is ImportExamenEmdLoading;
+                        return _buildImportSubButton(
+                          label: 'Examens',
+                          isLoading: isLoading,
+                          onPressed: _onImporterExamenEmd,
+                        );
+                      },
+                    ),
+                    SizedBox(width: 12.w),
+                    // ── Remplacement ──
+                    BlocBuilder<ImportExamenCubit, ImportExamenState>(
+                      builder: (context, state) {
+                        final isLoading =
+                            state is ImportExamenRemplacementLoading;
+                        return _buildImportSubButton(
+                          label: 'Remplacement',
+                          isLoading: isLoading,
+                          onPressed: _onImporterExamenRemplacement,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImportSubButton({
+    required String label,
+    required bool isLoading,
+    required VoidCallback onPressed,
+  }) {
+    return GestureDetector(
+      onTap: isLoading ? null : onPressed,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 48.h,
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        decoration: BoxDecoration(
+          color: isLoading
+              ? const Color(0xff06A1F1).withOpacity(0.15)
+              : const Color(0xFFF0F4FF),
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(
+            color: const Color(0xff06A1F1).withOpacity(0.5),
+            width: 1.w,
+          ),
+        ),
+        child: Center(
+          child: isLoading
+              ? SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    color: const Color(0xff06A1F1),
+                    strokeWidth: 2.5,
+                  ),
+                )
+              : Text(
+                  label,
+                  style: GoogleFonts.poppins(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF7B7B7B),
+                  ),
+                ),
         ),
       ),
     );

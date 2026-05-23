@@ -1,5 +1,7 @@
 import 'package:admin/core/utils/service_locator.dart';
 import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
+import 'package:admin/features/emploi/cubit/import_emploi_cubit.dart';
+import 'package:admin/features/emploi/cubit/import_examen_cubit.dart';
 import 'package:admin/features/emploi/emploi_screen.dart';
 import 'package:admin/features/exclusion/cubit/action_exclusion_cubit.dart';
 import 'package:admin/features/exclusion/cubit/exclusion_cubit.dart';
@@ -177,11 +179,15 @@ class _MinScreenState extends State<MainScreen> {
 
       case SidebarRoute.serviceScolarite:
         return const _PlaceholderPage(title: 'Service de Scolarité');
-      case SidebarRoute.emploiDuTemps:
-        return BlocProvider(
-          create: (_) => sl<EmploiCubit>(),
-          child: const EmploiScreen(),
-        );
+     case SidebarRoute.emploiDuTemps:
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => sl<EmploiCubit>()),
+      BlocProvider(create: (_) => sl<ImportEmploiCubit>()), 
+      BlocProvider(create: (_) => sl<ImportExamenCubit>()),
+    ],
+    child: const EmploiScreen(),
+  );
       case SidebarRoute.exclusions:
         return RepositoryProvider(
           create: (_) => sl<ExclusionRepo>(),
@@ -189,8 +195,8 @@ class _MinScreenState extends State<MainScreen> {
             providers: [
               BlocProvider(create: (ctx) => sl<ExclusionCubit>()),
               BlocProvider(create: (ctx) => sl<SeuilCubit>()),
-               BlocProvider(create: (ctx) => sl<ActionExclusionCubit>()),
-             
+              BlocProvider(create: (ctx) => sl<ActionExclusionCubit>()),
+              
             ],
             child: const ExclusionScreen(),
           ),

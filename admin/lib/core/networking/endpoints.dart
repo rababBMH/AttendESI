@@ -58,4 +58,8 @@ class EndPoints {
       static const String importSalles = '/admin/import/salles';
 
       static const String importMatieres = '/admin/import/matieres';
+      static const String importEmploi = '/admin/import/emplois';
+
+      static const String importExamensEmd = '/admin/import/examens/emd';
+static const String importExamensRemplacement = '/admin/import/examens/remplacement';
 }
