@@ -32,6 +32,12 @@ export class UpdateEtudiantDto {
 
   @ApiProperty({ required: false })
   maladeCr?: boolean;
+
+  @ApiProperty({ required: true })
+  dateNaissance?: Date;
+
+  @ApiProperty({ required: true })
+  willayaNaiss?: string;
 }
 
 export class CreateEtudiantDto {

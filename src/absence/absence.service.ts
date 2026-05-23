@@ -626,5 +626,4 @@ async exportStatsToExcel(niveau: string, specialite: string, groupe: any, matier
 
   await workbook.xlsx.write(res);
   res.end();
-}
-}
+}}

@@ -408,6 +408,8 @@ async updateEtudiantWithPassword(authId: string, updateData: any) {
       groupe: updateData.groupe,
       matricule: updateData.matricule,
       maladeCr: updateData.maladeCr,
+      date_naissance:updateData.dateNaissance,
+      willaya_naiss:updateData.willayaNaiss
     }
   });
 }
@@ -433,6 +435,8 @@ async updateEtudiantArchivees(authId: string, updateData: any) {
       groupe: updateData.groupe,
       matricule: updateData.matricule,
       maladeCr: updateData.maladeCr,
+      date_naissance:updateData.dateNaissance,
+      willaya_naiss:updateData.willayaNaiss
     }
   });
 }
@@ -1930,7 +1934,7 @@ const worksheet = workbook.Sheets[sheetName];
     }
   }
 
-  async importExamensFromExcel(file: Express.Multer.File, examType: 'EMD' | 'Remplacement') {
+  async importExamensFromExcel(file: Express.Multer.File, examType: 'EMD' | 'REMPLACEMENT') {
     if (!file || !file.buffer) {
       throw new BadRequestException('Fichier invalide ou corrompu.');
     }
