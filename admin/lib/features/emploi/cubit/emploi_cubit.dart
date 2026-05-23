@@ -25,14 +25,14 @@ class EmploiCubit extends Cubit<EmploiState> {
     );
   }
 
-  Future<void> loadRemplacement(String niveau) async {
-    emit(EmploiRemplacementLoadingState());
-    final res = await emploiApi.getRemplacement(niveau);
-    res.fold(
-      (error) => emit(EmploiRemplacementErrorState(error)),
-      (data)  => emit(EmploiRemplacementSuccessState(data)),
-    );
-  }
+ Future<void> loadRemplacement(String niveau) async {
+  emit(EmploiRemplacementLoadingState());
+  final res = await emploiApi.getRemplacement(niveau);
+  res.fold(
+    (error) => emit(EmploiRemplacementErrorState(error)),
+    (data) => emit(EmploiRemplacementSuccessState(data)), 
+  );
+}
 
   /// Call this when the user switches tabs or selects a new year level.
   /// Loads the appropriate data based on the active mode.

@@ -38,7 +38,7 @@ class EmploiExamenErrorState extends EmploiState {
 class EmploiRemplacementLoadingState extends EmploiState {}
 
 class EmploiRemplacementSuccessState extends EmploiState {
-  final List<ExamenModel> remplacements;
+  final EmploiExamenModel remplacements; 
   EmploiRemplacementSuccessState(this.remplacements);
 }
 

@@ -452,12 +452,12 @@ class _EmploiScreenState extends State<EmploiScreen> {
                           'Aucun remplacement disponible',
                         );
                       }
+                      
                       final entries = _buildRemplacementEntries(
-                        state.remplacements as EmploiExamenModel,
+                        state.remplacements,
                       );
                       return _buildExamSchedule(entries);
                     }
-                    // ── INITIAL (nothing loaded yet) ──────────
                     return const SizedBox.shrink();
                   },
                 ),
