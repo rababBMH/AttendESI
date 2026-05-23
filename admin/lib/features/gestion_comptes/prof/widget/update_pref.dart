@@ -199,7 +199,7 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
                       "nom": _nomCtrl.text.trim(),
                       "prenom": _prenomCtrl.text.trim(),
                       "email": _emailCtrl.text.trim(),
-                      "date_naiss": _dateCtrl.text.trim(),
+                      "date_naissance": _dateCtrl.text.trim(),
                       "willaya_naiss": _wilayaCtrl.text.trim(),
                       "description": _descriptionCtrl.text.trim(),
                       "modules": modulesList, // ✅ sent as ["mod1", "mod2"]

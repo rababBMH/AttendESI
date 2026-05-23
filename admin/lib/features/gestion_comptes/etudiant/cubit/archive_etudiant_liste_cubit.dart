@@ -35,9 +35,7 @@ class Archeiveliste extends Cubit<EtudiantArcheive> {
   void removeLocally(String authId) {
     final current = state;
     if (current is! EtudiantArcheiveLoaded) return;
-    _allEtudiants.removeWhere(
-      (e) => e.authId != authId,
-    ); // ✅ Keep cache in sync
+    _allEtudiants.removeWhere((e) => e.authId == authId);
     final updated = current.etudiants.where((e) => e.authId != authId).toList();
     emit(EtudiantArcheiveLoaded(etudiants: updated));
   }

@@ -109,18 +109,19 @@ class _ArcheiveEtuudiantState extends State<ArcheiveEtuudiant> {
     );
     if (!confirmed) return;
 
-    context.read<Archeiveliste>().removeLocally(model.authId!);
     await context.read<DesarchiveCubit>().desarcheuveEtudiant(model.authId!);
 
     final archiveState = context.read<DesarchiveCubit>().state;
     if (archiveState is desarcheiveEtudiantError) {
-      context.read<Archeiveliste>().rollback(model);
       ShowSnackBar.showAnimatedSnackDialog(
         context: context,
         message: archiveState.message,
         type: AnimatedSnackBarType.error,
       );
     } else {
+      context.read<Archeiveliste>().removeLocally(
+        model.authId!,
+      ); // ← only on success
       ShowSnackBar.showAnimatedSnackDialog(
         context: context,
         message: '${model.fullName} a été desarchivé.',
