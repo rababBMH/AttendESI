@@ -451,7 +451,7 @@ let AdminService = class AdminService {
                     modules: modulesList,
                 };
             }));
-            return results;
+            return results.map(({ dateArchived, ...rest }) => rest);
         }
         catch (error) {
             throw new Error("Erreur lors de la récupération des archives enseignants avec modules: " + error);

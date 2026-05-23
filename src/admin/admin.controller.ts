@@ -194,8 +194,7 @@ export class AdminController {
   @ApiResponse({ status: 401, description: 'Non autorisé.' })
   async getArchivesProf() {
     try {
-      const data = await this.adminService.getEnseignantsArchivesWithModules();
-      return { success: true, data };
+      return await this.adminService.getEnseignantsArchivesWithModules();
     } catch (error) {
       throw new InternalServerErrorException(error);
     }

@@ -270,8 +270,7 @@ let AdminControllerEnseignants = class AdminControllerEnseignants {
     }
     async getArchivesProf() {
         try {
-            const data = await this.adminService.getEnseignantsArchivesWithModules();
-            return { success: true, data };
+            return await this.adminService.getEnseignantsArchivesWithModules();
         }
         catch (error) {
             throw new common_1.InternalServerErrorException(error);

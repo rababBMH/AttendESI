@@ -513,7 +513,7 @@ async getEnseignantsArchivesWithModules() {
     // 2. لكل أستاذ مؤرشف، نبحث عن المواد المرتبطة بـ auth_id الخاص به
     const results = await Promise.all(
       archives.map(async (archivedProf) => {
-        let modulesList = []; // قيمة افتراضية
+        let modulesList = []; 
 
         if (archivedProf.auth_id) {
           const matieres = await this.prisma.matiere.findMany({
@@ -525,7 +525,6 @@ async getEnseignantsArchivesWithModules() {
             select: { nom_matiere: true },
           });
 
-          // 🌟 استخراج الأسماء كمصفوفة مباشرة دون عمل .join()
           modulesList = matieres.map((m) => m.nom_matiere); 
         }
 
@@ -537,7 +536,9 @@ async getEnseignantsArchivesWithModules() {
       }),
     );
 
-    return results;
+    // ✅ الحل الصحيح: استخدام .map() لتفكيك كل عنصر داخل المصفوفة وحذف dateArchived منه
+    return results.map(({ dateArchived, ...rest }) => rest);
+
   } catch (error) {
     throw new Error(
       "Erreur lors de la récupération des archives enseignants avec modules: " + error
