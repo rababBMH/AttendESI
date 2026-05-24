@@ -376,8 +376,8 @@ async getOnlyExistingSpecialites() {
   async scannerQRCodeEtudiant(
     seanceId: number, 
     studentAuthId: string,
-    studentLat: number, // 📍 Latitude reçue du téléphone de l'étudiant
-    studentLng: number  // 📍 Longitude reçue du téléphone de l'étudiant
+    studentLat: number, 
+    studentLng: number
   ) {
     const seance = await this.prisma.absence.findUnique({
       where: { id: seanceId }

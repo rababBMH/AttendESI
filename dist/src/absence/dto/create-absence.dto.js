@@ -186,7 +186,6 @@ __decorate([
 ], GenererQrDto.prototype, "profLng", void 0);
 class ScannerQrDto {
     seanceId;
-    studentAuthId;
     studentLat;
     studentLng;
 }
@@ -196,11 +195,6 @@ __decorate([
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], ScannerQrDto.prototype, "seanceId", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 'uuid-abc-123', description: 'ID de l\'étudiant' }),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], ScannerQrDto.prototype, "studentAuthId", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ example: 48.8566, description: 'Latitude de l\'étudiant' }),
     (0, class_validator_1.IsNumber)(),

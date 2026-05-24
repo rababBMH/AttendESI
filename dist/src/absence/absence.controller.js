@@ -71,9 +71,10 @@ let AbsenceController = class AbsenceController {
         console.log('Données reçues:', dto);
         return this.absenceService.genererSessionQRCode(dto.matiereId, dto.groupe, dto.niveau, dto.specialite, dto.profAuthId, dto.heureDebut, dto.profLat, dto.profLng);
     }
-    async scannerQR(dto) {
+    async scannerQR(dto, req) {
         console.log('Données de scan reçues:', dto);
-        return this.absenceService.scannerQRCodeEtudiant(dto.seanceId, dto.studentAuthId, dto.studentLat, dto.studentLng);
+        const studentAuthId = req.user.id;
+        return this.absenceService.scannerQRCodeEtudiant(dto.seanceId, studentAuthId, dto.studentLat, dto.studentLng);
     }
 };
 exports.AbsenceController = AbsenceController;
@@ -287,8 +288,9 @@ __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Post)('qr/scanner'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_absence_dto_1.ScannerQrDto]),
+    __metadata("design:paramtypes", [create_absence_dto_1.ScannerQrDto, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "scannerQR", null);
 exports.AbsenceController = AbsenceController = __decorate([

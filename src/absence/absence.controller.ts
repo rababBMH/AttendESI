@@ -246,13 +246,13 @@ async getSpecs(@Req() req: any) {
   @ApiBearerAuth()
   @Post('qr/scanner')
   async scannerQR(
-  @Body() dto: ScannerQrDto // 🌟 استخدام كلاس الـ DTO هنا ليتعرف عليه Swagger تلقائياً
+  @Body() dto: ScannerQrDto ,@Req() req // 🌟 استخدام كلاس الـ DTO هنا ليتعرف عليه Swagger تلقائياً
 ) {
   console.log('Données de scan reçues:', dto);
-
+  const studentAuthId = req.user.id
   return this.absenceService.scannerQRCodeEtudiant(
     dto.seanceId,
-    dto.studentAuthId,
+    studentAuthId,
     dto.studentLat,
     dto.studentLng
   );

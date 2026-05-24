@@ -112,10 +112,6 @@ export class ScannerQrDto {
   @IsNumber()
   seanceId: number;
 
-  @ApiProperty({ example: 'uuid-abc-123', description: 'ID de l\'étudiant' })
-  @IsString()
-  studentAuthId: string;
-
   @ApiProperty({ example: 48.8566, description: 'Latitude de l\'étudiant' })
   @IsNumber()
   studentLat: number;

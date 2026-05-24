@@ -38,7 +38,6 @@ export declare class GenererQrDto {
 }
 export declare class ScannerQrDto {
     seanceId: number;
-    studentAuthId: string;
     studentLat: number;
     studentLng: number;
 }
