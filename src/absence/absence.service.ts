@@ -626,4 +626,53 @@ async exportStatsToExcel(niveau: string, specialite: string, groupe: any, matier
 
   await workbook.xlsx.write(res);
   res.end();
-}}
+}
+async checkStudentAssiduiteAlerts(studentAuthId: string) {
+    // 1. جلب بيانات الطالب الأساسية لمعرفة مستواه وتخصصه
+    const student = await this.prisma.etudiant.findUnique({
+      where: { auth_id: studentAuthId },
+      select: { situation: true, specialite: true }
+    });
+
+    if (!student) throw new NotFoundException('Étudiant non trouvé');
+
+    // 2. جلب جميع المواد الخاصة بمستوى الطالب (مثلاً: 4CS)
+    const matieres = await this.prisma.matiere.findMany({
+      where: { situation: student.situation },
+      select: { id: true, nom_matiere: true, nombre_exclus: true }
+    });
+
+    const alerts = [];
+
+    // 3. حساب الغيابات بناءً على مصفوفة الـ String[] في الـ Schema الجديد
+    for (const matiere of matieres) {
+      
+      // حساب عدد الأسطر (الحصص) التي تم تسجيل الطالب فيها كغائب
+      const absenceCount = await this.prisma.absence.count({
+        where: {
+          matiereId: matiere.id,
+          situation: student.situation,
+          // تصفية حسب التخصص إذا كان متوفراً
+          specialite: student.specialite ? student.specialite : null,
+          absences: {
+            has: studentAuthId // 🌟 البحث عن الـ authId الخاص بالطالب داخل مصفوفة الغائبين
+          }
+        }
+      });
+
+      // 4. تطبيق معادلة التنبيه الذكية (absences >= nombre_exclus - 1)
+      const threshold = matiere.nombre_exclus - 1;
+
+      if (absenceCount >= threshold && absenceCount < matiere.nombre_exclus) {
+        alerts.push({
+          matiereName: matiere.nom_matiere,
+          currentAbsences: absenceCount,
+          maxAllowed: matiere.nombre_exclus,
+          message: `Attention : vous avez ${absenceCount} absences. Ne dépassez pas ce seuil, risque d'exclusion.`
+        });
+      }
+    }
+
+    return alerts;
+  }
+}

@@ -94,4 +94,7 @@ export declare class AbsenceController {
         success: boolean;
         message: string;
     }>;
+    getAssiduiteAlerts(req: any): Promise<{
+        alerts: any[];
+    }>;
 }

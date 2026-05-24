@@ -519,6 +519,41 @@ let AbsenceService = class AbsenceService {
         await workbook.xlsx.write(res);
         res.end();
     }
+    async checkStudentAssiduiteAlerts(studentAuthId) {
+        const student = await this.prisma.etudiant.findUnique({
+            where: { auth_id: studentAuthId },
+            select: { situation: true, specialite: true }
+        });
+        if (!student)
+            throw new common_1.NotFoundException('Étudiant non trouvé');
+        const matieres = await this.prisma.matiere.findMany({
+            where: { situation: student.situation },
+            select: { id: true, nom_matiere: true, nombre_exclus: true }
+        });
+        const alerts = [];
+        for (const matiere of matieres) {
+            const absenceCount = await this.prisma.absence.count({
+                where: {
+                    matiereId: matiere.id,
+                    situation: student.situation,
+                    specialite: student.specialite ? student.specialite : null,
+                    absences: {
+                        has: studentAuthId
+                    }
+                }
+            });
+            const threshold = matiere.nombre_exclus - 1;
+            if (absenceCount >= threshold && absenceCount < matiere.nombre_exclus) {
+                alerts.push({
+                    matiereName: matiere.nom_matiere,
+                    currentAbsences: absenceCount,
+                    maxAllowed: matiere.nombre_exclus,
+                    message: `Attention : vous avez ${absenceCount} absences. Ne dépassez pas ce seuil, risque d'exclusion.`
+                });
+            }
+        }
+        return alerts;
+    }
 };
 exports.AbsenceService = AbsenceService;
 exports.AbsenceService = AbsenceService = __decorate([

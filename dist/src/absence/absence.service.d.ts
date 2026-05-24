@@ -95,4 +95,5 @@ export declare class AbsenceService {
         absencesNonJustifiees: number;
     }[]>;
     exportStatsToExcel(niveau: string, specialite: string, groupe: any, matiereId: any, res: Response): Promise<void>;
+    checkStudentAssiduiteAlerts(studentAuthId: string): Promise<any[]>;
 }

@@ -77,6 +77,13 @@ let AbsenceController = class AbsenceController {
         const studentAuthId = req.user.id;
         return this.absenceService.scannerQRCodeEtudiant(dto.seanceId, studentAuthId, dto.studentLat, dto.studentLng);
     }
+    async getAssiduiteAlerts(req) {
+        const studentAuthId = req.user.id;
+        const alerts = await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
+        return {
+            alerts,
+        };
+    }
 };
 exports.AbsenceController = AbsenceController;
 __decorate([
@@ -295,6 +302,15 @@ __decorate([
     __metadata("design:paramtypes", [create_absence_dto_1.ScannerQrDto, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "scannerQR", null);
+__decorate([
+    (0, common_1.Get)('alertes-assiduite'),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "getAssiduiteAlerts", null);
 exports.AbsenceController = AbsenceController = __decorate([
     (0, common_1.Controller)('absence'),
     __metadata("design:paramtypes", [absence_service_1.AbsenceService])

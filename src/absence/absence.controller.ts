@@ -257,4 +257,15 @@ async getSpecs(@Req() req: any) {
     dto.studentLng
   );
 }
+
+  @Get('alertes-assiduite')
+  @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  async getAssiduiteAlerts(@Req() req: any) {
+    const studentAuthId = req.user.id; 
+    const alerts = await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
+    return {
+      alerts,
+    };
+  }
 }
