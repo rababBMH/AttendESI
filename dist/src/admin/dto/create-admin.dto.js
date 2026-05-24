@@ -35,6 +35,8 @@ class UpdateEtudiantDto {
     groupe;
     matricule;
     maladeCr;
+    dateNaissance;
+    willayaNaiss;
 }
 exports.UpdateEtudiantDto = UpdateEtudiantDto;
 __decorate([
@@ -69,6 +71,14 @@ __decorate([
     (0, swagger_1.ApiProperty)({ required: false }),
     __metadata("design:type", Boolean)
 ], UpdateEtudiantDto.prototype, "maladeCr", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true }),
+    __metadata("design:type", Date)
+], UpdateEtudiantDto.prototype, "dateNaissance", void 0);
+__decorate([
+    (0, swagger_1.ApiProperty)({ required: true }),
+    __metadata("design:type", String)
+], UpdateEtudiantDto.prototype, "willayaNaiss", void 0);
 class CreateEtudiantDto {
     nom;
     prenom;

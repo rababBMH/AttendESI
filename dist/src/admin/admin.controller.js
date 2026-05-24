@@ -876,7 +876,7 @@ let AdminControllerImport = class AdminControllerImport {
         if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {
             throw new common_1.BadRequestException("Seuls les fichiers Excel (.xlsx, .xls) sont autorisés.");
         }
-        return await this.adminService.importExamensFromExcel(file, 'Remplacement');
+        return await this.adminService.importExamensFromExcel(file, 'REMPLACEMENT');
     }
     async importProfesseurs(file) {
         if (!file || !file.originalname.match(/\.(xlsx|xls)$/)) {

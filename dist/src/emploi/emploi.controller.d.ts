@@ -8,11 +8,11 @@ export declare class EmploiController {
     }[]>;
     getMyExams(req: any): Promise<{
         date: string;
-        examens: any[];
+        activites: any[];
     }[]>;
     getMyExamsRemplacement(req: any): Promise<{
         date: string;
-        remplacements: any[];
+        activites: any[];
     }[]>;
     getProfessorSchedule(req: any): Promise<{
         jour: string;

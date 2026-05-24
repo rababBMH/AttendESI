@@ -351,6 +351,8 @@ let AdminService = class AdminService {
                 groupe: updateData.groupe,
                 matricule: updateData.matricule,
                 maladeCr: updateData.maladeCr,
+                date_naissance: updateData.dateNaissance,
+                willaya_naiss: updateData.willayaNaiss
             }
         });
     }
@@ -369,6 +371,8 @@ let AdminService = class AdminService {
                 groupe: updateData.groupe,
                 matricule: updateData.matricule,
                 maladeCr: updateData.maladeCr,
+                date_naissance: updateData.dateNaissance,
+                willaya_naiss: updateData.willayaNaiss
             }
         });
     }

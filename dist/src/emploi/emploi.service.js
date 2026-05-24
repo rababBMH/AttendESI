@@ -142,18 +142,22 @@ let EmploiService = class EmploiService {
             const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
             if (!acc[dateKey])
                 acc[dateKey] = [];
+            const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+            const dayName = days[new Date(exam.date).getDay()];
             acc[dateKey].push({
                 id: exam.id,
+                jourNom: dayName,
                 heureDebut: exam.heureDebut,
                 heureFin: exam.heureFin,
                 salle: exam.salle,
+                type: exam.type,
                 nomMatiere: exam.matiereName || 'Matière inconnue',
             });
             return acc;
         }, {});
         return Object.keys(groupedExams).map(date => ({
             date: date,
-            examens: groupedExams[date]
+            activites: groupedExams[date]
         }));
     }
     async getStudentExamsRemplacement(studentId) {
@@ -201,7 +205,7 @@ let EmploiService = class EmploiService {
         }, {});
         return Object.keys(groupedRemplacements).map(date => ({
             date: date,
-            remplacements: groupedRemplacements[date]
+            activites: groupedRemplacements[date]
         }));
     }
     async getProfessorSchedule(authId) {

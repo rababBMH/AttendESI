@@ -12,11 +12,11 @@ export declare class EmploiService {
     private convertTimeToDate;
     getStudentExams(studentId: string): Promise<{
         date: string;
-        examens: any[];
+        activites: any[];
     }[]>;
     getStudentExamsRemplacement(studentId: string): Promise<{
         date: string;
-        remplacements: any[];
+        activites: any[];
     }[]>;
     getProfessorSchedule(authId: string): Promise<{
         jour: string;

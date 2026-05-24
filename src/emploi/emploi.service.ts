@@ -159,11 +159,15 @@ async getStudentExams(studentId: string) {
     
     if (!acc[dateKey]) acc[dateKey] = [];
 
+    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const dayName = days[new Date(exam.date).getDay()];
     acc[dateKey].push({
       id: exam.id,
+      jourNom: dayName,
       heureDebut: exam.heureDebut,
       heureFin: exam.heureFin,
       salle: exam.salle,
+      type: exam.type,
       nomMatiere: exam.matiereName || 'Matière inconnue', // 🌟 استخدام الحقل الجديد مباشرة
     });
     return acc;

@@ -12,6 +12,8 @@ export declare class UpdateEtudiantDto {
     groupe?: number;
     matricule?: string;
     maladeCr?: boolean;
+    dateNaissance?: Date;
+    willayaNaiss?: string;
 }
 export declare class CreateEtudiantDto {
     nom: string;
