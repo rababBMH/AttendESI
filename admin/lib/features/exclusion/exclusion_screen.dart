@@ -44,20 +44,22 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
     super.dispose();
   }
 
-  ExclusionEntry _toEntry(EtudiantEnAlerteModel m) {
-    ExclusionStatut statut;
-    switch ((m.statut ?? '').toLowerCase()) {
+  ExclusionStatut _parseStatut(String? statut) {
+    switch ((statut ?? '').toLowerCase().trim()) {
       case 'exclu':
-        statut = ExclusionStatut.exclu;
-        break;
+      case 'exclus':
+      case 'excluded':
+        return ExclusionStatut.exclu;
       case 'dérogation':
       case 'derogation':
-        statut = ExclusionStatut.derogation;
-        break;
+      case 'dérogatoire':
+        return ExclusionStatut.derogation;
       default:
-        statut = ExclusionStatut.enAttente;
+        return ExclusionStatut.enAttente;
     }
+  }
 
+  ExclusionEntry _toEntry(EtudiantEnAlerteModel m) {
     return ExclusionEntry(
       nom: m.nom ?? '',
       prenom: m.prenom ?? '',
@@ -67,7 +69,7 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
       module: m.module ?? '',
       enseignant: m.enseignant ?? '',
       nombreAbsences: m.nbAbsences ?? 0,
-      statut: statut,
+      statut: _parseStatut(m.statut), // ← ici
       authId: m.authId ?? '',
       matiereId: m.matiereId?.toString() ?? '',
       issick: m.maladeCr ?? false,
@@ -354,7 +356,6 @@ class _ExclusionScreenState extends State<ExclusionScreen> {
                   );
                 }
 
-               
                 if (state is ExclusionSearchError) {
                   return _ErrorState(
                     message: state.message,

@@ -69,13 +69,11 @@ Future<void> _doSearch(String query) async {
   required String newStatut,
 }) {
   final current = _lastLoaded;
-  if (current == null) return;
-
+  if (current == null) { return; }
   final updatedList = current.etudiants.map((e) {
     final sameAuth = e.authId == authId;
     final sameMatiere = e.matiereId?.toString() == matiereId.toString();
-
-    if (sameAuth && sameMatiere) {
+    if (sameAuth && sameMatiere) { 
       return EtudiantEnAlerteModel(
         authId: e.authId,
         nom: e.nom,
