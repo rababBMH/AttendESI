@@ -67,9 +67,10 @@ let AbsenceController = class AbsenceController {
     async downloadExcel(niveau, specialite, groupe, matiereId, res) {
         return await this.absenceService.exportStatsToExcel(niveau, specialite, groupe, matiereId, res);
     }
-    async genererSessionQR(dto) {
+    async genererSessionQR(dto, req) {
         console.log('Données reçues:', dto);
-        return this.absenceService.genererSessionQRCode(dto.matiereId, dto.groupe, dto.niveau, dto.specialite, dto.profAuthId, dto.heureDebut, dto.profLat, dto.profLng);
+        const profAuthId = req.user.id;
+        return this.absenceService.genererSessionQRCode(dto.matiereId, dto.groupe, dto.niveau, dto.specialite, profAuthId, dto.heureDebut, dto.profLat, dto.profLng);
     }
     async scannerQR(dto, req) {
         console.log('Données de scan reçues:', dto);
@@ -279,8 +280,9 @@ __decorate([
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Post)('qr/generer'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_absence_dto_1.GenererQrDto]),
+    __metadata("design:paramtypes", [create_absence_dto_1.GenererQrDto, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "genererSessionQR", null);
 __decorate([

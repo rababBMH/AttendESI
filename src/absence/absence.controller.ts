@@ -227,16 +227,16 @@ async getSpecs(@Req() req: any) {
 @ApiBearerAuth()
 @Post('qr/generer')
   async genererSessionQR(
-  @Body() dto: GenererQrDto // 🌟 استخدام الكلاس هنا بدلاً من الكائن المباشر
+  @Body() dto: GenererQrDto,@Req() req // 🌟 استخدام الكلاس هنا بدلاً من الكائن المباشر
 ) {
   console.log('Données reçues:', dto);
-
+  const profAuthId = req.user.id;
   return this.absenceService.genererSessionQRCode(
     dto.matiereId,
     dto.groupe,
     dto.niveau,
     dto.specialite,
-    dto.profAuthId,
+    profAuthId,
     dto.heureDebut,
     dto.profLat,
     dto.profLng,
