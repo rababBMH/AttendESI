@@ -30,16 +30,6 @@ class _TableauBoardScreenState extends State<TableauBoardScreen> {
   @override
   void initState() {
     super.initState();
-
-    Future.microtask(() {
-      if (!mounted) return;
-
-      context.read<ProfileCubit>().refreshProfile();
-      context.read<CardsCubit>().refreshCards();
-      context.read<NiveauCubit>().getNiveaux();
-      context.read<SpecialiteCubit>().getSpecialites();
-      context.read<ChartCubit>().getChart(niveau: "1CPI", specialite: null);
-    });
   }
 
   @override

@@ -452,7 +452,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
                           'Aucun remplacement disponible',
                         );
                       }
-                      
+
                       final entries = _buildRemplacementEntries(
                         state.remplacements,
                       );
@@ -477,7 +477,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
       height: 70.h,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.transparent,
+        color: Color(0xFFE4EEFA),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: const Color(0xff06A1F1), width: 1.w),
       ),
@@ -516,7 +516,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
         height: 70.h,
         padding: const EdgeInsets.symmetric(horizontal: 24),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xff06A1F1) : Colors.transparent,
+          color: isSelected ? const Color(0xff06A1F1) : Color(0xFFE4EEFA),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xff06A1F1), width: 1.w),
           boxShadow: isSelected
@@ -611,7 +611,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
 
   TableRow _buildHeaderRow() {
     return TableRow(
-      decoration: const BoxDecoration(color: Color(0xffDBEDFF)),
+      decoration: const BoxDecoration(color: Color(0xFFE4EEFA)),
       children: [_headerCell(''), ...kDays.map((d) => _headerCell(d))],
     );
   }
@@ -735,7 +735,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
           children: [
             // header row
             Container(
-              color: const Color(0xffDBEDFF),
+              color: const Color(0xFFE4EEFA),
               child: Row(
                 children: [
                   _examHeaderCell('Date', flex: 3),
@@ -863,7 +863,7 @@ class _EmploiScreenState extends State<EmploiScreen> {
       curve: Curves.easeInOut,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.transparent,
+          color: Color(0xFFE4EEFA),
           borderRadius: BorderRadius.circular(14.r),
           border: Border.all(color: const Color(0xff06A1F1), width: 1.w),
         ),

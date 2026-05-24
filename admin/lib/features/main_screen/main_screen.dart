@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:admin/core/utils/service_locator.dart';
 import 'package:admin/features/emploi/cubit/emploi_cubit.dart';
 import 'package:admin/features/emploi/cubit/import_emploi_cubit.dart';
@@ -63,21 +65,66 @@ class MainScreen extends StatefulWidget {
 class _MinScreenState extends State<MainScreen> {
   SidebarRoute _currentRoute = SidebarRoute.tableauDeBord;
   String? _adminName;
+  Timer? _refreshTimer;
+
+  // Cubits du tableau de bord créés une seule fois
+  late final CardsCubit _cardsCubit = sl<CardsCubit>();
+  late final NiveauCubit _niveauCubit = sl<NiveauCubit>();
+  late final SpecialiteCubit _specialiteCubit = sl<SpecialiteCubit>();
+  late final ChartCubit _chartCubit = sl<ChartCubit>();
+  late final ProfileCubit _profileCubit = sl<ProfileCubit>();
+
+@override
+void initState() {
+  super.initState();
+
+  // Tous les appels en parallèle
+  Future.wait([
+    _profileCubit.refreshProfile(),
+    _cardsCubit.refreshCards(),
+    _niveauCubit.getNiveaux(),
+    _specialiteCubit.getSpecialites(),
+    Future(() => _chartCubit.getChart(niveau: "1CPI", specialite: null)),
+  ]);
+
+  _refreshTimer = Timer.periodic(const Duration(minutes: 5), (_) {
+    Future.wait([
+      _profileCubit.refreshProfile(),
+      _cardsCubit.refreshCards(),
+      _niveauCubit.getNiveaux(),
+      _specialiteCubit.getSpecialites(),
+      Future(() => _chartCubit.getChart(niveau: "1CPI", specialite: null)),
+    ]);
+  });
+}
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF0F4FF),
-      body: Row(
-        children: [
-          AttendESISidebar(
-            selectedRoute: _currentRoute,
-            onRouteSelected: (route) {
-              setState(() => _currentRoute = route);
-            },
-          ),
-
-          Expanded(child: _buildPage(_currentRoute)),
-        ],
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _cardsCubit),
+        BlocProvider.value(value: _niveauCubit),
+        BlocProvider.value(value: _specialiteCubit),
+        BlocProvider.value(value: _chartCubit),
+        BlocProvider.value(value: _profileCubit),
+      ],
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF0F4FF),
+        body: Row(
+          children: [
+            AttendESISidebar(
+              selectedRoute: _currentRoute,
+              onRouteSelected: (route) => setState(() => _currentRoute = route),
+            ),
+            Expanded(child: _buildPage(_currentRoute)),
+          ],
+        ),
       ),
     );
   }
@@ -85,35 +132,22 @@ class _MinScreenState extends State<MainScreen> {
   Widget _buildPage(SidebarRoute route) {
     switch (route) {
       case SidebarRoute.tableauDeBord:
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (context) => sl<CardsCubit>()),
-            BlocProvider(create: (context) => sl<NiveauCubit>()),
-            BlocProvider(create: (context) => sl<SpecialiteCubit>()),
-            BlocProvider(create: (context) => sl<ChartCubit>()),
-            BlocProvider(create: (context) => sl<ProfileCubit>()),
-          ],
-          child: TableauBoardScreen(
-            onProfileTap: (adminName) {
-              setState(() {
-                _adminName = adminName;
-                _currentRoute = SidebarRoute.profile;
-              });
-            },
-          ),
+        return TableauBoardScreen(
+          onProfileTap: (adminName) {
+            setState(() {
+              _adminName = adminName;
+              _currentRoute = SidebarRoute.profile;
+            });
+          },
         );
       case SidebarRoute.profile:
-        return BlocProvider(
-          create: (_) => sl<ProfileCubit>()..refreshProfile(),
-          child: ProfilScreen(
-            adminName: _adminName ?? "",
-            onBack: () {
-              setState(() {
-                _currentRoute = SidebarRoute.tableauDeBord;
-              });
-            },
-          ),
+        return ProfilScreen(
+          adminName: _adminName ?? "",
+          onBack: () =>
+              setState(() => _currentRoute = SidebarRoute.tableauDeBord),
         );
+
+
       case SidebarRoute.etudiant:
         return MultiBlocProvider(
           providers: [
@@ -165,8 +199,7 @@ class _MinScreenState extends State<MainScreen> {
           ],
           child: ProfPage(
             onArchiveTap: () {
-              print("Navigating to Archive..."); // Check your console for this!
-
+           //   print("Navigating to Archive..."); // Check your console for this!
               setState(() {
                 _currentRoute = SidebarRoute.archeiveprof;
               });

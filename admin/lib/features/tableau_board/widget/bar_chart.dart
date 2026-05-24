@@ -124,7 +124,16 @@ class _AbsencesBarChartState extends State<AbsencesBarChart> {
           SizedBox(
             height: 350.h,
             child: widget.data.isEmpty
-                ? const Center(child: Text("Aucune donnée disponible"))
+                ? Center(
+                    child: Text(
+                      "Aucune donnée disponible",
+                      style: AppStyles.grey20w500.copyWith(
+                        color: const Color(0xFF828282),
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  )
                 : BarChart(
                     BarChartData(
                       maxY: 100,
