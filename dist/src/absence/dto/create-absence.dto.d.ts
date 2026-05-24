@@ -31,7 +31,6 @@ export declare class GenererQrDto {
     groupe: number;
     niveau: string;
     specialite: string | null;
-    profAuthId: string;
     heureDebut: string;
     profLat: number;
     profLng: number;

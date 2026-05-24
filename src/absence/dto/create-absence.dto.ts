@@ -89,10 +89,6 @@ export class GenererQrDto {
   @IsString()
   specialite: string | null;
 
-  @ApiProperty({ example: 'uuid-abc-123', description: 'ID du professeur' })
-  @IsString()
-  profAuthId: string;
-
   @ApiProperty({ example: '08:30', description: 'Heure de début de la séance (format HH:MM)' })
   @IsString()
   @IsNotEmpty()

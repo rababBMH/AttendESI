@@ -137,7 +137,6 @@ class GenererQrDto {
     groupe;
     niveau;
     specialite;
-    profAuthId;
     heureDebut;
     profLat;
     profLng;
@@ -163,11 +162,6 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], GenererQrDto.prototype, "specialite", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 'uuid-abc-123', description: 'ID du professeur' }),
-    (0, class_validator_1.IsString)(),
-    __metadata("design:type", String)
-], GenererQrDto.prototype, "profAuthId", void 0);
 __decorate([
     (0, swagger_1.ApiProperty)({ example: '08:30', description: 'Heure de début de la séance (format HH:MM)' }),
     (0, class_validator_1.IsString)(),
