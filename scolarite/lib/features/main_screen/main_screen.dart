@@ -50,26 +50,18 @@ class _MainScreenState extends State<MainScreen> {
     selectedIndex = widget.initialIndex;
   }
 
-  final List<String> menuItems = [
-    "Tableau de Bord",
-    "Justificatifs",
-    "Planning",
-    "Absences",
-    "Modifier Absence",
-    "Profil",
-    "Contacter Admin",
-    "Historique de Notifications",
-  ];
-
-  final List<String> menuImages = [
-    "assets/icons/dashboard.png",
-    "assets/icons/document.png",
-    "assets/icons/calendar.png",
-    "assets/icons/absence.png",
-    "assets/icons/modifier.png",
-    "assets/icons/user.png",
-    "assets/icons/mail.png",
-    "assets/icons/historique.png",
+  final List<Map<String, dynamic>> menuItems = [
+    {"label": "Tableau de Bord", "icon": Icons.dashboard_outlined},
+    {"label": "Justificatifs", "icon": Icons.description_outlined},
+    {"label": "Planning", "icon": Icons.calendar_today_outlined},
+    {"label": "Absences", "icon": Icons.person_off_outlined},
+    {"label": "Modifier Absence", "icon": Icons.edit_outlined},
+    {"label": "Profil", "icon": Icons.person_outline},
+    {"label": "Contacter Admin", "icon": Icons.mail_outline},
+    {
+      "label": "Historique de Notifications",
+      "icon": Icons.notifications_none_outlined,
+    },
   ];
 
   Widget getPage() {
@@ -86,7 +78,6 @@ class _MainScreenState extends State<MainScreen> {
           ],
           child: JusticatifsScreen(),
         );
-
       case 2:
         return MultiBlocProvider(
           providers: [
@@ -104,7 +95,6 @@ class _MainScreenState extends State<MainScreen> {
           ],
           child: AbsencesScreen(),
         );
-
       case 4:
         return MultiBlocProvider(
           providers: [
@@ -134,16 +124,12 @@ class _MainScreenState extends State<MainScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (selectedIndex != 0) {
-          setState(() {
-            selectedIndex = 0;
-          });
+          setState(() => selectedIndex = 0);
         } else {
           if (!kIsWeb) {
-            SystemNavigator.pop(); // ✅ mobile uniquement
+            SystemNavigator.pop();
           } else {
-            context
-                .read<LogoutCubit>()
-                .logout(); // ✅ Web: déconnexion et navigation vers login
+            context.read<LogoutCubit>().logout();
           }
         }
       },
@@ -169,131 +155,115 @@ class _MainScreenState extends State<MainScreen> {
                 );
               }
             },
-            builder: (BuildContext context, LogoutState state) {
+            builder: (context, logoutState) {
               return Row(
                 children: [
-                  // SIDEBAR
+                  // ── SIDEBAR ───────────────────────────────────
                   Container(
                     width: 250.w,
+                    height: double.infinity,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFDCE8F7), Color(0xFFBFD4F2)],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
+                      color: Colors.white,
+                      border: Border(
+                        right: BorderSide(
+                          color: const Color(0xFFEEEEEE),
+                          width: 1,
+                        ),
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.08),
+                          blurRadius: 16.r,
+                          offset: const Offset(2, 0),
+                        ),
+                      ],
                     ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        HeightSpace(50),
-                        // Title
-                        ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            colors: [Color(0xFF96BAE4), Color(0xFF0969BB)],
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                          ).createShader(bounds),
-                          child: Text(
-                            "Service de scolarité",
-                            style: GoogleFonts.poppins(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w700, // Bold
-                              color: Colors.white,
+                        HeightSpace(20),
+                        // ── Header ──────────────────────────────
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: 30.h,
+                            left: 20.w,
+                            bottom: 16.h,
+                          ),
+                          child: ShaderMask(
+                            shaderCallback: (bounds) => const LinearGradient(
+                              colors: [Color(0xFF96BAE4), Color(0xFF0969BB)],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ).createShader(bounds),
+                            child: Text(
+                              "Service de scolarité",
+                              style: GoogleFonts.poppins(
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
-                        HeightSpace(50),
-                        Divider(color: AppColors.whiteColor, thickness: 1.w),
+                        HeightSpace(18),
+                        const Divider(height: 1, color: Color(0xFFEEEEEE)),
                         HeightSpace(10),
 
-                        // MENU
+                        // ── Menu items ───────────────────────────
                         Expanded(
                           child: ListView.builder(
+                            padding: EdgeInsets.zero,
                             itemCount: menuItems.length,
                             itemBuilder: (context, index) {
                               final isSelected = selectedIndex == index;
-
-                              return Padding(
-                                padding: EdgeInsets.all(2.w),
-
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  onTap: () {
-                                    setState(() {
-                                      selectedIndex = index;
-                                    });
-                                    context.go('/mainScreen?tab=$index');
-                                  },
-                                  child: Padding(
-                                    padding: EdgeInsets.only(left: 10.w),
-                                    child: Container(
-                                      width: 270.w,
-                                      height: 55.h,
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 15.w,
-                                        vertical: 10.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isSelected
-                                            ? Color(0xff6095E8)
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(
-                                          11.r,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Image.asset(
-                                            menuImages[index],
-                                            width: 22.w,
-                                            height: 22.h,
-                                            color: AppColors.black45,
-                                          ),
-                                          WidthSpace(12),
-                                          Text(
-                                            menuItems[index],
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 12.sp,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.black45,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              final item = menuItems[index];
+                              return _SidebarNavItem(
+                                icon: item["icon"] as IconData,
+                                label: item["label"] as String,
+                                selected: isSelected,
+                                onTap: () {
+                                  setState(() => selectedIndex = index);
+                                  context.go('/mainScreen?tab=$index');
+                                },
                               );
                             },
                           ),
                         ),
-                        Divider(color: AppColors.whiteColor, thickness: 1.5.w),
+
+                        const Divider(height: 1, color: Color(0xFFEEEEEE)),
                         HeightSpace(20),
-                        // LOGOUT
+
+                        // ── Logout ───────────────────────────────
                         Padding(
-                          padding: EdgeInsets.only(bottom: 100.h, left: 30.w),
+                          padding: EdgeInsets.only(bottom: 30.h, left: 20.w),
                           child: InkWell(
-                            onTap: state is LogoutLoadingState
+                            borderRadius: BorderRadius.circular(10.r),
+                            onTap: logoutState is LogoutLoadingState
                                 ? null
-                                : () {
-                                    context.read<LogoutCubit>().logout();
-                                  },
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.logout_rounded,
-                                  color: AppColors.red,
-                                ),
-                                WidthSpace(10),
-                                Text(
-                                  "Déconnexion",
-                                  style: TextStyle(
+                                : () => context.read<LogoutCubit>().logout(),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10.w,
+                                vertical: 10.h,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.logout_rounded,
                                     color: AppColors.red,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14.sp,
-                                    fontFamily: 'Inter',
+                                    size: 18.sp,
                                   ),
-                                ),
-                              ],
+                                  WidthSpace(10),
+                                  Text(
+                                    "Déconnexion",
+                                    style: GoogleFonts.poppins(
+                                      color: AppColors.red,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.sp,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -301,11 +271,83 @@ class _MainScreenState extends State<MainScreen> {
                     ),
                   ),
 
-                  // CONTENT AREA
-                  Expanded(child: Container(child: getPage())),
+                  // ── CONTENT AREA ──────────────────────────────
+                  Expanded(child: getPage()),
                 ],
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────
+//  Sidebar Nav Item 
+// ─────────────────────────────────────────────────────────────────
+class _SidebarNavItem extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SidebarNavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  State<_SidebarNavItem> createState() => _SidebarNavItemState();
+}
+
+class _SidebarNavItemState extends State<_SidebarNavItem> {
+  bool _hovering = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovering = true),
+      onExit: (_) => setState(() => _hovering = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 3.h),
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
+          decoration: BoxDecoration(
+            color: widget.selected
+                ? const Color(0xFF1062FB)
+                : _hovering
+                ? const Color(0xFFE4EEFA)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                widget.icon,
+                size: 18.sp,
+                color: widget.selected ? Colors.white : const Color(0xFF454545),
+              ),
+              WidthSpace(10),
+              Expanded(
+                child: Text(
+                  widget.label,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12.sp,
+                    fontWeight: widget.selected
+                        ? FontWeight.w700
+                        : FontWeight.w600,
+                    color: widget.selected
+                        ? Colors.white
+                        : const Color(0xFF454545),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

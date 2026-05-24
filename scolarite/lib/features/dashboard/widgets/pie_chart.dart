@@ -1,10 +1,8 @@
-import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:scolarite/core/styling/app_styles.dart';
-import 'package:scolarite/core/utils/snack_bar.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/features/dashboard/cubit/pie_cubit.dart';
 import 'package:scolarite/features/dashboard/cubit/pie_state.dart';
@@ -33,13 +31,6 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
   Widget build(BuildContext context) {
     return BlocBuilder<PieCubit, PieState>(
       builder: (context, state) {
-        if (state is PieErrorState) {
-          ShowSnackBar.showAnimatedSnackDialog(
-            context: context,
-            message: state.error,
-            type: AnimatedSnackBarType.error,
-          );
-        }
         if (state is PieLoadingState) {
           return const PieChartShimmer();
         }

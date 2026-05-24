@@ -16,6 +16,7 @@ class ModifierAbsencesDetail extends StatefulWidget {
   final VoidCallback onCancel;
   final ModifListeModel data;
   final int? absenceId;
+
   const ModifierAbsencesDetail({
     super.key,
     required this.data,
@@ -30,10 +31,13 @@ class ModifierAbsencesDetail extends StatefulWidget {
 class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
   List<String> absentsIds = [];
   List<String> presentsIds = [];
+  List<Map<String, dynamic>> students = [];
+  List<Map<String, dynamic>> filteredStudents = [];
+  final TextEditingController _searchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
-
     students = widget.data.etudiants!
         .map(
           (e) => {
@@ -44,9 +48,9 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
           },
         )
         .toList();
+
     for (var s in students) {
       final id = s["authId"] ?? "";
-
       if (s["present"] == true) {
         presentsIds.add(id);
       } else {
@@ -62,23 +66,19 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
         filteredStudents = students;
       } else {
         filteredStudents = students.where((student) {
-          final fullName = "${student["nom"]} ${student["prenom"]}"
-              .toLowerCase();
-
+          final fullName =
+              "${student["nom"]} ${student["prenom"]}".toLowerCase();
           return fullName.contains(query.toLowerCase());
         }).toList();
       }
     });
   }
 
-  List<Map<String, dynamic>> filteredStudents = [];
-  final TextEditingController _searchController = TextEditingController();
-  List<Map<String, dynamic>> students = [];
   @override
   Widget build(BuildContext context) {
-    final isLoading = ModifierState is ModifierLoadingState;
     return Column(
       children: [
+        // ── Header TOUJOURS VISIBLE ─────────────────────────
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -109,23 +109,25 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
             ),
           ],
         ),
+
         HeightSpace(30),
+
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 50.w, vertical: 5.h),
           child: Container(
             height: 760.h,
             padding: EdgeInsets.all(30.h),
             decoration: BoxDecoration(
-              color: Color(0xffDCECFF),
+              color: const Color(0xffDCECFF),
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: Color(0xff1351FE), width: 1.w),
+              border: Border.all(color: const Color(0xff1351FE), width: 1.w),
             ),
             child: Column(
               children: [
+                // SEARCH + BUTTONS
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    //search
                     Container(
                       height: 50.h,
                       width: 300.w,
@@ -145,7 +147,6 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                         onChanged: _filterStudents,
                         controller: _searchController,
                         textInputAction: TextInputAction.search,
-                        onSubmitted: (value) {},
                         style: AppStyles.grey13Bold.copyWith(
                           fontSize: 12.sp,
                           color: const Color(0xff454545),
@@ -157,7 +158,6 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                         ),
                       ),
                     ),
-                    //buttons
                     Row(
                       children: [
                         topButton(
@@ -167,12 +167,9 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                             setState(() {
                               absentsIds.clear();
                               presentsIds.clear();
-
                               for (var s in students) {
                                 s["present"] = true;
-
-                                final id = s["authId"] ?? "";
-                                presentsIds.add(id);
+                                presentsIds.add(s["authId"] ?? "");
                               }
                             });
                           },
@@ -185,12 +182,9 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                             setState(() {
                               absentsIds.clear();
                               presentsIds.clear();
-
                               for (var s in students) {
                                 s["present"] = false;
-
-                                final id = s["authId"] ?? "";
-                                absentsIds.add(id);
+                                absentsIds.add(s["authId"] ?? "");
                               }
                             });
                           },
@@ -202,7 +196,7 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
 
                 HeightSpace(50),
 
-                /// HEADER
+                // HEADER TABLE
                 Row(
                   children: [
                     _headerCell("#", 2),
@@ -213,105 +207,100 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                 ),
 
                 HeightSpace(12),
+                Divider(color: const Color(0xff98BFE5), height: 2.w),
 
-                Divider(color: Color(0xff98BFE5), height: 2.w),
-
-                /// LIST
+                // CONTENU variable : empty OU liste
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: filteredStudents.length,
-                    itemBuilder: (context, index) {
-                      var student = filteredStudents[index];
-                      return Column(
-                        children: [
-                          Row(
-                            children: [
-                              _cell("${index + 1}", 2),
-                              _cell(student["nom"], 3),
-                              _cell(student["prenom"], 3),
-
-                              /// Toggle + status
-                              Expanded(
-                                flex: 4,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                  child: filteredStudents.isEmpty
+                      ? _EmptyState()
+                      : ListView.builder(
+                          itemCount: filteredStudents.length,
+                          itemBuilder: (context, index) {
+                            final student = filteredStudents[index];
+                            return Column(
+                              children: [
+                                Row(
                                   children: [
-                                    Transform.scale(
-                                      scale: 0.75,
-                                      child: Switch(
-                                        padding: EdgeInsets.all(6),
-                                        value: student["present"],
-                                        onChanged: (val) {
-                                          setState(() {
-                                            student["present"] = val;
-
-                                            final id = student["authId"] ?? "";
-
-                                            if (val == true) {
-                                              //  présent
-                                              presentsIds.add(id);
-                                              absentsIds.remove(id);
-                                            } else {
-                                              // absent
-                                              absentsIds.add(id);
-                                              presentsIds.remove(id);
-                                            }
-                                          });
-                                        },
-                                        activeColor: Colors.white,
-                                        activeTrackColor: const Color(
-                                          0xffA5D6A7,
-                                        ),
-                                        inactiveThumbColor: const Color(
-                                          0xffEF9A9A,
-                                        ),
-                                        inactiveTrackColor: Colors.white,
-                                      ),
-                                    ),
-                                    WidthSpace(40),
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: student["present"]
-                                            ? Color(0xff90C28E)
-                                            : Color(0xffCF8686),
-                                        borderRadius: BorderRadius.circular(
-                                          6.r,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        student["present"]
-                                            ? "Present"
-                                            : "Absent",
-                                        style: TextStyle(color: Colors.white),
+                                    _cell("${index + 1}", 2),
+                                    _cell(student["nom"], 3),
+                                    _cell(student["prenom"], 3),
+                                    Expanded(
+                                      flex: 4,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Transform.scale(
+                                            scale: 0.75,
+                                            child: Switch(
+                                              padding: const EdgeInsets.all(6),
+                                              value: student["present"],
+                                              onChanged: (val) {
+                                                setState(() {
+                                                  student["present"] = val;
+                                                  final id =
+                                                      student["authId"] ?? "";
+                                                  if (val) {
+                                                    presentsIds.add(id);
+                                                    absentsIds.remove(id);
+                                                  } else {
+                                                    absentsIds.add(id);
+                                                    presentsIds.remove(id);
+                                                  }
+                                                });
+                                              },
+                                              activeColor: Colors.white,
+                                              activeTrackColor:
+                                                  const Color(0xffA5D6A7),
+                                              inactiveThumbColor:
+                                                  const Color(0xffEF9A9A),
+                                              inactiveTrackColor: Colors.white,
+                                            ),
+                                          ),
+                                          WidthSpace(40),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: student["present"]
+                                                  ? const Color(0xff90C28E)
+                                                  : const Color(0xffCF8686),
+                                              borderRadius:
+                                                  BorderRadius.circular(6.r),
+                                            ),
+                                            child: Text(
+                                              student["present"]
+                                                  ? "Present"
+                                                  : "Absent",
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ),
-
-                          Divider(color: Colors.blue.shade100),
-                        ],
-                      );
-                    },
-                  ),
+                                Divider(color: Colors.blue.shade100),
+                              ],
+                            );
+                          },
+                        ),
                 ),
 
                 HeightSpace(20),
 
-                /// BUTTONS BOTTOM
+                // BUTTONS BOTTOM
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     bottomButton(
                       title: "Annuler",
-                      backgroundColor: Color(0xffFAFCFE),
-                      textColor: Color(0xff123A7A),
+                      backgroundColor: const Color(0xffFAFCFE),
+                      textColor: const Color(0xff123A7A),
                       onPressed: widget.onCancel,
                     ),
                     WidthSpace(20),
@@ -324,7 +313,6 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                             type: AnimatedSnackBarType.error,
                           );
                         }
-
                         if (state is ModifierSuccessState) {
                           ShowSnackBar.showAnimatedSnackDialog(
                             context: context,
@@ -333,30 +321,28 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
                             type: AnimatedSnackBarType.success,
                           );
                           context.read<AbsenceModifCubit>().getAbsences();
-
                           widget.onCancel();
                         }
                       },
                       builder: (context, state) {
+                        final isLoading = state is ModifierLoadingState;
                         return bottomButton(
                           title: isLoading ? "Modification..." : "Modifier",
                           icon: Icons.check,
                           onPressed: isLoading
                               ? () {}
                               : () {
-                                  final body = ModifAbsence(
-                                    absences: absentsIds,
-                                    presences: presentsIds,
-                                  );
-
                                   context
                                       .read<ModifierCubit>()
                                       .modifierAbsences(
                                         absenceId: widget.absenceId ?? 0,
-                                        body: body,
+                                        body: ModifAbsence(
+                                          absences: absentsIds,
+                                          presences: presentsIds,
+                                        ),
                                       );
                                 },
-                          backgroundColor: Color(0xff6095E8),
+                          backgroundColor: const Color(0xff6095E8),
                           textColor: Colors.white,
                         );
                       },
@@ -368,6 +354,35 @@ class _ModifierAbsencesDetailState extends State<ModifierAbsencesDetail> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 48.sp,
+            color: const Color(0xFF828282).withOpacity(0.5),
+          ),
+          SizedBox(height: 16.h),
+          Text(
+            "Aucun étudiant trouvé",
+            style: AppStyles.grey20w500.copyWith(
+              color: const Color(0xFF828282),
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
