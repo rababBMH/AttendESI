@@ -2,48 +2,93 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:etudiant/core/networking/dio_helper.dart';
 import 'package:etudiant/core/networking/endpoints.dart';
-import 'package:etudiant/features/planning/models/planning_model.dart';
+import 'package:etudiant/features/planning/models/examen_model.dart';
+import 'package:etudiant/features/planning/models/seance_normal_model.dart';
 
 class PlanningRepo {
   final DioHelper dio;
   PlanningRepo(this.dio);
 
-  /// Fonction interne générique pour récupérer les données de planning
-  Future<Either<String, List<PlanningModel>>> _getPlanning(String endpoint) async {
+  Future<Either<String, List<SeanceNormaleModel>>> getSeance() async {
     try {
-      final response = await dio.getrequest(endpoints: endpoint);
+      final response = await dio.getrequest(endpoints: EndPoints.mySchedule);
 
       if (response.statusCode == 200) {
-        // Assurer que la data est bien une liste
-        final List<PlanningModel> data =
-            PlanningModel.fromList(response.data);
-        return Right(data);
-      }
+        final List<dynamic> data = response.data;
+        final List<SeanceNormaleModel> schedule = data
+            .map((e) => SeanceNormaleModel.fromJson(e))
+            .toList();
 
-      return Left("Une erreur inattendue est survenue");
+        return Right(schedule);
+      }
+      return Left("Erreur lors de la récupération du planning.");
     } on DioException catch (e) {
-      // Sécuriser l'accès à message
-      final String message = (e.response?.data is Map)
-          ? e.response?.data['message'] ?? "Problème de connexion serveur"
-          : "Problème de connexion serveur";
-      return Left(message);
-    } catch (_) {
-      return Left("Une erreur inattendue est survenue");
+      if (e.response?.statusCode == 401) {
+        return Left("Session expirée. Veuillez vous reconnecter.");
+      }
+      if (e.response?.statusCode == 500) {
+        return Left("Erreur serveur. Réessayez plus tard.");
+      }
+      return Left("Erreur réseau. Vérifiez votre connexion.");
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue.");
     }
   }
 
-  /// Récupérer l'emploi du temps normal
-  Future<Either<String, List<PlanningModel>>> getMySchedule() {
-    return _getPlanning(EndPoints.mySchedule);
+  Future<Either<String, List<ExamModel>>> getExamen() async {
+    try {
+      final response = await dio.getrequest(endpoints: EndPoints.myExams);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = response.data;
+
+        // FIX: Use ExamenModel.fromJson here
+        final List<ExamModel> exams = data
+            .map((e) => ExamModel.fromJson(e))
+            .toList();
+
+        return Right(exams);
+      }
+      return Left("Erreur lors de la récupération des examens.");
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        return Left("Session expirée. Veuillez vous reconnecter.");
+      }
+      if (e.response?.statusCode == 500) {
+        return Left("Erreur serveur. Réessayez plus tard.");
+      }
+      return Left("Erreur réseau. Vérifiez votre connexion.");
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue.");
+    }
   }
 
-  /// Récupérer les examens
-  Future<Either<String, List<PlanningModel>>> getMyExams() {
-    return _getPlanning(EndPoints.myExams);
-  }
+  Future<Either<String, List<ExamModel>>> getExamenRemplacement() async {
+    try {
+      final response = await dio.getrequest(
+        endpoints: EndPoints.myExamsRemplacement,
+      );
 
-  /// Récupérer les examens de remplacement
-  Future<Either<String, List<PlanningModel>>> getMyExamsRemplacement() {
-    return _getPlanning(EndPoints.myExamsRemplacement);
+      if (response.statusCode == 200) {
+        final List<dynamic> data = response.data;
+
+        final List<ExamModel> exams = data
+            .map((e) => ExamModel.fromJson(e))
+            .toList();
+
+        return Right(exams);
+      }
+      return Left("Erreur lors de la récupération des examens.");
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        return Left("Session expirée. Veuillez vous reconnecter.");
+      }
+      if (e.response?.statusCode == 500) {
+        return Left("Erreur serveur. Réessayez plus tard.");
+      }
+      return Left("Erreur réseau. Vérifiez votre connexion.");
+    } catch (e) {
+      return Left("Une erreur inattendue est survenue.");
+    }
   }
 }

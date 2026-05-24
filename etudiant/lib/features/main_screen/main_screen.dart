@@ -6,8 +6,12 @@ import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/home/home.dart';
 import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
 import 'package:etudiant/features/justificatifs/justificatifs.dart';
-import 'package:etudiant/features/planning/cubit/planning_cubit.dart';
-import 'package:etudiant/features/planning/planning_screen.dart';
+import 'package:etudiant/features/planning/cubit/examen_cubit.dart';
+import 'package:etudiant/features/planning/cubit/remplacement_cubit.dart';
+import 'package:etudiant/features/planning/cubit/seance_normal_cubit.dart';
+import 'package:etudiant/features/planning/planning.dart';
+import 'package:etudiant/features/qr_code/qr_code.dart';
+import 'package:etudiant/features/qr_code/qr_cubit/qr_cubit.dart';
 import 'package:etudiant/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,11 +44,19 @@ class _MainScreenState extends State<MainScreen> {
         create: (context) => sl<JustificatifsCubit>(),
         child: const Justificatifs(),
       ),
-      BlocProvider(
-        create: (context) => sl<PlanningCubit>(),
-        child: const PlanningScreen(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => sl<SeanceNormaleCubit>()),
+          BlocProvider(create: (context) => sl<ExamenCubit>()),
+          BlocProvider(create: (context) => sl<RemplacementCubit>()),
+        ],
+        child: const Planning(),
       ),
-      SettingsScreen(),
+      BlocProvider(
+        create: (context) => sl<QrcodeCubit>(),
+        child: const QrcodeScreen(),
+      ),
+      const SettingsScreen(),
     ];
   }
 
@@ -92,6 +104,11 @@ class _MainScreenState extends State<MainScreen> {
               icon: Icon(Icons.calendar_month_outlined, size: 32),
               activeIcon: Icon(Icons.calendar_month, size: 33),
               label: 'Planning',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.qr_code_outlined, size: 32), // ✅
+              activeIcon: Icon(Icons.qr_code, size: 33), // ✅
+              label: 'QR code', // ✅
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.settings_outlined, size: 32),

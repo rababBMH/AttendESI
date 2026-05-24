@@ -18,4 +18,6 @@ class EndPoints {
   static String myExams = "/emploi/my-exams";
   static String myExamsRemplacement = "/emploi/my-exams-remplacement";
   static String absence = "/absence/accueil";
+
+  static String scane = "/absence/qr/scanner";
 }

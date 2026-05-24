@@ -1,4 +1,5 @@
 import 'package:animated_snack_bar/animated_snack_bar.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -25,6 +26,7 @@ class ForgetPassword extends StatefulWidget {
 class _ForgetPasswordState extends State<ForgetPassword> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
+  bool isloading = false;
 
   @override
   void dispose() {
@@ -52,80 +54,74 @@ class _ForgetPasswordState extends State<ForgetPassword> {
         }
       },
       builder: (context, state) {
-        if (state is LoadingState) {
-          //return const Loading();
-        }
+        final isloading = state is LoadingState;
 
-        return SafeArea(
-          child: Scaffold(
-            body: SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 30.w),
-                child: Center(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SizedBox(height: 22.h),
-                        SvgPicture.asset(
-                          Images.logo,
-                          height: 200.h,
-                          width: 311.w,
-                        ),
-                        Text(
-                          "Mot de passe oublié ?",
-                          style: AppStyles.gridtext,
-                        ),
-                        SizedBox(height: 32.h),
-                        Text(
-                          "Entrer votre adresse e-mail pour rénitialiser votre mot de passe",
-                          style: AppStyles.black15w600,
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 60.h),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text("Email", style: AppStyles.black13w500),
-                        ),
-                        SizedBox(height: 9.h),
-                        Fields(
-                          isPassword: false,
-                          title: "email@esi-sba.dz",
-                          controller: _emailController,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return "Veuillez entrer votre email";
-                            }
-                            if (!RegExp(
-                              r'^[\w-\.]+@esi-sba\.dz$',
-                            ).hasMatch(value)) {
-                              return "L'email doit se terminer par @esi-sba.dz";
-                            }
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 214.h),
-                        Bottons(
-                          title: "Continuer",
-                          textstyle: AppStyles.white15w700,
-                          onPress: () {
-                            if (_formKey.currentState!.validate()) {
-                              context.read<OtpCubit>().sendOtp(
-                                _emailController.text,
-                              );
-                            }
-                          },
-                        ),
-                        HeightSpace(21),
-                        myOutlinedBottom(
-                          title: "Annuler",
-                          onPress: () {
-                            context.pushNamed(AppRoutes.login);
-                          },
-                        ),
-                      ],
-                    ),
+        return Scaffold(
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 30.w),
+              child: Center(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(height: 22.h),
+                      SvgPicture.asset(
+                        Images.logo,
+                        height: 200.h,
+                        width: 311.w,
+                      ),
+                      Text("Mot de passe oublié ?", style: AppStyles.gridtext),
+                      SizedBox(height: 32.h),
+                      Text(
+                        "Entrer votre adresse e-mail pour rénitialiser votre mot de passe",
+                        style: AppStyles.black15w600,
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 60.h),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text("Email", style: AppStyles.black13w500),
+                      ),
+                      SizedBox(height: 9.h),
+                      Fields(
+                        isPassword: false,
+                        title: "email@esi-sba.dz",
+                        controller: _emailController,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return "Veuillez entrer votre email";
+                          }
+                          if (!RegExp(
+                            r'^[\w-\.]+@esi-sba\.dz$',
+                          ).hasMatch(value)) {
+                            return "L'email doit se terminer par @esi-sba.dz";
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 214.h),
+                      Bottons(
+                        isloading: isloading,
+                        title: "Continuer",
+                        textstyle: AppStyles.white15w700,
+                        onPress: () {
+                          if (_formKey.currentState!.validate()) {
+                            context.read<OtpCubit>().sendOtp(
+                              _emailController.text,
+                            );
+                          }
+                        },
+                      ),
+                      HeightSpace(21),
+                      myOutlinedBottom(
+                        title: "Annuler",
+                        onPress: () {
+                          context.pushNamed(AppRoutes.login);
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ),

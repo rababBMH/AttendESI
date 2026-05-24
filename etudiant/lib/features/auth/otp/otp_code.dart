@@ -27,6 +27,7 @@ class OtpCode extends StatefulWidget {
 class _OtpCodeState extends State<OtpCode> {
   final pinController = TextEditingController();
   final focusNode = FocusNode();
+  bool isloading = false;
 
   @override
   void dispose() {
@@ -81,6 +82,7 @@ class _OtpCodeState extends State<OtpCode> {
         }
       },
       builder: (context, state) {
+        final isLoading = state is LoadingState; // ✅ add this
         return Scaffold(
           body: SafeArea(
             child: SingleChildScrollView(
@@ -144,6 +146,7 @@ class _OtpCodeState extends State<OtpCode> {
                       ),
                       const HeightSpace(302),
                       Bottons(
+                        isloading: isLoading,
                         title: "Vérifier",
                         textstyle: AppStyles.white15w700,
                         onPress: () {

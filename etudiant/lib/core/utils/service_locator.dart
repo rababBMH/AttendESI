@@ -3,8 +3,14 @@ import 'package:etudiant/features/home/cubit/absence_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
 import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
 import 'package:etudiant/features/notifications/repo/notification_repo.dart';
-import 'package:etudiant/features/planning/cubit/planning_cubit.dart';
+import 'package:etudiant/features/planning/cubit/examen_cubit.dart';
+
+import 'package:etudiant/features/planning/cubit/remplacement_cubit.dart';
+import 'package:etudiant/features/planning/cubit/seance_normal_cubit.dart';
+
 import 'package:etudiant/features/planning/repo/planning_api.dart';
+import 'package:etudiant/features/qr_code/qr_cubit/qr_cubit.dart';
+import 'package:etudiant/features/qr_code/repo/qr_repo.dart';
 import 'package:etudiant/features/settings/repo/change_password_api.dart';
 import 'package:etudiant/features/settings/repo/contact_admin_api.dart';
 import 'package:etudiant/features/settings/repo/logout_api.dart';
@@ -49,8 +55,6 @@ Future<void> setupServiceLocator() async {
   );
   sl.registerLazySingleton<PlanningRepo>(() => PlanningRepo(sl<DioHelper>()));
 
-  sl.registerFactory<PlanningCubit>(() => PlanningCubit(sl()));
-
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl()));
   sl.registerFactory<OtpCubit>(() => OtpCubit(sl()));
 
@@ -62,4 +66,9 @@ Future<void> setupServiceLocator() async {
   sl.registerFactory<UpdateCubit>(() => UpdateCubit(sl()));
   sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl()));
   sl.registerFactory<AbsenceCubit>(() => AbsenceCubit(sl()));
+  sl.registerFactory<ExamenCubit>(() => ExamenCubit(sl()));
+  sl.registerFactory<RemplacementCubit>(() => RemplacementCubit(sl()));
+  sl.registerFactory<SeanceNormaleCubit>(() => SeanceNormaleCubit(sl()));
+  sl.registerLazySingleton(() => QrcodeRepo(sl()));
+  sl.registerFactory(() => QrcodeCubit(sl<QrcodeRepo>()));
 }
