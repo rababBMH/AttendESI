@@ -38,6 +38,8 @@ import 'package:prof/features/etudiant/modifier_absence/liste_modifier.dart';
 import 'package:prof/features/etudiant/modifier_absence/modifier_absence1.dart';
 import 'package:prof/features/etudiant/modifier_absence/modifier_absence2.dart';
 import 'package:prof/features/etudiant/modifier_absence/modifier_absence3.dart';
+import 'package:prof/features/etudiant/qr_code/cubit/qr_cubit.dart';
+import 'package:prof/features/etudiant/qr_code/qr_code.dart';
 
 import 'package:prof/features/home/profile_screen.dart';
 import 'package:prof/features/main_screen/main_screen.dart';
@@ -84,7 +86,24 @@ class RouterGenerator {
           );
         },
       ),
-
+      GoRoute(
+        name: AppRoutes.generateqr,
+        path: '/generate-qr',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return BlocProvider(
+            create: (context) => sl<GenerateQrCubit>(),
+            child: GenerateQrScreen(
+              matiereId: extra['matiereId'] as int,
+              moduleName: extra['moduleName'] as String,
+              groupe: extra['groupe'] as String, // ✅ keep as String
+              niveau: extra['niveau'] as String,
+              specialite: extra['specialite'] as String,
+              heureDebut: extra['heureDebut'] as String,
+            ),
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.splashscreen,
         name: AppRoutes.splashscreen,

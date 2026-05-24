@@ -9,6 +9,7 @@ import 'package:prof/core/styling/app_styles.dart';
 import 'package:prof/core/utils/snack_bar.dart';
 import 'package:prof/core/widgets/Bottons.dart';
 import 'package:prof/core/widgets/fields.dart';
+import 'package:prof/core/widgets/outlined_bottom.dart';
 import 'package:prof/core/widgets/spacing.dart';
 import 'package:prof/features/etudiant/cubit/module_cubit.dart';
 import 'package:prof/features/etudiant/cubit/module_state.dart';
@@ -49,6 +50,46 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
       specialite: widget.specialite,
       groupe: widget.groupe,
     );
+  }
+
+  void _validateAndProceed({required bool isQr}) {
+    if (selectedModule == null) {
+      ShowSnackBar.showAnimatedSnackDialog(
+        context: context,
+        message: "Veuillez sélectionner un élément dans la liste.",
+        type: AnimatedSnackBarType.error,
+      );
+      return;
+    }
+    if (_formKey.currentState!.validate()) {
+      if (isQr) {
+        // ✅ Navigate to QR generation page
+        context.pushNamed(
+          AppRoutes.generateqr,
+          extra: {
+            'matiereId': selectedModule!.id,
+            'moduleName': selectedModule!.nomMatiere,
+            'groupe': widget.groupe, // ✅ pass as String, parse later
+            'niveau': widget.niveau,
+            'specialite': widget.specialite,
+            'heureDebut': timeController.text,
+          },
+        );
+      } else {
+        context.pushNamed(
+          AppRoutes.listeetudiant,
+          extra: {
+            'time': timeController.text,
+            'moduleId': selectedModule!.id,
+            'moduleName': selectedModule!.nomMatiere,
+            'niveau': widget.niveau,
+            'specialite': widget.specialite,
+            'groupe': widget.groupe,
+            'heure': timeController.text,
+          },
+        );
+      }
+    }
   }
 
   Widget _buildShimmerCheckboxList() {
@@ -166,7 +207,7 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
 
                             if (state is ModuleLoading) {
                               modulesWidget = _buildShimmerCheckboxList();
-                              timeField = null; // hide until loaded
+                              timeField = null;
                             } else if (state is ModuleLoaded) {
                               if (state.modules.isEmpty) {
                                 modulesWidget = SizedBox(
@@ -179,7 +220,7 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
                                     ),
                                   ),
                                 );
-                                timeField = null; // hide if empty
+                                timeField = null;
                               } else {
                                 modulesWidget = _buildCheckboxList(
                                   items: state.modules,
@@ -187,8 +228,6 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
                                   onChanged: (val) =>
                                       setState(() => selectedModule = val),
                                 );
-
-                                // show time field **only after modules loaded**
                                 timeField = Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -244,36 +283,24 @@ class _MarquerAbsence3State extends State<MarquerAbsence3> {
                   ),
                 ),
               ),
+
+              // ✅ Two buttons at the bottom
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 16.h),
-                child: Bottons(
-                  onPress: () {
-                    if (selectedModule == null) {
-                      ShowSnackBar.showAnimatedSnackDialog(
-                        context: context,
-                        message:
-                            "Veuillez sélectionner un élément dans la liste.",
-                        type: AnimatedSnackBarType.error,
-                      );
-                      return;
-                    }
-                    if (_formKey.currentState!.validate()) {
-                      context.pushNamed(
-                        AppRoutes.listeetudiant,
-                        extra: {
-                          'time': timeController.text,
-                          'moduleId': selectedModule!.id,
-                          'moduleName': selectedModule!.nomMatiere,
-                          'niveau': widget.niveau,
-                          'specialite': widget.specialite,
-                          'groupe': widget.groupe,
-                          'heure': timeController.text,
-                        },
-                      );
-                    }
-                  },
-                  title: "Suivant",
-                  textstyle: AppStyles.white15w700,
+                child: Column(
+                  children: [
+                    Bottons(
+                      onPress: () => _validateAndProceed(isQr: false),
+                      title: "Marquer manuellement",
+                      textstyle: AppStyles.white15w700,
+                    ),
+                    HeightSpace(12),
+                    myOutlinedBottom(
+                      title: "Utiliser QR code",
+                      onPress: () => _validateAndProceed(isQr: true),
+                      // ✅ add an icon if your outlined button supports it
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -155,11 +154,13 @@ class MarquerAbsenceApi {
     required String niveau,
     required String specialite,
     required String groupe,
+    required int matiereId,
   }) async {
     try {
       final response = await dio.getrequest(
         endpoints: "${EndPoints.marqueretudiant}/$groupe",
         queryParameters: {
+          "matiereId": matiereId,
           "specialite": specialite,
           "niveau": niveau,
           "groupe": groupe,

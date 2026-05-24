@@ -16,6 +16,8 @@ import 'package:prof/features/etudiant/cubit/module_cubit.dart';
 import 'package:prof/features/etudiant/cubit/niveau_cubit.dart';
 import 'package:prof/features/etudiant/cubit/remplacement_cubit.dart';
 import 'package:prof/features/etudiant/cubit/specialite_cubit.dart';
+import 'package:prof/features/etudiant/qr_code/cubit/qr_cubit.dart';
+import 'package:prof/features/etudiant/qr_code/repo/qr_repo.dart';
 import 'package:prof/features/etudiant/repo/marquer_absence_api.dart';
 import 'package:prof/features/home/cubit/absence_cubit.dart';
 import 'package:prof/features/home/cubit/profile_cubit.dart';
@@ -55,6 +57,8 @@ Future<void> setupServiceLocator() async {
   sl.registerLazySingleton<ChangePasswordApi>(
     () => ChangePasswordApi(sl<DioHelper>()),
   );
+  sl.registerLazySingleton(() => GenerateQrRepo(sl<DioHelper>()));
+  sl.registerFactory(() => GenerateQrCubit(sl<GenerateQrRepo>()));
   sl.registerFactory<ContactAdminApi>(() => ContactAdminApi(sl<DioHelper>()));
   sl.registerFactory<LogoutApi>(() => LogoutApi(sl<DioHelper>()));
   sl.registerFactory<PlanningRepo>(() => PlanningRepo(sl<DioHelper>()));

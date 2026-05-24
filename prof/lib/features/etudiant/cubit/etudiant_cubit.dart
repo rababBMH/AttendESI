@@ -35,9 +35,11 @@ class EtudiantCubit extends Cubit<EtudiantState> {
     required String niveau,
     required String specialite,
     required String groupe,
+    required int matiereId,
   }) async {
     emit(const EtudiantLoading());
     final result = await repository.fetchEtudiants(
+      matiereId: matiereId,
       niveau: niveau,
       specialite: specialite,
       groupe: groupe,

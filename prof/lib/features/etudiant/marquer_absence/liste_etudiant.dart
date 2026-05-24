@@ -51,6 +51,7 @@ class _ListeEtudiantState extends State<ListeEtudiant> {
 
   void _fetch() {
     context.read<EtudiantCubit>().getEtudiants(
+      matiereId: widget.moduleId,
       niveau: widget.niveau,
       specialite: widget.specialite,
       groupe: widget.groupe,

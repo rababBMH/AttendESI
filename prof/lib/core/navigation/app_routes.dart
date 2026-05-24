@@ -21,6 +21,7 @@ class AppRoutes {
   static const String modifierabsence3 = "/modifierabsence3";
   static const String consulterliste1 = "/consulterliste1";
   static const String consulterliste2 = "/consulterliste2";
+  static const String generateqr = "/generateqr";
   static const String consulterliste3 = "/consulterliste3";
   static const String remplacement1 = "/remplacement1";
   static const String remplacement2 = "/remplacement2";
