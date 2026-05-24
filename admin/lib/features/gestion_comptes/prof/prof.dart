@@ -324,37 +324,12 @@ class _ProfPageState extends State<ProfPage> {
                         final isLoading = state is ImportProfLoading;
                         return SizedBox(
                           height: 70.h,
-                          child: isLoading
-                              ? Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 20.w,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF0F4FF),
-                                    borderRadius: BorderRadius.circular(12.r),
-                                    border: Border.all(
-                                      color: const Color(
-                                        0xff06A1F1,
-                                      ).withOpacity(0.5),
-                                      width: 1.w,
-                                    ),
-                                  ),
-                                  child: Center(
-                                    child: SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        color: const Color(0xff06A1F1),
-                                        strokeWidth: 2.5,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : CreateAccountButton(
-                                  onPressed: _onImporterProfesseurs,
-                                  text: "Importer fichier Excel",
-                                  icon: Icons.cloud_upload_outlined,
-                                ),
+                          child: CreateAccountButton(
+                            onPressed: _onImporterProfesseurs,
+                            text: "Importer fichier Excel",
+                            icon: Icons.cloud_upload_outlined,
+                            isLoading: isLoading,
+                          ),
                         );
                       },
                     ),

@@ -3,25 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CreateAccountButton extends StatelessWidget {
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String text;
   final IconData icon;
+  final bool isLoading;
 
   const CreateAccountButton({
     super.key,
     required this.onPressed,
     required this.text,
     required this.icon,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return OutlinedButton.icon(
-      onPressed: onPressed,
-      // 3. Use the passed icon variable here
+      onPressed: isLoading ? null : onPressed,
       icon: Icon(icon, size: 22.sp, color: const Color(0xFF828282)),
       label: Text(
-        text,
+        isLoading ? "Importation en cours..." : text,
         style: AppStyles.black25w500.copyWith(
           color: const Color(0xFF7B7B7B),
           fontSize: 16.sp,
@@ -33,7 +34,7 @@ class CreateAccountButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.r),
         ),
-        backgroundColor: Color(0xFFE4EEFA),
+        backgroundColor: const Color(0xFFE4EEFA),
       ),
     );
   }
