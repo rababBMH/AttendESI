@@ -53,12 +53,34 @@ class _QrcodeScreenState extends State<QrcodeScreen> {
     final barcode = capture.barcodes.firstOrNull;
     if (barcode?.rawValue == null) return;
 
+    debugPrint("QR RAW VALUE: ${barcode!.rawValue}");
+
     try {
-      final data = jsonDecode(barcode!.rawValue!);
-      final seanceId = data['seanceId'] as int;
+      String raw = barcode.rawValue!;
+
+      // ✅ Fix unquoted keys only
+      String fixedJson = raw.replaceAllMapped(
+        RegExp(r'(\w+):'),
+        (m) => '"${m[1]}":',
+      );
+      // ✅ Fix unquoted string values only (not numbers)
+      fixedJson = fixedJson.replaceAllMapped(
+        RegExp(r':\s*([^",\{\}\[\]0-9][^,\{\}\[\]]*)'),
+        (m) => ': "${m[1]!.trim()}"',
+      );
+
+      debugPrint("FIXED JSON: $fixedJson");
+
+      final data = jsonDecode(fixedJson);
+
+      // ✅ handle both String and int
+      final seanceId = int.tryParse(data['seanceId'].toString());
+      if (seanceId == null) throw Exception("seanceId invalide");
+
       setState(() => hasScanned = true);
       context.read<QrcodeCubit>().submitScan(seanceId);
-    } catch (_) {
+    } catch (e) {
+      debugPrint("QR PARSE ERROR: $e");
       ShowSnackBar.showAnimatedSnackDialog(
         context: context,
         message: "QR code invalide",
