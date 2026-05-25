@@ -259,7 +259,7 @@ async getSpecs(@Req() req: any) {
   
   @UseGuards(SupabaseAuthGuard)
   @ApiBearerAuth()
-  @Get('student-alerts/:studentAuthId')
+  @Get('student-alerts')
   async getMyAlerts(@Req() req: any) {
     const studentAuthId = req.user.id;
     return await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
@@ -267,7 +267,7 @@ async getSpecs(@Req() req: any) {
 
   @UseGuards(SupabaseAuthGuard)
   @ApiBearerAuth()
-  @Patch('student-alerts/read/:alertId')
+  @Post('student-alerts/read/:alertId')
   async markAlertAsRead(@Param('alertId', ParseIntPipe) alertId: number) {
     return await this.absenceService.markAlertAsRead(alertId);
   }

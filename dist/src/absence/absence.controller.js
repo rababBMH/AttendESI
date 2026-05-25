@@ -305,7 +305,7 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.Get)('student-alerts/:studentAuthId'),
+    (0, common_1.Get)('student-alerts'),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
@@ -314,7 +314,7 @@ __decorate([
 __decorate([
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.Patch)('student-alerts/read/:alertId'),
+    (0, common_1.Post)('student-alerts/read/:alertId'),
     __param(0, (0, common_1.Param)('alertId', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
