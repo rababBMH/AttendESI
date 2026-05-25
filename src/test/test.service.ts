@@ -3,7 +3,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma.service';
 import { CreateTestDto } from './dto/create-test.dto';
 import { firebaseAdmin } from '../config/firebase.config';
-
+import * as admin from 'firebase-admin';
 
 @Injectable()
 export class TestService {
@@ -68,16 +68,16 @@ private cleanTopic(name: string): string {
 }  
 
 
-  async create(createTestDto: CreateTestDto, profAuthId: string) {
+  async create(createTestDto: any, profAuthId: string) {
     const targetDate = new Date(createTestDto.date);
 
-    // 1. التحقق من عدم تداخل المواعيد (Overlap Check)
+    // التحقق من عدم تداخل المواعيد (Overlap Check)
     const overlappingTest = await this.prisma.test.findFirst({
       where: {
         date: targetDate,
         niveau: createTestDto.niveau,
         specialite: createTestDto.specialite || null,
-        groupe: { hasSome: createTestDto.groupe }, // التأكد من نوع المصفوفة
+        groupe: { hasSome: createTestDto.groupe }, 
         AND: [
           { heureDebut: { lt: createTestDto.heureFin } },
           { heureFin: { gt: createTestDto.heureDebut } }
@@ -91,17 +91,16 @@ private cleanTopic(name: string): string {
       );
     }
 
-    // 2. جلب البيانات الأساسية لضمان وجودها وصياغة الإشعار
-    const [prof, matiere] = await Promise.all([
-      this.prisma.professeur.findUnique({ where: { auth_id: profAuthId } }),
-      this.prisma.matiere.findUnique({ where: { id: createTestDto.matiereId } })
-    ]);
+    // 🌟 جلب البيانات بشكل تتابعي مستقر لتخفيف الضغط وتفادي الـ Connection Timeout (P2024)
+    const prof = await this.prisma.professeur.findUnique({ where: { auth_id: profAuthId } });
+    if (!prof) throw new NotFoundException("Professeur introuvable");
 
-    if (!prof || !matiere) throw new NotFoundException("Données introuvables (Prof ou Matière)");
+    const matiere = await this.prisma.matiere.findUnique({ where: { id: createTestDto.matiereId } });
+    if (!matiere) throw new NotFoundException("Matière introuvable");
 
     const senderName = `M. ${prof.nom} ${prof.prenom}`;
 
-    // 3. إنشاء الاختبار
+    // إنشاء الاختبار في قاعدة البيانات
     const test = await this.prisma.test.create({
       data: {
         dateAbsence: null, 
@@ -119,32 +118,44 @@ private cleanTopic(name: string): string {
       }
     });
 
-    // 4. تنسيق الإشعار وإرساله
+    // تنسيق محتوى الإشعار
     const dateFormatted = targetDate.toLocaleDateString('fr-FR', {
       day: 'numeric', month: 'long', year: 'numeric',
     });
-
-    // تنظيف اسم الـ Topic لتجنب خطأ Malformed Topic
-    let topic = this.cleanTopic(createTestDto.niveau);
-    if (createTestDto.specialite) topic += `_${this.cleanTopic(createTestDto.specialite)}`;
 
     const notificationTitle = `📝 ${test.titre}`;
     const notificationContent = 
       `📚 Module: ${matiere.nom_matiere}\n` +
       `📅 Date: ${dateFormatted}\n` +
       `🕒 Horaire: ${test.heureDebut} à ${test.heureFin}\n` +
-      `👤 Par: ${senderName}\n` +
-      `📍 Cible: ${test.niveau} ${test.specialite || ''}`+
-      `📍 Salle: ${test.salle}\n`;
+      `📍 Salle: ${test.salle}\n` +
+      `👤 Par: ${senderName}`;
+
+    // 🌟 صياغة اسم الـ Topic بالصيغة الأصلية الخام ليتطابق مع Flutter (مع حذف الفراغات فقط)
+    let topicName = createTestDto.niveau.trim();
+    if (createTestDto.specialite) {
+      topicName = `${createTestDto.niveau.trim()}_${createTestDto.specialite.trim()}`;
+    }
+    topicName = topicName.replace(/\s+/g, ''); // إزالة أي مسافات تمنع الإرسال في فيربيز
 
     const fcmMessage = {
-      notification: { title: notificationTitle, body: notificationContent },
-      topic: topic,
-      data: { type: 'TEST_NOTIFICATION', testId: test.id.toString() },
+      notification: { 
+        title: notificationTitle, 
+        body: notificationContent 
+      },
+      topic: topicName, 
+      data: { 
+        type: 'TEST_NOTIFICATION', 
+        testId: String(test.id) // 🔒 تحويل إلزامي إلى String لضمان قبول Firebase
+      },
     };
 
     try {
-      await firebaseAdmin.messaging().send(fcmMessage);
+      console.log(`📡 [FCM] Envoi au topic: [${topicName}] عبر Swagger...`);
+      const response = await admin.messaging().send(fcmMessage);
+      console.log('✅ [FCM] الإشعار أُرسل بنجاح! ID:', response);
+
+      // حفظ التنبيه في الـ DB للأرشيف (Inbox)
       await this.prisma.notification.create({
         data: {
           title: notificationTitle,
@@ -152,12 +163,12 @@ private cleanTopic(name: string): string {
           from: senderName,
           auth_sender: profAuthId,
           targetSituation: test.niveau,
-          targetGroup: test.groupe, // حفظ المصفوفة كاملة
+          targetGroup: test.groupe, 
           isGlobal: false, 
         }
       });
     } catch (error) {
-      console.error('FCM/DB Notification Error:', error);
+      console.error('❌ [FCM ERROR] فشل إرسال إشعار الـ Test:', error);
     }
 
     return test;

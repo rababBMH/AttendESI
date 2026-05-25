@@ -1,5 +1,4 @@
 import { PrismaService } from '../prisma.service';
-import { CreateTestDto } from './dto/create-test.dto';
 export declare class TestService {
     private prisma;
     constructor(prisma: PrismaService);
@@ -8,7 +7,7 @@ export declare class TestService {
         id: number;
         nom_matiere: string;
     }[]>;
-    create(createTestDto: CreateTestDto, profAuthId: string): Promise<{
+    create(createTestDto: any, profAuthId: string): Promise<{
         id: number;
         specialite: string | null;
         heureDebut: string;
