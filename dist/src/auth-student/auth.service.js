@@ -129,6 +129,12 @@ let AuthService = class AuthService {
         }
         return { message: 'Réinitialisation du mot de passe réussie' };
     }
+    async updateFcmToken(studentAuthId, fcmToken) {
+        return await this.prisma.etudiant.update({
+            where: { auth_id: studentAuthId },
+            data: { fcmToken: fcmToken },
+        });
+    }
 };
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([

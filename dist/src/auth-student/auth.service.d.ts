@@ -64,4 +64,23 @@ export declare class AuthService {
     resetPassword(resetDto: ResetPasswordDto): Promise<{
         message: string;
     }>;
+    updateFcmToken(studentAuthId: string, fcmToken: string): Promise<{
+        id: number;
+        email: string;
+        auth_id: string | null;
+        role: string;
+        nom: string;
+        prenom: string;
+        etablissement: string;
+        situation: string;
+        groupe: number;
+        section: string;
+        specialite: string | null;
+        willaya_naiss: string;
+        commune: string;
+        date_naissance: Date;
+        maladeCr: boolean;
+        matricule: string;
+        fcmToken: string | null;
+    }>;
 }

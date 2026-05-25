@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Put } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, VerifyOtpDto } from './dto/create-auth.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
@@ -73,6 +73,17 @@ async resetPassword(@Body() resetDto: ResetPasswordDto) {
       body.currentPassword, 
       body.newPassword
     );
+  }
+
+  @Put('fcm-token')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard) 
+  async updateToken(@Req() req: any, @Body() body: { fcmToken: string }) {
+    
+    // الـ Guard يقوم بفك الـ JWT واستخراج الـ id الحقيقي للطالب الموثق بأمان
+    const studentAuthId = req.user.id; 
+    
+    return await this.authService.updateFcmToken(studentAuthId, body.fcmToken);
   }
 }
 

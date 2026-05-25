@@ -150,6 +150,13 @@ async syncStudentsToAuth() {
   
     return { message: 'Réinitialisation du mot de passe réussie' };
   }
+
+  async updateFcmToken(studentAuthId: string, fcmToken: string) {
+  return await this.prisma.etudiant.update({
+    where: { auth_id: studentAuthId },
+    data: { fcmToken: fcmToken },
+  });
+}
 }
 
 
