@@ -339,7 +339,6 @@ async getOnlyExistingSpecialites() {
     specialite: string | null,
     profAuthId: string,
     heureDebut: string,
-    
   ) {
     const etudiantsDuGroupe = await this.prisma.etudiant.findMany({
       where: { situation: niveau, specialite, groupe },
@@ -351,7 +350,7 @@ async getOnlyExistingSpecialites() {
     const nouvelleSeance = await this.prisma.absence.create({
       data: {
         matiereId,
-        dateAbsence: new Date(),
+        dateAbsence: new Date(), // ⏱️ هذا الحقل سيحمل تاريخ ووقت إنشاء الـ QR Code بدقة
         absences: tousLesAuthIds,
         presences: [],
         situation: niveau,
@@ -360,13 +359,12 @@ async getOnlyExistingSpecialites() {
         profAuthId,
         heureDebut,
         typeSeance: "Séance normal",
-        
       }
     });
 
     return {
       message: "Session QR Code créée avec succès",
-      seanceId: nouvelleSeance.id
+      seanceId: nouvelleSeance.id,
     };
   }
 
@@ -374,7 +372,6 @@ async getOnlyExistingSpecialites() {
   async scannerQRCodeEtudiant(
     seanceId: number, 
     studentAuthId: string,
-    
   ) {
     const seance = await this.prisma.absence.findUnique({
       where: { id: seanceId }
@@ -384,18 +381,24 @@ async getOnlyExistingSpecialites() {
       throw new NotFoundException("Session de présence introuvable ou expirée.");
     }
 
+    // 🌟 1. التحقق من صلاحية الـ 50 ثانية لـ QR Code
+    const maintenant = new Date().getTime();
+    const tempsCreation = new Date(seance.dateAbsence).getTime();
+    const differenceEnSecondes = (maintenant - tempsCreation) / 1000;
+
+    if (differenceEnSecondes > 50) {
+      throw new BadRequestException("Le code QR a expiré (limite de 50 secondes dépassée).");
+    }
+
+    // 2. التحقق مما إذا كان الطالب مسجلاً مسبقاً في الحضور
     if (seance.presences.includes(studentAuthId)) {
       return { success: true, message: "Vous êtes déjà marqué présent." };
     }
 
+    // 3. التحقق مما إذا كان الطالب ينتمي أصلاً لهذه المجموعة
     if (!seance.absences.includes(studentAuthId)) {
       throw new BadRequestException("Vous n'appartenez pas à ce groupe !");
     }
-
-    // 🌟 Vérification de proximité avec l'enseignant
-    
-
-    // Si tout est bon, on valide la présence
     const nouvellesAbsences = seance.absences.filter(id => id !== studentAuthId);
     const nouvellesPresences = [...seance.presences, studentAuthId];
 
@@ -409,8 +412,6 @@ async getOnlyExistingSpecialites() {
 
     return { success: true, message: "Votre présence a été enregistrée avec succès !" };
   }
-
-  
   async getListePourModification(
   matiereId: number,
   dateStr: string,

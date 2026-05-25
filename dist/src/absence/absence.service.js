@@ -330,7 +330,7 @@ let AbsenceService = class AbsenceService {
         });
         return {
             message: "Session QR Code créée avec succès",
-            seanceId: nouvelleSeance.id
+            seanceId: nouvelleSeance.id,
         };
     }
     async scannerQRCodeEtudiant(seanceId, studentAuthId) {
@@ -339,6 +339,12 @@ let AbsenceService = class AbsenceService {
         });
         if (!seance) {
             throw new common_1.NotFoundException("Session de présence introuvable ou expirée.");
+        }
+        const maintenant = new Date().getTime();
+        const tempsCreation = new Date(seance.dateAbsence).getTime();
+        const differenceEnSecondes = (maintenant - tempsCreation) / 1000;
+        if (differenceEnSecondes > 50) {
+            throw new common_1.BadRequestException("Le code QR a expiré (limite de 50 secondes dépassée).");
         }
         if (seance.presences.includes(studentAuthId)) {
             return { success: true, message: "Vous êtes déjà marqué présent." };
