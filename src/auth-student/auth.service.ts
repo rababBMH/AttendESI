@@ -10,34 +10,39 @@ export class AuthService {
   
 
 // Login student
-  async loginStudent(authCredentialsDto: AuthCredentialsDto) {
-    const student = await this.prisma.etudiant.findUnique({
-      where: { email: authCredentialsDto.email }
-    });
+async loginStudent(authCredentialsDto: AuthCredentialsDto) {
+  const student = await this.prisma.etudiant.findUnique({
+    where: { email: authCredentialsDto.email }
+  });
 
   if (!student) {
     throw new UnauthorizedException('email est introuvable');
   }
 
-  
   const { data, error } = await this.supabaseService.client.auth.signInWithPassword({
     email: authCredentialsDto.email, 
     password: authCredentialsDto.password,
   });
 
-    if (error) {
-      throw new UnauthorizedException('L\'email ou le mot de passe est incorrect');
-    }
-
-    return {
-      message: "connexion réussie",
-      role: 'student',
-      access_token: data.session.access_token,
-      refresh_token: data.session.refresh_token,
-      expires_in: data.session.expires_in,
-      user: data.user,
-    };
+  if (error) {
+    throw new UnauthorizedException('L\'email ou le mot de passe est incorrect');
   }
+
+  // 🌟 هنا نقوم بإرجاع البيانات كاملة ومدمجة لهدى
+  return {
+    message: "connexion réussie",
+    role: 'student',
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+    expires_in: data.session.expires_in,
+    user: {
+      ...data.user,                          // بيانات السوبابيز الأساسية (id, email...)
+      niveau: student.situation,            // ⏱️ إرسال المستوى (مثل: 1CPI, 2CS)
+      specialite: student.specialite || null,
+      group:student.groupe // ⏱️ إرسال التخصص (مثل: ISI) إن وجد
+    },
+  };
+}
   ////refresh token
   async refreshToken(refreshToken: string) {
   const { data, error } = await this.supabaseService.client.auth.refreshSession({

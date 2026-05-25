@@ -40,7 +40,12 @@ let AuthService = class AuthService {
             access_token: data.session.access_token,
             refresh_token: data.session.refresh_token,
             expires_in: data.session.expires_in,
-            user: data.user,
+            user: {
+                ...data.user,
+                niveau: student.situation,
+                specialite: student.specialite || null,
+                group: student.groupe
+            },
         };
     }
     async refreshToken(refreshToken) {
