@@ -77,12 +77,12 @@ let AbsenceController = class AbsenceController {
         const studentAuthId = req.user.id;
         return this.absenceService.scannerQRCodeEtudiant(dto.seanceId, studentAuthId);
     }
-    async getAssiduiteAlerts(req) {
+    async getMyAlerts(req) {
         const studentAuthId = req.user.id;
-        const alerts = await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
-        return {
-            alerts,
-        };
+        return await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
+    }
+    async markAlertAsRead(alertId) {
+        return await this.absenceService.markAlertAsRead(alertId);
     }
 };
 exports.AbsenceController = AbsenceController;
@@ -303,14 +303,23 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "scannerQR", null);
 __decorate([
-    (0, common_1.Get)('alertes-assiduite'),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Get)('student-alerts/:studentAuthId'),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], AbsenceController.prototype, "getAssiduiteAlerts", null);
+], AbsenceController.prototype, "getMyAlerts", null);
+__decorate([
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Patch)('student-alerts/read/:alertId'),
+    __param(0, (0, common_1.Param)('alertId', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "markAlertAsRead", null);
 exports.AbsenceController = AbsenceController = __decorate([
     (0, common_1.Controller)('absence'),
     __metadata("design:paramtypes", [absence_service_1.AbsenceService])

@@ -503,17 +503,27 @@ let AbsenceService = class AbsenceService {
         if (!student)
             throw new common_1.NotFoundException('Étudiant non trouvé');
         const matieres = await this.prisma.matiere.findMany({
-            where: { situation: student.situation },
+            where: {
+                situation: student.situation,
+                specialite: student.specialite ? { has: student.specialite } : undefined
+            },
             select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
         });
-        const alerts = [];
+        const exclusions = await this.prisma.exclusionRecord.findMany({
+            where: { studentAuthId: studentAuthId, status: 'EXCLU' },
+            select: { matiereId: true }
+        });
+        const excludedMatiereIds = new Set(exclusions.map(e => e.matiereId));
         for (const matiere of matieres) {
+            if (excludedMatiereIds.has(matiere.id))
+                continue;
             const totalAbsencesCount = await this.prisma.absence.count({
                 where: {
                     matiereId: matiere.id,
                     situation: student.situation,
                     specialite: student.specialite ? student.specialite : null,
-                    absences: { has: studentAuthId }
+                    absences: { has: studentAuthId },
+                    typeSeance: "Séance normal"
                 }
             });
             let finalAbsenceCount = totalAbsencesCount;
@@ -534,27 +544,60 @@ let AbsenceService = class AbsenceService {
                             situation: student.situation,
                             specialite: student.specialite ? student.specialite : null,
                             absences: { has: studentAuthId },
-                            dateAbsence: {
-                                gte: justif.dateAbsenceDebut,
-                                lte: justif.dateAbsenceFin
-                            }
+                            typeSeance: "Séance normal",
+                            dateAbsence: { gte: justif.dateAbsenceDebut, lte: justif.dateAbsenceFin }
                         }
                     });
                     justifiedCount += countJustifiedSessions;
                 }
                 finalAbsenceCount = Math.max(0, totalAbsencesCount - justifiedCount);
             }
-            const threshold = matiere.nombre_exclus - 1;
-            if (finalAbsenceCount >= threshold && finalAbsenceCount < matiere.nombre_exclus) {
-                alerts.push({
-                    matiereName: matiere.nom_matiere,
-                    currentAbsences: finalAbsenceCount,
-                    maxAllowed: matiere.nombre_exclus,
-                    message: `Attention : vous avez ${finalAbsenceCount} absences non justifiées. Ne dépassez pas ce seuil, risque d'exclusion.`
+            const alertThreshold = matiere.nombre_exclus - 1;
+            if (finalAbsenceCount >= alertThreshold) {
+                const existingAlert = await this.prisma.attendanceAlert.findFirst({
+                    where: {
+                        studentAuthId: studentAuthId,
+                        matiereId: matiere.id,
+                        absenceCount: finalAbsenceCount
+                    }
                 });
+                if (!existingAlert) {
+                    await this.prisma.attendanceAlert.create({
+                        data: {
+                            studentAuthId: studentAuthId,
+                            matiereId: matiere.id,
+                            absenceCount: finalAbsenceCount,
+                            isRead: false
+                        }
+                    });
+                }
             }
         }
-        return alerts;
+        const activeAlerts = await this.prisma.attendanceAlert.findMany({
+            where: {
+                studentAuthId: studentAuthId,
+                isRead: false
+            },
+            include: {
+                matiere: true
+            }
+        });
+        return activeAlerts.map(alert => {
+            const mat = matieres.find(m => m.id === alert.matiereId);
+            return {
+                alertId: alert.id,
+                matiereName: mat?.nom_matiere || "Module",
+                currentAbsences: alert.absenceCount,
+                maxAllowed: mat?.nombre_exclus || 5,
+                message: `Attention : vous avez atteint ${alert.absenceCount} absences. Risk d'exclusion.`
+            };
+        });
+    }
+    async markAlertAsRead(alertId) {
+        return await this.prisma.attendanceAlert.update({
+            where: { id: alertId },
+            data: { isRead: true }
+        });
     }
 };
 exports.AbsenceService = AbsenceService;

@@ -256,14 +256,19 @@ async getSpecs(@Req() req: any) {
   );
 }
 
-  @Get('alertes-assiduite')
+  
   @UseGuards(SupabaseAuthGuard)
   @ApiBearerAuth()
-  async getAssiduiteAlerts(@Req() req: any) {
-    const studentAuthId = req.user.id; 
-    const alerts = await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
-    return {
-      alerts,
-    };
+  @Get('student-alerts/:studentAuthId')
+  async getMyAlerts(@Req() req: any) {
+    const studentAuthId = req.user.id;
+    return await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
+  }
+
+  @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  @Patch('student-alerts/read/:alertId')
+  async markAlertAsRead(@Param('alertId', ParseIntPipe) alertId: number) {
+    return await this.absenceService.markAlertAsRead(alertId);
   }
 }

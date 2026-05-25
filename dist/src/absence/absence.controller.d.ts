@@ -90,7 +90,19 @@ export declare class AbsenceController {
         success: boolean;
         message: string;
     }>;
-    getAssiduiteAlerts(req: any): Promise<{
-        alerts: any[];
+    getMyAlerts(req: any): Promise<{
+        alertId: number;
+        matiereName: string;
+        currentAbsences: number;
+        maxAllowed: number;
+        message: string;
+    }[]>;
+    markAlertAsRead(alertId: number): Promise<{
+        id: number;
+        studentAuthId: string;
+        createdAt: Date;
+        matiereId: number;
+        absenceCount: number;
+        isRead: boolean;
     }>;
 }

@@ -251,7 +251,7 @@ private cleanTopic(name: string): string {
   const remplacement = await this.prisma.test.create({
     data: {
       titre: dto.titre,
-      type: "Remplacement", 
+      type: "REMPLACEMENT", 
       niveau: dto.niveau,
       specialite: dto.specialite || null,
       groupe: dto.groupIds ? dto.groupIds.map(Number) : [], 
@@ -326,20 +326,20 @@ async getFcmToken(authId: string): Promise<string | null> {
   const cleanAuthId = String(authId).trim();
 
   try {
-    // 1. البحث في جدول الطلاب باستخدام المطابقة المباشرة للـ UUID
+    
     const student = await this.prisma.etudiant.findFirst({
       where: { 
-        auth_id: cleanAuthId // مطابقة مباشرة وصريحة (بدون mode: 'insensitive')
+        auth_id: cleanAuthId 
       },
       select: { fcmToken: true }
     });
 
     if (student) return student.fcmToken;
 
-    // 2. البحث في جدول الأساتذة بنفس الطريقة الأمنة للـ UUID
+    
     const prof = await this.prisma.professeur.findFirst({
       where: { 
-        auth_id: cleanAuthId // مطابقة مباشرة وصريحة
+        auth_id: cleanAuthId 
       },
       select: { fcmToken: true }
     });

@@ -195,7 +195,7 @@ let TestService = class TestService {
         const remplacement = await this.prisma.test.create({
             data: {
                 titre: dto.titre,
-                type: "Remplacement",
+                type: "REMPLACEMENT",
                 niveau: dto.niveau,
                 specialite: dto.specialite || null,
                 groupe: dto.groupIds ? dto.groupIds.map(Number) : [],

@@ -90,5 +90,19 @@ export declare class AbsenceService {
         absencesNonJustifiees: number;
     }[]>;
     exportStatsToExcel(niveau: string, specialite: string, groupe: any, matiereId: any, res: Response): Promise<void>;
-    checkStudentAssiduiteAlerts(studentAuthId: string): Promise<any[]>;
+    checkStudentAssiduiteAlerts(studentAuthId: string): Promise<{
+        alertId: number;
+        matiereName: string;
+        currentAbsences: number;
+        maxAllowed: number;
+        message: string;
+    }[]>;
+    markAlertAsRead(alertId: number): Promise<{
+        id: number;
+        studentAuthId: string;
+        createdAt: Date;
+        matiereId: number;
+        absenceCount: number;
+        isRead: boolean;
+    }>;
 }

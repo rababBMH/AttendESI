@@ -107,7 +107,7 @@ model Matiere {
   examens Examen[]
   absences   absence[]
   tests test[]
-
+  attendanceAlerts AttendanceAlert[]
   emplois             EmploiDuTemps[]
   @@map("matiere")
 }
@@ -291,3 +291,18 @@ model ExclusionRecord {
   @@unique([studentAuthId, matiereId]) // لضمان سجل واحد لكل طالب في كل مادة
   @@map("exclusion_record")
 }
+
+model AttendanceAlert {
+  id              Int      @id @default(autoincrement())
+  studentAuthId   String
+  matiereId       Int
+  absenceCount    Int      
+  isRead          Boolean  @default(false) 
+  createdAt       DateTime @default(now())
+
+  // 🌟 إضافة سطر العلاقة هنا:
+  matiere         Matiere  @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+
+  @@unique([studentAuthId, matiereId, absenceCount])
+}
+
