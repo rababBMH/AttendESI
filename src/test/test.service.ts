@@ -68,6 +68,9 @@ private cleanTopic(name: string): string {
 }  
 
 
+/**
+   * 1. إنشاء اختبار عادي وإرسال إشعار مباشر لجميع الطلاب المستهدفين (بديل الـ Topic الفاشل)
+   */
   async create(createTestDto: any, profAuthId: string) {
     const targetDate = new Date(createTestDto.date);
 
@@ -91,7 +94,7 @@ private cleanTopic(name: string): string {
       );
     }
 
-    // 🌟 جلب البيانات بشكل تتابعي مستقر لتخفيف الضغط وتفادي الـ Connection Timeout (P2024)
+    // جلب بيانات الأستاذ والمادة بشكل تتابعي
     const prof = await this.prisma.professeur.findUnique({ where: { auth_id: profAuthId } });
     if (!prof) throw new NotFoundException("Professeur introuvable");
 
@@ -131,31 +134,43 @@ private cleanTopic(name: string): string {
       `📍 Salle: ${test.salle}\n` +
       `👤 Par: ${senderName}`;
 
-    // 🌟 صياغة اسم الـ Topic بالصيغة الأصلية الخام ليتطابق مع Flutter (مع حذف الفراغات فقط)
-    let topicName = createTestDto.niveau.trim();
-    if (createTestDto.specialite) {
-      topicName = `${createTestDto.niveau.trim()}_${createTestDto.specialite.trim()}`;
-    }
-    topicName = topicName.replace(/\s+/g, ''); // إزالة أي مسافات تمنع الإرسال في فيربيز
-
-    const fcmMessage = {
-      notification: { 
-        title: notificationTitle, 
-        body: notificationContent 
-      },
-      topic: topicName, 
-      data: { 
-        type: 'TEST_NOTIFICATION', 
-        testId: String(test.id) // 🔒 تحويل إلزامي إلى String لضمان قبول Firebase
-      },
-    };
-
+    // 🌟 خطوة الإنقاذ: جلب توكنات كل الطلاب المشتركين في هذا المستوى، التخصص، والأفواج المستهدفة
     try {
-      console.log(`📡 [FCM] Envoi au topic: [${topicName}] عبر Swagger...`);
-      const response = await admin.messaging().send(fcmMessage);
-      console.log('✅ [FCM] الإشعار أُرسل بنجاح! ID:', response);
+      const targetStudents = await this.prisma.etudiant.findMany({
+        where: {
+          situation: createTestDto.niveau,
+          specialite: createTestDto.specialite || null,
+          groupe: { in: createTestDto.groupe.map(Number) }, // فلترة بناءً على قائمة الأفواج المرسلة
+          fcmToken: { not: null } // جلب فقط الطلاب الذين يملكون توكن مسجل
+        },
+        select: { fcmToken: true, auth_id: true }
+      });
 
-      // حفظ التنبيه في الـ DB للأرشيف (Inbox)
+      console.log(`📡 [FCM] جاري إرسال إشعارات مباشرة لـ ${targetStudents.length} طالب مستهدف...`);
+
+      // إرسال الإشعار لكل طالب بشكل مباشر ومضمون
+      for (const student of targetStudents) {
+        if (student.fcmToken) {
+          try {
+            const fcmMessage = {
+              notification: { title: notificationTitle, body: notificationContent },
+              token: student.fcmToken, // إرسال مباشر للجهاز مثل الـ Remplacement
+              data: { 
+                type: 'TEST_NOTIFICATION', 
+                testId: String(test.id) 
+              },
+            };
+
+            await admin.messaging().send(fcmMessage);
+          } catch (fcmError) {
+            console.error(`❌ فشل الإرسال المباشر للطالب ذو المعرف: ${student.auth_id}`);
+          }
+        }
+      }
+
+      console.log('✅ [FCM] تم الانتهاء من إرسال كافة الإشعارات المباشرة بنجاح!');
+
+      // حفظ التنبيه في قاعدة البيانات للأرشيف الداخلي للتطبيق
       await this.prisma.notification.create({
         data: {
           title: notificationTitle,
@@ -167,13 +182,13 @@ private cleanTopic(name: string): string {
           isGlobal: false, 
         }
       });
-    } catch (error) {
-      console.error('❌ [FCM ERROR] فشل إرسال إشعار الـ Test:', error);
+
+    } catch (dbFcmError) {
+      console.error('❌ حدث خطأ أثناء معالجة التوكنات الجماعية:', dbFcmError);
     }
 
     return test;
   }
-  
 
  async getEligibleAbsentsForRemplacement(
     matiereId: number,

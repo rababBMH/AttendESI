@@ -140,26 +140,36 @@ let TestService = class TestService {
             `🕒 Horaire: ${test.heureDebut} à ${test.heureFin}\n` +
             `📍 Salle: ${test.salle}\n` +
             `👤 Par: ${senderName}`;
-        let topicName = createTestDto.niveau.trim();
-        if (createTestDto.specialite) {
-            topicName = `${createTestDto.niveau.trim()}_${createTestDto.specialite.trim()}`;
-        }
-        topicName = topicName.replace(/\s+/g, '');
-        const fcmMessage = {
-            notification: {
-                title: notificationTitle,
-                body: notificationContent
-            },
-            topic: topicName,
-            data: {
-                type: 'TEST_NOTIFICATION',
-                testId: String(test.id)
-            },
-        };
         try {
-            console.log(`📡 [FCM] Envoi au topic: [${topicName}] عبر Swagger...`);
-            const response = await admin.messaging().send(fcmMessage);
-            console.log('✅ [FCM] الإشعار أُرسل بنجاح! ID:', response);
+            const targetStudents = await this.prisma.etudiant.findMany({
+                where: {
+                    situation: createTestDto.niveau,
+                    specialite: createTestDto.specialite || null,
+                    groupe: { in: createTestDto.groupe.map(Number) },
+                    fcmToken: { not: null }
+                },
+                select: { fcmToken: true, auth_id: true }
+            });
+            console.log(`📡 [FCM] جاري إرسال إشعارات مباشرة لـ ${targetStudents.length} طالب مستهدف...`);
+            for (const student of targetStudents) {
+                if (student.fcmToken) {
+                    try {
+                        const fcmMessage = {
+                            notification: { title: notificationTitle, body: notificationContent },
+                            token: student.fcmToken,
+                            data: {
+                                type: 'TEST_NOTIFICATION',
+                                testId: String(test.id)
+                            },
+                        };
+                        await admin.messaging().send(fcmMessage);
+                    }
+                    catch (fcmError) {
+                        console.error(`❌ فشل الإرسال المباشر للطالب ذو المعرف: ${student.auth_id}`);
+                    }
+                }
+            }
+            console.log('✅ [FCM] تم الانتهاء من إرسال كافة الإشعارات المباشرة بنجاح!');
             await this.prisma.notification.create({
                 data: {
                     title: notificationTitle,
@@ -172,8 +182,8 @@ let TestService = class TestService {
                 }
             });
         }
-        catch (error) {
-            console.error('❌ [FCM ERROR] فشل إرسال إشعار الـ Test:', error);
+        catch (dbFcmError) {
+            console.error('❌ حدث خطأ أثناء معالجة التوكنات الجماعية:', dbFcmError);
         }
         return test;
     }
