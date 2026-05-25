@@ -1,5 +1,6 @@
 // Base state
 
+import 'package:etudiant/features/auth/login/models/auth_tokens.dart';
 
 abstract class AuthState {}
 
@@ -11,7 +12,8 @@ class LoadingState extends AuthState {}
 
 // Success state returns tokens
 class SuccessState extends AuthState {
-  final String tokens;
+  final AuthTokens tokens; // Ce n'est plus une String, mais ton modèle
+
   SuccessState(this.tokens);
 }
 

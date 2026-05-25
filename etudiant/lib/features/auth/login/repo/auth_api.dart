@@ -6,12 +6,12 @@ import 'package:etudiant/core/utils/secure_storage.dart';
 import 'package:etudiant/core/utils/service_locator.dart';
 import 'package:etudiant/features/auth/login/models/auth_tokens.dart';
 
-//so to resume everything in dio methodes post,or get we throw te errors to the function that use it and after that we handle dio exeption the error, coming from servers ....
-//we do this when we have either and we want to show  the errors
 class AuthApi {
   final DioHelper dioHelper;
   AuthApi(this.dioHelper);
-  Future<Either<String, String>> login({
+
+  // ✅ On change le retour de String à AuthTokens
+  Future<Either<String, AuthTokens>> login({
     required String email,
     required String password,
   }) async {
@@ -21,13 +21,18 @@ class AuthApi {
         data: {"email": email, "password": password},
       );
 
+      // 1. On crée l'objet complet (qui contient maintenant niveau et spécialité)
       final loginToken = AuthTokens.fromJson(response.data);
+
+      // 2. On stocke les tokens comme avant
       await sl<SecureStorage>().setAccessToken(loginToken.accessToken);
       await sl<SecureStorage>().setRefreshToken(loginToken.refreshToken);
-      return Right("Connexion réussie !");
+
+      // ✅ 3. On renvoie l'objet complet au lieu d'un texte
+      return Right(loginToken);
     } on DioException catch (e) {
       final serverMessage =
-          e.response?.data['message'] ?? "probleme de connexion de serveur";
+          e.response?.data['message'] ?? "problème de connexion au serveur";
       return Left(serverMessage);
     } catch (e) {
       return Left("Une erreur inattendue est survenue");

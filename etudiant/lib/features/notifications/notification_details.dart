@@ -65,11 +65,13 @@ class _NotificationDetailsState extends State<NotificationDetails> {
                         size: 24.sp,
                       ),
                       SizedBox(width: 10.w),
-                      Text(
-                        widget.title,
-                        style: AppStyles.blue14w700.copyWith(
-                          fontSize: 18.sp,
-                          color: const Color(0xFF454545),
+                      Expanded(
+                        child: Text(
+                          widget.title,
+                          style: AppStyles.blue14w700.copyWith(
+                            fontSize: 18.sp,
+                            color: const Color(0xFF454545),
+                          ),
                         ),
                       ),
                     ],

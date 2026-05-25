@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "756470543949",
+    "project_id": "attendesi",
+    "storage_bucket": "attendesi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:756470543949:android:4eb167b3cea920f5c00e04",
+        "android_client_info": {
+          "package_name": "com.example.etudiant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABrxmoJX8AHARHsBuTwC1ay7BwJIeBOtg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

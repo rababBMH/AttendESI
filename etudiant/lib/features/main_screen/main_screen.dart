@@ -2,6 +2,7 @@ import 'package:etudiant/core/styling/app_colors.dart';
 import 'package:etudiant/core/styling/app_styles.dart';
 import 'package:etudiant/core/utils/service_locator.dart';
 import 'package:etudiant/features/home/cubit/absence_cubit.dart';
+import 'package:etudiant/features/home/cubit/alerts_cubit.dart';
 import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/home/home.dart';
 import 'package:etudiant/features/justificatifs/cubit/justificatifs_cubit.dart';
@@ -37,6 +38,7 @@ class _MainScreenState extends State<MainScreen> {
         providers: [
           BlocProvider(create: (context) => sl<ProfileCubit>()),
           BlocProvider(create: (context) => sl<AbsenceCubit>()),
+          BlocProvider(create: (context) => sl<AlertCubit>()),
         ],
         child: const Home(),
       ),
@@ -52,10 +54,10 @@ class _MainScreenState extends State<MainScreen> {
         ],
         child: const Planning(),
       ),
-      BlocProvider(
-        create: (context) => sl<QrcodeCubit>(),
-        child: const QrcodeScreen(),
-      ),
+      //   BlocProvider(
+      // create: (context) => sl<QrcodeCubit>(),
+      //child: const QrcodeScreen(),
+      // ),
       const SettingsScreen(),
     ];
   }

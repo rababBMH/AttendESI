@@ -1,3 +1,4 @@
+import 'package:etudiant/core/navigation/navigation_key.dart';
 import 'package:etudiant/features/home/profile_screen.dart';
 import 'package:etudiant/features/justificatifs/cubit/soumettre_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
@@ -26,6 +27,7 @@ import 'package:etudiant/features/splashscreen/splashscreen.dart';
 
 class RouterGenerator {
   static GoRouter routes = GoRouter(
+    navigatorKey: navigatorKey,
     routes: [
       //if u want to add a transition affect to alll the pages u need to add this code in the main.dart
       //theme: ThemeData(

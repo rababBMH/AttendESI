@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -12,10 +13,13 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+
+        // ADD THIS
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
-        jvmTarget = "17"  // <-- la bonne syntaxe pour Kotlin DSL
+        jvmTarget = "17"
     }
 
     defaultConfig {
@@ -39,4 +43,7 @@ flutter {
 
 dependencies {
     implementation("androidx.appcompat:appcompat:1.4.0")
+
+    // ADD THIS
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

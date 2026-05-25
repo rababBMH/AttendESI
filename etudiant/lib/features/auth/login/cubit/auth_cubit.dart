@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:etudiant/features/auth/login/models/auth_tokens.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:etudiant/features/auth/login/cubit/auth_state.dart';
 
@@ -10,23 +11,19 @@ class AuthCubit extends Cubit<AuthState> {
   final AuthApi authApi;
 
   Future<void> login(String email, String password) async {
-    emit(LoadingState()); // Better than InitialState when logging in
+    emit(LoadingState());
 
-    final Either<String, String> res = await authApi.login(
+    // ✅ On attend maintenant un objet AuthTokens au lieu d'un String
+    final Either<String, AuthTokens> res = await authApi.login(
       email: email,
       password: password,
     );
+
     res.fold(
-      (left) {
-        emit(ErrorState(left));
-      },
-      (right) {
-        emit(SuccessState(right));
-      },
+      (left) => emit(ErrorState(left)),
+      (right) => emit(
+        SuccessState(right),
+      ), // 'right' est maintenant un objet AuthTokens
     );
   }
-
-  // void logout() {
-  //   sl<SecureStorage>().removeToken();
-  // }
 }

@@ -1,5 +1,6 @@
 import 'package:etudiant/core/navigation/router_generator.dart';
 import 'package:etudiant/features/home/cubit/absence_cubit.dart';
+import 'package:etudiant/features/home/cubit/alerts_cubit.dart';
 import 'package:etudiant/features/justificatifs/cubit/update_cubit.dart';
 import 'package:etudiant/features/notifications/cubit/notification_cubit.dart';
 import 'package:etudiant/features/notifications/repo/notification_repo.dart';
@@ -11,6 +12,7 @@ import 'package:etudiant/features/planning/cubit/seance_normal_cubit.dart';
 import 'package:etudiant/features/planning/repo/planning_api.dart';
 import 'package:etudiant/features/qr_code/qr_cubit/qr_cubit.dart';
 import 'package:etudiant/features/qr_code/repo/qr_repo.dart';
+import 'package:etudiant/features/services/notification_repo_service.dart';
 import 'package:etudiant/features/settings/repo/change_password_api.dart';
 import 'package:etudiant/features/settings/repo/contact_admin_api.dart';
 import 'package:etudiant/features/settings/repo/logout_api.dart';
@@ -71,4 +73,8 @@ Future<void> setupServiceLocator() async {
   sl.registerFactory<SeanceNormaleCubit>(() => SeanceNormaleCubit(sl()));
   sl.registerLazySingleton(() => QrcodeRepo(sl()));
   sl.registerFactory(() => QrcodeCubit(sl<QrcodeRepo>()));
+  sl.registerFactory(() => AlertCubit(sl<HomeRepo>()));
+  sl.registerLazySingleton<NotificationServiceRepo>(
+    () => NotificationServiceRepo(sl<DioHelper>()),
+  );
 }

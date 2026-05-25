@@ -1,5 +1,6 @@
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:etudiant/core/widgets/loading.dart';
+import 'package:etudiant/features/services/firebase_services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,11 +55,23 @@ class _LoginState extends State<Login> {
               );
             }
             if (state is SuccessState) {
+              // 1. S'abonner aux thèmes de sa promo (ex: "2cs_isi")
+              // On utilise les données qui viennent de ton nouvel objet AuthTokens
+              final String studentTopic =
+                  '${state.tokens.niveau}_${state.tokens.specialite}_${state.tokens.groupe}';
+              NotificationService.subscribeToTopic(studentTopic);
+
+              // 2. Envoyer son FCM Token personnel au serveur
+              // Pour que le serveur puisse lui envoyer des messages individuels
+              NotificationService.uploadTokenToBackend();
+
+              // 3. Afficher le succès et naviguer
               ShowSnackBar.showAnimatedSnackDialog(
                 context: context,
                 message: "Connexion réussie !",
                 type: AnimatedSnackBarType.success,
               );
+
               context.goNamed(AppRoutes.mainScreen);
             }
           },
