@@ -194,7 +194,9 @@ class _AbsencesBarChartState extends State<AbsencesBarChart> {
                               return Padding(
                                 padding: EdgeInsets.only(top: 6.h),
                                 child: Text(
-                                  _modules[i],
+                                  _modules[i].length > 4
+                                      ? _modules[i].substring(0, 4)
+                                      : _modules[i],
                                   style: GoogleFonts.poppins(
                                     textStyle: TextStyle(
                                       fontSize: 11.sp,
