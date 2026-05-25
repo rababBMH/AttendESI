@@ -4,8 +4,6 @@ class GenerateQrModel {
   final String niveau;
   final String specialite;
   final String heureDebut;
-  final double profLat;
-  final double profLng;
 
   GenerateQrModel({
     required this.matiereId,
@@ -13,8 +11,6 @@ class GenerateQrModel {
     required this.niveau,
     required this.specialite,
     required this.heureDebut,
-    required this.profLat,
-    required this.profLng,
   });
 
   Map<String, dynamic> toJson() => {
@@ -23,7 +19,5 @@ class GenerateQrModel {
     'niveau': niveau,
     'specialite': specialite,
     'heureDebut': heureDebut,
-    'profLat': profLat,
-    'profLng': profLng,
   };
 }
