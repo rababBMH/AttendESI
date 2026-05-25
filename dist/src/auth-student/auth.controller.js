@@ -54,7 +54,7 @@ let AuthController = class AuthController {
         return this.enseignantService.updatePassword(userEmail, body.currentPassword, body.newPassword);
     }
     async updateToken(req, updateFcmTokenDto) {
-        const studentAuthId = req.user.id;
+        const studentAuthId = req.user.id || req.user.sub;
         return await this.authService.updateFcmToken(studentAuthId, updateFcmTokenDto.fcmToken);
     }
 };
@@ -134,6 +134,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)('fcm-token'),
     (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),

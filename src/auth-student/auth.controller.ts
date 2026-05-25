@@ -77,11 +77,12 @@ async resetPassword(@Body() resetDto: ResetPasswordDto) {
 
   @Post('fcm-token')
   @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard)
   async updateToken(
     @Req() req: any, 
     @Body() updateFcmTokenDto: UpdateFcmTokenDto // 🌟 التغيير هنا
   ) {
-    const studentAuthId = req.user.id; 
+    const studentAuthId = req.user.id || req.user.sub; 
     return await this.authService.updateFcmToken(studentAuthId, updateFcmTokenDto.fcmToken);
   }
 }
