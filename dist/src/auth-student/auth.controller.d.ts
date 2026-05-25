@@ -1,5 +1,5 @@
 import { AuthService } from './auth.service';
-import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, VerifyOtpDto } from './dto/create-auth.dto';
+import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, UpdateFcmTokenDto, VerifyOtpDto } from './dto/create-auth.dto';
 import { UpdatePasswordDto } from '../auth-prof/dto/create-auth-prof.dto';
 import { EnseignantService } from '../auth-prof/auth-prof.service';
 export declare class AuthController {
@@ -68,9 +68,7 @@ export declare class AuthController {
     updatePassword(req: any, body: UpdatePasswordDto): Promise<{
         message: string;
     }>;
-    updateToken(req: any, body: {
-        fcmToken: string;
-    }): Promise<{
+    updateToken(req: any, updateFcmTokenDto: UpdateFcmTokenDto): Promise<{
         id: number;
         email: string;
         auth_id: string | null;

@@ -15,8 +15,8 @@ export declare class AuthServiceDeScolariteService {
         role: string;
         user: {
             info: {
-                id: string;
                 email: string;
+                id: string;
                 auth_id: string | null;
                 role: string;
                 nom: string;

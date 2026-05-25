@@ -94,3 +94,13 @@ export class ResetPasswordDto {
   @ApiProperty({ example: 'newPassword123!', description:"Nouvelle mot de passe au moins 8 caractères" })
   newPassword: string;
 }
+
+export class UpdateFcmTokenDto {
+  @ApiProperty({
+    description: 'Le token FCM généré par Firebase pour l appareil de l étudiant',
+    example: 'fcm_token_xyz_123456...',
+  })
+  @IsString()
+  @IsNotEmpty()
+  fcmToken: string;
+}

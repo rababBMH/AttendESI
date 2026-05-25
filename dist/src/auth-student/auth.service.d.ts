@@ -65,8 +65,9 @@ export declare class AuthService {
         message: string;
     }>;
     updateFcmToken(studentAuthId: string, fcmToken: string): Promise<{
-        id: number;
         email: string;
+        fcmToken: string | null;
+        id: number;
         auth_id: string | null;
         role: string;
         nom: string;
@@ -81,6 +82,5 @@ export declare class AuthService {
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
-        fcmToken: string | null;
     }>;
 }

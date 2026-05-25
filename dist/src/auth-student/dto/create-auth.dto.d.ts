@@ -24,3 +24,6 @@ export declare class ResetPasswordDto {
     otp: string;
     newPassword: string;
 }
+export declare class UpdateFcmTokenDto {
+    fcmToken: string;
+}
