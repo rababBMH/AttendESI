@@ -308,7 +308,7 @@ let AbsenceService = class AbsenceService {
             }
         });
     }
-    async genererSessionQRCode(matiereId, groupe, niveau, specialite, profAuthId, heureDebut, profLat, profLng) {
+    async genererSessionQRCode(matiereId, groupe, niveau, specialite, profAuthId, heureDebut) {
         const etudiantsDuGroupe = await this.prisma.etudiant.findMany({
             where: { situation: niveau, specialite, groupe },
             select: { auth_id: true }
@@ -325,9 +325,7 @@ let AbsenceService = class AbsenceService {
                 specialite,
                 profAuthId,
                 heureDebut,
-                typeSeance: "QR_CODE",
-                profLat,
-                profLng
+                typeSeance: "Séance normal",
             }
         });
         return {
@@ -335,7 +333,7 @@ let AbsenceService = class AbsenceService {
             seanceId: nouvelleSeance.id
         };
     }
-    async scannerQRCodeEtudiant(seanceId, studentAuthId, studentLat, studentLng) {
+    async scannerQRCodeEtudiant(seanceId, studentAuthId) {
         const seance = await this.prisma.absence.findUnique({
             where: { id: seanceId }
         });
@@ -348,16 +346,6 @@ let AbsenceService = class AbsenceService {
         if (!seance.absences.includes(studentAuthId)) {
             throw new common_1.BadRequestException("Vous n'appartenez pas à ce groupe !");
         }
-        if (seance.profLat !== null && seance.profLng !== null) {
-            const distance = this.calculerDistance(studentLat, studentLng, seance.profLat, seance.profLng);
-            const MAX_DISTANCE_SALLE = 25;
-            if (distance > MAX_DISTANCE_SALLE) {
-                throw new common_1.BadRequestException(`Tricherie détectée ! Vous êtes trop loin de l'enseignant (${Math.round(distance)}m).`);
-            }
-        }
-        else {
-            throw new common_1.BadRequestException("Données de localisation de l'enseignant manquantes pour cette session.");
-        }
         const nouvellesAbsences = seance.absences.filter(id => id !== studentAuthId);
         const nouvellesPresences = [...seance.presences, studentAuthId];
         await this.prisma.absence.update({
@@ -368,18 +356,6 @@ let AbsenceService = class AbsenceService {
             }
         });
         return { success: true, message: "Votre présence a été enregistrée avec succès !" };
-    }
-    calculerDistance(lat1, lon1, lat2, lon2) {
-        const R = 6371e3;
-        const phi1 = (lat1 * Math.PI) / 180;
-        const phi2 = (lat2 * Math.PI) / 180;
-        const deltaPhi = ((lat2 - lat1) * Math.PI) / 180;
-        const deltaLambda = ((lon2 - lon1) * Math.PI) / 180;
-        const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
-            Math.cos(phi1) * Math.cos(phi2) *
-                Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return R * c;
     }
     async getListePourModification(matiereId, dateStr, niveau, specialite, groupe, heureDebut) {
         const startDate = new Date(dateStr);
@@ -528,27 +504,53 @@ let AbsenceService = class AbsenceService {
             throw new common_1.NotFoundException('Étudiant non trouvé');
         const matieres = await this.prisma.matiere.findMany({
             where: { situation: student.situation },
-            select: { id: true, nom_matiere: true, nombre_exclus: true }
+            select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
         });
         const alerts = [];
         for (const matiere of matieres) {
-            const absenceCount = await this.prisma.absence.count({
+            const totalAbsencesCount = await this.prisma.absence.count({
                 where: {
                     matiereId: matiere.id,
                     situation: student.situation,
                     specialite: student.specialite ? student.specialite : null,
-                    absences: {
-                        has: studentAuthId
-                    }
+                    absences: { has: studentAuthId }
                 }
             });
+            let finalAbsenceCount = totalAbsencesCount;
+            if (!matiere.Methode_calcule) {
+                const justificatifsAcceptes = await this.prisma.justificatif.findMany({
+                    where: {
+                        studentAuthId: studentAuthId,
+                        status: 'ACCEPTE',
+                        matiereIds: { has: matiere.id }
+                    },
+                    select: { dateAbsenceDebut: true, dateAbsenceFin: true }
+                });
+                let justifiedCount = 0;
+                for (const justif of justificatifsAcceptes) {
+                    const countJustifiedSessions = await this.prisma.absence.count({
+                        where: {
+                            matiereId: matiere.id,
+                            situation: student.situation,
+                            specialite: student.specialite ? student.specialite : null,
+                            absences: { has: studentAuthId },
+                            dateAbsence: {
+                                gte: justif.dateAbsenceDebut,
+                                lte: justif.dateAbsenceFin
+                            }
+                        }
+                    });
+                    justifiedCount += countJustifiedSessions;
+                }
+                finalAbsenceCount = Math.max(0, totalAbsencesCount - justifiedCount);
+            }
             const threshold = matiere.nombre_exclus - 1;
-            if (absenceCount >= threshold && absenceCount < matiere.nombre_exclus) {
+            if (finalAbsenceCount >= threshold && finalAbsenceCount < matiere.nombre_exclus) {
                 alerts.push({
                     matiereName: matiere.nom_matiere,
-                    currentAbsences: absenceCount,
+                    currentAbsences: finalAbsenceCount,
                     maxAllowed: matiere.nombre_exclus,
-                    message: `Attention : vous avez ${absenceCount} absences. Ne dépassez pas ce seuil, risque d'exclusion.`
+                    message: `Attention : vous avez ${finalAbsenceCount} absences non justifiées. Ne dépassez pas ce seuil, risque d'exclusion.`
                 });
             }
         }

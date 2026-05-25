@@ -208,8 +208,6 @@ model absence {
   profAuthId   String   
   typeSeance   String   @default("Séance normal") @map("type_seance") // ✅ NOUVEAU
   heureDebut   String
-  profLat      Float?   @map("prof_lat")
-  profLng      Float?   @map("prof_lng")
   //type_seance  String
   matiere      Matiere  @relation(fields: [matiereId], references: [id], onDelete: Restrict)
   @@unique([matiereId, dateAbsence, groupe, situation, specialite,heureDebut])

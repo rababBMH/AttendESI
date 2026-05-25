@@ -44,14 +44,14 @@ export declare class AdminService {
         willaya_naiss: string;
     }[]>;
     archiveStudent(authId: string): Promise<{
-        email: string;
         id: number;
+        situation: string;
+        specialite: string | null;
+        groupe: number | null;
+        email: string;
         nom: string;
         prenom: string;
-        situation: string;
-        groupe: number | null;
         section: string | null;
-        specialite: string | null;
         willaya_naiss: string | null;
         commune: string | null;
         date_naissance: Date | null;
@@ -75,17 +75,17 @@ export declare class AdminService {
         willaya_naiss: string;
     }[]>;
     restoreStudent(authId: string): Promise<{
-        email: string;
-        role: string;
         id: number;
+        situation: string;
+        specialite: string | null;
+        groupe: number;
+        email: string;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         etablissement: string;
-        situation: string;
-        groupe: number;
         section: string;
-        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
@@ -94,17 +94,17 @@ export declare class AdminService {
         fcmToken: string | null;
     }>;
     updateEtudiantWithPassword(authId: string, updateData: any): Promise<{
-        email: string;
-        role: string;
         id: number;
+        situation: string;
+        specialite: string | null;
+        groupe: number;
+        email: string;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         etablissement: string;
-        situation: string;
-        groupe: number;
         section: string;
-        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
@@ -113,14 +113,14 @@ export declare class AdminService {
         fcmToken: string | null;
     }>;
     updateEtudiantArchivees(authId: string, updateData: any): Promise<{
-        email: string;
         id: number;
+        situation: string;
+        specialite: string | null;
+        groupe: number | null;
+        email: string;
         nom: string;
         prenom: string;
-        situation: string;
-        groupe: number | null;
         section: string | null;
-        specialite: string | null;
         willaya_naiss: string | null;
         commune: string | null;
         date_naissance: Date | null;
@@ -130,17 +130,17 @@ export declare class AdminService {
         dateArchived: Date;
     }>;
     createEtudiant(data: CreateEtudiantDto): Promise<{
-        email: string;
-        role: string;
         id: number;
+        situation: string;
+        specialite: string | null;
+        groupe: number;
+        email: string;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         etablissement: string;
-        situation: string;
-        groupe: number;
         section: string;
-        specialite: string | null;
         willaya_naiss: string;
         commune: string;
         date_naissance: Date;
@@ -152,15 +152,15 @@ export declare class AdminService {
         fullname: string;
         modules: string[];
         email: string;
-        role: string;
-        description: string | null;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         fcmToken: string | null;
         id_prof: number;
+        description: string | null;
     }[]>;
     getEnseignantsArchivesWithModules(): Promise<{
         fcmToken: any;
@@ -168,49 +168,49 @@ export declare class AdminService {
         fullname: string;
         modules: any[];
         email: string;
-        description: string;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         id_prof: number;
+        description: string;
     }[]>;
     archiveEnseignant(auth_id: string): Promise<{
         email: string;
-        role: string;
-        description: string | null;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         fcmToken: string | null;
         id_prof: number;
+        description: string | null;
     }>;
     restoreEnseignant(auth_id: string): Promise<{
         email: string;
-        role: string;
-        description: string | null;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         fcmToken: string | null;
         id_prof: number;
+        description: string | null;
     }>;
     createProf(data: CreateProfDto): Promise<{
         email: string;
-        role: string;
-        description: string | null;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         fcmToken: string | null;
         id_prof: number;
+        description: string | null;
     }>;
     updateProfArchivees(authId: string, updateData: any): Promise<{
         role: string;
@@ -218,27 +218,27 @@ export declare class AdminService {
         modules: string[];
         fcmToken: any;
         email: string;
-        description: string;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         id_prof: number;
+        description: string;
     }>;
     updateProfWithPassword(authId: string, updateData: any): Promise<{
         fullname: string;
         modules: string[];
         email: string;
-        role: string;
-        description: string | null;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         fcmToken: string | null;
         id_prof: number;
+        description: string | null;
     }>;
     getAllScolariteMembers(): Promise<{
         email: string;
@@ -249,20 +249,20 @@ export declare class AdminService {
     }[]>;
     createScolarite(data: CreateScolariteDto): Promise<any>;
     updateScolarite(auth_id: string, updateData: UpdateScolariteDto): Promise<{
-        email: string;
-        role: string;
         id: string;
+        email: string;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         niveaux_autorises: string[];
         cycle_responsable: string | null;
     }>;
     deleteScolarite(auth_id: string): Promise<{
-        email: string;
-        role: string;
         id: string;
+        email: string;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         niveaux_autorises: string[];
@@ -302,17 +302,17 @@ export declare class AdminService {
         message: string;
         data: {
             id: number;
+            matiereId: number;
             status: string;
             studentAuthId: string;
-            matiereId: number;
             dateDecision: Date;
         };
     }>;
     accorderDerogation(studentAuthId: string, matiereId: number): Promise<{
         id: number;
+        matiereId: number;
         status: string;
         studentAuthId: string;
-        matiereId: number;
         dateDecision: Date;
     }>;
     afficherparametres(): Promise<{
@@ -334,22 +334,22 @@ export declare class AdminService {
         date: string;
     }[]>;
     markAsRead(id: number): Promise<{
-        role: string;
-        user: string;
-        description: string;
         id: number;
         createdAt: Date;
+        role: string;
+        authId: string;
+        user: string;
+        description: string;
         sujet: string;
         senderName: string;
-        authId: string;
         statut: string;
     }>;
     getFcmToken(authId: string): Promise<string | null>;
     respondAndNotify(targetAuthId: string, title: string, content: string, auth_sender: any): Promise<{
-        title: string;
         id: number;
-        content: string;
         createdAt: Date;
+        title: string;
+        content: string;
         from: string;
         auth_sender: string;
         targetStudentId: string[];
@@ -359,13 +359,13 @@ export declare class AdminService {
     }>;
     searchEtudiants(query: string): Promise<{
         fullname: string;
+        situation: string;
+        specialite: string;
+        groupe: number;
         email: string;
         auth_id: string;
         nom: string;
         prenom: string;
-        situation: string;
-        groupe: number;
-        specialite: string;
         willaya_naiss: string;
         date_naissance: Date;
         maladeCr: boolean;
@@ -373,12 +373,12 @@ export declare class AdminService {
     }[]>;
     searchEtudiantsArchives(query: string): Promise<{
         fullname: string;
+        situation: string;
+        specialite: string;
+        groupe: number;
         email: string;
         nom: string;
         prenom: string;
-        situation: string;
-        groupe: number;
-        specialite: string;
         willaya_naiss: string;
         date_naissance: Date;
         maladeCr: boolean;
@@ -389,28 +389,28 @@ export declare class AdminService {
         modules: string;
         fullname: string;
         email: string;
-        role: string;
-        description: string | null;
         auth_id: string | null;
+        role: string;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
         fcmToken: string | null;
         id_prof: number;
+        description: string | null;
     }[]>;
     searchEnseignantsArchives(query: string): Promise<{
         modules: string;
         fullname: string;
         email: string;
-        description: string;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
-        id_prof: number;
         dateArchived: Date;
+        id_prof: number;
+        description: string;
     }[]>;
     importSallesFromExcel(file: Express.Multer.File): Promise<{
         success: boolean;

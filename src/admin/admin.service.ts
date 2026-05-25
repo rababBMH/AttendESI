@@ -100,100 +100,97 @@ async getAbsencesByModules(niveau: string, specialite: string | null) {
     return uniqueSpecs.filter(spec => spec !== null);
   }
 async getDashboardData(niveau: string = '1CPI', specialite: string | null = null) {
-    // --- 1. إعداد التواريخ بدقة لضمان صحة النسبة المئوية ---
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
+  // --- 1. إعداد التواريخ بدقة متناهية (بداية ونهاية اليوم وأمس) ---
+  const now = new Date();
+  
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
 
-    const formattedDate = today.toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+  const yesterdayStart = new Date(todayStart);
+  yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+  const yesterdayEnd = new Date(todayEnd);
+  yesterdayEnd.setDate(yesterdayEnd.getDate() - 1);
 
-    // --- 2. جلب البيانات من قاعدة البيانات ---
-    const [absTodayRecs, absYesterdayRecs, totalChronic, allMatieres] = await Promise.all([
-      // غيابات اليوم (كل المدرسة)
-      this.prisma.absence.findMany({
-        where: { dateAbsence: { gte: today }, typeSeance: "Séance normal" },
-      }),
-      // غيابات أمس (كل المدرسة)
-      this.prisma.absence.findMany({
-        where: { dateAbsence: { gte: yesterday, lt: today }, typeSeance: "Séance normal" },
-      }),
-      // الأمراض المزمنة (كل المدرسة)
-      this.prisma.etudiant.count({ where: { maladeCr: true } }),
-      // المواد مع غياباتها (للمستوى المحدد فقط) لحساب الإقصاء
-      
-      this.prisma.matiere.findMany({
+  const formattedDate = todayStart.toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
+  // --- 2. جلب البيانات الإجمالية للمدرسة كلها (Global) لبطاقات الـ Dashboard ---
+  const [absTodayRecs, absYesterdayRecs, totalChronic, allMatieresGlobal, allApprovedJustifsGlobal, allExcludedRecordsGlobal] = await Promise.all([
+    // غيابات اليوم (لكل المدرسة)
+    this.prisma.absence.findMany({
+      where: { dateAbsence: { gte: todayStart, lte: todayEnd }, typeSeance: "Séance normal" },
+      select: { absences: true }
+    }),
+    // غيابات أمس (لكل المدرسة)
+    this.prisma.absence.findMany({
+      where: { dateAbsence: { gte: yesterdayStart, lte: yesterdayEnd }, typeSeance: "Séance normal" },
+      select: { absences: true }
+    }),
+    // إجمالي الأمراض المزمنة (لكل المدرسة)
+    this.prisma.etudiant.count({ where: { maladeCr: true } }),
+    
+    // 🌟 جلب كاااافة المواد في المدرسة دون تصفية بالمستوى لحساب الإقصاء الشامل
+    this.prisma.matiere.findMany({
       include: { absences: { where: { typeSeance: "Séance normal" } } },
     }),
-    ]);
+    // 🌟 جلب كافة التبريرات المقبولة في المدرسة
+    this.prisma.justificatif.findMany({
+      where: { status: 'ACCEPTE' }
+    }),
+    // 🌟 جلب كافة سجلات الإقصاء المؤكدة في المدرسة
+    this.prisma.exclusionRecord.findMany({
+      where: { status: "EXCLU" },
+      select: { studentAuthId: true, matiereId: true }
+    })
+  ]);
 
-    // --- 3. حساب الأعداد والنسب المئوية (Trend) ---
-    const countToday = absTodayRecs.reduce((sum, r) => sum + (r.absences?.length || 0), 0);
-    const countYesterday = absYesterdayRecs.reduce((sum, r) => sum + (r.absences?.length || 0), 0);
-// --- الحساب الدقيق للنسبة (Trend Calculation) ---
-let trendPercentage = "0%";
-let isUp = true;
+  // --- 3. حساب أرقام الـ Trend ونسب التغير الإجمالية للمدرسة ---
+  const countToday = absTodayRecs.reduce((sum, r) => sum + (r.absences?.length || 0), 0);
+  const countYesterday = absYesterdayRecs.reduce((sum, r) => sum + (r.absences?.length || 0), 0);
 
-// 1. تحديد الاتجاه (زيادة أم نقصان)
-isUp = countToday >= countYesterday;
+  let trendPercentage = "0%";
+  let isUp = countToday >= countYesterday;
 
-if (countYesterday > 0) {
- 
-  const difference = (countToday / countYesterday);
-  const difference2 = (countYesterday / countToday);
-  
-  // حساب نسبة هذا الفرق بالنسبة لغيابات أمس
-  let rawPercentage = Math.round((difference ) * 100);
-  let rawPercentage2= Math.round((difference2 ) * 100);
-  
-  // تطبيق سقف الـ 100% (إذا تضاعفت الغيابات أو أكثر، تظهر 100%)
-  if (rawPercentage > 100) rawPercentage = rawPercentage2;
-
-  trendPercentage = `${rawPercentage}%`;
-} else {
-  // حالة خاصة: إذا كان أمس 0 واليوم هناك غيابات (زيادة مطلقة)
-  if (countToday > 0) {
-    trendPercentage = "100%";
-    isUp = true;
-  } else {
-    // كلاهما صفر
+  if (countToday === 0 && countYesterday === 0) {
     trendPercentage = "0%";
     isUp = false;
+  } else if (countToday === 0 && countYesterday > 0) {
+    trendPercentage = "100%"; 
+    isUp = false; 
+  } else if (countYesterday > 0) {
+    const diff = Math.abs(countToday - countYesterday);
+    const rawPercentage = Math.round((diff / countYesterday) * 100);
+    trendPercentage = `${rawPercentage}%`;
+  } else if (countToday > 0 && countYesterday === 0) {
+    trendPercentage = "100%";
+    isUp = true;
   }
-}
 
-    // --- 4. حساب Proche Exclusion (ن - 1) للمستوى المحدد ---
-    let nearExclusionCount = 0;
+  // --- 4. حساب الطلاب المقتربين من الإقصاء (ن - 1) للمدرسة كلها (Global) ---
+  let nearExclusionCount = 0;
 
-  // --- 2. حساب Proche Exclusion لكل المدرسة ---
-  for (const m of allMatieres) {
-    // جلب المستبعدين لهذه المادة
-    const excludedRecords = await this.prisma.exclusionRecord.findMany({
-      where: { matiereId: m.id, status: "EXCLU" },
-      select: { studentAuthId: true }
-    });
-    const excludedSet = new Set(excludedRecords.map(e => e.studentAuthId));
+  // بناء خريطة الاستبعاد الشاملة للمدرسة
+  const excludedMap = new Set(allExcludedRecordsGlobal.map(e => `${e.studentAuthId}_${e.matiereId}`));
 
-    // جلب التبريرات لهذه المادة
-    const approvedJustifs = await this.prisma.justificatif.findMany({
-      where: { status: "APPROUVÉ", matiereIds: { has: m.id } }
-    });
-
+  for (const m of allMatieresGlobal) {
     const studentAbsenceMap: Record<string, number> = {};
+    const mJustifs = allApprovedJustifsGlobal.filter(j => j.matiereIds.includes(m.id));
 
     m.absences.forEach((rec) => {
+      const timeAbsence = new Date(rec.dateAbsence).getTime();
+
       rec.absences.forEach((studentId) => {
-        if (!excludedSet.has(studentId)) {
-          const hasValidJustification = approvedJustifs.some(j => 
-            j.studentAuthId === studentId &&
-            new Date(rec.dateAbsence) >= new Date(j.dateAbsenceDebut) &&
-            new Date(rec.dateAbsence) <= new Date(j.dateAbsenceFin)
-          );
+        if (!excludedMap.has(`${studentId}_${m.id}`)) {
+          
+          const hasValidJustification = mJustifs.some(j => {
+            const startJustif = new Date(j.dateAbsenceDebut).getTime();
+            const endJustif = new Date(j.dateAbsenceFin).getTime();
+            return j.studentAuthId === studentId && timeAbsence >= startJustif && timeAbsence <= endJustif;
+          });
 
           if (m.Methode_calcule || !hasValidJustification) {
             studentAbsenceMap[studentId] = (studentAbsenceMap[studentId] || 0) + 1;
@@ -209,51 +206,46 @@ if (countYesterday > 0) {
     });
   }
 
-    // --- 5. جلب بيانات الرسم البياني ---
-    const chartData = await this.getAbsencesByModules(niveau, specialite);
-    const allAttendanceRecords = await this.prisma.absence.findMany({
-  where: { typeSeance: "Séance normal" }
-});
+  // --- 5. حساب معدل الغياب الكلي للمدرسة ---
+  const allAttendanceRecords = await this.prisma.absence.findMany({
+    where: { typeSeance: "Séance normal" },
+    select: { absences: true, presences: true }
+  });
 
-let totalAbsencesCount = 0;
-let totalPresencesCount = 0;
+  let totalAbsencesCount = 0;
+  let totalPresencesCount = 0;
 
-allAttendanceRecords.forEach(rec => {
-  // مجموع الطلاب الغائبين في كل حصة
-  totalAbsencesCount += rec.absences?.length || 0;
-  // مجموع الطلاب الحاضرين في كل حصة
-  totalPresencesCount += rec.presences?.length || 0;
-});
+  allAttendanceRecords.forEach(rec => {
+    totalAbsencesCount += rec.absences?.length || 0;
+    totalPresencesCount += rec.presences?.length || 0;
+  });
 
-// 2. حساب النسبة المئوية
-// الإجمالي = (الغيابات + الحضور)
-const totalCheckIns = totalAbsencesCount + totalPresencesCount;
+  const totalCheckIns = totalAbsencesCount + totalPresencesCount;
+  let globalRate = "0.0%";
 
-let globalRate = "0.0%";
-
-if (totalCheckIns > 0) {
-  // النسبة = (عدد الغيابات / إجمالي الحضور والغياب) * 100
-  const rateValue = (totalAbsencesCount / totalCheckIns) * 100;
-  globalRate = rateValue.toFixed(1) + "%"; // مثلاً: 6.2%
-}
-
-    return {
-      stats: {
-        currentDate: formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1),
-        absencesToday: countToday,
-        absencesTrend: {
-          percentage: trendPercentage,
-          isUp: isUp,
-         
-        },
-        chronicDiseases: totalChronic,
-        procheExclusion: nearExclusionCount,
-        globalRate: globalRate, // يمكنك حسابها بقسمة إجمالي الغيابات على الحضور
-      },
-      chart: chartData,
-    };
+  if (totalCheckIns > 0) {
+    globalRate = ((totalAbsencesCount / totalCheckIns) * 100).toFixed(1) + "%";
   }
- 
+
+  // --- 6. 🌟 الجزء الوحيد المصفى: جلب بيانات المخطط البياني حسب الـ niveau والـ specialite ---
+  const chartData = await this.getAbsencesByModules(niveau, specialite);
+
+  // --- 7. تصدير النتيجة المنسقة ---
+  return {
+    stats: {
+      currentDate: formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1),
+      absencesToday: countToday,
+      absencesTrend: {
+        percentage: trendPercentage,
+        isUp: isUp,
+      },
+      chronicDiseases: totalChronic,
+      procheExclusion: nearExclusionCount, // 🔥 سيعيد الآن 2 (لأن الحساب شامل للمدرسة)
+      globalRate: globalRate,
+    },
+    chart: chartData, // مصفى ديناميكياً حسب الـ Dropdowns في Flutter
+  };
+}
   async getOrderedStudents() {
   const students = await this.prisma.etudiant.findMany({
     orderBy: [

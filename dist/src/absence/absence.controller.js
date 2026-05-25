@@ -70,12 +70,12 @@ let AbsenceController = class AbsenceController {
     async genererSessionQR(dto, req) {
         console.log('Données reçues:', dto);
         const profAuthId = req.user.id;
-        return this.absenceService.genererSessionQRCode(dto.matiereId, dto.groupe, dto.niveau, dto.specialite, profAuthId, dto.heureDebut, dto.profLat, dto.profLng);
+        return this.absenceService.genererSessionQRCode(dto.matiereId, dto.groupe, dto.niveau, dto.specialite, profAuthId, dto.heureDebut);
     }
     async scannerQR(dto, req) {
         console.log('Données de scan reçues:', dto);
         const studentAuthId = req.user.id;
-        return this.absenceService.scannerQRCodeEtudiant(dto.seanceId, studentAuthId, dto.studentLat, dto.studentLng);
+        return this.absenceService.scannerQRCodeEtudiant(dto.seanceId, studentAuthId);
     }
     async getAssiduiteAlerts(req) {
         const studentAuthId = req.user.id;

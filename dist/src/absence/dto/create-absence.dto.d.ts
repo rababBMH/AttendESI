@@ -32,11 +32,7 @@ export declare class GenererQrDto {
     niveau: string;
     specialite: string | null;
     heureDebut: string;
-    profLat: number;
-    profLng: number;
 }
 export declare class ScannerQrDto {
     seanceId: number;
-    studentLat: number;
-    studentLng: number;
 }

@@ -339,8 +339,7 @@ async getOnlyExistingSpecialites() {
     specialite: string | null,
     profAuthId: string,
     heureDebut: string,
-    profLat: number, // 📍 Latitude reçue du téléphone du prof
-    profLng: number  // 📍 Longitude reçue du téléphone du prof
+    
   ) {
     const etudiantsDuGroupe = await this.prisma.etudiant.findMany({
       where: { situation: niveau, specialite, groupe },
@@ -360,9 +359,8 @@ async getOnlyExistingSpecialites() {
         specialite,
         profAuthId,
         heureDebut,
-        typeSeance: "QR_CODE",
-        profLat, // 🌟 Sauvegarde du point de repère (le prof)
-        profLng  // 🌟 Sauvegarde du point de repère (le prof)
+        typeSeance: "Séance normal",
+        
       }
     });
 
@@ -376,8 +374,7 @@ async getOnlyExistingSpecialites() {
   async scannerQRCodeEtudiant(
     seanceId: number, 
     studentAuthId: string,
-    studentLat: number, 
-    studentLng: number
+    
   ) {
     const seance = await this.prisma.absence.findUnique({
       where: { id: seanceId }
@@ -396,17 +393,7 @@ async getOnlyExistingSpecialites() {
     }
 
     // 🌟 Vérification de proximité avec l'enseignant
-    if (seance.profLat !== null && seance.profLng !== null) {
-      const distance = this.calculerDistance(studentLat, studentLng, seance.profLat, seance.profLng);
-      
-      const MAX_DISTANCE_SALLE = 25; // 25 mètres maximum entre le prof et l'étudiant
-
-      if (distance > MAX_DISTANCE_SALLE) {
-        throw new BadRequestException(`Tricherie détectée ! Vous êtes trop loin de l'enseignant (${Math.round(distance)}m).`);
-      }
-    } else {
-      throw new BadRequestException("Données de localisation de l'enseignant manquantes pour cette session.");
-    }
+    
 
     // Si tout est bon, on valide la présence
     const nouvellesAbsences = seance.absences.filter(id => id !== studentAuthId);
@@ -423,21 +410,7 @@ async getOnlyExistingSpecialites() {
     return { success: true, message: "Votre présence a été enregistrée avec succès !" };
   }
 
-  // 🧮 Formule mathématique de Haversine pour calculer la distance exacte en mètres
-  private calculerDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-    const R = 6371e3; // Rayon de la Terre en mètres
-    const phi1 = (lat1 * Math.PI) / 180;
-    const phi2 = (lat2 * Math.PI) / 180;
-    const deltaPhi = ((lat2 - lat1) * Math.PI) / 180;
-    const deltaLambda = ((lon2 - lon1) * Math.PI) / 180;
-
-    const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
-              Math.cos(phi1) * Math.cos(phi2) *
-              Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-    return R * c; // Distance finale en mètres
-  }
+  
   async getListePourModification(
   matiereId: number,
   dateStr: string,
@@ -636,39 +609,75 @@ async checkStudentAssiduiteAlerts(studentAuthId: string) {
 
     if (!student) throw new NotFoundException('Étudiant non trouvé');
 
-    // 2. جلب جميع المواد الخاصة بمستوى الطالب (مثلاً: 4CS)
+    // 2. جلب جميع المواد الخاصة بمستوى الطالب (مع جلب Methode_calcule)
     const matieres = await this.prisma.matiere.findMany({
       where: { situation: student.situation },
-      select: { id: true, nom_matiere: true, nombre_exclus: true }
+      select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
     });
 
     const alerts = [];
 
-    // 3. حساب الغيابات بناءً على مصفوفة الـ String[] في الـ Schema الجديد
+    // 3. الدوران على المواد لحساب الغيابات بدقة
     for (const matiere of matieres) {
       
-      // حساب عدد الأسطر (الحصص) التي تم تسجيل الطالب فيها كغائب
-      const absenceCount = await this.prisma.absence.count({
+      // أ) حساب إجمالي الغيابات الخام (الكلية) المسجلة للطالب في هذه المادة
+      const totalAbsencesCount = await this.prisma.absence.count({
         where: {
           matiereId: matiere.id,
           situation: student.situation,
-          // تصفية حسب التخصص إذا كان متوفراً
           specialite: student.specialite ? student.specialite : null,
-          absences: {
-            has: studentAuthId // 🌟 البحث عن الـ authId الخاص بالطالب داخل مصفوفة الغائبين
-          }
+          absences: { has: studentAuthId }
         }
       });
 
-      // 4. تطبيق معادلة التنبيه الذكية (absences >= nombre_exclus - 1)
+      let finalAbsenceCount = totalAbsencesCount;
+
+      // ب) 🌟 إذا كانت طريقة الحساب تعتمد على "غير المبررة فقط" (Methode_calcule == false)
+      if (!matiere.Methode_calcule) {
+        // جلب التبريرات المقبولة للطالب والتي تحتوي مصفوفتها على id هذه المادة
+        const justificatifsAcceptes = await this.prisma.justificatif.findMany({
+          where: {
+            studentAuthId: studentAuthId,
+            status: 'ACCEPTE',
+            matiereIds: { has: matiere.id } // التأكد من أن التبرير يشمل هذه المادة
+          },
+          select: { dateAbsenceDebut: true, dateAbsenceFin: true }
+        });
+
+        // حساب عدد الحصص المبررة الفردية التي تقع ضمن مجال التبريرات
+        let justifiedCount = 0;
+
+        for (const justif of justificatifsAcceptes) {
+          // جلب عدد الحصص التي غاب فيها الطالب والمغطاة بالفترة الزمنية للتبرير المقبول
+          const countJustifiedSessions = await this.prisma.absence.count({
+            where: {
+              matiereId: matiere.id,
+              situation: student.situation,
+              specialite: student.specialite ? student.specialite : null,
+              absences: { has: studentAuthId },
+              // ⏱️ تصفية الحصص التي وقعت داخل فترة التبرير
+              dateAbsence: {
+                gte: justif.dateAbsenceDebut,
+                lte: justif.dateAbsenceFin
+              }
+            }
+          });
+          justifiedCount += countJustifiedSessions;
+        }
+
+        // 🧮 الغيابات الفعلية = إجمالي الغيابات - الغيابات المبررة المقبولة
+        finalAbsenceCount = Math.max(0, totalAbsencesCount - justifiedCount);
+      }
+
+      // 4. تطبيق معادلة التنبيه الذكية بناءً على العدد النهائي المحسوب
       const threshold = matiere.nombre_exclus - 1;
 
-      if (absenceCount >= threshold && absenceCount < matiere.nombre_exclus) {
+      if (finalAbsenceCount >= threshold && finalAbsenceCount < matiere.nombre_exclus) {
         alerts.push({
           matiereName: matiere.nom_matiere,
-          currentAbsences: absenceCount,
+          currentAbsences: finalAbsenceCount,
           maxAllowed: matiere.nombre_exclus,
-          message: `Attention : vous avez ${absenceCount} absences. Ne dépassez pas ce seuil, risque d'exclusion.`
+          message: `Attention : vous avez ${finalAbsenceCount} absences non justifiées. Ne dépassez pas ce seuil, risque d'exclusion.`
         });
       }
     }

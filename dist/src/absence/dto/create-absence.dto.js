@@ -138,8 +138,6 @@ class GenererQrDto {
     niveau;
     specialite;
     heureDebut;
-    profLat;
-    profLng;
 }
 exports.GenererQrDto = GenererQrDto;
 __decorate([
@@ -168,20 +166,8 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], GenererQrDto.prototype, "heureDebut", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 48.8566, description: 'Latitude du professeur' }),
-    (0, class_validator_1.IsNumber)(),
-    __metadata("design:type", Number)
-], GenererQrDto.prototype, "profLat", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 2.3522, description: 'Longitude du professeur' }),
-    (0, class_validator_1.IsNumber)(),
-    __metadata("design:type", Number)
-], GenererQrDto.prototype, "profLng", void 0);
 class ScannerQrDto {
     seanceId;
-    studentLat;
-    studentLng;
 }
 exports.ScannerQrDto = ScannerQrDto;
 __decorate([
@@ -189,14 +175,4 @@ __decorate([
     (0, class_validator_1.IsNumber)(),
     __metadata("design:type", Number)
 ], ScannerQrDto.prototype, "seanceId", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 48.8566, description: 'Latitude de l\'étudiant' }),
-    (0, class_validator_1.IsNumber)(),
-    __metadata("design:type", Number)
-], ScannerQrDto.prototype, "studentLat", void 0);
-__decorate([
-    (0, swagger_1.ApiProperty)({ example: 2.3522, description: 'Longitude de l\'étudiant' }),
-    (0, class_validator_1.IsNumber)(),
-    __metadata("design:type", Number)
-], ScannerQrDto.prototype, "studentLng", void 0);
 //# sourceMappingURL=create-absence.dto.js.map

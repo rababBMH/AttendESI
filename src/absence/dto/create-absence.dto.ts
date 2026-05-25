@@ -94,13 +94,7 @@ export class GenererQrDto {
   @IsNotEmpty()
   heureDebut: string;
 
-  @ApiProperty({ example: 48.8566, description: 'Latitude du professeur' })
-  @IsNumber()
-  profLat: number;
-
-  @ApiProperty({ example: 2.3522, description: 'Longitude du professeur' })
-  @IsNumber()
-  profLng: number;
+ 
 }
 
 export class ScannerQrDto {
@@ -108,11 +102,5 @@ export class ScannerQrDto {
   @IsNumber()
   seanceId: number;
 
-  @ApiProperty({ example: 48.8566, description: 'Latitude de l\'étudiant' })
-  @IsNumber()
-  studentLat: number;
-
-  @ApiProperty({ example: 2.3522, description: 'Longitude de l\'étudiant' })
-  @IsNumber()
-  studentLng: number;
+  
 }

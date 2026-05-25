@@ -118,68 +118,74 @@ let AdminService = class AdminService {
     }
     async getDashboardData(niveau = '1CPI', specialite = null) {
         const now = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-        const formattedDate = today.toLocaleDateString('fr-FR', {
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        const yesterdayStart = new Date(todayStart);
+        yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+        const yesterdayEnd = new Date(todayEnd);
+        yesterdayEnd.setDate(yesterdayEnd.getDate() - 1);
+        const formattedDate = todayStart.toLocaleDateString('fr-FR', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
             day: 'numeric',
         });
-        const [absTodayRecs, absYesterdayRecs, totalChronic, allMatieres] = await Promise.all([
+        const [absTodayRecs, absYesterdayRecs, totalChronic, allMatieresGlobal, allApprovedJustifsGlobal, allExcludedRecordsGlobal] = await Promise.all([
             this.prisma.absence.findMany({
-                where: { dateAbsence: { gte: today }, typeSeance: "Séance normal" },
+                where: { dateAbsence: { gte: todayStart, lte: todayEnd }, typeSeance: "Séance normal" },
+                select: { absences: true }
             }),
             this.prisma.absence.findMany({
-                where: { dateAbsence: { gte: yesterday, lt: today }, typeSeance: "Séance normal" },
+                where: { dateAbsence: { gte: yesterdayStart, lte: yesterdayEnd }, typeSeance: "Séance normal" },
+                select: { absences: true }
             }),
             this.prisma.etudiant.count({ where: { maladeCr: true } }),
             this.prisma.matiere.findMany({
                 include: { absences: { where: { typeSeance: "Séance normal" } } },
             }),
+            this.prisma.justificatif.findMany({
+                where: { status: 'ACCEPTE' }
+            }),
+            this.prisma.exclusionRecord.findMany({
+                where: { status: "EXCLU" },
+                select: { studentAuthId: true, matiereId: true }
+            })
         ]);
         const countToday = absTodayRecs.reduce((sum, r) => sum + (r.absences?.length || 0), 0);
         const countYesterday = absYesterdayRecs.reduce((sum, r) => sum + (r.absences?.length || 0), 0);
         let trendPercentage = "0%";
-        let isUp = true;
-        isUp = countToday >= countYesterday;
-        if (countYesterday > 0) {
-            const difference = (countToday / countYesterday);
-            const difference2 = (countYesterday / countToday);
-            let rawPercentage = Math.round((difference) * 100);
-            let rawPercentage2 = Math.round((difference2) * 100);
-            if (rawPercentage > 100)
-                rawPercentage = rawPercentage2;
+        let isUp = countToday >= countYesterday;
+        if (countToday === 0 && countYesterday === 0) {
+            trendPercentage = "0%";
+            isUp = false;
+        }
+        else if (countToday === 0 && countYesterday > 0) {
+            trendPercentage = "100%";
+            isUp = false;
+        }
+        else if (countYesterday > 0) {
+            const diff = Math.abs(countToday - countYesterday);
+            const rawPercentage = Math.round((diff / countYesterday) * 100);
             trendPercentage = `${rawPercentage}%`;
         }
-        else {
-            if (countToday > 0) {
-                trendPercentage = "100%";
-                isUp = true;
-            }
-            else {
-                trendPercentage = "0%";
-                isUp = false;
-            }
+        else if (countToday > 0 && countYesterday === 0) {
+            trendPercentage = "100%";
+            isUp = true;
         }
         let nearExclusionCount = 0;
-        for (const m of allMatieres) {
-            const excludedRecords = await this.prisma.exclusionRecord.findMany({
-                where: { matiereId: m.id, status: "EXCLU" },
-                select: { studentAuthId: true }
-            });
-            const excludedSet = new Set(excludedRecords.map(e => e.studentAuthId));
-            const approvedJustifs = await this.prisma.justificatif.findMany({
-                where: { status: "APPROUVÉ", matiereIds: { has: m.id } }
-            });
+        const excludedMap = new Set(allExcludedRecordsGlobal.map(e => `${e.studentAuthId}_${e.matiereId}`));
+        for (const m of allMatieresGlobal) {
             const studentAbsenceMap = {};
+            const mJustifs = allApprovedJustifsGlobal.filter(j => j.matiereIds.includes(m.id));
             m.absences.forEach((rec) => {
+                const timeAbsence = new Date(rec.dateAbsence).getTime();
                 rec.absences.forEach((studentId) => {
-                    if (!excludedSet.has(studentId)) {
-                        const hasValidJustification = approvedJustifs.some(j => j.studentAuthId === studentId &&
-                            new Date(rec.dateAbsence) >= new Date(j.dateAbsenceDebut) &&
-                            new Date(rec.dateAbsence) <= new Date(j.dateAbsenceFin));
+                    if (!excludedMap.has(`${studentId}_${m.id}`)) {
+                        const hasValidJustification = mJustifs.some(j => {
+                            const startJustif = new Date(j.dateAbsenceDebut).getTime();
+                            const endJustif = new Date(j.dateAbsenceFin).getTime();
+                            return j.studentAuthId === studentId && timeAbsence >= startJustif && timeAbsence <= endJustif;
+                        });
                         if (m.Methode_calcule || !hasValidJustification) {
                             studentAbsenceMap[studentId] = (studentAbsenceMap[studentId] || 0) + 1;
                         }
@@ -192,9 +198,9 @@ let AdminService = class AdminService {
                 }
             });
         }
-        const chartData = await this.getAbsencesByModules(niveau, specialite);
         const allAttendanceRecords = await this.prisma.absence.findMany({
-            where: { typeSeance: "Séance normal" }
+            where: { typeSeance: "Séance normal" },
+            select: { absences: true, presences: true }
         });
         let totalAbsencesCount = 0;
         let totalPresencesCount = 0;
@@ -205,9 +211,9 @@ let AdminService = class AdminService {
         const totalCheckIns = totalAbsencesCount + totalPresencesCount;
         let globalRate = "0.0%";
         if (totalCheckIns > 0) {
-            const rateValue = (totalAbsencesCount / totalCheckIns) * 100;
-            globalRate = rateValue.toFixed(1) + "%";
+            globalRate = ((totalAbsencesCount / totalCheckIns) * 100).toFixed(1) + "%";
         }
+        const chartData = await this.getAbsencesByModules(niveau, specialite);
         return {
             stats: {
                 currentDate: formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1),

@@ -238,8 +238,7 @@ async getSpecs(@Req() req: any) {
     dto.specialite,
     profAuthId,
     dto.heureDebut,
-    dto.profLat,
-    dto.profLng,
+    
   );
 }
   @UseGuards(SupabaseAuthGuard)
@@ -253,8 +252,7 @@ async getSpecs(@Req() req: any) {
   return this.absenceService.scannerQRCodeEtudiant(
     dto.seanceId,
     studentAuthId,
-    dto.studentLat,
-    dto.studentLng
+    
   );
 }
 
