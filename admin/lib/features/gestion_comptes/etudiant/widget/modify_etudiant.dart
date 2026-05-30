@@ -8,11 +8,40 @@ import 'package:admin/features/gestion_comptes/etudiant/cubit/liste_etudiant_cub
 import 'package:admin/features/gestion_comptes/etudiant/models/etudiant_model.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_cubit.dart';
 import 'package:admin/features/gestion_comptes/etudiant/cubit/update_etudiant_state.dart';
+
+/// Automatically inserts dashes so the user types: 12072005 → 12-07-2005
+class _DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digitsOnly = newValue.text.replaceAll('-', '');
+
+    // Limit to 8 digits (ddmmyyyy)
+    final trimmed = digitsOnly.length > 8
+        ? digitsOnly.substring(0, 8)
+        : digitsOnly;
+
+    final buffer = StringBuffer();
+    for (int i = 0; i < trimmed.length; i++) {
+      buffer.write(trimmed[i]);
+      if (i == 1 || i == 3) buffer.write('-'); // dd-MM-yyyy
+    }
+
+    final formatted = buffer.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
 
 class ModifierEtudiantDialog extends StatefulWidget {
   final EtudiantModel model;
@@ -44,10 +73,14 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
     _nomCtrl = TextEditingController(text: widget.model.nom);
     _prenomCtrl = TextEditingController(text: widget.model.prenom);
     _emailCtrl = TextEditingController(text: widget.model.email);
-    _dateCtrl = TextEditingController(text: widget.model.dateNaissance);
+    // model.dateNaissance comes as "yyyy-MM-dd", display as "dd-MM-yyyy"
+    _dateCtrl = TextEditingController(
+      text: widget.model.dateNaissance != null
+          ? _isoToDisplay(widget.model.dateNaissance!)
+          : '',
+    );
     _matriculeCtrl = TextEditingController(text: widget.model.matricule);
     _wilayaCtrl = TextEditingController(text: widget.model.wilaya);
-
     _niveauCtrl = TextEditingController(text: widget.model.niveau);
     _specialiteCtrl = TextEditingController(text: widget.model.specialite);
     _groupeCtrl = TextEditingController(text: widget.model.groupe.toString());
@@ -69,6 +102,56 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
     super.dispose();
   }
 
+  /// Converts "yyyy-MM-dd" (from API) → "dd-MM-yyyy" (for display).
+  String _isoToDisplay(String date) {
+    try {
+      final parts = date.split('-');
+      if (parts.length == 3 && parts[0].length == 4) {
+        return '${parts[2]}-${parts[1]}-${parts[0]}';
+      }
+    } catch (_) {}
+    return date;
+  }
+
+  /// Converts "dd-MM-yyyy" (user input) → "yyyy-MM-ddT00:00:00.000Z" for Prisma.
+  String _displayToIso8601(String date) {
+    try {
+      final parts = date.split('-');
+      if (parts.length == 3) {
+        final dd = parts[0];
+        final mm = parts[1];
+        final yyyy = parts[2];
+        return '${yyyy}-${mm}-${dd}T00:00:00.000Z';
+      }
+    } catch (_) {}
+    return date;
+  }
+
+  /// Validates that the string is a real calendar date in dd-MM-yyyy format.
+  String? _validateDate(String? value) {
+    if (value == null || value.isEmpty) return 'Ce champ est obligatoire';
+
+    final regex = RegExp(r'^\d{2}-\d{2}-\d{4}$');
+    if (!regex.hasMatch(value)) return 'Format invalide : dd-mm-yyyy';
+
+    try {
+      final parts = value.split('-');
+      final day = int.parse(parts[0]);
+      final month = int.parse(parts[1]);
+      final year = int.parse(parts[2]);
+
+      if (month < 1 || month > 12) return 'Mois invalide';
+      if (day < 1 || day > 31) return 'Jour invalide';
+
+      final date = DateTime(year, month, day);
+      if (date.isAfter(DateTime.now())) return 'Date dans le futur';
+    } catch (_) {
+      return 'Date invalide';
+    }
+
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -82,7 +165,7 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
             style: AppStyles.black18w500.copyWith(
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF333333),
+              color: const Color(0xFF333333),
             ),
           ),
           IconButton(
@@ -205,12 +288,12 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                       "nom": _nomCtrl.text.trim(),
                       "prenom": _prenomCtrl.text.trim(),
                       "email": _emailCtrl.text.trim(),
-                      "dateNaissance": _dateCtrl.text.trim(),
+                      "dateNaissance": _displayToIso8601(_dateCtrl.text.trim()),
                       "niveau": _niveauCtrl.text.trim(),
                       "specialite": _specialiteCtrl.text.trim(),
                       "groupe": int.tryParse(_groupeCtrl.text.trim()),
                       "matricule": _matriculeCtrl.text.trim(),
-                      "wilaya": _wilayaCtrl.text.trim(),
+                      "wilayaNaiss": _wilayaCtrl.text.trim(),
                       "maladeCr": _isMalade,
                     };
 
@@ -249,10 +332,16 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
         HeightSpace(6),
         TextFormField(
           controller: ctrl,
-          readOnly: isDate,
           cursorColor: AppColors.blueColorE,
+          keyboardType: isDate ? TextInputType.number : TextInputType.text,
+          inputFormatters: isDate ? [_DateInputFormatter()] : null,
+          validator: isDate ? _validateDate : null,
           decoration: InputDecoration(
             isDense: true,
+            hintText: isDate ? 'dd-mm-yyyy' : null,
+            hintStyle: isDate
+                ? TextStyle(color: Colors.grey.shade400, fontSize: 13.sp)
+                : null,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.w,
               vertical: 14.h,

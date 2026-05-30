@@ -96,7 +96,7 @@ class DashboardCard extends StatelessWidget {
   }
 }
 
-/// Widget pour afficher les 4 cartes 
+/// Widget pour afficher les 4 cartes
 class DashboardCards extends StatelessWidget {
   final Stats stats;
 
@@ -131,7 +131,7 @@ class DashboardCards extends StatelessWidget {
         DashboardCard(
           title: "Proches exclusion \n ",
           value: (stats.procheExclusion ?? 0).toString(),
-          subtitle: "étudiants à 4/5 abs",
+          subtitle: "",
           image: Images.icon3,
         ),
 

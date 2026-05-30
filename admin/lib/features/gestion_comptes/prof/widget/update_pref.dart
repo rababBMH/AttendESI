@@ -9,9 +9,35 @@ import 'package:admin/features/gestion_comptes/prof/cubit/cubit/update_prof_stat
 import 'package:admin/features/gestion_comptes/prof/models/prof_model.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+
+/// Automatically inserts dashes: 12072005 → 12-07-2005
+class _DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digitsOnly = newValue.text.replaceAll('-', '');
+    final trimmed = digitsOnly.length > 8
+        ? digitsOnly.substring(0, 8)
+        : digitsOnly;
+
+    final buffer = StringBuffer();
+    for (int i = 0; i < trimmed.length; i++) {
+      buffer.write(trimmed[i]);
+      if (i == 1 || i == 3) buffer.write('-'); // dd-MM-yyyy
+    }
+
+    final formatted = buffer.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
 
 class ModifierProfDialog extends StatefulWidget {
   final ProfModel model;
@@ -30,27 +56,44 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
   late final TextEditingController _dateCtrl;
   late final TextEditingController _wilayaCtrl;
   late final TextEditingController _descriptionCtrl;
-  late final TextEditingController _modulesCtrl;
+
+  /// Converts "yyyy-MM-dd..." (from API) → "dd-MM-yyyy" for display.
+  String _isoToDisplay(String? date) {
+    if (date == null || date.isEmpty) return '';
+    try {
+      final d = DateTime.parse(date);
+      final dd = d.day.toString().padLeft(2, '0');
+      final mm = d.month.toString().padLeft(2, '0');
+      final yyyy = d.year.toString();
+      return '$dd-$mm-$yyyy';
+    } catch (_) {}
+    return '';
+  }
+
+  /// Converts "dd-MM-yyyy" → "yyyy-MM-ddT00:00:00.000Z" for Prisma.
+  String _displayToIso8601(String date) {
+    try {
+      final parts = date.split('-');
+      if (parts.length == 3) {
+        return '${parts[2]}-${parts[1]}-${parts[0]}T00:00:00.000Z';
+      }
+    } catch (_) {}
+    return date;
+  }
 
   @override
   void initState() {
     super.initState();
-    _nomCtrl = TextEditingController(text: widget.model.nom);
-    _prenomCtrl = TextEditingController(text: widget.model.prenom);
-    _emailCtrl = TextEditingController(text: widget.model.email);
+    _nomCtrl = TextEditingController(text: widget.model.nom ?? '');
+    _prenomCtrl = TextEditingController(text: widget.model.prenom ?? '');
+    _emailCtrl = TextEditingController(text: widget.model.email ?? '');
     _wilayaCtrl = TextEditingController(text: widget.model.willayaNaiss ?? '');
     _descriptionCtrl = TextEditingController(
       text: widget.model.description ?? '',
     );
-
     _dateCtrl = TextEditingController(
-      text: widget.model.dateNaissance != null
-          ? DateFormat('yyyy-MM-dd').format(widget.model.dateNaissance!)
-          : "",
+      text: _isoToDisplay(widget.model.dateNaissance?.toIso8601String()),
     );
-
-    // ✅ Use modulesList getter to guarantee clean "mod1, mod2" format
-    _modulesCtrl = TextEditingController(text: (''));
   }
 
   @override
@@ -61,7 +104,6 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
     _dateCtrl.dispose();
     _wilayaCtrl.dispose();
     _descriptionCtrl.dispose();
-    _modulesCtrl.dispose();
     super.dispose();
   }
 
@@ -95,25 +137,22 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Row 1: Nom / Prénom
                 Row(
                   children: [
-                    Expanded(child: _buildField("Nom", "", _nomCtrl)),
+                    Expanded(child: _buildField("Nom", _nomCtrl)),
                     WidthSpace(20),
-                    Expanded(child: _buildField("Prénom", "", _prenomCtrl)),
+                    Expanded(child: _buildField("Prénom", _prenomCtrl)),
                   ],
                 ),
                 HeightSpace(18),
 
-                // Row 2: Email / Date de naissance
                 Row(
                   children: [
-                    Expanded(child: _buildField("Email", "", _emailCtrl)),
+                    Expanded(child: _buildField("Email", _emailCtrl)),
                     WidthSpace(20),
                     Expanded(
                       child: _buildField(
                         "Date de naissance",
-                        "",
                         _dateCtrl,
                         isDate: true,
                       ),
@@ -122,13 +161,11 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
                 ),
                 HeightSpace(18),
 
-                // Row 3: Wilaya / Description
                 Row(
                   children: [
                     Expanded(
                       child: _buildField(
                         "Wilaya de naissance",
-                        "",
                         _wilayaCtrl,
                         isRequired: false,
                       ),
@@ -137,21 +174,11 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
                     Expanded(
                       child: _buildField(
                         "Description",
-                        "",
                         _descriptionCtrl,
                         isRequired: false,
                       ),
                     ),
                   ],
-                ),
-                HeightSpace(18),
-
-                // Modules (full width, not required)
-                _buildField(
-                  "Module",
-                  "Module1,Module2,Modelu3,...",
-                  _modulesCtrl,
-                  isRequired: false,
                 ),
                 HeightSpace(20),
               ],
@@ -185,24 +212,15 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
               return Bottons(
                 onPress: () {
                   if (_formKey.currentState!.validate()) {
-                    // ✅ "mod1, mod2" → ["mod1", "mod2"]
-                    final List<String> modulesList = _modulesCtrl.text
-                        .trim()
-                        .split(',')
-                        .map((s) => s.trim())
-                        .where((s) => s.isNotEmpty)
-                        .toList();
-
-                    debugPrint('modules being sent: $modulesList');
-
                     final Map<String, dynamic> data = {
                       "nom": _nomCtrl.text.trim(),
                       "prenom": _prenomCtrl.text.trim(),
                       "email": _emailCtrl.text.trim(),
-                      "date_naissance": _dateCtrl.text.trim(),
+                      "date_naissance": _displayToIso8601(
+                        _dateCtrl.text.trim(),
+                      ),
                       "willaya_naiss": _wilayaCtrl.text.trim(),
                       "description": _descriptionCtrl.text.trim(),
-                      "modules": modulesList, // ✅ sent as ["mod1", "mod2"]
                     };
 
                     context.read<UpdateProfCubit>().modifyProf(
@@ -224,11 +242,9 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
 
   Widget _buildField(
     String label,
-    String hint,
     TextEditingController ctrl, {
     bool isDate = false,
-    VoidCallback? onTap,
-    bool isRequired = true, // ✅ controls whether field is mandatory
+    bool isRequired = true,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,12 +259,13 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
         HeightSpace(6),
         TextFormField(
           controller: ctrl,
-
-          onTap: onTap,
           cursorColor: AppColors.blueColorE,
+          keyboardType: isDate ? TextInputType.number : TextInputType.text,
+          inputFormatters: isDate ? [_DateInputFormatter()] : null,
           validator: (value) {
+            if (!isRequired) return null;
+
             if (value == null || value.trim().isEmpty) {
-              if (label == "Spécialité") return null;
               return "Champ obligatoire";
             }
 
@@ -258,24 +275,30 @@ class _ModifierProfDialogState extends State<ModifierProfDialog> {
               }
             }
 
-            if (label == "Mot de passe") {
-              if (value.length < 8) {
-                return "Min 8 caractères";
-              }
-            }
-
             if (label == "Date de naissance") {
-              final regex = RegExp(r'^\d{4}-\d{2}-\d{2}$');
-              if (!regex.hasMatch(value)) {
-                return "Format yyyy-mm-dd";
-              }
+              final regex = RegExp(r'^\d{2}-\d{2}-\d{4}$');
+              if (!regex.hasMatch(value)) return "Format dd-mm-yyyy";
+
+              final parts = value.split('-');
+              final day = int.tryParse(parts[0]) ?? 0;
+              final month = int.tryParse(parts[1]) ?? 0;
+              final year = int.tryParse(parts[2]) ?? 0;
+
+              if (month < 1 || month > 12) return 'Mois invalide';
+              if (day < 1 || day > 31) return 'Jour invalide';
+
+              final date = DateTime(year, month, day);
+              if (date.isAfter(DateTime.now())) return 'Date dans le futur';
             }
 
             return null;
           },
           decoration: InputDecoration(
             isDense: true,
-            hintText: hint,
+            hintText: isDate ? 'dd-mm-yyyy' : null,
+            hintStyle: isDate
+                ? TextStyle(color: Colors.grey.shade400, fontSize: 13.sp)
+                : null,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.w,
               vertical: 14.h,

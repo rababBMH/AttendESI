@@ -8,8 +8,35 @@ import 'package:admin/features/gestion_comptes/prof/cubit/cubit/add_prof_state.d
 import 'package:admin/features/gestion_comptes/prof/cubit/cubit/liste_prof_cubit.dart';
 import 'package:animated_snack_bar/animated_snack_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+/// Automatically inserts dashes: 12072005 → 12-07-2005
+class _DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digitsOnly = newValue.text.replaceAll('-', '');
+    final trimmed = digitsOnly.length > 8
+        ? digitsOnly.substring(0, 8)
+        : digitsOnly;
+
+    final buffer = StringBuffer();
+    for (int i = 0; i < trimmed.length; i++) {
+      buffer.write(trimmed[i]);
+      if (i == 1 || i == 3) buffer.write('-'); // dd-MM-yyyy
+    }
+
+    final formatted = buffer.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
 
 class AddProfDialog extends StatefulWidget {
   const AddProfDialog({super.key});
@@ -26,9 +53,7 @@ class _AddProfDialogState extends State<AddProfDialog> {
   final TextEditingController _prenomCtrl = TextEditingController();
   final TextEditingController _emailCtrl = TextEditingController();
   final TextEditingController _dateCtrl = TextEditingController();
-
   final TextEditingController _wilayaCtrl = TextEditingController();
-
   final TextEditingController _description = TextEditingController();
   final TextEditingController _modules = TextEditingController();
 
@@ -42,8 +67,21 @@ class _AddProfDialogState extends State<AddProfDialog> {
     _description.dispose();
     _wilayaCtrl.dispose();
     _modules.dispose();
-
     super.dispose();
+  }
+
+  /// Converts "dd-MM-yyyy" → "yyyy-MM-ddT00:00:00.000Z" for Prisma.
+  String _displayToIso8601(String date) {
+    try {
+      final parts = date.split('-');
+      if (parts.length == 3) {
+        final dd = parts[0];
+        final mm = parts[1];
+        final yyyy = parts[2];
+        return '${yyyy}-${mm}-${dd}T00:00:00.000Z';
+      }
+    } catch (_) {}
+    return date;
   }
 
   @override
@@ -174,17 +212,14 @@ class _AddProfDialogState extends State<AddProfDialog> {
                         .where((e) => e.isNotEmpty)
                         .toList();
 
-                    // CHECK YOUR CONSOLE: If this is [], your controller isn't linked
-                    print("Modules to send: $modulesList");
                     final data = {
                       "nom": _nomCtrl.text.trim(),
                       "prenom": _prenomCtrl.text.trim(),
                       "email": _emailCtrl.text.trim(),
                       "password": _motdepasse.text.trim(),
-                      "dateNaissance": _dateCtrl.text.trim(),
-                      "description": _description.text.trim(),
-                      "matricule": _description.text.trim(),
+                      "dateNaissance": _displayToIso8601(_dateCtrl.text.trim()),
                       "willayaNaiss": _wilayaCtrl.text.trim(),
+                      "description": _description.text.trim(),
                       "modules": modulesList,
                     };
                     context.read<AddProfCubit>().addProf(data);
@@ -220,12 +255,11 @@ class _AddProfDialogState extends State<AddProfDialog> {
         HeightSpace(6),
         TextFormField(
           controller: ctrl,
-          readOnly: false,
           cursorColor: AppColors.blueColorE,
-
+          keyboardType: isDate ? TextInputType.number : TextInputType.text,
+          inputFormatters: isDate ? [_DateInputFormatter()] : null,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              if (label == "Spécialité") return null;
               return "Champ obligatoire";
             }
 
@@ -236,23 +270,30 @@ class _AddProfDialogState extends State<AddProfDialog> {
             }
 
             if (label == "Mot de passe") {
-              if (value.length < 8) {
-                return "Min 8 caractères";
-              }
+              if (value.length < 8) return "Min 8 caractères";
             }
 
             if (label == "Date de naissance") {
-              final regex = RegExp(r'^\d{4}-\d{2}-\d{2}$');
-              if (!regex.hasMatch(value)) {
-                return "Format yyyy-mm-dd";
-              }
+              final regex = RegExp(r'^\d{2}-\d{2}-\d{4}$');
+              if (!regex.hasMatch(value)) return "Format dd-mm-yyyy";
+
+              final parts = value.split('-');
+              final day = int.tryParse(parts[0]) ?? 0;
+              final month = int.tryParse(parts[1]) ?? 0;
+              final year = int.tryParse(parts[2]) ?? 0;
+
+              if (month < 1 || month > 12) return 'Mois invalide';
+              if (day < 1 || day > 31) return 'Jour invalide';
+
+              final date = DateTime(year, month, day);
+              if (date.isAfter(DateTime.now())) return 'Date dans le futur';
             }
 
             return null;
           },
-
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: isDate ? 'dd-mm-yyyy' : hint,
+            hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 13.sp),
             isDense: true,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 16.w,
