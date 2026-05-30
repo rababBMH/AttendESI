@@ -1,5 +1,5 @@
 import { AbsenceService } from './absence.service';
-import { ModifierAppelDto } from './dto/create-absence.dto';
+import { GenererQrDto, ModifierAppelDto, ScannerQrDto } from './dto/create-absence.dto';
 import type { Response } from 'express';
 export declare class AbsenceController {
     private readonly absenceService;
@@ -13,11 +13,14 @@ export declare class AbsenceController {
         };
         date_aujourdhui: string;
         taux_absence_par_module: {
+            matiereId: number;
             matiere: string;
             total_absences: number;
             absences_justifiees: number;
             taux_total: number;
             taux_justifie: number;
+            is_exclus: boolean;
+            status_exclusion: string;
         }[];
     }>;
     getNiveaux(req: any): Promise<string[]>;
@@ -27,7 +30,7 @@ export declare class AbsenceController {
         id: number;
         nom_matiere: string;
     }[]>;
-    getEtudiants(niveau: string, specialite: string, groupe: string): Promise<{
+    getEtudiants(niveau: string, specialite: string, groupe: string, matiereId: number, req: any): Promise<{
         auth_id: string;
         nom: string;
         prenom: string;
@@ -79,4 +82,27 @@ export declare class AbsenceController {
         heureDebut: string;
     }>;
     downloadExcel(niveau: string, specialite: string, groupe: number, matiereId: number, res: Response): Promise<void>;
+    genererSessionQR(dto: GenererQrDto, req: any): Promise<{
+        message: string;
+        seanceId: number;
+    }>;
+    scannerQR(dto: ScannerQrDto, req: any): Promise<{
+        success: boolean;
+        message: string;
+    }>;
+    getMyAlerts(req: any): Promise<{
+        alertId: number;
+        matiereName: string;
+        currentAbsences: number;
+        maxAllowed: number;
+        message: string;
+    }[]>;
+    markAlertAsRead(alertId: number): Promise<{
+        id: number;
+        matiereId: number;
+        studentAuthId: string;
+        createdAt: Date;
+        absenceCount: number;
+        isRead: boolean;
+    }>;
 }

@@ -53,6 +53,10 @@ let AuthController = class AuthController {
         console.log(userEmail);
         return this.enseignantService.updatePassword(userEmail, body.currentPassword, body.newPassword);
     }
+    async updateToken(req, updateFcmTokenDto) {
+        const studentAuthId = req.user.id || req.user.sub;
+        return await this.authService.updateFcmToken(studentAuthId, updateFcmTokenDto.fcmToken);
+    }
 };
 exports.AuthController = AuthController;
 __decorate([
@@ -127,6 +131,16 @@ __decorate([
     __metadata("design:paramtypes", [Object, create_auth_prof_dto_1.UpdatePasswordDto]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "updatePassword", null);
+__decorate([
+    (0, common_1.Post)('fcm-token'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, create_auth_dto_1.UpdateFcmTokenDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "updateToken", null);
 exports.AuthController = AuthController = __decorate([
     (0, common_1.Controller)('authStudent'),
     __metadata("design:paramtypes", [auth_service_1.AuthService, auth_prof_service_1.EnseignantService])

@@ -10,25 +10,7 @@ import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 @Controller('emploi')
 export class EmploiController {
   constructor(private readonly emploiService: EmploiService) {}
-@Post('upload-excel')
-  @ApiOperation({ summary: 'Importer le planning via Excel' })
-  @ApiConsumes('multipart/form-data') 
-  @ApiBody({
-    description: 'Fichier Excel contenant le planning de l\'ESI-SBA',
-    schema: {
-      type: 'object',
-      properties: {
-        file: { 
-          type: 'string',
-          format: 'binary',
-        },
-      },
-    },
-  })
-  @UseInterceptors(FileInterceptor('file'))
-  async uploadFile(@UploadedFile() file: Express.Multer.File) {
-    return await this.emploiService.importFromExcel(file);
-  }
+
  
   // src/emploi/emploi.controller.ts
   @Get('my-schedule')
@@ -42,22 +24,7 @@ export class EmploiController {
     return await this.emploiService.getStudentSchedule(studentId);
   }
 
-  @Post('upload-excel-exams')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Importer le calendrier des examens via Excel' })
-  @ApiResponse({ status: 200, description: 'Calendrier des examens importé avec succès.' })
-  @ApiResponse({ status: 400, description: 'Erreur lors de l\'importation du calendrier des examens.' })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: { file: { type: 'string', format: 'binary' } },
-    },
-  })
-  @UseInterceptors(FileInterceptor('file'))
-  async uploadExams(@UploadedFile() file: Express.Multer.File) {
-    return await this.emploiService.importExamsFromExcel(file);
-  }
+  
 
   @Get('my-exams')
   @ApiBearerAuth()
@@ -69,21 +36,7 @@ export class EmploiController {
     return await this.emploiService.getStudentExams(req.user.id);
   }
 
-  @Post('upload-excel-examsRemplacement')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Importer le calendrier des examens via Excel' })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: { file: { type: 'string', format: 'binary' } },
-    },
-  })
-  @UseInterceptors(FileInterceptor('file'))
-  async uploadExamsRemplacement(@UploadedFile() file: Express.Multer.File) {
-    return await this.emploiService.importExamsFromExcel(file);
-  }
-
+  
   @Get('my-exams-remplacement')
   @ApiBearerAuth()
   @UseGuards(SupabaseAuthGuard) 

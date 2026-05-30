@@ -1,43 +1,10 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
 var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
@@ -46,39 +13,12 @@ exports.EmploiService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma.service");
 const supabase_service_1 = require("../auth-student/auth/supabase/supabase.service");
-const xlsx = __importStar(require("xlsx"));
 let EmploiService = class EmploiService {
     prisma;
     supabase;
     constructor(prisma, supabase) {
         this.prisma = prisma;
         this.supabase = supabase;
-    }
-    async importFromExcel(file) {
-        const workbook = xlsx.read(file.buffer, { type: 'buffer' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const rawData = xlsx.utils.sheet_to_json(worksheet);
-        const formattedData = rawData.map((row) => ({
-            jour: row.Jour ? String(row.Jour).trim() : 'Dimanche',
-            heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
-            heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
-            salle: row.Salle.toString(),
-            section: row.Section ? String(row.Section).trim() : null,
-            situation: row.Situation.toString(),
-            specialite: row.Specialite || null,
-            matiereId: parseInt(row.MatiereId),
-            professeurId: row.Id_Prof ? String(row.Id_Prof).trim() : null,
-            typeSeance: row.Type ? String(row.Type) : 'Cours',
-        }));
-        return await this.prisma.emploi_du_temps.createMany({
-            data: formattedData,
-            skipDuplicates: true,
-        });
-    }
-    mapDayToNumber(day) {
-        const days = { 'Dimanche': 0, 'Lundi': 1, 'Mardi': 2, 'Mercredi': 3, 'Jeudi': 4 };
-        return days[day] ?? 0;
     }
     async getStudentSchedule(studentId) {
         const student = await this.prisma.etudiant.findUnique({
@@ -172,44 +112,6 @@ let EmploiService = class EmploiService {
         date.setHours(hours, minutes, 0, 0);
         return date;
     }
-    async importExamsFromExcel(file) {
-        const workbook = xlsx.read(file.buffer, { type: 'buffer', cellDates: true });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const rawData = xlsx.utils.sheet_to_json(worksheet);
-        const formattedExams = rawData.map((row) => {
-            let examDate;
-            if (row.Date instanceof Date) {
-                examDate = row.Date;
-            }
-            else if (typeof row.Date === 'number') {
-                examDate = new Date(Math.round((row.Date - 25569) * 86400 * 1000));
-            }
-            else if (typeof row.Date === 'string') {
-                examDate = new Date(row.Date);
-            }
-            else {
-                examDate = new Date();
-            }
-            if (isNaN(examDate.getTime())) {
-                examDate = new Date();
-            }
-            return {
-                date: examDate,
-                heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
-                heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
-                salle: row.Salle ? row.Salle.toString() : 'N/A',
-                type: row.Type ? String(row.Type) : 'EMD',
-                situation: row.Situation ? row.Situation.toString() : '',
-                specialite: row.Specialite || null,
-                matiereId: parseInt(row.MatiereId),
-            };
-        });
-        return await this.prisma.examen.createMany({
-            data: formattedExams,
-            skipDuplicates: true,
-        });
-    }
     async getStudentExams(studentId) {
         const student = await this.prisma.etudiant.findUnique({
             where: { auth_id: studentId },
@@ -231,27 +133,31 @@ let EmploiService = class EmploiService {
                     gte: today,
                 },
             },
-            include: {
-                matiere: { select: { nom_matiere: true } }
-            },
             orderBy: { date: 'asc' }
         });
+        if (exams.length === 0) {
+            return [];
+        }
         const groupedExams = exams.reduce((acc, exam) => {
             const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
             if (!acc[dateKey])
                 acc[dateKey] = [];
+            const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+            const dayName = days[new Date(exam.date).getDay()];
             acc[dateKey].push({
                 id: exam.id,
+                jourNom: dayName,
                 heureDebut: exam.heureDebut,
                 heureFin: exam.heureFin,
                 salle: exam.salle,
-                nomMatiere: exam.matiere?.nom_matiere || 'Matière inconnue',
+                type: exam.type,
+                nomMatiere: exam.matiereName || 'Matière inconnue',
             });
             return acc;
         }, {});
         return Object.keys(groupedExams).map(date => ({
             date: date,
-            examens: groupedExams[date]
+            activites: groupedExams[date]
         }));
     }
     async getStudentExamsRemplacement(studentId) {
@@ -275,11 +181,11 @@ let EmploiService = class EmploiService {
                     gte: today,
                 },
             },
-            include: {
-                matiere: { select: { nom_matiere: true } }
-            },
             orderBy: { date: 'asc' }
         });
+        if (exams.length === 0) {
+            return [];
+        }
         const groupedRemplacements = exams.reduce((acc, item) => {
             const dateKey = new Date(item.date).toLocaleDateString('en-CA');
             if (!acc[dateKey])
@@ -293,13 +199,13 @@ let EmploiService = class EmploiService {
                 heureFin: item.heureFin,
                 salle: item.salle,
                 type: item.type,
-                nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+                nomMatiere: item.matiereName || 'Matière inconnue',
             });
             return acc;
         }, {});
         return Object.keys(groupedRemplacements).map(date => ({
             date: date,
-            remplacements: groupedRemplacements[date]
+            activites: groupedRemplacements[date]
         }));
     }
     async getProfessorSchedule(authId) {
@@ -348,29 +254,37 @@ let EmploiService = class EmploiService {
         }));
     }
     async getProfessorExams(authId) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
         const exams = await this.prisma.examen.findMany({
             where: {
                 AND: [
                     { type: "EMD" },
-                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+                    { date: { gte: today } }
                 ],
             },
-            include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
+        if (exams.length === 0)
+            return [];
         return this.formatAndGroupActivities(exams, authId);
     }
     async getProfessorRemplacements(authId) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
         const remplacements = await this.prisma.examen.findMany({
             where: {
                 AND: [
                     { type: "REMPLACEMENT" },
-                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+                    { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+                    { date: { gte: today } }
                 ],
             },
-            include: { matiere: { select: { nom_matiere: true } } },
             orderBy: { date: 'asc' }
         });
+        if (remplacements.length === 0)
+            return [];
         return this.formatAndGroupActivities(remplacements, authId);
     }
     async formatAndGroupActivities(activities, authId) {
@@ -393,7 +307,7 @@ let EmploiService = class EmploiService {
                 id: item.id,
                 heureDebut: item.heureDebut,
                 heureFin: item.heureFin,
-                matiere: item.matiere.nom_matiere,
+                matiere: item.matierename || 'Matière inconnue',
                 salle: item.salle,
                 promo: item.situation,
                 specialite: item.specialite,

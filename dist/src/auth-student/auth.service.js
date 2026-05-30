@@ -40,7 +40,12 @@ let AuthService = class AuthService {
             access_token: data.session.access_token,
             refresh_token: data.session.refresh_token,
             expires_in: data.session.expires_in,
-            user: data.user,
+            user: {
+                ...data.user,
+                niveau: student.situation,
+                specialite: student.specialite || null,
+                group: student.groupe
+            },
         };
     }
     async refreshToken(refreshToken) {
@@ -123,6 +128,12 @@ let AuthService = class AuthService {
             throw new common_1.BadRequestException(`Erreur lors de la mise à jour: ${updateError.message}`);
         }
         return { message: 'Réinitialisation du mot de passe réussie' };
+    }
+    async updateFcmToken(studentAuthId, fcmToken) {
+        return await this.prisma.etudiant.update({
+            where: { auth_id: studentAuthId },
+            data: { fcmToken: fcmToken },
+        });
     }
 };
 exports.AuthService = AuthService;

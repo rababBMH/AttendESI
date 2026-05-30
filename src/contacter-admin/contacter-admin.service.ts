@@ -24,7 +24,7 @@ async createRequest(dto: CreateContacterAdminDto, authId: string) {
       authId: authId,
       createdAt: new Date(),
       role : "Etudiant",
-      user :null
+      user :"etudiant"
     },
   });
 }
@@ -43,7 +43,7 @@ async createProfRequest(dto: CreateContacterAdminDto, authId: string) {
       authId: authId,
       createdAt: new Date(),
       role : "Prof",
-      user: null
+      user: "professeur"
     },
   });
 }

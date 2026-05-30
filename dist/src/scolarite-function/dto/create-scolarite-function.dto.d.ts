@@ -6,4 +6,8 @@ export declare class CreateContactAdminScolariteDto extends CreateContactAdminSc
     description: string;
     fileUrls?: string[];
 }
+export declare class ModifierAbsenceExamenDto {
+    absences: string[];
+    presences: string[];
+}
 export {};

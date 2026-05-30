@@ -71,3 +71,36 @@ export class ModifierAppelDto {
   presents: string[];
 
 }
+
+export class GenererQrDto {
+  @ApiProperty({ example: 5, description: 'ID de la matière' })
+  @IsNumber()
+  matiereId: number;
+
+  @ApiProperty({ example: 2, description: 'Numéro du groupe' })
+  @IsNumber()
+  groupe: number;
+
+  @ApiProperty({ example: '2CS', description: 'Le niveau (Situation dans la DB)' })
+  @IsString()
+  niveau: string;
+
+  @ApiProperty({ example: 'ISI', description: 'La spécialité' })
+  @IsString()
+  specialite: string | null;
+
+  @ApiProperty({ example: '08:30', description: 'Heure de début de la séance (format HH:MM)' })
+  @IsString()
+  @IsNotEmpty()
+  heureDebut: string;
+
+ 
+}
+
+export class ScannerQrDto {
+  @ApiProperty({ example: 5, description: 'ID de la séance' })
+  @IsNumber()
+  seanceId: number;
+
+  
+}

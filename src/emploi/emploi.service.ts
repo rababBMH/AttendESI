@@ -9,41 +9,7 @@ import * as xlsx from 'xlsx';
 export class EmploiService {
   constructor(private prisma: PrismaService, private supabase: SupabaseService) {}
 
-  async importFromExcel(file: Express.Multer.File) {
-    const workbook = xlsx.read(file.buffer, { type: 'buffer' });
-    const sheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[sheetName];
-    const rawData = xlsx.utils.sheet_to_json(worksheet);
-
-   
-    
-const formattedData = rawData.map((row: any) => ({
-  
-  jour: row.Jour ? String(row.Jour).trim() : 'Dimanche',
-  heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
-  heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
-  salle: row.Salle.toString(),
-  section: row.Section ? String(row.Section).trim() : null,
-  situation: row.Situation.toString(),
-  specialite: row.Specialite || null,
-  matiereId: parseInt(row.MatiereId),
-  professeurId: row.Id_Prof ? String(row.Id_Prof).trim() : null,
-  typeSeance: row.Type ? String(row.Type) : 'Cours',
-}));
-
-   
-return await this.prisma.emploi_du_temps.createMany({
-    data: formattedData,
-    skipDuplicates: true, 
-  });
-  }
-
-  
-  private mapDayToNumber(day: string): number {
-    const days = { 'Dimanche': 0, 'Lundi': 1, 'Mardi': 2, 'Mercredi': 3, 'Jeudi': 4 };
-    return days[day] ?? 0;
-  }
-
+ 
 async getStudentSchedule(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentId },
@@ -153,56 +119,6 @@ private convertTimeToDate(timeStr: string): Date {
   date.setHours(hours, minutes, 0, 0);
   return date;
 }
-async importExamsFromExcel(file: Express.Multer.File) {
- 
-  const workbook = xlsx.read(file.buffer, { type: 'buffer', cellDates: true });
-  const sheetName = workbook.SheetNames[0];
-  const worksheet = workbook.Sheets[sheetName];
-  const rawData = xlsx.utils.sheet_to_json(worksheet);
-  
-  const formattedExams = rawData.map((row: any) => {
-    let examDate: Date;
-    
-    
-    if (row.Date instanceof Date) {
-      
-      examDate = row.Date;
-    } else if (typeof row.Date === 'number') {
-      
-      examDate = new Date(Math.round((row.Date - 25569) * 86400 * 1000));
-    } else if (typeof row.Date === 'string') {
-      
-      examDate = new Date(row.Date);
-    } else {
-     
-      examDate = new Date(); 
-    }
-
-   
-    if (isNaN(examDate.getTime())) {
-      examDate = new Date();
-    }
-
-    return {
-      date: examDate, 
-      
-      heureDebut: this.convertTimeToDate(this.parseTime(row.Heure_Debut)),
-      heureFin: this.convertTimeToDate(this.parseTime(row.Heure_Fin)),
-      salle: row.Salle ? row.Salle.toString() : 'N/A',
-      type: row.Type ? String(row.Type) : 'EMD', 
-      situation: row.Situation ? row.Situation.toString() : '',
-      specialite: row.Specialite || null,
-      matiereId: parseInt(row.MatiereId),
-    };
-  }); 
-  
-
-  return await this.prisma.examen.createMany({
-    data: formattedExams,
-    skipDuplicates: true,
-  });
-}
-
 
 async getStudentExams(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
@@ -215,6 +131,7 @@ async getStudentExams(studentId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  // 1. جلب الامتحانات القادمة (تمت إزالة الـ include لتسريع الاستعلام)
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
@@ -224,40 +141,43 @@ async getStudentExams(studentId: string) {
         { specialite: null } 
       ],
       date: {
-        gte: today,
+        gte: today, 
       },
     },
-    include: {
-      matiere: { select: { nom_matiere: true } }
-    },
+    // 🌟 لا داعي لعمل include لجدول matiere لأن الاسم موجود عندكِ في نفس السطر!
     orderBy: { date: 'asc' }
   });
 
-  // منطق التجميع حسب التاريخ
+  // 2. التحقق من وجود امتحانات
+  if (exams.length === 0) {
+    return []; 
+  }
+
+  // 3. منطق التجميع حسب التاريخ
   const groupedExams = exams.reduce((acc: Record<string, any[]>, exam) => {
-    // استخدام toLocaleDateString('en-CA') لضمان بقاء التاريخ صحيحاً بتوقيت الجزائر (YYYY-MM-DD)
     const dateKey = new Date(exam.date).toLocaleDateString('en-CA');
     
     if (!acc[dateKey]) acc[dateKey] = [];
 
+    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const dayName = days[new Date(exam.date).getDay()];
     acc[dateKey].push({
       id: exam.id,
+      jourNom: dayName,
       heureDebut: exam.heureDebut,
       heureFin: exam.heureFin,
       salle: exam.salle,
-      nomMatiere: exam.matiere?.nom_matiere || 'Matière inconnue',
-      // يمكنك إضافة معلومات إضافية هنا مثل نوع التقييم
+      type: exam.type,
+      nomMatiere: exam.matiereName || 'Matière inconnue', // 🌟 استخدام الحقل الجديد مباشرة
     });
     return acc;
   }, {});
 
-  // تحويل الكائن إلى مصفوفة مرتبة تناسب الـ Frontend
   return Object.keys(groupedExams).map(date => ({
     date: date,
-    examens: groupedExams[date]
+    activites: groupedExams[date]
   }));
 }
-
 async getStudentExamsRemplacement(studentId: string) {
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: studentId },
@@ -269,10 +189,11 @@ async getStudentExamsRemplacement(studentId: string) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  // 1. Récupération des examens de remplacement futurs
   const exams = await this.prisma.examen.findMany({
     where: {
       situation: student.situation,
-      type: 'REMPLACEMENT',
+      type: 'REMPLACEMENT', 
       OR: [
         { specialite: student.specialite },
         { specialite: null }
@@ -281,15 +202,15 @@ async getStudentExamsRemplacement(studentId: string) {
         gte: today,
       },
     },
-    include: {
-      matiere: { select: { nom_matiere: true } }
-    },
     orderBy: { date: 'asc' }
   });
 
-  // منطق التجميع حسب التاريخ
+  if (exams.length === 0) {
+    return [];
+  }
+
+  // 2. Logique de regroupement par date
   const groupedRemplacements = exams.reduce((acc: Record<string, any[]>, item) => {
-    // استخدام 'en-CA' لضمان صيغة YYYY-MM-DD بالتوقيت المحلي لـ ESI-SBA
     const dateKey = new Date(item.date).toLocaleDateString('en-CA');
     
     if (!acc[dateKey]) acc[dateKey] = [];
@@ -304,15 +225,15 @@ async getStudentExamsRemplacement(studentId: string) {
       heureFin: item.heureFin,
       salle: item.salle,
       type: item.type,
-      nomMatiere: item.matiere?.nom_matiere || 'Matière inconnue',
+      nomMatiere: item.matiereName || 'Matière inconnue',
     });
     return acc;
   }, {});
 
-  // تحويل الكائن إلى مصفوفة مرتبة للـ Frontend مع الحفاظ على مفتاح التاريخ
+  // 3. Retourner la structure avec la clé 'activites' 🌟
   return Object.keys(groupedRemplacements).map(date => ({
     date: date,
-    remplacements: groupedRemplacements[date]
+    activites: groupedRemplacements[date] // 👈 Modifié ici pour le Frontend
   }));
 }
 /////////emploi de prof////////
@@ -369,35 +290,46 @@ async getProfessorSchedule(authId: string) {
     }));
 }
 async getProfessorExams(authId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   const exams = await this.prisma.examen.findMany({
     where: {
       AND: [
-        { type: "EMD" },
-        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+        { type: "EMD" }, // أو "Emd" حسب التسمية الموحدة في قاعدة بياناتك
+        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+        { date: { gte: today } } 
       ],
     },
-    include: { matiere: { select: { nom_matiere: true } } },
+    // 🌟 تم حذف الـ include لأن اسم المادة متوفر مباشرة في الحقل matierename
     orderBy: { date: 'asc' }
   });
+
+  if (exams.length === 0) return [];
 
   return this.formatAndGroupActivities(exams, authId);
 }
 
 async getProfessorRemplacements(authId: string) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   const remplacements = await this.prisma.examen.findMany({
     where: {
       AND: [
-        { type: "REMPLACEMENT" },
-        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] }
+        { type: "REMPLACEMENT" }, // أو "Remplacement" حسب التسمية في ملف الإكسل
+        { OR: [{ responsables: { has: authId } }, { surveillances: { has: authId } }] },
+        { date: { gte: today } } 
       ],
     },
-    include: { matiere: { select: { nom_matiere: true } } },
+    // 🌟 تم حذف الـ include هنا أيضاً لتسريع الاستجابة
     orderBy: { date: 'asc' }
   });
 
+  if (remplacements.length === 0) return [];
+
   return this.formatAndGroupActivities(remplacements, authId);
 }
-
 /**
  * دالة مساعدة مشتركة لتجنب تكرار الكود ومعالجة البيانات
  */
@@ -428,7 +360,7 @@ private async formatAndGroupActivities(activities: any[], authId: string) {
       id: item.id,
       heureDebut: item.heureDebut,
       heureFin: item.heureFin,
-      matiere: item.matiere.nom_matiere,
+      matiere: item.matierename || 'Matière inconnue', // 🌟 التعديل هنا: قراءة الحقل الجديد مباشرة وتجنب الـ Crash
       salle: item.salle,
       promo: item.situation,
       specialite: item.specialite,

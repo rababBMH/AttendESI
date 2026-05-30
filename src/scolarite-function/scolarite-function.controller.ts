@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete,HttpCode,     
   HttpStatus,  UseGuards, Req, Query, Put, UseInterceptors, UploadedFiles, ParseIntPipe, BadRequestException } from '@nestjs/common';
 import { ScolariteFunctionService } from './scolarite-function.service';
-import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto } from './dto/create-scolarite-function.dto';
+import { CreateContactAdminScolariteDto, CreateScolariteFunctionDto, ModifierAbsenceExamenDto } from './dto/create-scolarite-function.dto';
 import {   CreateAbsenceExamenDto, FilterEmploiDto, RepondreContactDto, UpdateScolariteFunctionDto } from './dto/update-scolarite-function.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/scolarite-supabase.guard';
@@ -419,7 +419,7 @@ async getEtudiantsModification(
 async modifierAbsences(
   @Req() req,
   @Param('absenceId', ParseIntPipe) absenceId: number,
-  @Body() dto: { absences: string[]; presences: string[] },
+  @Body() dto: ModifierAbsenceExamenDto,
 ) {
   return this.scolariteFunctionService.modifierAbsencesExamen(
     req.user.id,

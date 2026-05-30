@@ -1,3 +1,4 @@
+import { ModifierAbsenceExamenDto } from './dto/create-scolarite-function.dto';
 import { CreateAbsenceExamenDto, FilterEmploiDto } from './dto/update-scolarite-function.dto';
 import { PrismaService } from '../prisma.service';
 import { SupabaseService } from '../auth-student/auth/supabase/supabase.service';
@@ -134,7 +135,7 @@ export declare class ScolariteFunctionService {
         status: string;
         commentaire: string;
     }>;
-    validerJustificatif(id: number, commentaire?: string): Promise<{
+    validerJustificatif(id: number, commentaire?: string, auth_sender?: string): Promise<{
         id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
@@ -147,7 +148,8 @@ export declare class ScolariteFunctionService {
         commentaire: string;
         createdAt: Date;
     }>;
-    refuserJustificatif(id: number, commentaire: string): Promise<{
+    getFcmToken(authId: string): Promise<string | null>;
+    refuserJustificatif(id: number, commentaire?: string, auth_sender?: string): Promise<{
         id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
@@ -328,10 +330,7 @@ export declare class ScolariteFunctionService {
             statut: string;
         }[];
     }>;
-    modifierAbsencesExamen(authId: string, absenceId: number, dto: {
-        absences: string[];
-        presences: string[];
-    }): Promise<{
+    modifierAbsencesExamen(authId: string, absenceId: number, dto: ModifierAbsenceExamenDto): Promise<{
         message: string;
         id: number;
         nbAbsents: number;
@@ -345,7 +344,6 @@ export declare class ScolariteFunctionService {
             prenom: string;
             sujet: string;
             description: string;
-            fileUrls: string[];
             statut: string;
             user: string;
             createdAt: Date;
@@ -371,7 +369,6 @@ export declare class ScolariteFunctionService {
         prenom: string;
         sujet: string;
         description: string;
-        fileUrls: string[];
         statut: string;
         user: string;
         createdAt: Date;

@@ -3,7 +3,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma.service';
 import { CreateTestDto } from './dto/create-test.dto';
 import { firebaseAdmin } from '../config/firebase.config';
-
+import * as admin from 'firebase-admin';
 
 @Injectable()
 export class TestService {
@@ -68,16 +68,19 @@ private cleanTopic(name: string): string {
 }  
 
 
-  async create(createTestDto: CreateTestDto, profAuthId: string) {
+/**
+   * 1. إنشاء اختبار عادي وإرسال إشعار مباشر لجميع الطلاب المستهدفين (بديل الـ Topic الفاشل)
+   */
+  async create(createTestDto: any, profAuthId: string) {
     const targetDate = new Date(createTestDto.date);
 
-    // 1. التحقق من عدم تداخل المواعيد (Overlap Check)
+    // التحقق من عدم تداخل المواعيد (Overlap Check)
     const overlappingTest = await this.prisma.test.findFirst({
       where: {
         date: targetDate,
         niveau: createTestDto.niveau,
         specialite: createTestDto.specialite || null,
-        groupe: { hasSome: createTestDto.groupe }, // التأكد من نوع المصفوفة
+        groupe: { hasSome: createTestDto.groupe }, 
         AND: [
           { heureDebut: { lt: createTestDto.heureFin } },
           { heureFin: { gt: createTestDto.heureDebut } }
@@ -91,17 +94,16 @@ private cleanTopic(name: string): string {
       );
     }
 
-    // 2. جلب البيانات الأساسية لضمان وجودها وصياغة الإشعار
-    const [prof, matiere] = await Promise.all([
-      this.prisma.professeur.findUnique({ where: { auth_id: profAuthId } }),
-      this.prisma.matiere.findUnique({ where: { id: createTestDto.matiereId } })
-    ]);
+    // جلب بيانات الأستاذ والمادة بشكل تتابعي
+    const prof = await this.prisma.professeur.findUnique({ where: { auth_id: profAuthId } });
+    if (!prof) throw new NotFoundException("Professeur introuvable");
 
-    if (!prof || !matiere) throw new NotFoundException("Données introuvables (Prof ou Matière)");
+    const matiere = await this.prisma.matiere.findUnique({ where: { id: createTestDto.matiereId } });
+    if (!matiere) throw new NotFoundException("Matière introuvable");
 
     const senderName = `M. ${prof.nom} ${prof.prenom}`;
 
-    // 3. إنشاء الاختبار
+    // إنشاء الاختبار في قاعدة البيانات
     const test = await this.prisma.test.create({
       data: {
         dateAbsence: null, 
@@ -119,32 +121,56 @@ private cleanTopic(name: string): string {
       }
     });
 
-    // 4. تنسيق الإشعار وإرساله
+    // تنسيق محتوى الإشعار
     const dateFormatted = targetDate.toLocaleDateString('fr-FR', {
       day: 'numeric', month: 'long', year: 'numeric',
     });
-
-    // تنظيف اسم الـ Topic لتجنب خطأ Malformed Topic
-    let topic = this.cleanTopic(createTestDto.niveau);
-    if (createTestDto.specialite) topic += `_${this.cleanTopic(createTestDto.specialite)}`;
 
     const notificationTitle = `📝 ${test.titre}`;
     const notificationContent = 
       `📚 Module: ${matiere.nom_matiere}\n` +
       `📅 Date: ${dateFormatted}\n` +
       `🕒 Horaire: ${test.heureDebut} à ${test.heureFin}\n` +
-      `👤 Par: ${senderName}\n` +
-      `📍 Cible: ${test.niveau} ${test.specialite || ''}`+
-      `📍 Salle: ${test.salle}\n`;
+      `📍 Salle: ${test.salle}\n` +
+      `👤 Par: ${senderName}`;
 
-    const fcmMessage = {
-      notification: { title: notificationTitle, body: notificationContent },
-      topic: topic,
-      data: { type: 'TEST_NOTIFICATION', testId: test.id.toString() },
-    };
-
+    // 🌟 خطوة الإنقاذ: جلب توكنات كل الطلاب المشتركين في هذا المستوى، التخصص، والأفواج المستهدفة
     try {
-      await firebaseAdmin.messaging().send(fcmMessage);
+      const targetStudents = await this.prisma.etudiant.findMany({
+        where: {
+          situation: createTestDto.niveau,
+          specialite: createTestDto.specialite || null,
+          groupe: { in: createTestDto.groupe.map(Number) }, // فلترة بناءً على قائمة الأفواج المرسلة
+          fcmToken: { not: null } // جلب فقط الطلاب الذين يملكون توكن مسجل
+        },
+        select: { fcmToken: true, auth_id: true }
+      });
+
+      console.log(`📡 [FCM] جاري إرسال إشعارات مباشرة لـ ${targetStudents.length} طالب مستهدف...`);
+
+      // إرسال الإشعار لكل طالب بشكل مباشر ومضمون
+      for (const student of targetStudents) {
+        if (student.fcmToken) {
+          try {
+            const fcmMessage = {
+              notification: { title: notificationTitle, body: notificationContent },
+              token: student.fcmToken, // إرسال مباشر للجهاز مثل الـ Remplacement
+              data: { 
+                type: 'TEST_NOTIFICATION', 
+                testId: String(test.id) 
+              },
+            };
+
+            await admin.messaging().send(fcmMessage);
+          } catch (fcmError) {
+            console.error(`❌ فشل الإرسال المباشر للطالب ذو المعرف: ${student.auth_id}`);
+          }
+        }
+      }
+
+      console.log('✅ [FCM] تم الانتهاء من إرسال كافة الإشعارات المباشرة بنجاح!');
+
+      // حفظ التنبيه في قاعدة البيانات للأرشيف الداخلي للتطبيق
       await this.prisma.notification.create({
         data: {
           title: notificationTitle,
@@ -152,17 +178,17 @@ private cleanTopic(name: string): string {
           from: senderName,
           auth_sender: profAuthId,
           targetSituation: test.niveau,
-          targetGroup: test.groupe, // حفظ المصفوفة كاملة
+          targetGroup: test.groupe, 
           isGlobal: false, 
         }
       });
-    } catch (error) {
-      console.error('FCM/DB Notification Error:', error);
+
+    } catch (dbFcmError) {
+      console.error('❌ حدث خطأ أثناء معالجة التوكنات الجماعية:', dbFcmError);
     }
 
     return test;
   }
-  
 
  async getEligibleAbsentsForRemplacement(
     matiereId: number,
@@ -215,27 +241,50 @@ private cleanTopic(name: string): string {
       
     });
   }
-  async createRemplacement(dto: any, profAuthId: string) {
-  // 1. جلب بيانات الأستاذ والمادة للتنسيق
+ async createRemplacement(dto: any, profAuthId: string) {
+  // 1. Récupération des informations du prof et de la matière
   const [prof, matiere] = await Promise.all([
     this.prisma.professeur.findUnique({ where: { auth_id: profAuthId } }),
     this.prisma.matiere.findUnique({ where: { id: dto.matiereId } })
   ]);
 
-  const senderName = `M. ${prof?.nom} ${prof?.prenom}`;
+  if (!prof || !matiere) {
+    throw new NotFoundException("Professeur ou Matière introuvable.");
+  }
 
-  // 2. حفظ التعويض في جدول Test
+  const senderName = `M. ${prof.nom} ${prof.prenom}`;
+  const targetDate = new Date(dto.date);
+
+  // 2. Vérification du conflit d'horaire pour la salle (Overlap Check)
+  const overlappingTest = await this.prisma.test.findFirst({
+    where: {
+      date: targetDate,
+      salle: dto.salle,
+      AND: [
+        { heureDebut: { lt: dto.heureFin } },
+        { heureFin: { gt: dto.heureDebut } }
+      ]
+    },
+  });
+
+  if (overlappingTest) {
+    throw new ConflictException(
+      `Conflit d'horaire : La salle ${dto.salle} est déjà réservée pour (${overlappingTest.titre}).`
+    );
+  }
+
+  // 3. Enregistrement du remplacement dans la table Test
   const remplacement = await this.prisma.test.create({
     data: {
       titre: dto.titre,
-      type: "Remplacement", // تحديد النوع
+      type: "REMPLACEMENT", 
       niveau: dto.niveau,
-      specialite: dto.specialite,
-      groupe: dto.groupIds.map(Number), // مصفوفة المجموعات
-      targetStudentIds: dto.targetStudentIds, // الطلاب المختارين فقط
+      specialite: dto.specialite || null,
+      groupe: dto.groupIds ? dto.groupIds.map(Number) : [], 
+      targetStudentIds: dto.targetStudentIds || [], // Liste des UUIDs des étudiants spécifiques
       matiereId: dto.matiereId,
-      date: new Date(dto.date),
-      dateAbsence: new Date(dto.dateAbsence),
+      date: targetDate,
+      dateAbsence: dto.dateAbsence ? new Date(dto.dateAbsence) : null,
       heureDebut: dto.heureDebut,
       heureFin: dto.heureFin,
       salle: dto.salle,
@@ -243,44 +292,88 @@ private cleanTopic(name: string): string {
     }
   });
 
-  // 3. صياغة الرسالة المفصلة
-  const dateStr = new Date(dto.date).toLocaleDateString('fr-FR');
+  // 4. Formatage du message de notification
+  const dateStr = targetDate.toLocaleDateString('fr-FR', {
+    day: 'numeric', month: 'long', year: 'numeric'
+  });
+  
   const detailedBody = 
-    `📢 Remplacement Test: ${dto.titre}\n` +
-    `📚 Module: ${matiere?.nom_matiere}\n` +
+    `📢 Remplacement d'Examen (Ciblé): ${dto.titre}\n` +
+    `📚 Module: ${matiere.nom_matiere}\n` +
     `📅 Date: ${dateStr} \n` +
     `🕒 Horaire: ${dto.heureDebut} à ${dto.heureFin}\n`+
     `📍 Salle: ${dto.salle}\n` +
     `👤 Par: ${senderName}`;
 
-  // 4. إرسال التنبيهات (FCM)
-  // ملاحظة: بما أن الإرسال لمجموعة محددة من الطلاب، يفضل استخدام tokens 
-  // أو إرسالها لـ Topic المجموعة مع فلترة في Flutter، 
-  // ولكن هنا سنرسلها كـ Notification عامة للمستهدفين
-  const fcmMessage = {
-    notification: { title: "Remplacement d'Examen", body: detailedBody },
-    // نستخدم Topic المستوى أو التخصص للتنبيه السريع
-    topic: dto.niveau.replace(/\s+/g, '_'), 
-    data: { type: 'REMPLACEMENT', testId: remplacement.id.toString() }
-  };
+  // 🌟 5. Envoi des notifications individuelles (Uniquement aux étudiants spécifiques)
+  if (dto.targetStudentIds && dto.targetStudentIds.length > 0) {
+    for (const studentAuthId of dto.targetStudentIds) {
+      try {
+        // Récupérer le token FCM de l'étudiant spécifique en utilisant la fonction corrigée
+        const token = await this.getFcmToken(studentAuthId);
+        
+        if (token) {
+          const fcmMessage = {
+            notification: { title: "Remplacement d'Examen Individuel", body: detailedBody },
+            token: token, // Envoi direct au device de l'étudiant
+            data: { type: 'REMPLACEMENT', testId: remplacement.id.toString() }
+          };
+          
+          await firebaseAdmin.messaging().send(fcmMessage);
+          console.log(` Notification envoyée avec succès à l'étudiant: ${studentAuthId}`);
+        }
+      } catch (fcmError) {
+        console.error(`❌ Échec d'envoi FCM pour l'étudiant ${studentAuthId}:`, fcmError);
+      }
+    }
+  }
 
+  // 6. Sauvegarde de la notification dans la DB pour l'historique (Inbox)
   try {
-    await firebaseAdmin.messaging().send(fcmMessage);
-
-    // 5. حفظ التنبيه في جدول Notification لكي يظهر في Inbox الطالب
     await this.prisma.notification.create({
       data: {
-        title: "Remplacement d'Examen",
+        title: "Remplacement d'Examen Spécifique",
         content: detailedBody,
         from: senderName,
         auth_sender: profAuthId,
         targetSituation: dto.niveau,
-        targetStudentId: dto.targetStudentIds,
+        targetStudentId: dto.targetStudentIds, // Sauvegarde de la liste pour filtrage dans l'App
         isGlobal: false,
       }
     });
-  } catch (e) { console.error("FCM Error", e); }
+  } catch (dbError) {
+    console.error("Erreur lors de la sauvegarde de la notification en DB:", dbError);
+  }
 
   return remplacement;
+}
+
+async getFcmToken(authId: string): Promise<string | null> {
+  const cleanAuthId = String(authId).trim();
+
+  try {
+    
+    const student = await this.prisma.etudiant.findFirst({
+      where: { 
+        auth_id: cleanAuthId 
+      },
+      select: { fcmToken: true }
+    });
+
+    if (student) return student.fcmToken;
+
+    
+    const prof = await this.prisma.professeur.findFirst({
+      where: { 
+        auth_id: cleanAuthId 
+      },
+      select: { fcmToken: true }
+    });
+
+    return prof?.fcmToken || null;
+  } catch (error) {
+    console.error("Erreur lors de la récupération du token FCM:", error);
+    return null;
+  }
 }
 }

@@ -5,7 +5,6 @@ export declare class GetProfileController {
     getMyProfile(req: any): Promise<{
         nom: string;
         prenom: string;
-        photo_url: string;
         situation: string;
         groupe: number;
         specialite: string;
@@ -16,7 +15,6 @@ export declare class GetProfileController {
         description: string;
         nom: string;
         prenom: string;
-        photo_url: string;
         willaya_naiss: string;
         date_naissance: Date;
     }>;

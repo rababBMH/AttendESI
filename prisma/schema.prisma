@@ -24,30 +24,38 @@ model etudiant {
   role         String
   nom          String
   prenom      String
-  photo_url String?
   etablissement String @default("ESI-SBA")
   situation    String
   groupe       Int
   section     String
-  ca_abond     String? 
-  date_retraite DateTime?
   specialite   String? 
-  obs          String? @default("")
   willaya_naiss String
   commune      String
-  wilaya_bac   String
-  postal Int?
-  groupe_sanguin String?
-  sexe String
-  moy_bac Float
-  serie_bac String
   date_naissance DateTime
   maladeCr  Boolean @default(false)
   justificatifs  Justificatif[] @relation("JustificatifEtudiant")
   matricule  String
+  fcmToken String? @map("fcm_token")
 }
 
+model Archive {
+  id           Int      @id @default(autoincrement())
+  authId      String?  @unique
+  nom          String
+  prenom       String
+  email        String   @unique
+  matricule    String   @unique
+  situation    String   // المستوى الأخير (5CS, etc.)
+  specialite   String?
+  groupe       Int?
+  dateArchived DateTime @default(now()) // تاريخ النقل للأرشيف
+  section String?
+  willaya_naiss String?
+  commune String?
+  date_naissance DateTime?
+  maladeCr Boolean
 
+}
 model professeur {
   id_prof      Int       @id @default(autoincrement())
   auth_id   String?  @unique
@@ -56,12 +64,13 @@ model professeur {
   email        String    @unique
   role         String
   description  String?  
-  photo_url    String
   willaya_naiss String
   date_naissance DateTime
+  fcmToken String? @map("fcm_token")
   matieres     Matiere[] 
   emploisDuTemps   emploi_du_temps[]
   emplois      EmploiDuTemps[]
+  
 }
 
 model ServiceScolarite {
@@ -86,18 +95,19 @@ model Admin {
 
 model Matiere {
   id          Int      @id @default(autoincrement())
-  nom_matiere String
+  nom_matiere String   @unique
   coefficient Int      @default(1)
   situation   String
   nombre_exclus Int       @default(5)
   professors_auth_ids  String[] @default([])
   specialite  String[] @default([])
+  Methode_calcule Boolean @default(true)
   professeurs professeur[] 
   emploisDuTemps  emploi_du_temps[]
   examens Examen[]
   absences   absence[]
   tests test[]
-
+  attendanceAlerts AttendanceAlert[]
   emplois             EmploiDuTemps[]
   @@map("matiere")
 }
@@ -125,7 +135,6 @@ model contact_admin {
   senderName   String
   authId String  @map("auth_id")
   role String
-   fileUrls  String[]  @map("file_urls")  // ✅ stockage des fichiers
   createdAt    DateTime @default(now())
   statut      String   @default("non_lu")
   user String
@@ -164,8 +173,8 @@ model emploi_du_temps {
   section   String?
   matiereId   Int      @map("matiere_id")
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
-  professeurId String?    @map("auth_prof") 
-  professeur   professeur? @relation(fields: [professeurId], references: [auth_id])
+  professeurId String?    @map("auth_prof")  
+  professeur   professeur? @relation(fields: [professeurId], references: [auth_id] ,onDelete: Cascade)
   updatedAt   DateTime @updatedAt
 }
 
@@ -177,6 +186,7 @@ model Examen {
   salle       String
   type        String   //  "EMD", "Remplacement"
   matiereId   Int      @map("matiere_id")
+  matiereName String      @map("matiere_name")
   matiere     Matiere  @relation(fields: [matiereId], references: [id])
   situation   String   // 1CP, 2CS...
   specialite  String?
@@ -195,7 +205,7 @@ model absence {
   situation    String
   groupe       Int
   specialite   String?
-  profAuthId   String
+  profAuthId   String   
   typeSeance   String   @default("Séance normal") @map("type_seance") // ✅ NOUVEAU
   heureDebut   String
   //type_seance  String
@@ -244,6 +254,21 @@ model EmploiDuTemps {
   // ✅ Table DB différente de emploi_du_temps
   @@map("emploi_du_temps_new")
 }
+
+
+model ArchiveEnseignant {
+  id_prof           Int      @id @default(autoincrement())
+  auth_id       String?  @map("auth_id") @unique
+  nom          String
+  prenom       String
+  email        String   @unique
+  date_naissance DateTime
+  willaya_naiss  String
+  description   String
+  dateArchived DateTime @default(now()) @map("date_archive")
+
+  @@map("ArchiveEnseignant")
+}
 model SalleExamen {
   id             BigInt    @id @default(autoincrement())
   created_at     DateTime  @default(now()) @db.Timestamptz
@@ -253,4 +278,31 @@ model SalleExamen {
   studentAuthIds String[]
   //date           DateTime  @db.Date
   @@map("SalleExamen")
+
 }
+
+model ExclusionRecord {
+  id          Int      @id @default(autoincrement())
+  studentAuthId   String   @map("student_auth_id")
+  matiereId   Int      @map("matiere_id")
+  status      String   @default("EN_ATTENTE") // EN_ATTENTE, EXCLU, DEROGATION
+  dateDecision DateTime @default(now())
+
+  @@unique([studentAuthId, matiereId]) // لضمان سجل واحد لكل طالب في كل مادة
+  @@map("exclusion_record")
+}
+
+model AttendanceAlert {
+  id              Int      @id @default(autoincrement())
+  studentAuthId   String
+  matiereId       Int
+  absenceCount    Int      
+  isRead          Boolean  @default(false) 
+  createdAt       DateTime @default(now())
+
+  // 🌟 إضافة سطر العلاقة هنا:
+  matiere         Matiere  @relation(fields: [matiereId], references: [id], onDelete: Cascade)
+
+  @@unique([studentAuthId, matiereId, absenceCount])
+}
+

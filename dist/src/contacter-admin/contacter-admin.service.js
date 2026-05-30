@@ -33,7 +33,7 @@ let ContacterAdminService = class ContacterAdminService {
                 authId: authId,
                 createdAt: new Date(),
                 role: "Etudiant",
-                user: null
+                user: "etudiant"
             },
         });
     }
@@ -50,7 +50,7 @@ let ContacterAdminService = class ContacterAdminService {
                 authId: authId,
                 createdAt: new Date(),
                 role: "Prof",
-                user: null
+                user: "professeur"
             },
         });
     }

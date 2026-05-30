@@ -23,3 +23,18 @@ export class CreateContactAdminScolariteDto extends PartialType(CreateScolariteF
   @IsOptional()
   fileUrls?: string[];
 }
+
+export class ModifierAbsenceExamenDto {
+  @ApiProperty({ 
+    description: "Liste des auth_id des étudiants absents", 
+    example: ['student_auth_id_1', 'student_auth_id_2'] 
+  })
+  absences: string[]
+  
+  @ApiProperty({ 
+    description: "Liste des auth_id des étudiants absents", 
+    example: ['student_auth_id_1', 'student_auth_id_2'] 
+  })
+  presences: string[]
+  ; 
+}

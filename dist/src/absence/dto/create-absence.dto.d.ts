@@ -26,3 +26,13 @@ export declare class ModifierAppelDto {
     absents: string[];
     presents: string[];
 }
+export declare class GenererQrDto {
+    matiereId: number;
+    groupe: number;
+    niveau: string;
+    specialite: string | null;
+    heureDebut: string;
+}
+export declare class ScannerQrDto {
+    seanceId: number;
+}

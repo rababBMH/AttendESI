@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards, Pars
 import { AbsenceService } from './absence.service';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
-import { ModifierAppelDto } from './dto/create-absence.dto';
+import { GenererQrDto, ModifierAppelDto, ScannerQrDto } from './dto/create-absence.dto';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import type { Response } from 'express';
 @Controller('absence')
@@ -44,22 +44,28 @@ async getSpecs(@Req() req: any) {
   return await this.absenceService.getOnlyExistingSpecialites();
 }
 
-  @Get('groupes/:niveau')
+@Get('groupes/:niveau')
   @UseGuards(SupabaseProfGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : groupes par niveau' })
   @ApiResponse({ status: 200, description: 'Groupes récupérés avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucun groupe trouvé pour le niveau fourni.' })
-  async getGroupes(@Param('niveau') niveau: string,@Req() req: any,@Query('specialite') specialite?: string) {
-    return this.absenceService.getGroupesByNiveau(niveau,req.user.id,specialite || null);
+  // 👇 أضيفي هذا السطر لتحديد أن معامل الـ Query اختياري في Swagger
+  @ApiQuery({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' })
+  async getGroupes(
+    @Param('niveau') niveau: string,
+    @Req() req: any,
+    @Query('specialite') specialite?: string
+  ) {
+    return this.absenceService.getGroupesByNiveau(niveau, req.user.id, specialite || null);
   }
-
   @Get('matieres/:groupe')
   @UseGuards(SupabaseProfGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Prof : matières par groupe' })
   @ApiResponse({ status: 200, description: 'Matières récupérées avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucune matière trouvée pour les critères fournis.' })
+  @ApiQuery({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' })
   async getMatieres( @Query('niveau') niveau: string,
   @Query('specialite') specialite: string,
   @Query('groupe') groupe: string,
@@ -73,13 +79,16 @@ async getSpecs(@Req() req: any) {
   @ApiOperation({ summary: 'Prof : liste étudiants par groupe' })
   @ApiResponse({ status: 200, description: 'Étudiants récupérés avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucun étudiant trouvé pour le groupe fourni.' })
+  @ApiQuery({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' })
   async getEtudiants(@Query('niveau') niveau: string,
   @Query('specialite') specialite: string,
-  @Query('groupe') groupe: string,) {
+  @Query('groupe') groupe: string,
+  @Query('matiereId') matiereId: number,
+  @Req() req) {
     const groupeNumber = parseInt(groupe, 10);
     return this.absenceService.getEtudiantsAppel(niveau,
     specialite,
-    groupeNumber);
+    groupeNumber,matiereId);
   }
 
   @Get('liste/:groupe/:matiereId')
@@ -89,6 +98,7 @@ async getSpecs(@Req() req: any) {
   @ApiResponse({ status: 200, description: 'Liste des absences récupérée avec succès.' })
   @ApiResponse({ status: 400, description: 'Paramètres invalides (niveau, groupe ou matière manquants).' })
   @ApiResponse({ status: 404, description: 'Aucune donnée trouvée pour les critères fournis.' })
+  @ApiQuery({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' })
   async getListe(
     @Query('niveau') niveau: string,
     @Query('specialite') specialite: string,
@@ -182,6 +192,7 @@ async getSpecs(@Req() req: any) {
   @ApiOperation({ summary: 'Récupérer la liste d\'appel pour modification' })
   @ApiResponse({ status: 200, description: 'Liste pour modification récupérée avec succès.' })
   @ApiResponse({ status: 404, description: 'Aucun enregistrement trouvé pour la date/matière fournie.' })
+  @ApiQuery({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' })
   async getListePourModification(
     @Query('matiereId') matiereId: string,
     @Query('date') date: string,
@@ -212,6 +223,7 @@ async getSpecs(@Req() req: any) {
 
   @Get('export-excel/:niveau/:specialite/:groupe/:matiereId')
   @ApiOperation({ summary: 'Télécharger les statistiques sous format Excel' })
+  @ApiQuery({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' })
   async downloadExcel(
   @Param('niveau') niveau: string,
   @Param('specialite') specialite: string,
@@ -221,4 +233,52 @@ async getSpecs(@Req() req: any) {
 ) {
   return await this.absenceService.exportStatsToExcel(niveau, specialite, groupe, matiereId, res);
 }
+@UseGuards(SupabaseProfGuard)
+@ApiBearerAuth()
+@Post('qr/generer')
+  async genererSessionQR(
+  @Body() dto: GenererQrDto,@Req() req // 🌟 استخدام الكلاس هنا بدلاً من الكائن المباشر
+) {
+  console.log('Données reçues:', dto);
+  const profAuthId = req.user.id;
+  return this.absenceService.genererSessionQRCode(
+    dto.matiereId,
+    dto.groupe,
+    dto.niveau,
+    dto.specialite,
+    profAuthId,
+    dto.heureDebut,
+    
+  );
+}
+  @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  @Post('qr/scanner')
+  async scannerQR(
+  @Body() dto: ScannerQrDto ,@Req() req // 🌟 استخدام كلاس الـ DTO هنا ليتعرف عليه Swagger تلقائياً
+) {
+  console.log('Données de scan reçues:', dto);
+  const studentAuthId = req.user.id
+  return this.absenceService.scannerQRCodeEtudiant(
+    dto.seanceId,
+    studentAuthId,
+    
+  );
+}
+
+  
+  @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  @Get('student-alerts')
+  async getMyAlerts(@Req() req: any) {
+    const studentAuthId = req.user.id;
+    return await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
+  }
+
+  @UseGuards(SupabaseAuthGuard)
+  @ApiBearerAuth()
+  @Post('student-alerts/read/:alertId')
+  async markAlertAsRead(@Param('alertId', ParseIntPipe) alertId: number) {
+    return await this.absenceService.markAlertAsRead(alertId);
+  }
 }

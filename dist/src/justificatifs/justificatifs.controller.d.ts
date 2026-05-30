@@ -67,5 +67,6 @@ export declare class JustificatifsController {
         coefficient: number;
         nombre_exclus: number;
         professors_auth_ids: string[];
+        Methode_calcule: boolean;
     }[]>;
 }

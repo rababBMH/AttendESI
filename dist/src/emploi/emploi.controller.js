@@ -16,7 +16,6 @@ exports.EmploiController = void 0;
 const common_1 = require("@nestjs/common");
 const emploi_service_1 = require("./emploi.service");
 const swagger_1 = require("@nestjs/swagger");
-const platform_express_1 = require("@nestjs/platform-express");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
 let EmploiController = class EmploiController {
@@ -24,21 +23,12 @@ let EmploiController = class EmploiController {
     constructor(emploiService) {
         this.emploiService = emploiService;
     }
-    async uploadFile(file) {
-        return await this.emploiService.importFromExcel(file);
-    }
     async getMySchedule(req) {
         const studentId = req.user.id;
         return await this.emploiService.getStudentSchedule(studentId);
     }
-    async uploadExams(file) {
-        return await this.emploiService.importExamsFromExcel(file);
-    }
     async getMyExams(req) {
         return await this.emploiService.getStudentExams(req.user.id);
-    }
-    async uploadExamsRemplacement(file) {
-        return await this.emploiService.importExamsFromExcel(file);
     }
     async getMyExamsRemplacement(req) {
         return await this.emploiService.getStudentExamsRemplacement(req.user.id);
@@ -55,28 +45,6 @@ let EmploiController = class EmploiController {
 };
 exports.EmploiController = EmploiController;
 __decorate([
-    (0, common_1.Post)('upload-excel'),
-    (0, swagger_1.ApiOperation)({ summary: 'Importer le planning via Excel' }),
-    (0, swagger_1.ApiConsumes)('multipart/form-data'),
-    (0, swagger_1.ApiBody)({
-        description: 'Fichier Excel contenant le planning de l\'ESI-SBA',
-        schema: {
-            type: 'object',
-            properties: {
-                file: {
-                    type: 'string',
-                    format: 'binary',
-                },
-            },
-        },
-    }),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
-    __param(0, (0, common_1.UploadedFile)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], EmploiController.prototype, "uploadFile", null);
-__decorate([
     (0, common_1.Get)('my-schedule'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
@@ -89,25 +57,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], EmploiController.prototype, "getMySchedule", null);
 __decorate([
-    (0, common_1.Post)('upload-excel-exams'),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Importer le calendrier des examens via Excel' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Calendrier des examens importé avec succès.' }),
-    (0, swagger_1.ApiResponse)({ status: 400, description: 'Erreur lors de l\'importation du calendrier des examens.' }),
-    (0, swagger_1.ApiConsumes)('multipart/form-data'),
-    (0, swagger_1.ApiBody)({
-        schema: {
-            type: 'object',
-            properties: { file: { type: 'string', format: 'binary' } },
-        },
-    }),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
-    __param(0, (0, common_1.UploadedFile)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], EmploiController.prototype, "uploadExams", null);
-__decorate([
     (0, common_1.Get)('my-exams'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
@@ -119,23 +68,6 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], EmploiController.prototype, "getMyExams", null);
-__decorate([
-    (0, common_1.Post)('upload-excel-examsRemplacement'),
-    (0, swagger_1.ApiBearerAuth)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Importer le calendrier des examens via Excel' }),
-    (0, swagger_1.ApiConsumes)('multipart/form-data'),
-    (0, swagger_1.ApiBody)({
-        schema: {
-            type: 'object',
-            properties: { file: { type: 'string', format: 'binary' } },
-        },
-    }),
-    (0, common_1.UseInterceptors)((0, platform_express_1.FileInterceptor)('file')),
-    __param(0, (0, common_1.UploadedFile)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], EmploiController.prototype, "uploadExamsRemplacement", null);
 __decorate([
     (0, common_1.Get)('my-exams-remplacement'),
     (0, swagger_1.ApiBearerAuth)(),

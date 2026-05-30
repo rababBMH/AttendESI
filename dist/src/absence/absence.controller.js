@@ -41,9 +41,9 @@ let AbsenceController = class AbsenceController {
     async getMatieres(niveau, specialite, groupe, req) {
         return this.absenceService.getMatieresByNiveauGroupAndProf(niveau, specialite, groupe, req.user.id);
     }
-    async getEtudiants(niveau, specialite, groupe) {
+    async getEtudiants(niveau, specialite, groupe, matiereId, req) {
         const groupeNumber = parseInt(groupe, 10);
-        return this.absenceService.getEtudiantsAppel(niveau, specialite, groupeNumber);
+        return this.absenceService.getEtudiantsAppel(niveau, specialite, groupeNumber, matiereId);
     }
     async getListe(niveau, specialite, groupe, matiereId) {
         if (!niveau || !groupe || !matiereId) {
@@ -66,6 +66,23 @@ let AbsenceController = class AbsenceController {
     }
     async downloadExcel(niveau, specialite, groupe, matiereId, res) {
         return await this.absenceService.exportStatsToExcel(niveau, specialite, groupe, matiereId, res);
+    }
+    async genererSessionQR(dto, req) {
+        console.log('Données reçues:', dto);
+        const profAuthId = req.user.id;
+        return this.absenceService.genererSessionQRCode(dto.matiereId, dto.groupe, dto.niveau, dto.specialite, profAuthId, dto.heureDebut);
+    }
+    async scannerQR(dto, req) {
+        console.log('Données de scan reçues:', dto);
+        const studentAuthId = req.user.id;
+        return this.absenceService.scannerQRCodeEtudiant(dto.seanceId, studentAuthId);
+    }
+    async getMyAlerts(req) {
+        const studentAuthId = req.user.id;
+        return await this.absenceService.checkStudentAssiduiteAlerts(studentAuthId);
+    }
+    async markAlertAsRead(alertId) {
+        return await this.absenceService.markAlertAsRead(alertId);
     }
 };
 exports.AbsenceController = AbsenceController;
@@ -110,6 +127,7 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Prof : groupes par niveau' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Groupes récupérés avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun groupe trouvé pour le niveau fourni.' }),
+    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' }),
     __param(0, (0, common_1.Param)('niveau')),
     __param(1, (0, common_1.Req)()),
     __param(2, (0, common_1.Query)('specialite')),
@@ -124,6 +142,7 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Prof : matières par groupe' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Matières récupérées avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucune matière trouvée pour les critères fournis.' }),
+    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' }),
     __param(0, (0, common_1.Query)('niveau')),
     __param(1, (0, common_1.Query)('specialite')),
     __param(2, (0, common_1.Query)('groupe')),
@@ -139,11 +158,14 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Prof : liste étudiants par groupe' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Étudiants récupérés avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun étudiant trouvé pour le groupe fourni.' }),
+    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' }),
     __param(0, (0, common_1.Query)('niveau')),
     __param(1, (0, common_1.Query)('specialite')),
     __param(2, (0, common_1.Query)('groupe')),
+    __param(3, (0, common_1.Query)('matiereId')),
+    __param(4, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:paramtypes", [String, String, String, Number, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "getEtudiants", null);
 __decorate([
@@ -154,6 +176,7 @@ __decorate([
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste des absences récupérée avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 400, description: 'Paramètres invalides (niveau, groupe ou matière manquants).' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucune donnée trouvée pour les critères fournis.' }),
+    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' }),
     __param(0, (0, common_1.Query)('niveau')),
     __param(1, (0, common_1.Query)('specialite')),
     __param(2, (0, common_1.Query)('groupe')),
@@ -230,6 +253,7 @@ __decorate([
     (0, swagger_1.ApiOperation)({ summary: 'Récupérer la liste d\'appel pour modification' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Liste pour modification récupérée avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 404, description: 'Aucun enregistrement trouvé pour la date/matière fournie.' }),
+    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' }),
     __param(0, (0, common_1.Query)('matiereId')),
     __param(1, (0, common_1.Query)('date')),
     __param(2, (0, common_1.Query)('niveau')),
@@ -254,6 +278,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)('export-excel/:niveau/:specialite/:groupe/:matiereId'),
     (0, swagger_1.ApiOperation)({ summary: 'Télécharger les statistiques sous format Excel' }),
+    (0, swagger_1.ApiQuery)({ name: 'specialite', required: false, type: String, description: 'Spécialité optionnelle (ex: SIW, ISI, IASD, CS)' }),
     __param(0, (0, common_1.Param)('niveau')),
     __param(1, (0, common_1.Param)('specialite')),
     __param(2, (0, common_1.Param)('groupe')),
@@ -263,6 +288,44 @@ __decorate([
     __metadata("design:paramtypes", [String, String, Number, Number, Object]),
     __metadata("design:returntype", Promise)
 ], AbsenceController.prototype, "downloadExcel", null);
+__decorate([
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Post)('qr/generer'),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_absence_dto_1.GenererQrDto, Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "genererSessionQR", null);
+__decorate([
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Post)('qr/scanner'),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_absence_dto_1.ScannerQrDto, Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "scannerQR", null);
+__decorate([
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Get)('student-alerts'),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "getMyAlerts", null);
+__decorate([
+    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, common_1.Post)('student-alerts/read/:alertId'),
+    __param(0, (0, common_1.Param)('alertId', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], AbsenceController.prototype, "markAlertAsRead", null);
 exports.AbsenceController = AbsenceController = __decorate([
     (0, common_1.Controller)('absence'),
     __metadata("design:paramtypes", [absence_service_1.AbsenceService])

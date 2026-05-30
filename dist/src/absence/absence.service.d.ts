@@ -13,21 +13,24 @@ export declare class AbsenceService {
         };
         date_aujourdhui: string;
         taux_absence_par_module: {
+            matiereId: number;
             matiere: string;
             total_absences: number;
             absences_justifiees: number;
             taux_total: number;
             taux_justifie: number;
+            is_exclus: boolean;
+            status_exclusion: string;
         }[];
     }>;
     getNiveaux(profAuthId: string): Promise<string[]>;
     getOnlyExistingSpecialites(): Promise<string[]>;
-    getGroupesByNiveau(niveau: string, profAuthId: string, specialite: string | null): Promise<number[]>;
+    getGroupesByNiveau(niveau: string, profAuthId: string, specialite?: string | null): Promise<number[]>;
     getMatieresByNiveauGroupAndProf(niveau: string, specialite: string | null, groupe: string, profAuthId: string): Promise<{
         id: number;
         nom_matiere: string;
     }[]>;
-    getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number): Promise<{
+    getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number, matiereId: number): Promise<{
         auth_id: string;
         nom: string;
         prenom: string;
@@ -48,6 +51,14 @@ export declare class AbsenceService {
         profAuthId: string;
         typeSeance: string;
         heureDebut: string;
+    }>;
+    genererSessionQRCode(matiereId: number, groupe: number, niveau: string, specialite: string | null, profAuthId: string, heureDebut: string): Promise<{
+        message: string;
+        seanceId: number;
+    }>;
+    scannerQRCodeEtudiant(seanceId: number, studentAuthId: string): Promise<{
+        success: boolean;
+        message: string;
     }>;
     getListePourModification(matiereId: number, dateStr: string, niveau: string, specialite: string, groupe: number, heureDebut: string): Promise<{
         authId: string;
@@ -79,4 +90,19 @@ export declare class AbsenceService {
         absencesNonJustifiees: number;
     }[]>;
     exportStatsToExcel(niveau: string, specialite: string, groupe: any, matiereId: any, res: Response): Promise<void>;
+    checkStudentAssiduiteAlerts(studentAuthId: string): Promise<{
+        alertId: number;
+        matiereName: string;
+        currentAbsences: number;
+        maxAllowed: number;
+        message: string;
+    }[]>;
+    markAlertAsRead(alertId: number): Promise<{
+        id: number;
+        matiereId: number;
+        studentAuthId: string;
+        createdAt: Date;
+        absenceCount: number;
+        isRead: boolean;
+    }>;
 }

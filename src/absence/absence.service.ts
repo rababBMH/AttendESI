@@ -8,6 +8,7 @@ export class AbsenceService {
   constructor(private prisma: PrismaService) {}
 
   async getAccueil(authId: string) {
+  // 1. جلب بيانات الطالب الأساسية
   const student = await this.prisma.etudiant.findUnique({
     where: { auth_id: authId },
     select: {
@@ -26,33 +27,37 @@ export class AbsenceService {
   const mois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
   const dateFormatted = `${jours[today.getDay()]}, ${today.getDate()} ${mois[today.getMonth()]}`;
 
-  // جلب المواد الخاصة بوضعية وتخصص الطالب
-  const allMatieres = await this.prisma.matiere.findMany({
-    where: {
-      situation: student.situation,
-      OR: [
-        { specialite: { has: student.specialite } },
-        { specialite: { isEmpty: true } }
-      ]
-    }
-  });
-
-  // جلب سجلات الغيابات والمبررات المقبولة (Valide أو EN_COURS حسب منطقك)
-  const [absences, justificatifs] = await Promise.all([
+  // 2. جلب المواد، الغيابات، المبررات، وسجلات الإقصاء الخاصة بالطالب في خطوة واحدة (Promise.all)
+  const [allMatieres, absences, justificatifs, exclusionRecords] = await Promise.all([
+    this.prisma.matiere.findMany({
+      where: {
+        situation: student.situation,
+        OR: [
+          { specialite: { has: student.specialite } },
+          { specialite: { isEmpty: true } }
+        ]
+      }
+    }),
     this.prisma.absence.findMany({
       where: { absences: { has: authId } }
     }),
     this.prisma.justificatif.findMany({
       where: {
         studentAuthId: authId,
-        status: 'Valide' // تأكدي أن القيمة مطابقة لما في قاعدة البيانات (ربما VALIDE)
+        status: 'Valide' 
       }
+    }),
+    // 🌟 جلب جميع سجلات الإقصاء الخاصة بهذا الطالب لتفادي الحساب المتكرر
+    this.prisma.exclusionRecord.findMany({
+      where: { studentAuthId: authId }
     })
   ]);
 
   const taux_absence_par_module = allMatieres.map((matiere) => {
-   
+    // تصفية غيابات الطالب في هذه المادة
     const absencesMatiere = absences.filter((a) => a.matiereId === matiere.id);
+    
+    // تصفية الغيابات المبررة المقبولة
     const absencesJustifieesRecords = absencesMatiere.filter(absRecord => {
       return justificatifs.some(j => {
         const dateAbs = new Date(absRecord.dateAbsence);
@@ -67,14 +72,25 @@ export class AbsenceService {
 
     const totalAbsences = absencesMatiere.length;
     const absencesJustifiees = absencesJustifieesRecords.length;
-    const totalSeancesMatiere = matiere.nombre_exclus || 5;
+    const absencesNonJustifiees = totalAbsences - absencesJustifiees;
+
+    // 🌟 البحث عن سجل الإقصاء الخاص بهذه المادة بالتحديد لهذا الطالب
+    const recordMatiere = exclusionRecords.find(r => r.matiereId === matiere.id);
+    
+    // يكون الطالب مقصى فقط إذا كان السجل موجوداً وحالته "EXCLU"
+    const isExclus = recordMatiere?.status === 'EXCLU';
+
+    const totalSeancesMatiere = 5; // الحصص التقديرية للحساب المئوي في الواجهة
 
     return {
+      matiereId: matiere.id,
       matiere: matiere.nom_matiere,
       total_absences: totalAbsences,
       absences_justifiees: absencesJustifiees,
-      taux_total: Math.round(((totalAbsences - absencesJustifiees) / totalSeancesMatiere) * 100),
+      taux_total: Math.round((absencesNonJustifiees / totalSeancesMatiere) * 100),
       taux_justifie: Math.round((absencesJustifiees / totalSeancesMatiere) * 100),
+      is_exclus: isExclus, // 🌟 القيمة المنطقية بناءً على الجدول المخصص لـ الـ Flutter
+      status_exclusion: recordMatiere?.status ?? "AUCUN" // حقل إضافي اختياري لمعرفة الحالة بدقة (EXCLU, DEROGATION...)
     };
   });
 
@@ -89,7 +105,6 @@ export class AbsenceService {
     taux_absence_par_module,
   };
 }
-
   async getNiveaux(profAuthId: string) {
     const matieres = await this.prisma.matiere.findMany({
       where: {
@@ -146,7 +161,7 @@ async getOnlyExistingSpecialites() {
 
   return Array.from(specialitesUniques).sort();
 }
-  async getGroupesByNiveau(niveau: string, profAuthId: string,specialite: string | null ) {
+  async getGroupesByNiveau(niveau: string, profAuthId: string,specialite?: string | null ) {
   const niveauDecoded = decodeURIComponent(niveau).trim();
   const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
 
@@ -218,34 +233,63 @@ async getOnlyExistingSpecialites() {
     });
   }
 
-  async getEtudiantsAppel(niveau: string, specialite: string | null, groupe: number) {
-    const niveauDecoded = decodeURIComponent(niveau).trim();
-    const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
+  async getEtudiantsAppel(
+    niveau: string, 
+    specialite: string | null, 
+    groupe: number, 
+    matiereId: number
+  ) {
+    try {
+      // 1. فك تشفير المعاملات وتنظيفها من الفراغات
+      const niveauDecoded = decodeURIComponent(niveau).trim();
+      const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
 
-    return this.prisma.etudiant.findMany({
-      where: {
-        situation: {
-          equals: niveauDecoded,
-          mode: 'insensitive',
+      // 2. جلب قائمة الـ auth_id للطلاب المستبعدين من هذه المادة تحديداً
+      const excludedRecords = await this.prisma.exclusionRecord.findMany({
+        where: { 
+          matiereId: Number(matiereId), // التأكد من أنه رقم
+          status: 'EXCLU' 
         },
-        specialite: specialiteDecoded
-          ? { equals: specialiteDecoded, mode: 'insensitive' }
-          : null,
-        groupe: groupe,
-      },
-      select: {
-        nom: true,
-        prenom: true,
-        auth_id: true,
-        specialite: true,
-        situation: true,
-        groupe: true,
-        matricule: true,
-      },
-      orderBy: [
-        { nom: 'asc' },
-      ],
-    });
+        select: { studentAuthId: true }
+      });
+
+      // تحويل النتيجة إلى مصفوفة من النصوص (Strings)
+      const idsToExclude = excludedRecords.map(ex => ex.studentAuthId);
+
+      // 3. جلب الطلاب الذين يستوفون الشروط مع استثناء المستبعدين
+      return await this.prisma.etudiant.findMany({
+        where: {
+          situation: { 
+            equals: niveauDecoded, 
+            mode: 'insensitive' 
+          },
+          specialite: specialiteDecoded 
+            ? { equals: specialiteDecoded, mode: 'insensitive' } 
+            : null,
+          groupe: Number(groupe),
+          // استثناء الطلاب الموجودين في قائمة المستبعدين
+          auth_id: { 
+            notIn: idsToExclude 
+          }
+        },
+        select: {
+          nom: true,
+          prenom: true,
+          auth_id: true,
+          specialite: true,
+          situation: true,
+          groupe: true,
+          matricule: true,
+        },
+        orderBy: [
+          { nom: 'asc' }, // ترتيب أبجدي حسب اللقب
+          { prenom: 'asc' } // ثم الاسم
+        ],
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération de la liste d'appel:", error);
+      throw error;
+    }
   }
 
   async enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null,profAuthId:string,heureDebut:string) {
@@ -286,7 +330,88 @@ async getOnlyExistingSpecialites() {
       }
     });
   }
+  
 
+   async genererSessionQRCode(
+    matiereId: number,
+    groupe: number,
+    niveau: string,
+    specialite: string | null,
+    profAuthId: string,
+    heureDebut: string,
+  ) {
+    const etudiantsDuGroupe = await this.prisma.etudiant.findMany({
+      where: { situation: niveau, specialite, groupe },
+      select: { auth_id: true }
+    });
+
+    const tousLesAuthIds = etudiantsDuGroupe.map(e => e.auth_id);
+
+    const nouvelleSeance = await this.prisma.absence.create({
+      data: {
+        matiereId,
+        dateAbsence: new Date(), // ⏱️ هذا الحقل سيحمل تاريخ ووقت إنشاء الـ QR Code بدقة
+        absences: tousLesAuthIds,
+        presences: [],
+        situation: niveau,
+        groupe,
+        specialite,
+        profAuthId,
+        heureDebut,
+        typeSeance: "Séance normal",
+      }
+    });
+
+    return {
+      message: "Session QR Code créée avec succès",
+      seanceId: nouvelleSeance.id,
+    };
+  }
+
+  // 2. L'étudiant scanne et fournit sa position GPS qui sera comparée à celle du prof
+  async scannerQRCodeEtudiant(
+    seanceId: number, 
+    studentAuthId: string,
+  ) {
+    const seance = await this.prisma.absence.findUnique({
+      where: { id: seanceId }
+    });
+
+    if (!seance) {
+      throw new NotFoundException("Session de présence introuvable ou expirée.");
+    }
+
+    // 🌟 1. التحقق من صلاحية الـ 50 ثانية لـ QR Code
+    const maintenant = new Date().getTime();
+    const tempsCreation = new Date(seance.dateAbsence).getTime();
+    const differenceEnSecondes = (maintenant - tempsCreation) / 1000;
+
+    if (differenceEnSecondes > 50) {
+      throw new BadRequestException("Le code QR a expiré (limite de 50 secondes dépassée).");
+    }
+
+    // 2. التحقق مما إذا كان الطالب مسجلاً مسبقاً في الحضور
+    if (seance.presences.includes(studentAuthId)) {
+      return { success: true, message: "Vous êtes déjà marqué présent." };
+    }
+
+    // 3. التحقق مما إذا كان الطالب ينتمي أصلاً لهذه المجموعة
+    if (!seance.absences.includes(studentAuthId)) {
+      throw new BadRequestException("Vous n'appartenez pas à ce groupe !");
+    }
+    const nouvellesAbsences = seance.absences.filter(id => id !== studentAuthId);
+    const nouvellesPresences = [...seance.presences, studentAuthId];
+
+    await this.prisma.absence.update({
+      where: { id: seanceId },
+      data: {
+        absences: nouvellesAbsences,
+        presences: nouvellesPresences
+      }
+    });
+
+    return { success: true, message: "Votre présence a été enregistrée avec succès !" };
+  }
   async getListePourModification(
   matiereId: number,
   dateStr: string,
@@ -475,5 +600,135 @@ async exportStatsToExcel(niveau: string, specialite: string, groupe: any, matier
 
   await workbook.xlsx.write(res);
   res.end();
+}
+async checkStudentAssiduiteAlerts(studentAuthId: string) {
+  // 1. جلب بيانات الطالب الأساسية
+  const student = await this.prisma.etudiant.findUnique({
+    where: { auth_id: studentAuthId },
+    select: { situation: true, specialite: true }
+  });
+
+  if (!student) throw new NotFoundException('Étudiant non trouvé');
+
+  // 2. جلب جميع المواد الخاصة بمستوى وتخصص الطالب
+  const matieres = await this.prisma.matiere.findMany({
+    where: { 
+      situation: student.situation,
+      specialite: student.specialite ? { has: student.specialite } : undefined
+    },
+    select: { id: true, nom_matiere: true, nombre_exclus: true, Methode_calcule: true }
+  });
+
+  // جلب المواد التي أُقصي منها الطالب رسمياً مسبقاً لمنع التنبيهات فيها
+  const exclusions = await this.prisma.exclusionRecord.findMany({
+    where: { studentAuthId: studentAuthId, status: 'EXCLU' },
+    select: { matiereId: true }
+  });
+  const excludedMatiereIds = new Set(exclusions.map(e => e.matiereId));
+
+  // 3. الدوران على المواد لحساب الغيابات الفعلية
+  for (const matiere of matieres) {
+    if (excludedMatiereIds.has(matiere.id)) continue; 
+
+    // أ) حساب الغيابات الخام
+    const totalAbsencesCount = await this.prisma.absence.count({
+      where: {
+        matiereId: matiere.id,
+        situation: student.situation,
+        specialite: student.specialite ? student.specialite : null,
+        absences: { has: studentAuthId },
+        typeSeance: "Séance normal"
+      }
+    });
+
+    let finalAbsenceCount = totalAbsencesCount;
+
+    // ب) إسقاط الغيابات المبررة إذا كانت Methode_calcule == false
+    if (!matiere.Methode_calcule) {
+      const justificatifsAcceptes = await this.prisma.justificatif.findMany({
+        where: {
+          studentAuthId: studentAuthId,
+          status: 'ACCEPTE',
+          matiereIds: { has: matiere.id }
+        },
+        select: { dateAbsenceDebut: true, dateAbsenceFin: true }
+      });
+
+      let justifiedCount = 0;
+      for (const justif of justificatifsAcceptes) {
+        const countJustifiedSessions = await this.prisma.absence.count({
+          where: {
+            matiereId: matiere.id,
+            situation: student.situation,
+            specialite: student.specialite ? student.specialite : null,
+            absences: { has: studentAuthId },
+            typeSeance: "Séance normal",
+            dateAbsence: { gte: justif.dateAbsenceDebut, lte: justif.dateAbsenceFin }
+          }
+        });
+        justifiedCount += countJustifiedSessions;
+      }
+
+      finalAbsenceCount = Math.max(0, totalAbsencesCount - justifiedCount);
+    }
+
+    // 4. منطق عتبة التنبيه الشامل وتسجيله مرة واحدة فقط
+    const alertThreshold = matiere.nombre_exclus - 1;
+
+    if (finalAbsenceCount >= alertThreshold) {
+      // 🌟 التحقق مما إذا كان هذا التنبيه المحدد قد سُجل مسبقاً في جدول التنبيهات
+      const existingAlert = await this.prisma.attendanceAlert.findFirst({
+        where: {
+          studentAuthId: studentAuthId,
+          matiereId: matiere.id,
+          absenceCount: finalAbsenceCount
+        }
+      });
+
+      // إذا كان التنبيه غير موجود تاريخياً لهذا الرقم من الغيابات، نقوم بإنشائه فوراً
+      if (!existingAlert) {
+        await this.prisma.attendanceAlert.create({
+          data: {
+            studentAuthId: studentAuthId,
+            matiereId: matiere.id,
+            absenceCount: finalAbsenceCount,
+            isRead: false
+          }
+        });
+      }
+    }
+  }
+
+  // 5. 🎯 جلب التنبيهات غير المقروءة فقط لإرسالها وتظهر "مرة واحدة" للطالب
+  const activeAlerts = await this.prisma.attendanceAlert.findMany({
+    where: {
+      studentAuthId: studentAuthId,
+      isRead: false // تظهر فقط الحالات التي لم يضغط الطالب عليها "تمت القراءة"
+    },
+    include: {
+      // هنا نقوم بدمج اسم المادة والسقف وعرضها في الواجهة
+      matiere: true // تأكدي من وجود علاقة في السكيما أو جلب الاسم يدوياً
+    }
+  });
+
+  // تنسيق النتيجة النهائية للـ Frontend لتعود بنفس الهيكل المريح
+  return activeAlerts.map(alert => {
+    // جلب بيانات المادة المطابقة للتنبيه الحالي من المصفوفة الفوقية
+    const mat = matieres.find(m => m.id === alert.matiereId);
+    return {
+      alertId: alert.id, // نرسل الـ ID لكي يستطيع Flutter عمل تحديث له عند القراءة
+      matiereName: mat?.nom_matiere || "Module",
+      currentAbsences: alert.absenceCount,
+      maxAllowed: mat?.nombre_exclus || 5,
+      message: `Attention : vous avez atteint ${alert.absenceCount} absences. Risk d'exclusion.`
+    };
+  });
+}
+
+async markAlertAsRead(alertId: number) {
+  return await this.prisma.attendanceAlert.update({
+    where: { id: alertId },
+    data: { isRead: true }
+  });
 }
 }

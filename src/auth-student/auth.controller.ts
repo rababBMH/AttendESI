@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Put } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, VerifyOtpDto } from './dto/create-auth.dto';
+import { AuthCredentialsDto, RefreshTokenDto, ResetPasswordDto, SendOtpDto, UpdateFcmTokenDto, VerifyOtpDto } from './dto/create-auth.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from './auth/supabase/supabase.guard';
 import { verify } from 'crypto';
@@ -73,6 +73,17 @@ async resetPassword(@Body() resetDto: ResetPasswordDto) {
       body.currentPassword, 
       body.newPassword
     );
+  }
+
+  @Post('fcm-token')
+  @ApiBearerAuth()
+  @UseGuards(SupabaseAuthGuard)
+  async updateToken(
+    @Req() req: any, 
+    @Body() updateFcmTokenDto: UpdateFcmTokenDto // 🌟 التغيير هنا
+  ) {
+    const studentAuthId = req.user.id || req.user.sub; 
+    return await this.authService.updateFcmToken(studentAuthId, updateFcmTokenDto.fcmToken);
   }
 }
 

@@ -12,7 +12,6 @@ export declare class ContacterAdminController {
         sujet: string;
         senderName: string;
         authId: string;
-        fileUrls: string[];
         statut: string;
     }>;
     sendToProfAdmin(dto: CreateContacterAdminDto, req: any): Promise<{
@@ -24,7 +23,6 @@ export declare class ContacterAdminController {
         sujet: string;
         senderName: string;
         authId: string;
-        fileUrls: string[];
         statut: string;
     }>;
 }

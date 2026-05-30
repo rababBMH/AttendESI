@@ -18,6 +18,7 @@ const contacter_admin_service_1 = require("./contacter-admin.service");
 const create_contacter_admin_dto_1 = require("./dto/create-contacter-admin.dto");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const swagger_1 = require("@nestjs/swagger");
+const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
 let ContacterAdminController = class ContacterAdminController {
     contacterAdminService;
     constructor(contacterAdminService) {
@@ -48,7 +49,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)('sendProfToAdmin'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiResponse)({ status: 201, description: 'Demande envoyée avec succès.' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Interdit - Accès non autorisé.' }),
     __param(0, (0, common_1.Body)()),

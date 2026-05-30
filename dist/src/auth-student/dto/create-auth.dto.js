@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ResetPasswordDto = exports.VerifyOtpDto = exports.SendOtpDto = exports.RefreshTokenDto = exports.authCredentialsDtoemail = exports.forgotPasswordDto = exports.AuthCredentialsDto = void 0;
+exports.UpdateFcmTokenDto = exports.ResetPasswordDto = exports.VerifyOtpDto = exports.SendOtpDto = exports.RefreshTokenDto = exports.authCredentialsDtoemail = exports.forgotPasswordDto = exports.AuthCredentialsDto = void 0;
 const swagger_1 = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
 class AuthCredentialsDto {
@@ -135,4 +135,17 @@ __decorate([
     (0, swagger_1.ApiProperty)({ example: 'newPassword123!', description: "Nouvelle mot de passe au moins 8 caractères" }),
     __metadata("design:type", String)
 ], ResetPasswordDto.prototype, "newPassword", void 0);
+class UpdateFcmTokenDto {
+    fcmToken;
+}
+exports.UpdateFcmTokenDto = UpdateFcmTokenDto;
+__decorate([
+    (0, swagger_1.ApiProperty)({
+        description: 'Le token FCM généré par Firebase pour l appareil de l étudiant',
+        example: 'fcm_token_xyz_123456...',
+    }),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], UpdateFcmTokenDto.prototype, "fcmToken", void 0);
 //# sourceMappingURL=create-auth.dto.js.map
