@@ -114,7 +114,7 @@ export declare class ScolariteFunctionController {
         commentaire: string;
         createdAt: Date;
     }>;
-    refuser(id: number, commentaire?: string): Promise<{
+    refuser(id: number, commentaire: string): Promise<{
         id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;

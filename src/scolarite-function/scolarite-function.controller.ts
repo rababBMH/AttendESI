@@ -214,7 +214,7 @@ async valider(
 @ApiOperation({ summary: 'Scolarité : refuser justificatif' })
 async refuser(
   @Param('id', ParseIntPipe) id: number,      // ✅ ParseIntPipe ajouté
-  @Body('commentaire') commentaire?: string,
+  @Body('commentaire') commentaire: string,
 ) {
   return this.scolariteFunctionService.refuserJustificatif(id, commentaire);
 }

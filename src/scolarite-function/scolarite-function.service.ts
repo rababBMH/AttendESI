@@ -376,36 +376,59 @@ async getAbsencesDashboard(authId: string) {
 // ─── 2. GRAPHIQUE BARRES ──────────────────────────────────────────────────
 async getGraphiqueAbsences(authId: string, niveau?: string) {
   const niveauxVisibles = await this.getNiveauxVisibles(authId);
+
+  // ✅ Aucun niveau autorisé
+  if (niveauxVisibles.length === 0) {
+    return {
+      niveau_filtre      : niveau ?? 'Tous',
+      niveaux_disponibles: [],
+      total_absences     : 0,
+      graphique_absences : [],
+    };
+  }
+
+  // ✅ Niveau demandé non autorisé → erreur explicite
+  if (niveau && !niveauxVisibles.includes(niveau)) {
+    throw new ForbiddenException(
+      `Accès refusé : le niveau "${niveau}" ne fait pas partie de vos niveaux autorisés (${niveauxVisibles.join(', ')}).`,
+    );
+  }
   const niveauValide = niveau && niveauxVisibles.includes(niveau) ? niveau : null;
   const niveauxGraphique = niveauValide ? [niveauValide] : niveauxVisibles;
 
   // ✅ Étudiants du niveau filtré
   const authIdsVisibles = await this.prisma.etudiant
     .findMany({
-      where : { situation: { in: niveauxGraphique } },
+      where: { situation: { in: niveauxGraphique } },
       select: { auth_id: true },
     })
     .then((e) => e.map((x) => x.auth_id).filter((id): id is string => !!id));
 
-  if (authIdsVisibles.length === 0) {
-    return {
-      niveau_filtre       : niveauValide ?? 'Tous',
-      niveaux_disponibles : niveauxVisibles,
-      total_absences      : 0,
-      graphique_absences  : [],
-    };
-  }
-
-  // ✅ Toutes les matières (sans filtre niveau) pour chercher les absences réelles
-  const toutesLesMatieres = await this.prisma.matiere.findMany({
+  // ✅ Matières filtrées selon le niveau sélectionné (ou toutes si pas de filtre)
+  const matieresFiltrees = await this.prisma.matiere.findMany({
+    where: niveauValide ? { situation: niveauValide } : undefined,
     select: { id: true, nom_matiere: true, situation: true },
   });
 
+  // ✅ Retourner les matières avec count=0 si aucun étudiant visible
+  if (authIdsVisibles.length === 0) {
+    return {
+      niveau_filtre: niveauValide ?? 'Tous',
+      niveaux_disponibles: niveauxVisibles,
+      total_absences: 0,
+      graphique_absences: matieresFiltrees.map((m) => ({
+        matiere: m.nom_matiere,
+        count: 0,
+        pourcentage: '0.0%',
+      })),
+    };
+  }
+
   const absencesParMatiere: { matiereId: number; nom: string; count: number }[] = [];
 
-  for (const matiere of toutesLesMatieres) {
+  for (const matiere of matieresFiltrees) {
     const rows = await this.prisma.absence.findMany({
-      where : { matiereId: matiere.id },
+      where: { matiereId: matiere.id },
       select: { absences: true },
     });
 
@@ -416,32 +439,34 @@ async getGraphiqueAbsences(authId: string, niveau?: string) {
       0,
     );
 
-    if (count > 0) {
-      absencesParMatiere.push({ matiereId: matiere.id, nom: matiere.nom_matiere, count });
-    }
+    // ✅ Inclure la matière même si count = 0
+    absencesParMatiere.push({ matiereId: matiere.id, nom: matiere.nom_matiere, count });
   }
 
   absencesParMatiere.sort((a, b) => b.count - a.count);
+
   const totalAbsencesGraphique = absencesParMatiere.reduce((s, a) => s + a.count, 0);
 
   const graphiqueAbsences = absencesParMatiere.map((a) => {
-    const pct = totalAbsencesGraphique > 0
-      ? ((a.count / totalAbsencesGraphique) * 100).toFixed(1)
-      : '0.0';
+    const pct =
+      totalAbsencesGraphique > 0
+        ? ((a.count / totalAbsencesGraphique) * 100).toFixed(1)
+        : '0.0';
     return {
-      matiere    : a.nom,
-      count      : a.count,
+      matiere: a.nom,
+      count: a.count,
       pourcentage: `${pct}%`,
     };
   });
 
   return {
-    niveau_filtre       : niveauValide ?? 'Tous',
-    niveaux_disponibles : niveauxVisibles,
-    total_absences      : totalAbsencesGraphique,
-    graphique_absences  : graphiqueAbsences,
+    niveau_filtre: niveauValide ?? 'Tous',
+    niveaux_disponibles: niveauxVisibles,
+    total_absences: totalAbsencesGraphique,
+    graphique_absences: graphiqueAbsences,
   };
 }
+
   async getScolariteProfile(authId: string) {
   const scolarite = await this.prisma.serviceScolarite.findFirst({
     where: { auth_id: authId },
@@ -759,7 +784,7 @@ async getGraphiqueJustification(authId: string, typeSeance?: string) {
         (j) =>
           dateAbsence >= j.debut &&
           dateAbsence <= j.fin &&
-          (j.status === 'Valide' || j.status === 'En Attente') &&
+          (j.status === 'Valide') &&
           // ✅ AJOUT : typeJustification doit correspondre au typeSeance de l'absence
           (!typesJustifAcceptes || typesJustifAcceptes.includes(j.typeJustification)),
       );
@@ -997,7 +1022,7 @@ async validerJustificatif(id: number, commentaire?: string) {
 }
 
 // ─── Refuser ──────────────────────────────────────────────────────────────
-async refuserJustificatif(id: number, commentaire?: string) {
+async refuserJustificatif(id: number, commentaire: string) {
   const j = await this.prisma.justificatif.findUnique({ where: { id } });
   if (!j) throw new NotFoundException('Justificatif introuvable');
   return this.prisma.justificatif.update({

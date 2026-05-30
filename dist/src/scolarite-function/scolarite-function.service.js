@@ -344,6 +344,17 @@ let ScolariteFunctionService = class ScolariteFunctionService {
     }
     async getGraphiqueAbsences(authId, niveau) {
         const niveauxVisibles = await this.getNiveauxVisibles(authId);
+        if (niveauxVisibles.length === 0) {
+            return {
+                niveau_filtre: niveau ?? 'Tous',
+                niveaux_disponibles: [],
+                total_absences: 0,
+                graphique_absences: [],
+            };
+        }
+        if (niveau && !niveauxVisibles.includes(niveau)) {
+            throw new common_1.ForbiddenException(`Accès refusé : le niveau "${niveau}" ne fait pas partie de vos niveaux autorisés (${niveauxVisibles.join(', ')}).`);
+        }
         const niveauValide = niveau && niveauxVisibles.includes(niveau) ? niveau : null;
         const niveauxGraphique = niveauValide ? [niveauValide] : niveauxVisibles;
         const authIdsVisibles = await this.prisma.etudiant
@@ -352,27 +363,30 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             select: { auth_id: true },
         })
             .then((e) => e.map((x) => x.auth_id).filter((id) => !!id));
+        const matieresFiltrees = await this.prisma.matiere.findMany({
+            where: niveauValide ? { situation: niveauValide } : undefined,
+            select: { id: true, nom_matiere: true, situation: true },
+        });
         if (authIdsVisibles.length === 0) {
             return {
                 niveau_filtre: niveauValide ?? 'Tous',
                 niveaux_disponibles: niveauxVisibles,
                 total_absences: 0,
-                graphique_absences: [],
+                graphique_absences: matieresFiltrees.map((m) => ({
+                    matiere: m.nom_matiere,
+                    count: 0,
+                    pourcentage: '0.0%',
+                })),
             };
         }
-        const toutesLesMatieres = await this.prisma.matiere.findMany({
-            select: { id: true, nom_matiere: true, situation: true },
-        });
         const absencesParMatiere = [];
-        for (const matiere of toutesLesMatieres) {
+        for (const matiere of matieresFiltrees) {
             const rows = await this.prisma.absence.findMany({
                 where: { matiereId: matiere.id },
                 select: { absences: true },
             });
             const count = rows.reduce((total, row) => total + row.absences.filter((id) => authIdsVisibles.includes(id)).length, 0);
-            if (count > 0) {
-                absencesParMatiere.push({ matiereId: matiere.id, nom: matiere.nom_matiere, count });
-            }
+            absencesParMatiere.push({ matiereId: matiere.id, nom: matiere.nom_matiere, count });
         }
         absencesParMatiere.sort((a, b) => b.count - a.count);
         const totalAbsencesGraphique = absencesParMatiere.reduce((s, a) => s + a.count, 0);
@@ -631,7 +645,7 @@ let ScolariteFunctionService = class ScolariteFunctionService {
                 const justifs = justifParEtudiant.get(id) ?? [];
                 const estJustifiee = justifs.some((j) => dateAbsence >= j.debut &&
                     dateAbsence <= j.fin &&
-                    (j.status === 'Valide' || j.status === 'En Attente') &&
+                    (j.status === 'Valide') &&
                     (!typesJustifAcceptes || typesJustifAcceptes.includes(j.typeJustification)));
                 if (estJustifiee)
                     totalJustifie++;

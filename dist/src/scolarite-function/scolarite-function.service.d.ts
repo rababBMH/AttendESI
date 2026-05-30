@@ -147,7 +147,7 @@ export declare class ScolariteFunctionService {
         commentaire: string;
         createdAt: Date;
     }>;
-    refuserJustificatif(id: number, commentaire?: string): Promise<{
+    refuserJustificatif(id: number, commentaire: string): Promise<{
         id: number;
         matiereIds: number[];
         dateAbsenceDebut: Date;
