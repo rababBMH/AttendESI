@@ -226,15 +226,17 @@ class _InfoChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: "$label: ",
-            style: AppStyles.blue14w700.copyWith(color: Color(0xFF1F3352)),
-          ),
-          TextSpan(text: value, style: AppStyles.grey14w700),
-        ],
+    return Expanded(
+      child: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: "$label: ",
+              style: AppStyles.blue14w700.copyWith(color: Color(0xFF1F3352)),
+            ),
+            TextSpan(text: value, style: AppStyles.grey14w700),
+          ],
+        ),
       ),
     );
   }
