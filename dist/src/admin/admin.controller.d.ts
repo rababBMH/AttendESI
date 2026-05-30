@@ -83,6 +83,7 @@ export declare class AdminControllerEtudiants {
     restore(archiveDto: ArchiveStudentDto): Promise<{
         email: string;
         role: string;
+        fcmToken: string | null;
         id: number;
         auth_id: string | null;
         nom: string;
@@ -97,7 +98,6 @@ export declare class AdminControllerEtudiants {
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
-        fcmToken: string | null;
     }>;
     deleteFromArchive(archiveDto: ArchiveStudentDto): Promise<{
         email: string;
@@ -119,6 +119,7 @@ export declare class AdminControllerEtudiants {
     deleteStudent(archiveDto: ArchiveStudentDto): Promise<{
         email: string;
         role: string;
+        fcmToken: string | null;
         id: number;
         auth_id: string | null;
         nom: string;
@@ -133,7 +134,6 @@ export declare class AdminControllerEtudiants {
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
-        fcmToken: string | null;
     }>;
     updateEtudiant(authId: string, updateData: UpdateEtudiantDto): Promise<{
         success: boolean;
@@ -141,6 +141,7 @@ export declare class AdminControllerEtudiants {
         data: {
             email: string;
             role: string;
+            fcmToken: string | null;
             id: number;
             auth_id: string | null;
             nom: string;
@@ -155,7 +156,6 @@ export declare class AdminControllerEtudiants {
             date_naissance: Date;
             maladeCr: boolean;
             matricule: string;
-            fcmToken: string | null;
         };
     }>;
     updateEtudiantArchivees(authId: string, updateData: UpdateEtudiantDto): Promise<{
@@ -185,6 +185,7 @@ export declare class AdminControllerEtudiants {
         data: {
             email: string;
             role: string;
+            fcmToken: string | null;
             id: number;
             auth_id: string | null;
             nom: string;
@@ -199,7 +200,6 @@ export declare class AdminControllerEtudiants {
             date_naissance: Date;
             maladeCr: boolean;
             matricule: string;
-            fcmToken: string | null;
         };
     }>;
 }
@@ -213,12 +213,12 @@ export declare class AdminControllerEnseignants {
         email: string;
         role: string;
         description: string | null;
+        fcmToken: string | null;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
-        fcmToken: string | null;
         id_prof: number;
     }[]>;
     getArchivesProf(): Promise<{
@@ -244,12 +244,12 @@ export declare class AdminControllerEnseignants {
             email: string;
             role: string;
             description: string | null;
+            fcmToken: string | null;
             auth_id: string | null;
             nom: string;
             prenom: string;
             willaya_naiss: string;
             date_naissance: Date;
-            fcmToken: string | null;
             id_prof: number;
         };
     }>;
@@ -260,12 +260,12 @@ export declare class AdminControllerEnseignants {
             email: string;
             role: string;
             description: string | null;
+            fcmToken: string | null;
             auth_id: string | null;
             nom: string;
             prenom: string;
             willaya_naiss: string;
             date_naissance: Date;
-            fcmToken: string | null;
             id_prof: number;
         };
     }>;
@@ -285,16 +285,15 @@ export declare class AdminControllerEnseignants {
     }>;
     updateProf(authId: string, updateData: UpdateProfDto): Promise<{
         fullname: string;
-        modules: string[];
         email: string;
         role: string;
         description: string | null;
+        fcmToken: string | null;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
-        fcmToken: string | null;
         id_prof: number;
     }>;
     deleteProFromArchive(archiveDto: ArchiveStudentDto): Promise<{
@@ -312,12 +311,12 @@ export declare class AdminControllerEnseignants {
         email: string;
         role: string;
         description: string | null;
+        fcmToken: string | null;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
-        fcmToken: string | null;
         id_prof: number;
     }>;
 }
@@ -502,12 +501,12 @@ export declare class AdminControllerSearch {
         email: string;
         role: string;
         description: string | null;
+        fcmToken: string | null;
         auth_id: string | null;
         nom: string;
         prenom: string;
         willaya_naiss: string;
         date_naissance: Date;
-        fcmToken: string | null;
         id_prof: number;
     }[]>;
     findEnseignantsArchives(q: string): Promise<{

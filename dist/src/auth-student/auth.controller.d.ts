@@ -69,10 +69,11 @@ export declare class AuthController {
         message: string;
     }>;
     updateToken(req: any, updateFcmTokenDto: UpdateFcmTokenDto): Promise<{
-        id: number;
         email: string;
-        auth_id: string | null;
         role: string;
+        fcmToken: string | null;
+        id: number;
+        auth_id: string | null;
         nom: string;
         prenom: string;
         etablissement: string;
@@ -85,6 +86,5 @@ export declare class AuthController {
         date_naissance: Date;
         maladeCr: boolean;
         matricule: string;
-        fcmToken: string | null;
     }>;
 }

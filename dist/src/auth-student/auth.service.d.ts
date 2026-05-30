@@ -66,10 +66,10 @@ export declare class AuthService {
     }>;
     updateFcmToken(studentAuthId: string, fcmToken: string): Promise<{
         email: string;
+        role: string;
         fcmToken: string | null;
         id: number;
         auth_id: string | null;
-        role: string;
         nom: string;
         prenom: string;
         etablissement: string;

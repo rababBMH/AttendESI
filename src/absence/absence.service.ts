@@ -161,7 +161,7 @@ async getOnlyExistingSpecialites() {
 
   return Array.from(specialitesUniques).sort();
 }
-  async getGroupesByNiveau(niveau: string, profAuthId: string,specialite: string | null ) {
+  async getGroupesByNiveau(niveau: string, profAuthId: string,specialite?: string | null ) {
   const niveauDecoded = decodeURIComponent(niveau).trim();
   const specialiteDecoded = specialite ? decodeURIComponent(specialite).trim() : null;
 

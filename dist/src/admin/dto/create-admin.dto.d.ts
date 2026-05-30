@@ -45,7 +45,6 @@ export declare class UpdateProfDto {
     description?: string;
     date_naissance: Date;
     willaya_naiss: string;
-    modules?: string[];
 }
 export declare class CreateScolariteDto {
     nom: string;

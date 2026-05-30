@@ -637,48 +637,9 @@ let AdminService = class AdminService {
                 }
             });
             let modulesResult = [];
-            if (updateData.modules) {
-                const matieresActuelles = await tx.matiere.findMany({
-                    where: { professors_auth_ids: { has: authId } }
-                });
-                for (const matiere of matieresActuelles) {
-                    await tx.matiere.update({
-                        where: { id: matiere.id },
-                        data: {
-                            professors_auth_ids: {
-                                set: matiere.professors_auth_ids.filter(id => id !== authId)
-                            }
-                        }
-                    });
-                }
-                const nouvellesMatieres = await tx.matiere.findMany({
-                    where: {
-                        nom_matiere: { in: updateData.modules }
-                    }
-                });
-                for (const matiere of nouvellesMatieres) {
-                    await tx.matiere.update({
-                        where: { id: matiere.id },
-                        data: {
-                            professors_auth_ids: {
-                                push: authId
-                            }
-                        }
-                    });
-                }
-                modulesResult = updateData.modules;
-            }
-            else {
-                const matieresAnciennes = await tx.matiere.findMany({
-                    where: { professors_auth_ids: { has: authId } },
-                    select: { nom_matiere: true }
-                });
-                modulesResult = matieresAnciennes.map(m => m.nom_matiere);
-            }
             return {
                 ...profMisAJour,
                 fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`,
-                modules: modulesResult
             };
         });
     }
