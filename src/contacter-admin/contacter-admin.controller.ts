@@ -4,6 +4,7 @@ import { CreateContacterAdminDto } from './dto/create-contacter-admin.dto';
 import { UpdateContacterAdminDto } from './dto/update-contacter-admin.dto';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { ApiBearerAuth, ApiResponse } from '@nestjs/swagger';
+import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
 
 @Controller('contacter-admin')
 export class ContacterAdminController {
@@ -22,7 +23,7 @@ export class ContacterAdminController {
 
   @Post('sendProfToAdmin')
   @ApiBearerAuth()
-  @UseGuards(SupabaseAuthGuard)
+  @UseGuards(SupabaseProfGuard)
   @ApiResponse({ status: 201, description: 'Demande envoyée avec succès.' })
   @ApiResponse({ status: 401, description: 'Interdit - Accès non autorisé.' })
   async sendToProfAdmin(@Body() dto: CreateContacterAdminDto, @Req() req: any) {

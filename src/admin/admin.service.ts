@@ -765,61 +765,19 @@ async updateProfWithPassword(authId: string, updateData: any) {
     let modulesResult: string[] = [];
 
     // 2. تحديث الربط في جدول المواد (Matiere) إذا تم إرسال قائمة المواد الجديدة
-    if (updateData.modules) {
       
-      // أ) إزالة معرف الأستاذ (authId) من جميع المواد التي كان مرتبطاً بها سابقاً
-      const matieresActuelles = await tx.matiere.findMany({
-        where: { professors_auth_ids: { has: authId } }
-      });
-
-      for (const matiere of matieresActuelles) {
-        await tx.matiere.update({
-          where: { id: matiere.id },
-          data: {
-            professors_auth_ids: {
-              set: matiere.professors_auth_ids.filter(id => id !== authId)
-            }
-          }
-        });
-      }
-
-      // ب) ربط الأستاذ بالمواد الجديدة المرسلة من واجهة المستخدم
-      const nouvellesMatieres = await tx.matiere.findMany({
-        where: {
-          nom_matiere: { in: updateData.modules }
-        }
-      });
-
-      for (const matiere of nouvellesMatieres) {
-        await tx.matiere.update({
-          where: { id: matiere.id },
-          data: {
-            professors_auth_ids: {
-              push: authId
-            }
-          }
-        });
-      }
-
-      // في حال تم التحديث، النتيجة هي المواد الجديدة الممررة
-      modulesResult = updateData.modules;
-
-    } else {
       // 🌟 تأمين الحالة: إذا لم يرسل المستخدم حقل الـ modules، نجلب المواد الحالية للأستاذ من الـ DB
-      const matieresAnciennes = await tx.matiere.findMany({
-        where: { professors_auth_ids: { has: authId } },
-        select: { nom_matiere: true }
-      });
+     
       
       // تحويل النتيجة إلى مصفوفة نصوص
-      modulesResult = matieresAnciennes.map(m => m.nom_matiere);
-    }
+      
+    
 
     // 3. إرجاع السجل الكامل والمحدث بأمان متوافق مع كائنات Flutter
     return {
       ...profMisAJour,
       fullname: `${profMisAJour.nom} ${profMisAJour.prenom}`,
-      modules: modulesResult // 🌟 إرجاع المواد المحدثة أو القديمة بدقة دون تصفير
+     
     };
   });
 }
