@@ -16,10 +16,10 @@ class NotifApi {
         endpoints: EndPoints.getNotifications, 
       );
 
-      if (response.statusCode == 200) {
-        final notif = NotifModel.fromJson(response.data);
-        return Right(notif);
-      }
+    if (response.statusCode == 200) {
+  final notif = NotifModel.fromJson(response.data as List<dynamic>);
+  return Right(notif);
+}
 
       return Left("Erreur lors de la récupération des notifications.");
     } on DioException catch (e) {

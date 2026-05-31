@@ -76,7 +76,6 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                   )
                 : MultiBlocListener(
                     listeners: [
-            
                       BlocListener<AbsenceCubit, AbsenceState>(
                         listener: (context, state) {
                           if (state is AbsenceSuccess) {
@@ -91,7 +90,7 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                           }
                         },
                       ),
-                
+
                       BlocListener<FiltreCubit, FiltreState>(
                         listener: (context, state) {
                           if (state is FiltreError) {
@@ -104,7 +103,6 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                     ],
                     child: Column(
                       children: [
-                    
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -304,14 +302,25 @@ class _AbsencesScreenState extends State<AbsencesScreen> {
                   title: 'Afficher les etudiants',
                   onPress: () {
                     final matiere = filtres.matieresByNiveau?[niveau]
-                        ?.firstWhere(
-                          (e) => e.nom == module,
-                          orElse: () => MatieresByNiveau(),
+                        ?.cast<MatieresByNiveau?>()
+                        .firstWhere(
+                          (e) => e?.nom == module,
+                          orElse: () => null,
                         );
+
+                    if (matiere == null) {
+                      // Afficher une erreur à l'utilisateur
+                      ShowSnackBar.showAnimatedSnackDialog(
+                        context: context,
+                        message: "Veuillez sélectionner un module valide.",
+                        type: AnimatedSnackBarType.error,
+                      );
+                      return;
+                    }
 
                     context.read<AbsenceCubit>().getEtudiantsAbsence(
                       situation: niveau!,
-                      matiereId: matiere?.id?.toString() ?? "",
+                      matiereId: matiere.id?.toString() ?? "",
                       salle: salle!,
                       date: DateFormat("yyyy-MM-dd").format(DateTime.now()),
                       specialite: specialite,

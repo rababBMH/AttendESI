@@ -1,62 +1,37 @@
 class NotifModel {
-  int? total;
-  int? nbNonLus;
-  List<Message>? messages;
+  final List<Message> messages;
 
-  NotifModel({
-    this.total,
-    this.nbNonLus,
-    this.messages,
-  });
+  NotifModel({required this.messages});
 
-  factory NotifModel.fromJson(Map<String, dynamic> json) {
+  factory NotifModel.fromJson(List<dynamic> json) {
     return NotifModel(
-      total: json['total'] ?? 0,
-      nbNonLus: json['nb_non_lus'] ?? 0,
-      messages: (json['messages'] as List<dynamic>?)
-              ?.map((e) => Message.fromJson(e))
-              .toList() ??
-          [],
+      messages: json.map((e) => Message.fromJson(e)).toList(),
     );
   }
 }
 
 class Message {
-  int? id;
-  String? nom;
-  String? prenom;
-  String? sujet;
-  String? description;
-  List<dynamic>? fileUrls;
-  String? statut;
-  String? user;
-  DateTime? createdAt;
+  final int? id;
+  final String? title;
+  final String? content;
+  final String? sender;
+  final DateTime? date;
 
   Message({
     this.id,
-    this.nom,
-    this.prenom,
-    this.sujet,
-    this.description,
-    this.fileUrls,
-    this.statut,
-    this.user,
-    this.createdAt,
+    this.title,
+    this.content,
+    this.sender,
+    this.date,
   });
 
   factory Message.fromJson(Map<String, dynamic> json) {
     return Message(
-      id: json['id'] ?? 0,
-      nom: json['nom'] ?? '',
-      prenom: json['prenom'] ?? '',
-      sujet: json['sujet'] ?? '',
-      description: json['description'] ?? '',
-      fileUrls: json['file_urls'] ?? [],
-      statut: json['statut'] ?? '',
-      user: json['user'] ?? '',
-      createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'])
-          : null,
+      id: json['id'],
+      title: json['title'] ?? '',
+      content: json['content'] ?? '',
+      sender: json['sender'] ?? '',
+      date: json['date'] != null ? DateTime.parse(json['date']) : null,
     );
   }
 }

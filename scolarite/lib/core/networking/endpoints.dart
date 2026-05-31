@@ -41,5 +41,5 @@ class EndPoints {
   static String ModifAbsences(int absenceId) =>
       "/scolarite/absence-examen/modifier/$absenceId";
 
-  static const getNotifications = "/scolarite/contact-admin/messages-admin";
+  static const getNotifications = "/notifications/my-inboxScolarite";
 }

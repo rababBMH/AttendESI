@@ -8,9 +8,20 @@ class AbsenceApi {
   final DioHelper dioHelper;
   AbsenceApi(this.dioHelper);
 
-  /// =========================
+  // Helper pour extraire le message du body backend
+  String _extractMessage(DioException e, String fallback) {
+    try {
+      final data = e.response?.data;
+      if (data is Map) {
+        return data['message']?.toString() ?? fallback;
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
+
   /// GET FILTRES
-  /// =========================
+
   Future<Either<String, FiltreModel>> getFiltres() async {
     try {
       final response = await dioHelper.getrequest(
@@ -18,27 +29,20 @@ class AbsenceApi {
       );
 
       if (response.statusCode == 200) {
-        final filtres = FiltreModel.fromJson(response.data);
-        return Right(filtres);
+        return Right(FiltreModel.fromJson(response.data));
       }
 
       return Left("Erreur lors de la récupération des filtres.");
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      return Left(_extractMessage(e, "Erreur réseau. Vérifiez votre connexion."));
     } catch (e) {
       return Left("Erreur inattendue : ${e.toString()}");
     }
   }
 
-  /// =========================
+ 
   /// GET ETUDIANTS (ABSENCE EXAMEN)
-  /// =========================
+ 
   Future<Either<String, AbsenceModels>> getEtudiantsAbsence({
     required String situation,
     required String matiereId,
@@ -61,33 +65,19 @@ class AbsenceApi {
       );
 
       if (response.statusCode == 200) {
-        final data = AbsenceModels.fromJson(response.data);
-        return Right(data);
+        return Right(AbsenceModels.fromJson(response.data));
       }
 
       return Left("Erreur lors de la récupération des étudiants.");
     } on DioException catch (e) {
-      if (e.response?.statusCode == 400) {
-        return Left("Cet examen n'est pas prévu pour aujourd'hui.");
-      }
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 409) {
-        return Left("Cette feuille de présence a déja été validée.");
-      }
-      if (e.response?.statusCode == 404) {
-        return Left("Aucun examen trouvé avec ces critères.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      return Left(_extractMessage(e, "Erreur réseau. Vérifiez votre connexion."));
     } catch (e) {
       return Left("Erreur inattendue : ${e.toString()}");
     }
   }
 
+  /// VALIDER ABSENCES
+ 
   Future<Either<String, ValiderAbsenceResponse>> validerAbsences({
     required ValiderAbsenceModel body,
   }) async {
@@ -99,19 +89,12 @@ class AbsenceApi {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final result = ValiderAbsenceResponse.fromJson(response.data);
-        return Right(result);
+        return Right(ValiderAbsenceResponse.fromJson(response.data));
       }
 
       return Left("Erreur lors de la validation des absences.");
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        return Left("Session expirée. Veuillez vous reconnecter.");
-      }
-      if (e.response?.statusCode == 500) {
-        return Left("Erreur serveur. Réessayez plus tard.");
-      }
-      return Left("Erreur réseau. Vérifiez votre connexion.");
+      return Left(_extractMessage(e, "Erreur réseau. Vérifiez votre connexion."));
     } catch (e) {
       return Left("Erreur inattendue : ${e.toString()}");
     }

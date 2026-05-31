@@ -4,7 +4,7 @@ import 'package:scolarite/core/styling/app_styles.dart';
 import 'package:scolarite/core/widgets/spacing.dart';
 import 'package:scolarite/core/assets/images.dart';
 
-/// Widget pour une seule carte du dashboard
+
 class DashboardCard extends StatelessWidget {
   final String title;
   final String value;

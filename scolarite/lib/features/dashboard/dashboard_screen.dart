@@ -112,7 +112,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             if (state is PieSuccessState) {
               _clearError();
             }
-            // PieErrorState géré directement dans AbsencePieChart
+           
           },
         ),
       ],
@@ -224,9 +224,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
-  //  Body scrollable (cards + charts)
-  // ─────────────────────────────────────────────────────────────
+ 
   Widget _buildBody() {
     return SingleChildScrollView(
       child: Column(

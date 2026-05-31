@@ -126,6 +126,7 @@ class NotificationDetails extends StatelessWidget {
           ),
           HeightSpace(16),
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: const Color(0xffFAFCFE),
@@ -186,8 +187,8 @@ class _HistoriqueNotificationScreenState
   List<NotificationModel> mapNotifications(List<Message> messages) {
     return messages.map((msg) {
       return NotificationModel(
-        name: "${msg.nom ?? ''} ${msg.prenom ?? ''}",
-        message: msg.description ?? '',
+        name: msg.sender ?? '',
+        message: msg.content ?? '',
       );
     }).toList();
   }
@@ -253,9 +254,8 @@ class _HistoriqueNotificationScreenState
         }
 
         if (state is NotifSuccessState) {
-          final notifications = mapNotifications(state.notif.messages ?? []);
+          final notifications = mapNotifications(state.notif.messages);
 
-          // ── Empty state ──────────────────────────────────────
           if (notifications.isEmpty) {
             return Center(
               child: _StateBox(
@@ -269,7 +269,6 @@ class _HistoriqueNotificationScreenState
             );
           }
 
-          // ── Success ──────────────────────────────────────────
           return SizedBox(
             height: 800.h,
             child: selectedNotification == null
@@ -300,6 +299,7 @@ class _HistoriqueNotificationScreenState
     );
   }
 }
+
 class _StateBox extends StatelessWidget {
   final IconData icon;
   final Color iconColor;

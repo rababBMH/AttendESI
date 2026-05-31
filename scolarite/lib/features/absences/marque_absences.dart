@@ -18,6 +18,7 @@ class MarquerAbsences extends StatefulWidget {
   final VoidCallback onCancel;
   final String situation;
   final VoidCallback onSuccess;
+
   const MarquerAbsences({
     super.key,
     required this.onCancel,
@@ -40,10 +41,8 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
   @override
   void initState() {
     super.initState();
-
     _searchController.clear();
     _initialized = false;
-    context.read<AbsencesValidateCubit>();
   }
 
   @override
@@ -63,7 +62,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
             message: validateState.message,
             type: AnimatedSnackBarType.success,
           );
-
           widget.onSuccess();
         }
 
@@ -76,7 +74,21 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
         }
       },
       builder: (context, validateState) {
-        return BlocBuilder<AbsenceCubit, AbsenceState>(
+        // ✅ BlocConsumer ici pour gérer AbsenceError dans le listener
+        // et non plus dans le builder
+        return BlocConsumer<AbsenceCubit, AbsenceState>(
+          listener: (context, state) {
+            // ✅ CORRIGÉ : snackbar appelé dans listener, jamais dans builder
+            if (state is AbsenceError) {
+              ShowSnackBar.showAnimatedSnackDialog(
+                context: context,
+                message: state.error,
+                type: AnimatedSnackBarType.error,
+              );
+              // Retour à l'écran filtres
+              widget.onCancel();
+            }
+          },
           builder: (context, state) {
             if (state is AbsenceLoading) {
               return const Center(
@@ -84,19 +96,9 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
               );
             }
 
-            if (state is AbsenceError) {
-              ShowSnackBar.showAnimatedSnackDialog(
-                context: context,
-                message: state.error,
-                type: AnimatedSnackBarType.error,
-              );
-              return SizedBox(width: double.infinity, height: double.infinity);
-            }
-
             if (state is AbsenceSuccess) {
               final data = state.data;
 
-              // INIT UNE SEULE FOIS
               if (!_initialized) {
                 students =
                     data.etudiants?.map((e) {
@@ -117,7 +119,8 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
               return _buildContent(data, validateState);
             }
 
-            return const SizedBox();
+            // AbsenceInitial ou tout autre état non géré
+            return const SizedBox.expand();
           },
         );
       },
@@ -151,10 +154,9 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
               ],
             ),
             Text(
-              DateFormat(
-                "EEEE d MMMM yyyy",
-                "fr_FR",
-              ).format(data.examen?.date ?? DateTime.now()),
+              DateFormat("EEEE d MMMM yyyy", "fr_FR").format(
+                data.examen?.date ?? DateTime.now(),
+              ),
               style: AppStyles.grey13w700,
             ),
           ],
@@ -168,9 +170,9 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
             height: 760.h,
             padding: EdgeInsets.all(30.h),
             decoration: BoxDecoration(
-              color: Color(0xffDCECFF),
+              color: const Color(0xffDCECFF),
               borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: Color(0xff1351FE), width: 1.w),
+              border: Border.all(color: const Color(0xff1351FE), width: 1.w),
             ),
             child: Column(
               children: [
@@ -199,22 +201,19 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                           fontSize: 12.sp,
                           color: const Color(0xff454545),
                         ),
-
                         onChanged: (value) {
                           if (_debounce?.isActive ?? false) {
                             _debounce!.cancel();
                           }
-
                           _debounce = Timer(
                             const Duration(milliseconds: 300),
                             () {
                               setState(() {
                                 filteredStudents = students.where((s) {
-                                  final fullName = "${s["nom"]} ${s["prenom"]}"
-                                      .toLowerCase();
-                                  final matricule = s["matricule"]
-                                      .toLowerCase();
-
+                                  final fullName =
+                                      "${s["nom"]} ${s["prenom"]}".toLowerCase();
+                                  final matricule =
+                                      s["matricule"].toLowerCase();
                                   return fullName.contains(
                                         value.toLowerCase(),
                                       ) ||
@@ -224,7 +223,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                             },
                           );
                         },
-
                         decoration: const InputDecoration(
                           prefixIcon: Icon(Icons.search_sharp),
                           hintText: "Rechercher par étudiant",
@@ -233,7 +231,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                       ),
                     ),
 
-                    /// BUTTONS
                     Row(
                       children: [
                         topButton(
@@ -268,7 +265,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
 
                 HeightSpace(50),
 
-                /// HEADER
                 Row(
                   children: [
                     _headerCell("#", 2),
@@ -280,9 +276,8 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                 ),
 
                 HeightSpace(12),
-                Divider(color: Color(0xff98BFE5), height: 2.w),
+                Divider(color: const Color(0xff98BFE5), height: 2.w),
 
-                /// LIST
                 Expanded(
                   child: filteredStudents.isEmpty
                       ? const Center(child: Text(""))
@@ -290,7 +285,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                           itemCount: filteredStudents.length,
                           itemBuilder: (context, index) {
                             final student = filteredStudents[index];
-
                             return Column(
                               key: ValueKey(student["matricule"]),
                               children: [
@@ -300,7 +294,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                     _cell(student["nom"], 3),
                                     _cell(student["prenom"], 3),
                                     _cell(student["matricule"], 3),
-
                                     Expanded(
                                       flex: 4,
                                       child: Row(
@@ -312,7 +305,7 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                             child: Switch(
                                               key: ValueKey(
                                                 student["matricule"],
-                                              ), 
+                                              ),
                                               activeColor: Colors.white,
                                               activeTrackColor: const Color(
                                                 0xffA5D6A7,
@@ -324,7 +317,6 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                               value: student["present"],
                                               onChanged: (val) {
                                                 setState(() {
-                                                
                                                   student["present"] = val;
                                                 });
                                               },
@@ -332,14 +324,14 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
                                           ),
                                           WidthSpace(40),
                                           Container(
-                                            padding: EdgeInsets.symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                               horizontal: 12,
                                               vertical: 6,
                                             ),
                                             decoration: BoxDecoration(
                                               color: student["present"]
-                                                  ? Color(0xff90C28E)
-                                                  : Color(0xffCF8686),
+                                                  ? const Color(0xff90C28E)
+                                                  : const Color(0xffCF8686),
                                               borderRadius:
                                                   BorderRadius.circular(6.r),
                                             ),
@@ -366,20 +358,19 @@ class _MarquerAbsencesState extends State<MarquerAbsences> {
 
                 HeightSpace(20),
 
-                /// BUTTONS BOTTOM
                 Row(
                   children: [
                     bottomButton(
                       title: "Annuler",
-                      backgroundColor: Color(0xffFAFCFE),
-                      textColor: Color(0xff123A7A),
+                      backgroundColor: const Color(0xffFAFCFE),
+                      textColor: const Color(0xff123A7A),
                       onPressed: widget.onCancel,
                     ),
                     WidthSpace(20),
                     bottomButton(
                       title: isLoading ? "Validation..." : "Valider",
-                      backgroundColor: Color(0xff1E3A8A),
-                      textColor: Color(0xffFAFCFE),
+                      backgroundColor: const Color(0xff1E3A8A),
+                      textColor: const Color(0xffFAFCFE),
                       onPressed: isLoading
                           ? () {}
                           : () {
