@@ -206,9 +206,17 @@ class ExamPlanning {
 }
 
 class Examens {
-  final Map<String, NiveauExamen>? niveaux;
+   final Map<String, NiveauExamen>? niveaux;
 
-  bool get isEmpty => niveaux == null || niveaux!.isEmpty;
+  bool get isEmpty =>
+      niveaux == null ||
+      niveaux!.isEmpty ||
+      niveaux!.values.every(
+        (niveau) =>
+            niveau.specialites == null ||
+            niveau.specialites!.isEmpty ||
+            niveau.specialites!.values.every((list) => list.isEmpty),
+      );
 
   Examens({this.niveaux});
 

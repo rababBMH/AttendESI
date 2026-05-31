@@ -209,7 +209,7 @@ class GraphiqueJustification {
   });
   factory GraphiqueJustification.fromJson(Map<String, dynamic> json) {
     return GraphiqueJustification(
-      valide: json['valide'] ?? 0,
+      valide: json['justifie'] ?? 0,
       enAttente: json['en_attente'] ?? 0,
       rejete: json['refuse'] ?? 0,
       nonJustifie: json['non_justifie'] ?? 0,

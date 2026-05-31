@@ -172,7 +172,6 @@ class _PlanningScreenState extends State<PlanningScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-               
                   Text("Planning", style: AppStyles.blueBBw800),
                   HeightSpace(60),
                   SizedBox(width: double.infinity),
@@ -266,11 +265,8 @@ class _PlanningScreenState extends State<PlanningScreen> {
                         bottom: 5.h,
                       ),
                       child: selectedType == "Emploi du Temps"
-                     
                           ? BlocConsumer<PlanningCubit, PlanningState>(
-                              listener: (context, state) {
-                                
-                              },
+                              listener: (context, state) {},
                               builder: (context, state) {
                                 if (state is PlanningLoading) {
                                   return const Center(
@@ -312,7 +308,6 @@ class _PlanningScreenState extends State<PlanningScreen> {
                                 return const SizedBox();
                               },
                             )
-                          
                           : BlocConsumer<ExamCubit, ExamState>(
                               listener: (context, state) {},
                               builder: (context, state) {
@@ -328,19 +323,26 @@ class _PlanningScreenState extends State<PlanningScreen> {
                                   final isEmpty =
                                       examPlanning == null ||
                                       examPlanning!.examens == null ||
-                                      examPlanning!.examens!.isEmpty;
+                                      examPlanning!
+                                          .examens!
+                                          .isEmpty; // now uses the fixed getter
 
-                                  return isEmpty
-                                      ? SizedBox(
-                                          height: 580.h,
-                                          child: Center(
-                                            child: Text(
-                                              "Aucune donnée disponible",
-                                              style: AppStyles.grey67Bold,
-                                            ),
-                                          ),
-                                        )
-                                      : ExamTable(examPlanning: examPlanning!);
+                                  if (isEmpty) {
+                                    return _ErrorState(
+                                      message: "Aucune donnée disponible",
+                                      onRetry: () => context
+                                          .read<ExamCubit>()
+                                          .getExamens(),
+                                    );
+                                  }
+                                  return ExamTable(examPlanning: examPlanning!);
+                                }
+                                if (state is ExamError) {
+                                  return _ErrorState(
+                                    message: state.message,
+                                    onRetry: () =>
+                                        context.read<ExamCubit>().getExamens(),
+                                  );
                                 }
                                 return const SizedBox();
                               },

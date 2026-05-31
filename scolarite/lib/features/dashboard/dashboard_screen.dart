@@ -49,7 +49,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _clearError();
     context.read<ProfileCubit>().refreshProfile();
     context.read<CardsCubit>().getDashboard();
-    context.read<BarCubit>().refresh();
+
     context.read<PieCubit>().refresh();
   }
 
@@ -63,8 +63,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     context.read<ProfileCubit>().refreshProfile();
     context.read<CardsCubit>().getDashboard();
-    context.read<BarCubit>().refresh();
+
     context.read<PieCubit>().refresh();
+
+    context.read<BarCubit>().emitLoading();
   }
 
   @override
@@ -86,6 +88,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _setError(state.error, _retryAll);
             } else if (state is CardsSuccessState) {
               _clearError();
+              final niveaux = state.cards.niveauxAutorises ?? [];
+              final firstNiveau = niveaux.isNotEmpty ? niveaux.first : '';
+              if (firstNiveau.isNotEmpty) {
+                context.read<BarCubit>().getGraphiqueAbsences(
+                  niveau: firstNiveau,
+                );
+              }
             }
           },
         ),
@@ -100,11 +109,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         BlocListener<PieCubit, PieState>(
           listener: (context, state) {
-            if (state is PieErrorState) {
-              _setError(state.error, _retryAll);
-            } else if (state is PieSuccessState) {
+            if (state is PieSuccessState) {
               _clearError();
             }
+            // PieErrorState géré directement dans AbsencePieChart
           },
         ),
       ],
@@ -117,7 +125,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 26.h),
               child: Column(
                 children: [
-
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -290,22 +297,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 // Pie chart
                 Expanded(
                   flex: 3,
-                  child: BlocBuilder<PieCubit, PieState>(
-                    builder: (context, state) {
-                      if (state is PieErrorState) return const SizedBox();
-                      return AbsencePieChart(
-                        sessions: const ["Normale", "Examen"],
-                        labelsPerSession: const [
-                          ["Justifiée", "Non justifiée"],
-                          ["Justifiée", "Non justifiée"],
-                        ],
-                        valuesPerSession: const [],
-                        colorsPerSession: const [
-                          [Color(0xff0969BB), Color(0xffBDD7F7)],
-                          [Color(0xff0969BB), Color(0xffBDD7F7)],
-                        ],
-                      );
-                    },
+                  child: AbsencePieChart(
+                    sessions: const ["Normale", "Examen"],
+                    labelsPerSession: const [
+                      ["Justifiée", "Non justifiée"],
+                      ["Justifiée", "Non justifiée"],
+                    ],
+                    valuesPerSession: const [],
+                    colorsPerSession: const [
+                      [Color(0xff0969BB), Color(0xffBDD7F7)],
+                      [Color(0xff0969BB), Color(0xffBDD7F7)],
+                    ],
                   ),
                 ),
               ],

@@ -51,7 +51,7 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
           final data = pieModel!.graphiqueJustification!;
 
           final nonJustifie = data.nonJustifie?.toDouble() ?? 0;
-          final justifie = 100 - nonJustifie;
+          final justifie = data.valide?.toDouble() ?? 0;
           final values = [justifie, nonJustifie];
 
           final labels = ['Justifiée', 'Non justifiée'];
@@ -73,7 +73,69 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
           final validColors = validIndices.map((i) => colors[i]).toList();
 
           if (validValues.isEmpty) {
-            return const Center(child: Text('No data'));
+            return Container(
+              height: 500.h,
+              padding: EdgeInsets.all(16.sp),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: const Color(0xff386BBC)),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("ABSENCE PAR TYPE", style: AppStyles.grey13w700),
+                      DropdownButton<int>(
+                        borderRadius: BorderRadius.circular(10.r),
+                        dropdownColor: const Color(0xffF0F7FE),
+                        value: context.read<PieCubit>().selectedIndex,
+                        underline: const SizedBox(),
+                        icon: Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 18.sp,
+                          color: const Color(0xff2F7EF8),
+                        ),
+                        items: List.generate(widget.sessions.length, (index) {
+                          return DropdownMenuItem(
+                            value: index,
+                            child: Text(
+                              widget.sessions[index],
+                              style: AppStyles.black16wBold.copyWith(
+                                color: const Color(0xff2F7EF8),
+                              ),
+                            ),
+                          );
+                        }),
+                        onChanged: (value) {
+                          if (value != null) {
+                            context.read<PieCubit>().changeSession(value);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 120.h),
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: 42.sp,
+                    color: const Color(0xffBDD7F7),
+                  ),
+                  SizedBox(height: 30.h),
+                  Text(
+                    "Aucune absence enregistrée",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: const Color(0xFF828282),
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 60.h),
+                ],
+              ),
+            );
           }
 
           final total = justifie + nonJustifie;
@@ -186,7 +248,49 @@ class _AbsencePieChartState extends State<AbsencePieChart> {
           );
         }
 
-        return const SizedBox();
+        if (state is PieErrorState) {
+          return Container(
+            padding: EdgeInsets.all(16.sp),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: const Color(0xff386BBC)),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  size: 42.sp,
+                  color: Colors.red.withOpacity(0.7),
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  state.error,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: const Color(0xFF828282),
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                SizedBox(height: 20.h),
+                ElevatedButton.icon(
+                  onPressed: () => context.read<PieCubit>().refresh(),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Réessayer'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xff6095E8),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return const PieChartShimmer();
       },
     );
   }

@@ -47,10 +47,13 @@ class BarCubit extends Cubit<BarState> {
       : "";
 
   /// Refresh - recharge avec niveau actuel ou premier disponible
-  Future<void> refresh() async {
-    final niveau = selectedNiveau.isNotEmpty
-        ? selectedNiveau
-        : (niveauxDisponibles.isNotEmpty ? niveauxDisponibles.first : '1CS');
-    await getGraphiqueAbsences(niveau: niveau);
-  }
+ Future<void> refresh() async {
+  final niveau = selectedNiveau.isNotEmpty ? selectedNiveau : '';
+  if (niveau.isEmpty) return; // wait to be called with a real niveau
+  await getGraphiqueAbsences(niveau: niveau);
+}
+
+void emitLoading() {
+  emit(BarLoadingState());
+}
 }
