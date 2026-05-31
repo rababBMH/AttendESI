@@ -54,10 +54,10 @@ class _MainScreenState extends State<MainScreen> {
         ],
         child: const Planning(),
       ),
-      //   BlocProvider(
-      // create: (context) => sl<QrcodeCubit>(),
-      //child: const QrcodeScreen(),
-      // ),
+      BlocProvider(
+        create: (context) => sl<QrcodeCubit>(),
+        child: const QrcodeScreen(),
+      ),
       const SettingsScreen(),
     ];
   }
