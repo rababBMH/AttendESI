@@ -17,8 +17,8 @@ const common_1 = require("@nestjs/common");
 const auth_prof_service_1 = require("./auth-prof.service");
 const create_auth_prof_dto_1 = require("./dto/create-auth-prof.dto");
 const swagger_1 = require("@nestjs/swagger");
-const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const create_auth_dto_1 = require("../auth-student/dto/create-auth.dto");
+const prof_supabase_guard_1 = require("./auth/prof-supabase.guard");
 let AuthProfController = class AuthProfController {
     authProfService;
     constructor(authProfService) {
@@ -72,7 +72,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AuthProfController.prototype, "refresh", null);
 __decorate([
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.Post)('logOut'),
     (0, swagger_1.ApiOperation)({ summary: 'Déconnexion de l\'utilisateur actuel' }),
@@ -106,7 +106,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)('update-password'),
     (0, swagger_1.ApiBearerAuth)(),
-    (0, common_1.UseGuards)(supabase_guard_1.SupabaseAuthGuard),
+    (0, common_1.UseGuards)(prof_supabase_guard_1.SupabaseProfGuard),
     (0, swagger_1.ApiOperation)({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' }),
     (0, swagger_1.ApiResponse)({ status: 201, description: 'Mot de passe mis à jour avec succès' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé - jeton invalide' }),

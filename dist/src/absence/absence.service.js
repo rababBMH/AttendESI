@@ -488,6 +488,7 @@ let AbsenceService = class AbsenceService {
             { header: 'Absences Total', key: 'totalAbsences', width: 15 },
             { header: 'Justifiées', key: 'absencesJustifiees', width: 15 },
             { header: 'Non Justifiées', key: 'absencesNonJustifiees', width: 15 },
+            { header: 'Matricule', key: 'matricule', width: 15 }
         ];
         worksheet.addRows(data);
         worksheet.getRow(1).font = { bold: true };

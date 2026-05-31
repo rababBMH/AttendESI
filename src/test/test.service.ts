@@ -13,10 +13,10 @@ private cleanTopic(name: string): string {
   }
   
 
-  async getMatieresByNiveauGroupsAndProf(
+async getMatieresByNiveauGroupsAndProf(
   niveau: string,
   specialite: string | null,
-  groupes: string[], // مصفوفة من الأفواج المختارة من Flutter
+  groupes: string[], // مصفوفة الأفواج القادمة من Flutter مثل ['1'] أو ['1', '2']
   profAuthId: string
 ) {
   const niveauDecoded = decodeURIComponent(niveau).trim();
@@ -24,8 +24,7 @@ private cleanTopic(name: string): string {
     ? decodeURIComponent(specialite).trim() 
     : null;
 
-  // 1. جلب المواد التي يدرّسها الأستاذ في هذا المستوى/التخصص
-  // مع تضمين سجلات التوقيت (Emplois du temps) للتحقق من الأفواج
+  // 1. جلب المواد مباشرة بمطابقة تامة لمنطق الدالة المفردة
   const matieres = await this.prisma.matiere.findMany({
     where: {
       professors_auth_ids: { has: profAuthId },
@@ -39,34 +38,33 @@ private cleanTopic(name: string): string {
             ]
           }
       ),
-    },
-    include: {
+      // 👇 الحل السحري: البحث في جدول التوقيت عن أي حصة للأستاذ تخص الأفواج المطلوبة
       emploisDuTemps: {
-        where: {
-          professeur: { auth_id: profAuthId }
-        },
-        select: { groupe: true }
+        some: {
+          
+          groupe: {
+            // إذا مررتِ ['1'] ستبحث عن الفوج 1 تماماً كالدالة الثانية
+            // إذا مررتِ ['1', '2'] ستبحث عن المواد التي تشمل هذه الأفواج
+            hasSome: groupes 
+          }
+        }
       }
-    }
+    },
+    select: {
+      id: true,
+      nom_matiere: true,
+    },
+    distinct: ['id'], // منع التكرار لضمان نفس عدد الأسطر المسترجعة
   });
 
-  // 2. تطبيق منطق التقاطع (Intersection): 
-  // المادة مقبولة فقط إذا كان الأستاذ يدرّسها لكل فوج من الأفواج المختارة (groupes)
-  const matieresCommunes = matieres.filter(matiere => {
-    // استخراج كافة الأفواج التي يدرّسها الأستاذ في هذه المادة
-    const groupesEnseignes = matiere.emploisDuTemps.flatMap(e => e.groupe);
-    
-    // التحقق من أن كل فوج مختار موجود في قائمة الأفواج التي يدرّسها الأستاذ لهذه المادة
-    return groupes.every(g => groupesEnseignes.includes(g));
-  });
-
-  // 3. تنسيق النتيجة النهائية
-  return matieresCommunes.map(m => ({
-    id: m.id,
-    nom_matiere: m.nom_matiere,
-  })).sort((a, b) => a.nom_matiere.localeCompare(b.nom_matiere));
-}  
-
+  // 2. الحفاظ على نفس تنسيق الـ Output والترتيب الأبجدي المطلق
+  return matieres
+    .map(m => ({
+      id: m.id,
+      nom_matiere: m.nom_matiere,
+    }))
+    .sort((a, b) => a.nom_matiere.localeCompare(b.nom_matiere));
+}
 
 /**
    * 1. إنشاء اختبار عادي وإرسال إشعار مباشر لجميع الطلاب المستهدفين (بديل الـ Topic الفاشل)

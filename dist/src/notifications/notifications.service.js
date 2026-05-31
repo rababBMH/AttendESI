@@ -88,6 +88,25 @@ let NotificationsService = class NotificationsService {
             date: notif.createdAt,
         }));
     }
+    async getScolariteNotifications(ScolariteAuthId) {
+        const notifications = await this.prisma.notification.findMany({
+            where: {
+                targetStudentId: {
+                    has: ScolariteAuthId
+                }
+            },
+            orderBy: {
+                createdAt: 'desc'
+            },
+        });
+        return notifications.map(notif => ({
+            id: notif.id,
+            title: notif.title,
+            content: notif.content,
+            sender: "Administration",
+            date: notif.createdAt,
+        }));
+    }
 };
 exports.NotificationsService = NotificationsService;
 exports.NotificationsService = NotificationsService = __decorate([

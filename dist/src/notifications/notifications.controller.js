@@ -18,6 +18,7 @@ const notifications_service_1 = require("./notifications.service");
 const supabase_guard_1 = require("../auth-student/auth/supabase/supabase.guard");
 const swagger_1 = require("@nestjs/swagger");
 const prof_supabase_guard_1 = require("../auth-prof/auth/prof-supabase.guard");
+const scolarite_supabase_guard_1 = require("../auth-service_de_scolarite/auth/scolarite-supabase.guard");
 let NotificationsController = class NotificationsController {
     notificationsService;
     constructor(notificationsService) {
@@ -28,6 +29,9 @@ let NotificationsController = class NotificationsController {
     }
     async findAllForProf(req) {
         return this.notificationsService.getProfessorNotifications(req.user.id);
+    }
+    async findAllForScolarite(req) {
+        return this.notificationsService.getScolariteNotifications(req.user.id);
     }
 };
 exports.NotificationsController = NotificationsController;
@@ -53,6 +57,17 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], NotificationsController.prototype, "findAllForProf", null);
+__decorate([
+    (0, common_1.Get)('my-inboxScolarite'),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiResponse)({ status: 201, description: 'Historique de Notifications :' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Non autorisé.' }),
+    (0, common_1.UseGuards)(scolarite_supabase_guard_1.SupabaseScolariteGuard),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], NotificationsController.prototype, "findAllForScolarite", null);
 exports.NotificationsController = NotificationsController = __decorate([
     (0, common_1.Controller)('notifications'),
     __metadata("design:paramtypes", [notifications_service_1.NotificationsService])

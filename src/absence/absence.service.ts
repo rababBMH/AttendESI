@@ -581,6 +581,7 @@ async exportStatsToExcel(niveau: string, specialite: string, groupe: any, matier
     { header: 'Absences Total', key: 'totalAbsences', width: 15 },
     { header: 'Justifiées', key: 'absencesJustifiees', width: 15 },
     { header: 'Non Justifiées', key: 'absencesNonJustifiees', width: 15 },
+    { header: 'Matricule', key: 'matricule', width: 15 }
   ];
 
   // إضافة البيانات المحسوبة

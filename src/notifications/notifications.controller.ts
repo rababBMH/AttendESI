@@ -5,6 +5,7 @@ import { UpdateNotificationDto } from './dto/update-notification.dto';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseProfGuard } from '../auth-prof/auth/prof-supabase.guard';
+import { SupabaseScolariteGuard } from '../auth-service_de_scolarite/auth/scolarite-supabase.guard';
 
 @Controller('notifications')
 export class NotificationsController {
@@ -37,4 +38,14 @@ export class NotificationsController {
   async findAllForProf(@Req() req) {
     return this.notificationsService.getProfessorNotifications(req.user.id);
   }
+
+  @Get('my-inboxScolarite')
+  @ApiBearerAuth()
+  @ApiResponse({ status: 201, description: 'Historique de Notifications :' })
+  @ApiResponse({ status: 401, description: 'Non autorisé.' })
+  @UseGuards(SupabaseScolariteGuard)
+  async findAllForScolarite(@Req() req) {
+    return this.notificationsService.getScolariteNotifications(req.user.id);
+  }
+
 }
