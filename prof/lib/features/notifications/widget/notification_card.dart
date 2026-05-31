@@ -48,11 +48,13 @@ class NotificationCard extends StatelessWidget {
                 size: 20.sp,
               ),
               WidthSpace(8),
-              Text(
-                title,
-                style: AppStyles.blue14w700.copyWith(
-                  fontSize: 18.sp,
-                  color: const Color(0xFF454545),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppStyles.blue14w700.copyWith(
+                    fontSize: 18.sp,
+                    color: const Color(0xFF454545),
+                  ),
                 ),
               ),
             ],

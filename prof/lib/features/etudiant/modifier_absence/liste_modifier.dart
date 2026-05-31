@@ -242,7 +242,7 @@ class _ListeModifierState extends State<ListeModifier> {
                                         final etudiant = state.etudiant[index];
                                         return StudentCard(
                                           fullname: etudiant.nomComplet,
-                                          matricule: etudiant.authId,
+                                          matricule: etudiant.matricule,
                                           status: attendance[etudiant.authId],
                                           onSelect: (value) {
                                             setState(() {

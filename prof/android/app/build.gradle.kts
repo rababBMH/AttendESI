@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -16,7 +15,7 @@ android {
     }
 
     kotlinOptions {
-        jvmTarget = "17"  // Correct DSL syntax
+        jvmTarget = "17"
     }
 
     defaultConfig {
@@ -30,6 +29,8 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
@@ -39,5 +40,5 @@ flutter {
 }
 
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.4.0")  
+    implementation("androidx.appcompat:appcompat:1.4.0")
 }

@@ -9,8 +9,14 @@ import 'package:prof/core/utils/service_locator.dart';
 class DioHelper {
   Dio? dio;
   DioHelper() {
-    dio ??= Dio(
-      BaseOptions(baseUrl: EndPoints.baseUrl, receiveDataWhenStatusError: true),
+    dio = Dio(
+      BaseOptions(
+        baseUrl: EndPoints.baseUrl,
+        receiveDataWhenStatusError: true,
+        connectTimeout: Duration(seconds: 30),
+        receiveTimeout: Duration(seconds: 30),
+        sendTimeout: Duration(seconds: 30),
+      ),
     );
     dio!.interceptors.add(PrettyDioLogger());
     dio!.interceptors.add(
