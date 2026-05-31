@@ -98,4 +98,28 @@ async getProfessorNotifications(profAuthId: string) {
     
   }));
 }
+
+async getScolariteNotifications(ScolariteAuthId: string) {
+  // البحث فقط في عمود targetStudentId عن المعرف الخاص بالأستاذ
+  const notifications = await this.prisma.notification.findMany({
+    where: {
+      targetStudentId: {
+        has: ScolariteAuthId // Prisma "has" يتحقق من وجود العنصر داخل المصفوفة
+      }
+    },
+    orderBy: {
+      createdAt: 'desc' // ترتيب التنبيهات من الأحدث إلى الأقدم
+    },
+  });
+
+  // تنسيق البيانات لتناسب واجهة العرض في Flutter
+  return notifications.map(notif => ({
+    id: notif.id,
+    title: notif.title,
+    content: notif.content,
+    sender: "Administration",
+    date: notif.createdAt,
+    
+  }));
+}
 }
