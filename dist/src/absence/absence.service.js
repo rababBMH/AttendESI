@@ -538,7 +538,7 @@ let AbsenceService = class AbsenceService {
                 const justificatifsAcceptes = await this.prisma.justificatif.findMany({
                     where: {
                         studentAuthId: studentAuthId,
-                        status: 'ACCEPTE',
+                        status: 'Valide',
                         matiereIds: { has: matiere.id }
                     },
                     select: { dateAbsenceDebut: true, dateAbsenceFin: true }

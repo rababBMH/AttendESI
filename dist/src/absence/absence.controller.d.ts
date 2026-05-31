@@ -99,9 +99,9 @@ export declare class AbsenceController {
     }[]>;
     markAlertAsRead(alertId: number): Promise<{
         id: number;
+        matiereId: number;
         studentAuthId: string;
         createdAt: Date;
-        matiereId: number;
         absenceCount: number;
         isRead: boolean;
     }>;
