@@ -5,6 +5,7 @@ import { UpdateAuthProfDto } from './dto/update-auth-prof.dto';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SupabaseAuthGuard } from '../auth-student/auth/supabase/supabase.guard';
 import { RefreshTokenDto, SendOtpDto, VerifyOtpDto } from '../auth-student/dto/create-auth.dto';
+import { SupabaseProfGuard } from './auth/prof-supabase.guard';
 
 
 @Controller('auth-prof')
@@ -29,7 +30,7 @@ export class AuthProfController {
     }
     
     ////LOGOUT PROFESSEUR
-      @UseGuards(SupabaseAuthGuard) 
+      @UseGuards(SupabaseProfGuard) 
       @ApiBearerAuth()
       @Post('logOut')
       @ApiOperation({ summary: 'Déconnexion de l\'utilisateur actuel' })
@@ -58,7 +59,7 @@ export class AuthProfController {
 /////update password in settings////////
 @Post('update-password')
 @ApiBearerAuth()
-@UseGuards(SupabaseAuthGuard) 
+@UseGuards(SupabaseProfGuard) 
 @ApiOperation({ summary: 'Mettre à jour le mot de passe de l\'utilisateur' })
 @ApiResponse({ status: 201, description: 'Mot de passe mis à jour avec succès' })
 @ApiResponse({ status: 401, description: 'Non autorisé - jeton invalide' })
