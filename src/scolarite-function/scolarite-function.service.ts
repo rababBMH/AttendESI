@@ -1636,7 +1636,8 @@ if (dateStr !== aujourdHui) {
     id          : number;
     heureDebut  : Date;
     heureFin    : Date;
-    salle       : string;
+    date        : Date | string;
+    salle       : string; 
     nom_matiere : string;
     responsables: string[];
     specialite  : string | null;
@@ -1644,27 +1645,25 @@ if (dateStr !== aujourdHui) {
 
   if (avecSpec && specialite) {
     examens = await this.prisma.$queryRaw<typeof examens>`
-      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+      SELECT e.id, e."heureDebut", e."heureFin",e.date, e.salle, m.nom_matiere,
              e.responsables, e.specialite
       FROM examen e
       JOIN matiere m ON m.id = e."matiere_id"
       WHERE e."matiere_id" = ${matiereId}
         AND e.salle        = ${salle}
         AND e.situation    = ${situation}
-        AND e.date::text   = ${dateStr}
         AND e.specialite   = ${specialite}
       LIMIT 1
     `;
   } else {
     examens = await this.prisma.$queryRaw<typeof examens>`
-      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+      SELECT e.id, e."heureDebut", e."heureFin",e.date, e.salle, m.nom_matiere,
              e.responsables, e.specialite
       FROM examen e
       JOIN matiere m ON m.id = e."matiere_id"
       WHERE e."matiere_id" = ${matiereId}
         AND e.salle        = ${salle}
         AND e.situation    = ${situation}
-        AND e.date::text   = ${dateStr}
       LIMIT 1
     `;
   }
@@ -1674,7 +1673,16 @@ if (dateStr !== aujourdHui) {
   }
 
   const examen = examens[0];
+  // Vérification 2 : date stockée en DB
+  const dateExamenDB = typeof examen.date === 'string'
+  ? examen.date.substring(0, 10)
+  : new Date(examen.date).toISOString().substring(0, 10);
 
+  if (dateExamenDB !== aujourdHui) {
+    throw new BadRequestException(
+    `La date de l'examen en base (${dateExamenDB}) ne correspond pas à aujourd'hui (${aujourdHui})`,
+    );
+  }
   const toHHMM = (d: Date | string): string => {
     const str = typeof d === 'string' ? d : d.toISOString();
     return str.substring(11, 16);

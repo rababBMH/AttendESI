@@ -1312,28 +1312,26 @@ let ScolariteFunctionService = class ScolariteFunctionService {
         let examens;
         if (avecSpec && specialite) {
             examens = await this.prisma.$queryRaw `
-      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+      SELECT e.id, e."heureDebut", e."heureFin",e.date, e.salle, m.nom_matiere,
              e.responsables, e.specialite
       FROM examen e
       JOIN matiere m ON m.id = e."matiere_id"
       WHERE e."matiere_id" = ${matiereId}
         AND e.salle        = ${salle}
         AND e.situation    = ${situation}
-        AND e.date::text   = ${dateStr}
         AND e.specialite   = ${specialite}
       LIMIT 1
     `;
         }
         else {
             examens = await this.prisma.$queryRaw `
-      SELECT e.id, e."heureDebut", e."heureFin", e.salle, m.nom_matiere,
+      SELECT e.id, e."heureDebut", e."heureFin",e.date, e.salle, m.nom_matiere,
              e.responsables, e.specialite
       FROM examen e
       JOIN matiere m ON m.id = e."matiere_id"
       WHERE e."matiere_id" = ${matiereId}
         AND e.salle        = ${salle}
         AND e.situation    = ${situation}
-        AND e.date::text   = ${dateStr}
       LIMIT 1
     `;
         }
@@ -1341,6 +1339,12 @@ let ScolariteFunctionService = class ScolariteFunctionService {
             throw new common_1.NotFoundException('Aucun examen trouvé avec ces critères');
         }
         const examen = examens[0];
+        const dateExamenDB = typeof examen.date === 'string'
+            ? examen.date.substring(0, 10)
+            : new Date(examen.date).toISOString().substring(0, 10);
+        if (dateExamenDB !== aujourdHui) {
+            throw new common_1.BadRequestException(`La date de l'examen en base (${dateExamenDB}) ne correspond pas à aujourd'hui (${aujourdHui})`);
+        }
         const toHHMM = (d) => {
             const str = typeof d === 'string' ? d : d.toISOString();
             return str.substring(11, 16);
