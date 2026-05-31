@@ -72,24 +72,26 @@ let TestService = class TestService {
                             { specialite: { equals: null } }
                         ]
                     }),
-            },
-            include: {
                 emploisDuTemps: {
-                    where: {
-                        professeur: { auth_id: profAuthId }
-                    },
-                    select: { groupe: true }
+                    some: {
+                        groupe: {
+                            hasSome: groupes
+                        }
+                    }
                 }
-            }
+            },
+            select: {
+                id: true,
+                nom_matiere: true,
+            },
+            distinct: ['id'],
         });
-        const matieresCommunes = matieres.filter(matiere => {
-            const groupesEnseignes = matiere.emploisDuTemps.flatMap(e => e.groupe);
-            return groupes.every(g => groupesEnseignes.includes(g));
-        });
-        return matieresCommunes.map(m => ({
+        return matieres
+            .map(m => ({
             id: m.id,
             nom_matiere: m.nom_matiere,
-        })).sort((a, b) => a.nom_matiere.localeCompare(b.nom_matiere));
+        }))
+            .sort((a, b) => a.nom_matiere.localeCompare(b.nom_matiere));
     }
     async create(createTestDto, profAuthId) {
         const targetDate = new Date(createTestDto.date);

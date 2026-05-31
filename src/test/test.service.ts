@@ -16,7 +16,7 @@ private cleanTopic(name: string): string {
 async getMatieresByNiveauGroupsAndProf(
   niveau: string,
   specialite: string | null,
-  groupes: string[], // مصفوفة الأفواج القادمة من Flutter مثلاً ['1'] أو ['1', '2']
+  groupes: string[], // مصفوفة الأفواج القادمة من Flutter مثل ['1'] أو ['1', '2']
   profAuthId: string
 ) {
   const niveauDecoded = decodeURIComponent(niveau).trim();
@@ -24,7 +24,7 @@ async getMatieresByNiveauGroupsAndProf(
     ? decodeURIComponent(specialite).trim() 
     : null;
 
-  // 1. جلب المواد مباشرة من قاعدة البيانات مع مطابقة دقيقة لشروط Prisma
+  // 1. جلب المواد مباشرة بمطابقة تامة لمنطق الدالة المفردة
   const matieres = await this.prisma.matiere.findMany({
     where: {
       professors_auth_ids: { has: profAuthId },
@@ -38,21 +38,23 @@ async getMatieresByNiveauGroupsAndProf(
             ]
           }
       ),
-      // 👇 التعديل البرمجي المتوافق 100% مع الـ Type الخاص بـ Prisma
-      AND: groupes.map(groupe => ({
-        emploisDuTemps: {
-          some: {
-            professeur: { auth_id: profAuthId },
-            groupe: { has: groupe } // استخدام has لأن الحقل عبارة عن مصفوفة نصوص في السكيما
+      // 👇 الحل السحري: البحث في جدول التوقيت عن أي حصة للأستاذ تخص الأفواج المطلوبة
+      emploisDuTemps: {
+        some: {
+          
+          groupe: {
+            // إذا مررتِ ['1'] ستبحث عن الفوج 1 تماماً كالدالة الثانية
+            // إذا مررتِ ['1', '2'] ستبحث عن المواد التي تشمل هذه الأفواج
+            hasSome: groupes 
           }
         }
-      }))
+      }
     },
     select: {
       id: true,
       nom_matiere: true,
     },
-    distinct: ['id'],
+    distinct: ['id'], // منع التكرار لضمان نفس عدد الأسطر المسترجعة
   });
 
   // 2. الحفاظ على نفس تنسيق الـ Output والترتيب الأبجدي المطلق
