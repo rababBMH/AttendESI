@@ -274,7 +274,7 @@ async getDashboardData(niveau: string = '1CPI', specialite: string | null = null
     prenom: s.prenom,
     fullName: `${s.nom} ${s.prenom}`, // دمج الاسم واللقب
     email: s.email,
-    niveau: s.situation,
+    situation: s.situation,
     specialite: s.specialite || '-', // وضع "-" إذا كان التخصص فارغاً (مثل سنوات CPI)
     groupe: s.groupe,
     matricule: s.matricule,
@@ -332,10 +332,10 @@ async getArchivedList() {
     nom:a.nom,
     prenom:a.prenom,
     fullName: `${a.nom} ${a.prenom}`,
-    niveau:a.situation,
+    situation:a.situation,
     matricule: a.matricule,
     email: a.email,
-    specialite: a.specialite,
+    specialite: a.specialite || '-',
     groupe: a.groupe,
     maladieCr: a.maladeCr,
     date_naissance:a.date_naissance,

@@ -293,7 +293,9 @@ async getOnlyExistingSpecialites() {
   }
 
   async enregistrerAppelGlobal(matiereId: number, dateStr: string, absents: string[], presents: string[], groupe: number, niveau: string, specialite: string | null,profAuthId:string,heureDebut:string) {
-    const dateAbsence = new Date(dateStr);
+   const dateAbsence = new Date(dateStr);
+    dateAbsence.setUTCHours(0, 0, 0, 0);
+    
 
     const totalAppel = absents.length + presents.length;
 
