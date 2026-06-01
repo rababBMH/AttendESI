@@ -293,7 +293,7 @@ class _ModifierEtudiantDialogState extends State<ModifierEtudiantDialog> {
                       "specialite": _specialiteCtrl.text.trim(),
                       "groupe": int.tryParse(_groupeCtrl.text.trim()),
                       "matricule": _matriculeCtrl.text.trim(),
-                      "wilayaNaiss": _wilayaCtrl.text.trim(),
+                      "willayaNaiss": _wilayaCtrl.text.trim(),
                       "maladeCr": _isMalade,
                     };
 

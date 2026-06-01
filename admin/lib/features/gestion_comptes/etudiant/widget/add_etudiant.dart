@@ -247,7 +247,7 @@ class _AddEtudiantDialogState extends State<AddEtudiantDialog> {
                           : _specialiteCtrl.text.trim(),
                       "groupe": int.parse(_groupeCtrl.text.trim()),
                       "matricule": _matriculeCtrl.text.trim(),
-                      "willaya_naiss": _wilayaCtrl.text.trim(),
+                      "willayaNaiss": _wilayaCtrl.text.trim(),
                       "maladeCr": _isMalade,
                     };
 

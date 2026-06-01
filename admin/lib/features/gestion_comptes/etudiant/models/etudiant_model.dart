@@ -32,7 +32,7 @@ class EtudiantModel {
       prenom: json['prenom'] as String? ?? '',
       fullName: json['fullName'] as String? ?? '',
       email: json['email'] as String? ?? '',
-      niveau: json['niveau'] as String? ?? '',
+      niveau: json['situation'] as String? ?? '',
       specialite: json['specialite'] as String? ?? '',
       groupe: json['groupe'] as int? ?? 0,
       matricule: json['matricule'] as String? ?? '',
