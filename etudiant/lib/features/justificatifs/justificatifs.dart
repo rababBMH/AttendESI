@@ -30,9 +30,16 @@ class _JustificatifsState extends State<Justificatifs> {
     context.read<JustificatifsCubit>().fetchjustificatifs();
   }
 
-  // Helper method to format date
   String _formatDate(DateTime date) {
     return "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
+  }
+
+  void _navigateToSubmit() {
+    context.pushNamed(AppRoutes.soumettrejustificatif).then((_) {
+      if (context.mounted) {
+        context.read<JustificatifsCubit>().fetchjustificatifs();
+      }
+    });
   }
 
   void _showDeleteDialog(BuildContext context, String id) {
@@ -319,12 +326,32 @@ class _JustificatifsState extends State<Justificatifs> {
                           state.products;
 
                       if (justificatifsData.isEmpty) {
-                        return AucuneJustificationWidget(
-                          Title1: "Aucune Justificatif pour le moment",
-                          Title2:
-                              "Vous serez informé dès qu'un changement survient.",
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: AucuneJustificationWidget(
+                                Title1: "Aucune Justificatif pour le moment",
+                                Title2:
+                                    "Vous serez informé dès qu'un changement survient.",
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: 20.h,
+                                horizontal: 26.w,
+                              ),
+                              child: Bottons(
+                                textstyle: AppStyles.white15w700.copyWith(
+                                  fontSize: 15.sp,
+                                ),
+                                title: "Nouveau justificatif",
+                                onPress: _navigateToSubmit,
+                              ),
+                            ),
+                          ],
                         );
                       }
+
                       return RefreshIndicator(
                         backgroundColor: AppColors.whiteColor,
                         color: AppColors.blueColorE,
@@ -345,7 +372,6 @@ class _JustificatifsState extends State<Justificatifs> {
                                 return Padding(
                                   padding: EdgeInsets.only(bottom: 16.h),
                                   child: JustificationCard(
-                                    // Pass matieres as list of names
                                     matieres: item.detailsMatieres
                                         .map((m) => m.nom)
                                         .toList(),
@@ -383,8 +409,6 @@ class _JustificatifsState extends State<Justificatifs> {
                                 );
                               }, childCount: justificatifsData.length),
                             ),
-                            // This sliver fills remaining space and pushes
-                            // the button to the bottom when content is short
                             SliverFillRemaining(
                               hasScrollBody: false,
                               child: Column(
@@ -400,11 +424,7 @@ class _JustificatifsState extends State<Justificatifs> {
                                         fontSize: 15.sp,
                                       ),
                                       title: "Nouveau justificatif",
-                                      onPress: () {
-                                        context.pushNamed(
-                                          AppRoutes.soumettrejustificatif,
-                                        );
-                                      },
+                                      onPress: _navigateToSubmit,
                                     ),
                                   ),
                                 ],

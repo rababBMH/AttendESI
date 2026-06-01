@@ -7,18 +7,23 @@ class ModuleAbsenceCard extends StatelessWidget {
   final String moduleName;
   final double totalAbsencePercent;
   final double justifiedPercent;
+  final bool isExclu;
 
   const ModuleAbsenceCard({
     super.key,
     required this.moduleName,
     required this.totalAbsencePercent,
     required this.justifiedPercent,
+    this.isExclu = false,
   });
 
   bool get _isDanger => totalAbsencePercent > 50 || justifiedPercent > 50;
 
-  Color get _cardColor =>
-      _isDanger ? const Color(0xFFFEF2F2) : const Color(0xFFE4EEFA);
+  Color get _cardColor => isExclu
+      ? const Color(0xFFFEF2F2)
+      : _isDanger
+      ? const Color(0xFFFEF2F2)
+      : const Color(0xFFE4EEFA);
 
   Color get _totalBarColor => totalAbsencePercent > 50
       ? const Color(0xFFF56764)
@@ -46,7 +51,7 @@ class ModuleAbsenceCard extends StatelessWidget {
             color: Colors.black.withOpacity(0.09),
             blurRadius: 8,
             spreadRadius: 1,
-            offset: Offset(0, 3),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -55,20 +60,46 @@ class ModuleAbsenceCard extends StatelessWidget {
         children: [
           HeightSpace(6),
           Text(moduleName, style: AppStyles.black15w700),
-          HeightSpace(14),
-          _AbsenceBar(
-            percent: totalAbsencePercent,
-            color: _totalBarColor,
-            label: "${totalAbsencePercent.toInt()}%",
-            labelColor: _totalLabelColor,
-          ),
-          HeightSpace(10),
-          _AbsenceBar(
-            percent: justifiedPercent,
-            color: _justifiedBarColor,
-            label: "${justifiedPercent.toInt()}%",
-            labelColor: _justifiedLabelColor,
-          ),
+          if (isExclu) ...[
+            const Spacer(),
+            Row(
+              children: [
+                Icon(
+                  Icons.block_rounded,
+                  color: const Color(0xFFF56764),
+                  size: 14.sp,
+                ),
+                WidthSpace(6),
+                Expanded(
+                  child: Text(
+                    "Vous avez été exclu de ce module.",
+                    style: AppStyles.black15w700.copyWith(
+                      fontSize: 11.sp,
+                      color: const Color(0xFFF56764),
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+          ] else ...[
+            HeightSpace(14),
+            _AbsenceBar(
+              percent: totalAbsencePercent,
+              color: _totalBarColor,
+              label: "${totalAbsencePercent.toInt()}%",
+              labelColor: _totalLabelColor,
+            ),
+            HeightSpace(10),
+            _AbsenceBar(
+              percent: justifiedPercent,
+              color: _justifiedBarColor,
+              label: "${justifiedPercent.toInt()}%",
+              labelColor: _justifiedLabelColor,
+            ),
+          ],
         ],
       ),
     );

@@ -9,12 +9,10 @@ import 'package:etudiant/features/home/cubit/absence_cubit.dart';
 import 'package:etudiant/features/home/cubit/absence_state.dart';
 import 'package:etudiant/features/home/cubit/alerts_cubit.dart';
 import 'package:etudiant/features/home/cubit/alerts_states.dart';
-
 import 'package:etudiant/features/home/cubit/profile_cubit.dart';
 import 'package:etudiant/features/home/cubit/profile_state.dart';
 import 'package:etudiant/features/home/widgets/absence_module_card.dart';
 import 'package:etudiant/features/home/widgets/alertes_pop_up.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,7 +42,6 @@ class _HomeState extends State<Home> {
       context.read<AbsenceCubit>().getAbsences();
     }
 
-    // Fetch alerts after first frame so context is ready for dialog
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AlertCubit>().getAlerts();
     });
@@ -298,6 +295,7 @@ class _HomeState extends State<Home> {
                                     moduleName: module.matiere,
                                     totalAbsencePercent: module.tauxTotal,
                                     justifiedPercent: module.tauxJustifie,
+                                    isExclu: module.is_exclus,
                                   );
                                 },
                               ),

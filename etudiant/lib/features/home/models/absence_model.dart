@@ -5,6 +5,7 @@ class AbsenceModuleModel {
   final double tauxTotal;
   final double tauxJustifie;
   final bool critique;
+  final bool is_exclus;
 
   AbsenceModuleModel({
     required this.matiere,
@@ -13,6 +14,7 @@ class AbsenceModuleModel {
     required this.tauxTotal,
     required this.tauxJustifie,
     required this.critique,
+    required this.is_exclus,
   });
 
   factory AbsenceModuleModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +25,7 @@ class AbsenceModuleModel {
       tauxTotal: (json['taux_total'] ?? 0).toDouble(),
       tauxJustifie: (json['taux_justifie'] ?? 0).toDouble(),
       critique: json['critique'] ?? false,
+      is_exclus: json['is_exclus'] ?? false,
     );
   }
 }
