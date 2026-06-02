@@ -1885,109 +1885,131 @@ const worksheet = workbook.Sheets[sheetName];
   }
 
   async importExamensFromExcel(file: Express.Multer.File, examType: 'EMD' | 'REMPLACEMENT') {
-    if (!file || !file.buffer) {
-      throw new BadRequestException('Fichier invalide ou corrompu.');
-    }
-
-    try {
-      const workbook = XLSX.read(file.buffer, { type: 'buffer' });
-      const sheetName = (workbook.SheetNames as unknown) as string;
-      const worksheet = workbook.Sheets[sheetName];
-      const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
-
-      if (rawData.length === 0) {
-        throw new BadRequestException("Le fichier Excel est vide.");
-      }
-
-      // 🌟 خطوة التحسين الكبرى: جلب جميع المواد مسبقاً لبناء خريطة مطابقة سريعة
-      const allMatieres = await this.prisma.matiere.findMany({
-        select: { id: true, nom_matiere: true }
-      });
-
-      // تحويل المصفوفة إلى Map (مفتاح: اسم المادة بـ lowercase، قيمة: المعرف الرقمي id)
-      const matiereMap = new Map<string, number>();
-      allMatieres.forEach(m => {
-        matiereMap.set(m.nom_matiere.trim().toLowerCase(), m.id);
-      });
-
-      const examensToSave = [];
-
-      for (const row of rawData) {
-        // التحقق من الحقول الأساسية (الأدمن يملأ حقل matiereName في الإكسل)
-        if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereName || !row.situation) {
-          continue; 
-        }
-
-        const excelMatiereName = String(row.matiereName).trim();
-        
-        // 🌟 البحث عن الـ id المقابل لاسم المادة من الـ Map
-        const foundMatiereId = matiereMap.get(excelMatiereName.toLowerCase());
-
-        // إذا لم يجد اسم المادة في قاعدة البيانات، يتخطى السطر أو يرفع خطأ لحماية قيد الـ Foreign Key
-        if (!foundMatiereId) {
-          console.warn(`⚠️ La matière "${excelMatiereName}" n'existe pas dans la table Matiere. Ligne sautée.`);
-          continue; 
-        }
-
-        // معالجة التاريخ والوقت
-        const examDate = new Date(row.date);
-        if (isNaN(examDate.getTime())) continue;
-
-        const [startH, startM] = String(row.heureDebut).split(':').map(Number);
-        const [endH, endM] = String(row.heureFin).split(':').map(Number);
-
-        const dDebut = new Date(examDate);
-        dDebut.setHours(startH || 0, startM || 0, 0, 0);
-
-        const dFin = new Date(examDate);
-        dFin.setHours(endH || 0, endM || 0, 0, 0);
-
-        const responsablesArray = row.responsables
-          ? String(row.responsables).split(',').map(r => r.trim()).filter(r => r.length > 0)
-          : [];
-
-        const surveillancesArray = row.surveillances
-          ? String(row.surveillances).split(',').map(s => s.trim()).filter(s => s.length > 0)
-          : [];
-
-        // بناء كائن الامتحان المكتمل لـ Prisma
-        examensToSave.push({
-          date: examDate,
-          heureDebut: dDebut,
-          heureFin: dFin,
-          salle: String(row.salle).trim(),
-          type: examType,
-          matiereName: excelMatiereName, // حفظ الاسم المكتوب للتوثيق
-          matiereId: foundMatiereId,     // 🌟 تم الملء التلقائي والربط بنجاح!
-          situation: String(row.situation).trim(),
-          specialite: row.specialite ? String(row.specialite).trim() : null,
-          responsables: responsablesArray,
-          surveillances: surveillancesArray,
-        });
-      }
-
-      if (examensToSave.length === 0) {
-        throw new BadRequestException(`Aucun examen valide trouvé ou correspondances de matières introuvables.`);
-      }
-
-      // الإدخال الجماعي الآمن
-      const result = await this.prisma.examen.createMany({
-        data: examensToSave,
-        skipDuplicates: true,
-      });
-
-      return {
-        success: true,
-        message: `${result.count} examens de type (${examType}) importés avec génération automatique des IDs !`,
-        count: result.count,
-      };
-
-    } catch (error) {
-      console.error(`❌ Erreur d'importation des examens:`, error);
-      throw new BadRequestException("Échec de l'importation massive des examens.");
-    }
+  if (!file || !file.buffer) {
+    throw new BadRequestException('Fichier invalide ou corrompu.');
   }
 
+  try {
+    // 1. تفعيل خاصية cellDates لقراءة حقول التاريخ ككائنات Date حقيقية من الإكسل
+    const workbook = XLSX.read(file.buffer, { type: 'buffer', cellDates: true });
+    
+    // 👈 تصحيح قراءة اسم الصفحة الأولى بشكل سليم كمصفوفة وليس تحويل قسري
+    const sheetName = workbook.SheetNames[0]; 
+    const worksheet = workbook.Sheets[sheetName];
+    
+    // استخدام raw: false للتأكد من جلب القيم المنسقة إذا كانت نصوصاً
+    const rawData: any[] = XLSX.utils.sheet_to_json(worksheet);
+
+    if (rawData.length === 0) {
+      throw new BadRequestException("Le fichier Excel est vide.");
+    }
+
+    // جلب جميع المواد لبناء خريطة المطابقة
+    const allMatieres = await this.prisma.matiere.findMany({
+      select: { id: true, nom_matiere: true }
+    });
+
+    const matiereMap = new Map<string, number>();
+    allMatieres.forEach(m => {
+      matiereMap.set(m.nom_matiere.trim().toLowerCase(), m.id);
+    });
+
+    const examensToSave = [];
+
+    // 👇 دالة مساعدة داخلية للتعامل مع صيغ تاريخ الإكسل المختلفة (رقم، نص، أو كائن تاريخ)
+    const parseExcelDate = (excelValue: any): Date | null => {
+      if (!excelValue) return null;
+      if (excelValue instanceof Date) return excelValue;
+      
+      // إذا قام الإكسل بتحويل التاريخ إلى رقم تسلسلي (Serial Number مثل 46175)
+      if (typeof excelValue === 'number') {
+        const date = new Date(Math.round((excelValue - 25569) * 86400 * 1000));
+        return date;
+      }
+      
+      // إذا كان التاريخ عبارة عن نص عادي
+      const parsedDate = new Date(excelValue);
+      return isNaN(parsedDate.getTime()) ? null : parsedDate;
+    };
+
+    for (const row of rawData) {
+      if (!row.date || !row.heureDebut || !row.heureFin || !row.salle || !row.matiereName || !row.situation) {
+        continue; 
+      }
+
+      const excelMatiereName = String(row.matiereName).trim();
+      const foundMatiereId = matiereMap.get(excelMatiereName.toLowerCase());
+
+      if (!foundMatiereId) {
+        console.warn(`⚠️ La matière "${excelMatiereName}" n'existe pas. Ligne sautée.`);
+        continue; 
+      }
+
+      // 🌟 استخراج التاريخ باستخدام الدالة المساعدة لمنع ظهور عام 1970
+      const baseDate = parseExcelDate(row.date);
+      if (!baseDate) {
+        console.warn(`⚠️ Format de date invalide pour la ligne:`, row.date);
+        continue;
+      }
+
+      // استخراج السنة والشهر واليوم الحقيقيين من الإكسل
+      const year = baseDate.getFullYear();
+      const month = baseDate.getMonth();
+      const day = baseDate.getDate();
+
+      // معالجة التوقيت (heureDebut و heureFin)
+      const [startH, startM] = String(row.heureDebut).split(':').map(Number);
+      const [endH, endM] = String(row.heureFin).split(':').map(Number);
+
+      // 🌟 بناء كائنات التاريخ والوقت بدقة كاملة بناءً على اليوم والشهر والسنة الحقيقيين
+      const dDebut = new Date(Date.UTC(year, month, day, startH || 0, startM || 0, 0, 0));
+      const dFin = new Date(Date.UTC(year, month, day, endH || 0, endM || 0, 0, 0));
+      const examDate = new Date(Date.UTC(year, month, day, 0, 0, 0, 0));
+
+      const responsablesArray = row.responsables
+        ? String(row.responsables).split(',').map(r => r.trim()).filter(r => r.length > 0)
+        : [];
+
+      const surveillancesArray = row.surveillances
+        ? String(row.surveillances).split(',').map(s => s.trim()).filter(s => s.length > 0)
+        : [];
+
+      examensToSave.push({
+        date: examDate,
+        heureDebut: dDebut,
+        heureFin: dFin,
+        salle: String(row.salle).trim(),
+        type: examType,
+        matiereName: excelMatiereName,
+        matiereId: foundMatiereId,
+        situation: String(row.situation).trim(),
+        specialite: row.specialite ? String(row.specialite).trim() : null,
+        responsables: responsablesArray,
+        surveillances: surveillancesArray,
+      });
+    }
+
+    if (examensToSave.length === 0) {
+      throw new BadRequestException(`Aucun examen valide trouvé ou correspondances de matières introuvables.`);
+    }
+
+    const result = await this.prisma.examen.createMany({
+      data: examensToSave,
+      skipDuplicates: true,
+    });
+
+    return {
+      success: true,
+      message: `${result.count} examens de type (${examType}) importés avec succès !`,
+      count: result.count,
+    };
+
+  } catch (error) {
+    if (error instanceof BadRequestException) throw error;
+    console.error(`❌ Erreur d'importation des examens:`, error);
+    throw new BadRequestException("Échec de l'importation massive des examens.");
+  }
+}
   async importProfesseursFromExcel(file: Express.Multer.File) {
     if (!file || !file.buffer) {
       throw new BadRequestException('Fichier invalide ou corrompu.');
